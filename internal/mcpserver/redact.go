@@ -1,0 +1,180 @@
+package mcpserver
+
+import (
+	"regexp"
+	"unicode/utf16"
+
+	"github.com/nvlannasik/nightjar/pkg/response"
+)
+
+// Secret VALUES out of a tool result before it leaves the cluster. Port of
+// devops-mcp-server/src/utils/redact/index.ts; the text patterns also mirror
+// devops-ai-agent/src/replay/redact.ts (a pattern added on one side belongs on the other).
+// Pattern matching is evadable by construction: defence in depth, not a guarantee.
+const mask = "[REDACTED]"
+
+// A key or env var name that ENDS in a secret word (DB_PASSWORD, clientSecret). Not secretName,
+// secretKeyRef or tokenTTL: those name or describe a secret rather than hold one.
+var (
+	secretName = regexp.MustCompile(`(?i)(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)$`)
+	// the element after a bare `--token` in a container's args
+	secretFlag = regexp.MustCompile(`(?i)^--?[A-Za-z-]*?(password|passwd|secret|token|api-key|access-key)$`)
+	allDigits  = regexp.MustCompile(`^\d+$`)
+)
+
+type pattern struct {
+	re *regexp.Regexp
+	// replace gets the submatches (index 0 = whole match); "" with ok=false keeps the match.
+	replace func(g []string) (string, bool)
+}
+
+func always([]string) (string, bool) { return mask, true }
+
+var patterns = []pattern{
+	// JWT, then dotless base64 JSON (cloudflared), Bearer, AWS key id, URL password, CLI flags, key=value
+	{regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`), always},
+	{regexp.MustCompile(`\beyJ[A-Za-z0-9+/_-]{30,}={0,2}`), always},
+	{regexp.MustCompile(`(?i)\b(Bearer)\s+[A-Za-z0-9\-._~+/]{12,}=*`), func(g []string) (string, bool) { return g[1] + " " + mask, true }},
+	{regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b`), always},
+	{regexp.MustCompile(`(?i)\b([a-z][a-z0-9+.-]*://[^\s/:@]+):([^\s/@]+)@`), func(g []string) (string, bool) { return g[1] + ":" + mask + "@", true }},
+	{
+		regexp.MustCompile(`(?i)(--(?:password|passwd|secret|client-secret|token|access-token|api-key|access-key)\b)(\s*=\s*|\s+)([^\s"'&,;}\]]+)`),
+		func(g []string) (string, bool) {
+			if jsLen(g[3]) < 6 || g[3][0] == '-' || g[3][0] == '[' {
+				return "", false
+			}
+			return g[1] + g[2] + mask, true
+		},
+	},
+	{
+		regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|client_secret|aws_secret_access_key|token|access_token|refresh_token|api[_-]?key|access[_-]?key)\b(["']?\s*[:=]\s*["']?)([^\s"'&,;}]+)`),
+		func(g []string) (string, bool) {
+			if jsLen(g[3]) < 6 || allDigits.MatchString(g[3]) || g[3][0] == '[' {
+				return "", false
+			}
+			return g[1] + g[2] + mask, true
+		},
+	},
+}
+
+// jsLen is the UTF-16 length, which is what the TypeScript thresholds count.
+func jsLen(s string) int { return len(utf16.Encode([]rune(s))) }
+
+type redactor struct{ hits int }
+
+func (r *redactor) text(s string) string {
+	for _, p := range patterns {
+		var out []byte
+		last := 0
+		for _, m := range p.re.FindAllStringSubmatchIndex(s, -1) {
+			g := make([]string, len(m)/2)
+			for i := range g {
+				if m[2*i] >= 0 {
+					g[i] = s[m[2*i]:m[2*i+1]]
+				}
+			}
+			rep, ok := p.replace(g)
+			if !ok {
+				continue
+			}
+			r.hits++
+			out = append(append(out, s[last:m[0]]...), rep...)
+			last = m[1]
+		}
+		if last > 0 {
+			s = string(append(out, s[last:]...))
+		}
+	}
+	return s
+}
+
+// maskValue masks a string of 6+ characters that is not all digits; anything else is walked.
+func (r *redactor) maskValue(v any) any {
+	if s, ok := v.(string); ok && jsLen(s) >= 6 && !allDigits.MatchString(s) {
+		r.hits++
+		return mask
+	}
+	return r.walk(v)
+}
+
+func (r *redactor) walk(v any) any {
+	switch x := v.(type) {
+	case string:
+		return r.text(x)
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			if prev, ok := prevString(x, i); ok && secretFlag.MatchString(prev) {
+				out[i] = r.maskValue(e)
+			} else {
+				out[i] = r.walk(e)
+			}
+		}
+		return out
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		secretEnv := envSecret(x["name"], x)
+		for k, e := range x {
+			out[k] = r.field(k, e, secretEnv)
+		}
+		return out
+	case *orderedObj:
+		out := &orderedObj{keys: x.keys, vals: make(map[string]any, len(x.vals))}
+		secretEnv := envSecret(x.vals["name"], x.vals)
+		for _, k := range x.keys {
+			out.vals[k] = r.field(k, x.vals[k], secretEnv)
+		}
+		return out
+	}
+	return v
+}
+
+func prevString(a []any, i int) (string, bool) {
+	if i == 0 {
+		return "", false
+	}
+	s, ok := a[i-1].(string)
+	return s, ok
+}
+
+// env: [{ name: "DB_PASSWORD", value: "…" }]
+func envSecret(name any, o map[string]any) bool {
+	s, ok := name.(string)
+	_, hasValue := o["value"]
+	return ok && hasValue && secretName.MatchString(s)
+}
+
+func (r *redactor) field(k string, v any, secretEnv bool) any {
+	if (secretEnv && k == "value") || secretName.MatchString(k) {
+		return r.maskValue(v)
+	}
+	return r.walk(v)
+}
+
+// Redact walks decoded-JSON values (maps, slices, strings) and returns the masked copy and how
+// many values were masked. Other types pass through unchanged: marshal a Go struct first and use
+// redactJSON, which keeps the key order.
+func Redact(v any) (out any, hits int) {
+	r := &redactor{}
+	out = r.walk(v)
+	return out, r.hits
+}
+
+// RedactString masks the secret patterns in a string.
+func RedactString(s string) string { return (&redactor{}).text(s) }
+
+// redactJSON masks a marshalled tool result, keeping its key order; unchanged input is returned
+// as is (same bytes).
+func redactJSON(b []byte) ([]byte, int, error) {
+	tree, err := decodeOrdered(b)
+	if err != nil {
+		return nil, 0, err
+	}
+	r := &redactor{}
+	out := r.walk(tree)
+	if r.hits == 0 {
+		return b, 0, nil
+	}
+	enc, err := response.Marshal(out)
+	return enc, r.hits, err
+}
