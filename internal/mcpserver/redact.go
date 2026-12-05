@@ -187,6 +187,9 @@ func RedactString(s string) string { return (&redactor{}).text(s) }
 // redactJSON masks a marshalled tool result, keeping its key order; unchanged input is returned
 // as is (same bytes).
 func redactJSON(b []byte) ([]byte, int, error) {
+	if !mayHoldSecret(b) {
+		return b, 0, nil
+	}
 	tree, err := decodeOrdered(b)
 	if err != nil {
 		return nil, 0, err
