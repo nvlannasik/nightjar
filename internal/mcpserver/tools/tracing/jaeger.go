@@ -58,7 +58,8 @@ func (j jaeger) fetch(ctx context.Context, path string, p url.Values) ([]jaegerT
 		return nil, err
 	}
 	var res struct{ Data []jaegerTrace }
-	return res.Data, json.Unmarshal(body, &res)
+	err = json.Unmarshal(body, &res)
+	return res.Data, err
 }
 
 func (j jaeger) searchTraces(ctx context.Context, p searchParams) ([]traceSummary, error) {

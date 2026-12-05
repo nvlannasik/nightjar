@@ -227,3 +227,14 @@ func TestClientExportsQueryForCapacityTools(t *testing.T) {
 		t.Errorf("request %v", *seen)
 	}
 }
+
+// Go services escape < > & in JSON; the agent must still read the PromQL back raw.
+func TestQueryUnescapesEscapedUpstreamAnswer(t *testing.T) {
+	esc := `{"status":"success","data":{"resultType":"vector","result":[{"metric":{"q":"rate(x[5m]) \u003e 0 \u0026\u0026 y \u003c 1"},"value":[1,"1"]}]}}`
+	srv, _ := serve(t, map[string]string{"/api/v1/query": esc})
+	got := call(t, tool(t, srv.URL, "prometheus_query"), mcpserver.Args{"query": "up"})
+	want := `{"resultType":"vector","result":[{"metric":{"q":"rate(x[5m]) > 0 && y < 1"},"value":[1,"1"]}]}`
+	if got != want {
+		t.Errorf("got %s\nwant %s", got, want)
+	}
+}
