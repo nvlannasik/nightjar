@@ -13,5 +13,9 @@ import (
 // ServeStdio serves the registry on stdin/stdout until ctx ends or the client disconnects.
 func ServeStdio(ctx context.Context, reg *mcpserver.Registry, timeout time.Duration) error {
 	logger.FromContext(ctx).Info("MCP Server started in stdio mode", "transport", "stdio")
-	return NewMCPServer(reg, timeout).Run(ctx, &mcp.StdioTransport{})
+	err := NewMCPServer(reg, timeout).Run(ctx, &mcp.StdioTransport{})
+	if ctx.Err() != nil { // SIGTERM is a normal shutdown
+		return nil
+	}
+	return err
 }

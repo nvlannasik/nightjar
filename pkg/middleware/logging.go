@@ -34,13 +34,13 @@ func (s *statusWriter) Flush() {
 
 func (s *statusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
-// Logging writes one "http" line per request: method, path, status, durationMs.
+// Logging writes one debug-level "http" line (TS logs it at its http level, dropped in prod) per request: method, path, status, durationMs.
 func Logging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		sw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
 		defer func() {
-			logger.FromContext(r.Context()).Info("http",
+			logger.FromContext(r.Context()).Debug("http",
 				"method", r.Method, "path", r.URL.Path, "status", sw.status,
 				"durationMs", time.Since(start).Milliseconds())
 		}()

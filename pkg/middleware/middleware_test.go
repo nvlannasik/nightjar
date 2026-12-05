@@ -87,7 +87,7 @@ func TestRequestIDReachesHandlerContext(t *testing.T) {
 
 func TestLoggingLogsHTTPLine(t *testing.T) {
 	var buf bytes.Buffer
-	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil)))
 	t.Cleanup(func() { slog.SetDefault(old) })
 	if w := do(RequestID(Logging(http.HandlerFunc(ok))), ""); w.Code != 204 {

@@ -6,11 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -176,5 +178,36 @@ func TestHTTPListToolsWireBytes(t *testing.T) {
 		if !strings.Contains(string(body), compact(t, tl.AdvertisedSchema)) {
 			t.Errorf("%s: advertised schema not on the wire byte for byte:\n%s", tl.Name, body)
 		}
+	}
+}
+
+func TestHTTPUnknownToolIsToolError(t *testing.T) {
+	cs, _ := connect(t, mcpserver.Config{}, "")
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: "nope", Arguments: map[string]any{}})
+	if err != nil {
+		t.Fatalf("want a tool result, got JSON-RPC error: %v", err)
+	}
+	if !res.IsError || len(res.Content) != 1 || res.Content[0].(*mcp.TextContent).Text != "MCP error -32602: Tool nope not found" {
+		t.Fatalf("%+v", res)
+	}
+}
+
+func TestRequestLogIsDebug(t *testing.T) {
+	var buf bytes.Buffer
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil))) // default level: info
+	srv := httptest.NewServer(HTTPHandler(fakeRegistry(), mcpserver.Config{}))
+	defer srv.Close()
+	resp, _ := http.Get(srv.URL + "/health")
+	_ = resp.Body.Close()
+	if strings.Contains(buf.String(), `"msg":"http"`) {
+		t.Fatalf("request line logged at info: %s", buf.String())
+	}
+}
+
+func TestServeStdioCancelledReturnsNil(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := ServeStdio(ctx, fakeRegistry(), time.Second); err != nil {
+		t.Fatal(err)
 	}
 }

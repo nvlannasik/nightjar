@@ -103,9 +103,11 @@ func serveHTTP(ctx context.Context, reg *mcpserver.Registry, cfg mcpserver.Confi
 		return err
 	case <-ctx.Done():
 	}
-	sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	// Drain for as long as a slow tool call may run (the chart's default pod grace is 30 s, so
+	// Kubernetes may kill us first). A drain that times out is still a normal shutdown.
+	sctx, cancel := context.WithTimeout(context.Background(), cfg.HandlerTimeout())
 	defer cancel()
-	err := srv.Shutdown(sctx)
+	_ = srv.Shutdown(sctx)
 	logger.FromContext(ctx).Info("MCP Server stopped")
-	return err
+	return nil
 }

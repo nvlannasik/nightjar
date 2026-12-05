@@ -22,6 +22,7 @@ func NewMCPServer(reg *mcpserver.Registry, timeout time.Duration) *mcp.Server {
 // stdio: none, so each call gets its own).
 func newServer(reg *mcpserver.Registry, timeout time.Duration, corrID string) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "devops-mcp-server", Version: "1.0.0"}, nil)
+	s.AddReceivingMiddleware(unknownToolAsResult(reg))
 	for _, t := range reg.List() {
 		s.AddTool(&mcp.Tool{Name: t.Name, Description: t.Description, InputSchema: t.AdvertisedSchema}, handler(t, timeout, corrID))
 	}
@@ -39,5 +40,23 @@ func handler(t mcpserver.Tool, timeout time.Duration, corrID string) mcp.ToolHan
 		}
 		out := mcpserver.Invoke(ctx, t, raw, timeout)
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: out.Text}}, IsError: out.IsError}, nil
+	}
+}
+
+// unknownToolAsResult mirrors the TS SDK: a tools/call for a name the registry does not serve is a
+// tool error result, not a JSON-RPC error (the agent's client would throw, reconnect and retry).
+func unknownToolAsResult(reg *mcpserver.Registry) mcp.Middleware {
+	return func(next mcp.MethodHandler) mcp.MethodHandler {
+		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+			if p, ok := req.GetParams().(*mcp.CallToolParamsRaw); ok && method == "tools/call" && p != nil {
+				if _, found := reg.Find(p.Name); !found {
+					return &mcp.CallToolResult{
+						Content: []mcp.Content{&mcp.TextContent{Text: "MCP error -32602: Tool " + p.Name + " not found"}},
+						IsError: true,
+					}, nil
+				}
+			}
+			return next(ctx, method, req)
+		}
 	}
 }
