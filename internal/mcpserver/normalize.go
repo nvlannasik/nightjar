@@ -68,8 +68,5 @@ func appendString(out, tok []byte) []byte {
 	var s string
 	_ = json.Unmarshal(tok, &s) // the whole body was validated
 	b, _ := response.Marshal(s)
-	// JSON.stringify leaves U+2028/U+2029 alone; Go's encoder escapes them.
-	b = bytes.ReplaceAll(b, []byte(`\u2028`), []byte("\u2028"))
-	b = bytes.ReplaceAll(b, []byte(`\u2029`), []byte("\u2029"))
 	return append(out, b...)
 }

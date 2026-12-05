@@ -173,3 +173,42 @@ func TestBasicAuthWhenUsernameSet(t *testing.T) {
 		t.Errorf("auth %q %q", user, pass)
 	}
 }
+
+// Expected values are the TypeScript parseStreams (tsx) on the same input.
+func TestMetricQueriesLikeTheServer(t *testing.T) {
+	// range matrix: [number, string] values -> entries with 1970 timestamps, no labels.
+	srv, _ := serve(t, map[string]string{"/loki/api/v1/query_range": `{"data":{"resultType":"matrix","result":[{"metric":{"a":"b"},"values":[[1700000000.5,"3"],[1700000060,"4"]]}]}}`})
+	got := call(t, srv.URL, "loki_query_range", mcpserver.Args{"query": "rate({a=\"b\"}[1m])", "start": "1", "end": "2"})
+	want := `[{"timestamp":"1970-01-01T00:00:01.700Z","line":"3"},{"timestamp":"1970-01-01T00:00:01.700Z","line":"4"}]`
+	if got != want {
+		t.Errorf("matrix: got %s\nwant %s", got, want)
+	}
+	// instant vector: no `values` -> TypeScript throws; never the "nothing matched" verdict.
+	srv2, seen := serve(t, map[string]string{"/loki/api/v1/query": `{"data":{"resultType":"vector","result":[{"metric":{"a":"b"},"value":[1700000000.5,"3"]}]}}`})
+	_, err := run(t, srv2.URL, "loki_query", mcpserver.Args{"query": "count_over_time({a=\"b\"}[1m])"})
+	if err == nil || !strings.HasPrefix(err.Error(), "Loki query failed") || !strings.Contains(err.Error(), "reading 'map'") {
+		t.Errorf("vector: %v", err)
+	}
+	if len(*seen) != 1 {
+		t.Errorf("no probe expected: %v", *seen)
+	}
+}
+
+func TestInvalidTimestampIsAnError(t *testing.T) {
+	for _, ts := range []string{`"abc"`, `""`} {
+		srv, _ := serve(t, map[string]string{"/loki/api/v1/query": `{"data":{"result":[{"stream":{},"values":[[` + ts + `,"x"]]}]}}`})
+		if _, err := run(t, srv.URL, "loki_query", mcpserver.Args{"query": "x"}); err == nil || !strings.Contains(err.Error(), "Invalid time value") {
+			t.Errorf("%s: %v", ts, err)
+		}
+	}
+}
+
+// A log line whose text is backslash-u2028 comes back whole (tsx: line "a\\u2028b").
+func TestLogLineWithLiteralBackslashU2028(t *testing.T) {
+	body := `{"data":{"result":[{"stream":{"a":"1"},"values":[["1700000000000000000","a\\u2028b"]]}]}}`
+	srv, _ := serve(t, map[string]string{"/loki/api/v1/query": body})
+	want := `[{"timestamp":"2023-11-14T22:13:20.000Z","labels":{"a":"1"},"line":"a\\u2028b"}]`
+	if got := call(t, srv.URL, "loki_query", mcpserver.Args{"query": "x"}); got != want {
+		t.Errorf("got %s", got)
+	}
+}

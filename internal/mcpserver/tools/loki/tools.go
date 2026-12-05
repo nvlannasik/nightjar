@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 )
@@ -27,48 +29,94 @@ func Tools(cfg mcpserver.Config, hc *http.Client) []mcpserver.Tool {
 	}
 }
 
-// entry is one log line (utils/loki LogEntry); Labels stays the upstream's own object.
+// entry is one log line (utils/loki LogEntry); Labels stays the upstream's own object and Line
+// whatever the upstream sent (a string for a log stream).
 type entry struct {
 	Timestamp string          `json:"timestamp"`
 	Labels    json.RawMessage `json:"labels,omitempty"`
-	Line      string          `json:"line"`
+	Line      json.RawMessage `json:"line,omitempty"`
 }
 
-var leadingInt = regexp.MustCompile(`^\s*[+-]?\d+`)
+var (
+	leadingInt = regexp.MustCompile(`^\s*[+-]?\d+`)
+	errBadTime = errors.New("Invalid time value")
+)
 
-// parseStreams is utils/loki parseStreams: one entry per value, timestamp from nanoseconds.
-func parseStreams(data json.RawMessage) ([]entry, error) {
+// parseInt is JavaScript's parseInt(String(v)) for a JSON string or number element.
+func parseInt(raw json.RawMessage) (float64, error) {
+	s := string(raw)
+	if len(raw) > 0 && raw[0] == '"' {
+		_ = json.Unmarshal(raw, &s)
+	} else if f, err := strconv.ParseFloat(s, 64); err == nil && math.Abs(f) < 1e21 {
+		s = strconv.FormatFloat(f, 'f', -1, 64)
+	}
+	lead := leadingInt.FindString(s)
+	if lead == "" {
+		return 0, errBadTime
+	}
+	return strconv.ParseFloat(strings.TrimSpace(lead), 64)
+}
+
+// parseStreams is utils/loki parseStreams: one entry per value, timestamp from nanoseconds. A
+// result without `values` (a LogQL metric query's vector) fails as it does in TypeScript; the
+// first element of a value, a matrix's number included, goes through parseInt as there.
+func parseStreams(data json.RawMessage) ([]entry, int, error) {
 	var d struct {
 		Result []struct {
-			Stream json.RawMessage `json:"stream"`
-			Values [][]string      `json:"values"`
+			Stream json.RawMessage   `json:"stream"`
+			Values []json.RawMessage `json:"values"`
 		} `json:"result"`
 	}
 	if err := json.Unmarshal(data, &d); err != nil || d.Result == nil {
-		return nil, errors.New("unexpected response: no result field")
+		return nil, 0, errors.New("unexpected response: no result field")
 	}
 	out := []entry{}
 	for _, s := range d.Result {
-		for _, v := range s.Values {
-			if len(v) != 2 {
-				return nil, errors.New("unexpected response: bad log value")
+		if s.Values == nil {
+			return nil, 0, errors.New("Cannot read properties of undefined (reading 'map')")
+		}
+		for _, raw := range s.Values {
+			var v []json.RawMessage
+			if json.Unmarshal(raw, &v) != nil {
+				return nil, 0, errors.New("unexpected response: bad log value")
 			}
-			ns, _ := strconv.ParseFloat(leadingInt.FindString(v[0]), 64) // parseInt(ts)
-			iso := mcpserver.ISOFromMillis(ns / 1e6)
-			if iso == "" {
-				return nil, errors.New("Invalid time value")
+			e, err := newEntry(s.Stream, v)
+			if err != nil {
+				return nil, 0, err
 			}
-			out = append(out, entry{Timestamp: iso, Labels: s.Stream, Line: v[1]})
+			out = append(out, e)
 		}
 	}
-	return out, nil
+	return out, len(d.Result), nil
 }
 
-// explained: an empty answer gets one follow-up question to Loki — which namespaces hold ANY line
+func newEntry(stream json.RawMessage, v []json.RawMessage) (entry, error) {
+	if len(v) == 0 {
+		return entry{}, errBadTime
+	}
+	ns, err := parseInt(v[0])
+	if err != nil {
+		return entry{}, err
+	}
+	iso := ""
+	if math.Abs(ns/1e6) <= 8.64e15 {
+		iso = mcpserver.ISOFromMillis(ns / 1e6)
+	}
+	if iso == "" {
+		return entry{}, errBadTime
+	}
+	e := entry{Timestamp: iso, Labels: stream}
+	if len(v) > 1 {
+		e.Line = v[1]
+	}
+	return e, nil
+}
+
+// explained: an empty answer (no result at all, not just no lines) gets one follow-up question to Loki — which namespaces hold ANY line
 // in this window — so the caller learns whether the query or the pipeline came back empty. Only on
 // empty, and a failed probe returns the plain `[]`, never an error (handlers.ts explained).
-func (c *Client) explained(ctx context.Context, query string, entries []entry, start, end string) (any, error) {
-	if len(entries) > 0 {
+func (c *Client) explained(ctx context.Context, query string, entries []entry, results int, start, end string) (any, error) {
+	if results > 0 {
 		return entries, nil
 	}
 	p := url.Values{}
@@ -126,15 +174,18 @@ func (c *Client) queryLogs(ctx context.Context, a mcpserver.Args) (any, error) {
 		p.Set("time", at)
 	}
 	data, err := c.data(ctx, "/loki/api/v1/query", p)
-	var entries []entry
+	var (
+		entries []entry
+		results int
+	)
 	if err == nil {
-		entries, err = parseStreams(data)
+		entries, results, err = parseStreams(data)
 	}
 	if err != nil {
 		return nil, mcpserver.WithUpstream(service, "Loki query failed", err)
 	}
 	// No start: an instant query has no window of its own, so the probe uses Loki's default one.
-	return c.explained(ctx, q, entries, "", at)
+	return c.explained(ctx, q, entries, results, "", at)
 }
 
 func (c *Client) queryLogsRange(ctx context.Context, a mcpserver.Args) (any, error) {
@@ -149,14 +200,17 @@ func (c *Client) queryLogsRange(ctx context.Context, a mcpserver.Args) (any, err
 	start, end := a.Str("start"), a.Str("end")
 	p := url.Values{"query": {q}, "start": {start}, "end": {end}, "limit": {strconv.Itoa(limit)}, "direction": {direction(a)}}
 	data, err := c.data(ctx, "/loki/api/v1/query_range", p)
-	var entries []entry
+	var (
+		entries []entry
+		results int
+	)
 	if err == nil {
-		entries, err = parseStreams(data)
+		entries, results, err = parseStreams(data)
 	}
 	if err != nil {
 		return nil, mcpserver.WithUpstream(service, "Loki range query failed", err)
 	}
-	return c.explained(ctx, q, entries, start, end)
+	return c.explained(ctx, q, entries, results, start, end)
 }
 
 // passData returns res.data.data as the upstream sent it.

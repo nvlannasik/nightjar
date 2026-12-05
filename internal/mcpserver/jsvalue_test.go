@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"math"
 	"strings"
@@ -136,7 +137,7 @@ func TestParseJSDateZonelessIsLocal(t *testing.T) {
 // Upstreams written in Go escape < > & as <…; JSON.stringify prints them raw.
 func TestNormalizeUnescapesEscapedUpstreamInput(t *testing.T) {
 	got, err := Normalize([]byte(`{"q":"rate(x[5m]) \u003e 0 \u0026\u0026 y \u003c 1","n":1.0,"e":"a\"b\\c\n\u2028","k\u003c":[ 1 , "p" ]}`))
-	want := "{\"q\":\"rate(x[5m]) > 0 && y < 1\",\"n\":1.0,\"e\":\"a\\\"b\\\\c\\n\u2028\",\"k<\":[1,\"p\"]}"
+	want := "{\"q\":\"rate(x[5m]) > 0 && y < 1\",\"n\":1.0,\"e\":\"a\\\"b\\\\c\\n\\u2028\",\"k<\":[1,\"p\"]}"
 	if err != nil || string(got) != want {
 		t.Errorf("got %s %v\nwant %s", got, err, want)
 	}
@@ -166,5 +167,14 @@ func TestNormalizeRejectsBadBodies(t *testing.T) {
 		if got, err := Normalize([]byte(in)); err == nil || !strings.HasPrefix(err.Error(), "unexpected response:") {
 			t.Errorf("%q: got %s %v", in, got, err)
 		}
+	}
+}
+
+// A string whose text is backslash-u2028 (not U+2028) must survive intact.
+func TestNormalizeKeepsLiteralBackslashU2028(t *testing.T) {
+	in := `{"msg":"a\\u2028b"}`
+	got, err := Normalize([]byte(in))
+	if err != nil || string(got) != in || !json.Valid(got) {
+		t.Errorf("got %s %v", got, err)
 	}
 }
