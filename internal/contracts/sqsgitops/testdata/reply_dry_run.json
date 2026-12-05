@@ -1,0 +1,1 @@
+{"requestId":"r","response":{"ok":true,"op":"dry_run","path":"apps/dev/x.yaml","valuesKey":"replicaCount","before":"  replicaCount: 1","after":"  replicaCount: 3","diff":"-  replicaCount: 1\n+  replicaCount: 3"}}

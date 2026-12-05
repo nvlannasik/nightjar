@@ -1,0 +1,1 @@
+{"requestId":"r-2","response":{"tools":[{"name":"k8s_list_pods","description":"list","inputSchema":{"type":"object","properties":{}}}]}}

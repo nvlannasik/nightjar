@@ -1,0 +1,1 @@
+{"requestId":"r","response":{"ok":false,"reason":"image drifted","drift":{"path":"apps/dev/x.yaml","valuesKey":"image.tag","gitValue":"v1.4.0","clusterValue":"v9.9.9"}}}

@@ -1,0 +1,1 @@
+{"requestId":"r1","op":"locate","pathPrefix":"apps/dev/applications","targets":[{"name":"orders-api","namespace":"flux-app","current":{"image":"x:1","replicas":2}}]}

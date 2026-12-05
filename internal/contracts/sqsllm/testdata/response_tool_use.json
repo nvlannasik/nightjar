@@ -1,0 +1,1 @@
+{"requestId":"abc","response":{"content":[{"type":"tool_use","id":"c1","name":"k8s_describe_pod","input":{"namespace":"payment"}}],"stopReason":"tool_use","usage":{"inputTokens":10,"outputTokens":5,"cacheReadTokens":0,"cacheCreationTokens":3}}}

@@ -1,0 +1,1 @@
+ This lookup says what the name IS, not whether it is unused: to judge a cleanup, run k8s_find_unused_resources — only an object it lists under orphanKeys can be offered for deletion.

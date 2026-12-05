@@ -1,0 +1,1 @@
+{"requestId":"r","op":"revert_pr","helmRelease":{"name":"a","namespace":"b"},"sha":"abc1234","dryRun":true}

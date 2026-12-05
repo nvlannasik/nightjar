@@ -1,0 +1,1 @@
+{"requestId":"r-1","op":"call_tool","tool":"k8s_list_pods","args":{"namespace":"sample-apps"},"deadline":1760000030000,"traceId":"1791903072.183579"}

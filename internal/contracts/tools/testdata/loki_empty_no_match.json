@@ -1,0 +1,1 @@
+{"streams":[],"noLogLines":true,"namespacesWithLogs":2,"verdict":"no_match","note":"Loki is ingesting (including from `a`), but nothing matched this query. That is a fact about the selector or the line filter, not proof the event never happened: drop the |= / |~ or level filter and widen the selector before concluding the logs are clean."}
