@@ -51,7 +51,7 @@ func run(ctx context.Context) error {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	reg := mcpserver.NewRegistry(cfg.EnableWriteTools, tools.All(cfg, tools.Deps{})...)
+	reg := mcpserver.NewRegistry(cfg.EnableWriteTools, tools.All(cfg, tools.Deps{HTTP: &http.Client{}})...)
 	n := len(reg.List())
 	log.Info(fmt.Sprintf("MCP Server initialized with %d tools", n), "toolCount", n)
 	warnWriteTools(cfg)

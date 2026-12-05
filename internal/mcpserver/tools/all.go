@@ -2,19 +2,30 @@
 package tools
 
 import (
+	"net/http"
 	"sort"
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/alertmanager"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/prometheus"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/tracing"
 )
 
 // Deps are the shared clients the families need (later tasks add fields).
-type Deps struct{}
+type Deps struct {
+	// HTTP is the client every HTTP upstream (Prometheus, Alertmanager, tracing, Loki) uses; the
+	// per-request timeout is applied by mcpserver.HTTPClient. Nil means http.DefaultClient.
+	HTTP *http.Client
+}
 
 // All returns every tool, write tools included (the registry hides them unless enabled), in
 // catalog order.
 func All(cfg mcpserver.Config, d Deps) []mcpserver.Tool {
 	var all []mcpserver.Tool
-	_, _ = cfg, d // each family adds one line: all = append(all, kubernetes(cfg, d)...)
+	// each family adds one line
+	all = append(all, prometheus.Tools(cfg, d.HTTP)...)
+	all = append(all, alertmanager.Tools(cfg, d.HTTP)...)
+	all = append(all, tracing.Tools(cfg, d.HTTP)...)
 	pos := map[string]int{}
 	for i, n := range mcpserver.CatalogNames() {
 		pos[n] = i
