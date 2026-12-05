@@ -1,0 +1,41 @@
+{
+  "kind": "ConfigMapList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "app-config",
+        "namespace": "default",
+        "uid": "uid-app-config",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "data": {
+        "app.yaml": "url: http://a?b=1&c=2\nrule: a < b && c > d\n",
+        "log.level": "debug",
+        "uni": "café → ✓"
+      }
+    },
+    {
+      "metadata": {
+        "name": "binary",
+        "namespace": "default",
+        "uid": "uid-binary",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "binaryData": {
+        "blob": "AAEC"
+      }
+    },
+    {
+      "metadata": {
+        "name": "empty",
+        "namespace": "default",
+        "uid": "uid-empty",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "PersistentVolumeClaimList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "data-pg-0",
+        "namespace": "default",
+        "uid": "uid-data-pg-0",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "storageClassName": "longhorn",
+        "volumeName": "pvc-aaa"
+      },
+      "status": {
+        "phase": "Bound",
+        "capacity": {
+          "storage": "10Gi"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "pending",
+        "namespace": "default",
+        "uid": "uid-pending",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteMany"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        }
+      },
+      "status": {
+        "phase": "Pending"
+      }
+    }
+  ]
+}

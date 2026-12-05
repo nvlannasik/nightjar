@@ -1,0 +1,1 @@
+Error: Failed to get apps/v1/Deployment: no mock for /apis/apps/v1/namespaces/default/deployments/ghost

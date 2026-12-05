@@ -1,0 +1,1 @@
+[{"name":"data-pg-0","namespace":"default","status":"Bound","capacity":"10Gi","storageClass":"longhorn","accessModes":["ReadWriteOnce"],"age":"2026-11-07T10:11:12.000Z"},{"name":"pending","namespace":"default","status":"Pending","accessModes":["ReadWriteMany"],"age":"2026-11-07T10:11:12.000Z"}]

@@ -1,0 +1,94 @@
+{
+  "kind": "DeploymentList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "checkout",
+        "namespace": "default",
+        "uid": "uid-checkout",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "replicas": 0,
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "gw",
+                "image": "ghcr.io/x/gw:2"
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
+    },
+    {
+      "metadata": {
+        "name": "nospec",
+        "namespace": "default",
+        "uid": "uid-nospec",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": []
+          }
+        }
+      },
+      "status": {
+        "readyReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api",
+        "namespace": "default",
+        "uid": "uid-orders-api",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "replicas": 3,
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "api",
+                "image": "ghcr.io/x/orders:1.2.3"
+              },
+              {
+                "name": "proxy",
+                "image": "envoy:v1"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "replicas": 3,
+        "readyReplicas": 2,
+        "availableReplicas": 2
+      }
+    }
+  ]
+}

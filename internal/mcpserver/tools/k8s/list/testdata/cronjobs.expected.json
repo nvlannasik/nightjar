@@ -1,0 +1,1 @@
+[{"name":"hourly","namespace":"default","schedule":"@hourly","suspended":false,"activeJobs":0},{"name":"nightly","namespace":"default","schedule":"0 2 * * *","suspended":true,"lastSchedule":"2026-12-04T02:00:00.000Z","activeJobs":2}]

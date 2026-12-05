@@ -1,0 +1,38 @@
+{
+  "kind": "NamespaceList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "default",
+        "uid": "uid-default",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "devops-tools",
+        "uid": "uid-devops-tools",
+        "creationTimestamp": "2026-11-08T01:02:03Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "old-ns",
+        "uid": "u3"
+      },
+      "status": {
+        "phase": "Terminating"
+      }
+    }
+  ]
+}

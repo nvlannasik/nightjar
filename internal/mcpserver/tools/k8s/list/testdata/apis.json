@@ -1,0 +1,44 @@
+{
+  "kind": "APIGroupList",
+  "apiVersion": "v1",
+  "groups": [
+    {
+      "name": "apps",
+      "versions": [
+        {
+          "groupVersion": "apps/v1",
+          "version": "v1"
+        }
+      ],
+      "preferredVersion": {
+        "groupVersion": "apps/v1",
+        "version": "v1"
+      }
+    },
+    {
+      "name": "helm.toolkit.fluxcd.io",
+      "versions": [
+        {
+          "groupVersion": "helm.toolkit.fluxcd.io/v2",
+          "version": "v2"
+        },
+        {
+          "groupVersion": "helm.toolkit.fluxcd.io/v2beta2",
+          "version": "v2beta2"
+        }
+      ],
+      "preferredVersion": {
+        "groupVersion": "helm.toolkit.fluxcd.io/v2",
+        "version": "v2"
+      }
+    },
+    {
+      "name": "odd.example.com",
+      "versions": [],
+      "preferredVersion": {
+        "groupVersion": "",
+        "version": ""
+      }
+    }
+  ]
+}

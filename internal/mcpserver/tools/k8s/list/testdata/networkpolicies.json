@@ -1,0 +1,80 @@
+{
+  "kind": "NetworkPolicyList",
+  "apiVersion": "networking.k8s.io/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "allow-db",
+        "namespace": "default",
+        "uid": "uid-allow-db",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app": "pg",
+            "tier": "db"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {}
+              }
+            ]
+          },
+          {
+            "ports": [
+              {
+                "port": 5432
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "deny-all",
+        "namespace": "default",
+        "uid": "uid-deny-all",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "podSelector": {},
+        "policyTypes": [
+          "Ingress",
+          "Egress"
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "egress-only",
+        "namespace": "default",
+        "uid": "uid-egress-only",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "podSelector": {
+          "matchExpressions": [
+            {
+              "key": "a",
+              "operator": "Exists"
+            }
+          ]
+        },
+        "egress": [
+          {}
+        ]
+      }
+    }
+  ]
+}

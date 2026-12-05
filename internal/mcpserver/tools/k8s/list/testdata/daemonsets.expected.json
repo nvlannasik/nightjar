@@ -1,0 +1,1 @@
+[{"name":"fluentbit","namespace":"default","desired":3,"ready":2,"available":2,"containers":[{"name":"fb","image":"fluent/fluent-bit:3"}],"age":"2026-11-07T10:11:12.000Z"},{"name":"node-exporter","namespace":"default","desired":0,"ready":0,"available":0,"containers":[{"name":"ne","image":"prom/node-exporter:v1"}],"age":"2026-11-07T10:11:12.000Z"}]

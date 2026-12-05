@@ -7,6 +7,8 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/alertmanager"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/list"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/loki"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/prometheus"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/tracing"
@@ -17,6 +19,8 @@ type Deps struct {
 	// HTTP is the client every HTTP upstream (Prometheus, Alertmanager, tracing, Loki) uses; the
 	// per-request timeout is applied by mcpserver.HTTPClient. Nil means http.DefaultClient.
 	HTTP *http.Client
+	// K8s are the Kubernetes API clients (k8s.Unavailable when the configuration could not be loaded).
+	K8s *k8s.Clients
 }
 
 // All returns every tool, write tools included (the registry hides them unless enabled), in
@@ -28,6 +32,7 @@ func All(cfg mcpserver.Config, d Deps) []mcpserver.Tool {
 	all = append(all, alertmanager.Tools(cfg, d.HTTP)...)
 	all = append(all, tracing.Tools(cfg, d.HTTP)...)
 	all = append(all, loki.Tools(cfg, d.HTTP)...)
+	all = append(all, list.Tools(d.K8s, cfg)...)
 	pos := map[string]int{}
 	for i, n := range mcpserver.CatalogNames() {
 		pos[n] = i

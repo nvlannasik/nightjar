@@ -1,0 +1,70 @@
+{
+  "kind": "StatefulSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "postgres",
+        "namespace": "default",
+        "uid": "uid-postgres",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "replicas": 1,
+        "serviceName": "pg",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "pg",
+                "image": "postgres:16"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "replicas": 1,
+        "readyReplicas": 1
+      }
+    },
+    {
+      "metadata": {
+        "name": "redis",
+        "namespace": "default",
+        "uid": "uid-redis",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "replicas": 3,
+        "serviceName": "r",
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "redis",
+                "image": "redis:7"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "replicas": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "PersistentVolumeList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "pv-empty",
+        "uid": "uid-pv-empty",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {},
+      "status": {}
+    },
+    {
+      "metadata": {
+        "name": "pv-spare",
+        "uid": "uid-pv-spare",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "capacity": {
+          "storage": "1Ti"
+        },
+        "accessModes": [
+          "ReadWriteMany",
+          "ReadOnlyMany"
+        ],
+        "persistentVolumeReclaimPolicy": "Retain"
+      },
+      "status": {
+        "phase": "Available"
+      }
+    },
+    {
+      "metadata": {
+        "name": "pvc-aaa",
+        "uid": "uid-pvc-aaa",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "capacity": {
+          "storage": "10Gi"
+        },
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "claimRef": {
+          "namespace": "default",
+          "name": "data-pg-0"
+        },
+        "persistentVolumeReclaimPolicy": "Delete",
+        "storageClassName": "longhorn"
+      },
+      "status": {
+        "phase": "Bound"
+      }
+    }
+  ]
+}

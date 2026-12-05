@@ -1,0 +1,105 @@
+{
+  "kind": "ServiceList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "edge",
+        "namespace": "default",
+        "uid": "uid-edge",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "type": "LoadBalancer",
+        "clusterIP": "10.43.0.11",
+        "ports": [
+          {
+            "port": 443,
+            "targetPort": 8443,
+            "protocol": "TCP"
+          }
+        ]
+      },
+      "status": {
+        "loadBalancer": {
+          "ingress": [
+            {
+              "ip": "10.10.10.200"
+            },
+            {
+              "ip": "10.10.10.201"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "ext",
+        "namespace": "default",
+        "uid": "uid-ext",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "type": "ExternalName",
+        "externalName": "db.example.com"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "headless",
+        "namespace": "default",
+        "uid": "uid-headless",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "clusterIP": "None"
+      },
+      "status": {
+        "loadBalancer": {
+          "ingress": [
+            {
+              "hostname": "lb.example.com"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api",
+        "namespace": "default",
+        "uid": "uid-orders-api",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "clusterIP": "10.43.0.10",
+        "ports": [
+          {
+            "name": "http",
+            "port": 80,
+            "targetPort": 8080,
+            "protocol": "TCP"
+          },
+          {
+            "name": "metrics",
+            "port": 9100,
+            "targetPort": "metrics",
+            "protocol": "TCP"
+          }
+        ]
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    }
+  ]
+}

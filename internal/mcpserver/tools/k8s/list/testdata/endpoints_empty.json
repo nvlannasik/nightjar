@@ -1,0 +1,10 @@
+{
+  "kind": "Endpoints",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "lonely",
+    "namespace": "default",
+    "uid": "uid-lonely",
+    "creationTimestamp": "2026-11-07T10:11:12Z"
+  }
+}

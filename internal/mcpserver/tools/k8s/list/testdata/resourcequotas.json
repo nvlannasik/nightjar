@@ -1,0 +1,43 @@
+{
+  "kind": "ResourceQuotaList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "compute",
+        "namespace": "default",
+        "uid": "uid-compute",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "hard": {
+          "limits.cpu": "8",
+          "requests.memory": "16Gi"
+        }
+      },
+      "status": {
+        "hard": {
+          "limits.cpu": "8",
+          "requests.memory": "16Gi"
+        },
+        "used": {
+          "limits.cpu": "2500m",
+          "requests.memory": "3Gi"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "empty",
+        "namespace": "default",
+        "uid": "uid-empty",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {},
+      "status": {}
+    }
+  ]
+}

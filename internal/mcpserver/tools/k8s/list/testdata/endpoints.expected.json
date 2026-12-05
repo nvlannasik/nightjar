@@ -1,0 +1,1 @@
+{"service":"orders-api","namespace":"default","readyCount":4,"notReadyCount":1,"ready":[{"ip":"10.42.1.5","target":"orders-api-1","node":"worker1-raspi"},{"ip":"10.42.2.6","target":"orders-api-2"},{"ip":"10.42.2.9"},{"ip":"10.42.4.1"}],"notReady":[{"ip":"10.42.3.7","target":"orders-api-3"}],"ports":["http:8080/TCP",":9100/TCP","dns:53/UDP"]}

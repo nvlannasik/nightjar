@@ -1,0 +1,1 @@
+[{"name":"compute","namespace":"default","hard":{"limits.cpu":"8","requests.memory":"16Gi"},"used":{"limits.cpu":"2500m","requests.memory":"3Gi"}},{"name":"empty","namespace":"default"}]

@@ -1,0 +1,73 @@
+{
+  "kind": "Endpoints",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "orders-api",
+    "namespace": "default",
+    "uid": "uid-orders-api",
+    "creationTimestamp": "2026-11-07T10:11:12Z"
+  },
+  "subsets": [
+    {
+      "addresses": [
+        {
+          "ip": "10.42.1.5",
+          "nodeName": "worker1-raspi",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "orders-api-1",
+            "namespace": "default"
+          }
+        },
+        {
+          "ip": "10.42.2.6",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "orders-api-2"
+          }
+        },
+        {
+          "ip": "10.42.2.9"
+        }
+      ],
+      "notReadyAddresses": [
+        {
+          "ip": "10.42.3.7",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "orders-api-3"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "port": 9100
+        }
+      ]
+    },
+    {
+      "addresses": [
+        {
+          "ip": "10.42.4.1"
+        }
+      ],
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "dns",
+          "port": 53,
+          "protocol": "UDP"
+        }
+      ]
+    }
+  ]
+}

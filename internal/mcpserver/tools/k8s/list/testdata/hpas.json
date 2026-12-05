@@ -1,0 +1,49 @@
+{
+  "kind": "HorizontalPodAutoscalerList",
+  "apiVersion": "autoscaling/v2",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "fresh",
+        "namespace": "default",
+        "uid": "uid-fresh",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "scaleTargetRef": {
+          "apiVersion": "apps/v1",
+          "kind": "StatefulSet",
+          "name": "redis"
+        },
+        "maxReplicas": 3
+      },
+      "status": {
+        "desiredReplicas": 0
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders",
+        "namespace": "default",
+        "uid": "uid-orders",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "scaleTargetRef": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "name": "orders-api"
+        },
+        "minReplicas": 2,
+        "maxReplicas": 6
+      },
+      "status": {
+        "currentReplicas": 3,
+        "desiredReplicas": 4
+      }
+    }
+  ]
+}

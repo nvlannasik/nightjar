@@ -1,0 +1,70 @@
+{
+  "kind": "PodDisruptionBudgetList",
+  "apiVersion": "policy/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders",
+        "namespace": "default",
+        "uid": "uid-orders",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "minAvailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "orders"
+          }
+        }
+      },
+      "status": {
+        "currentHealthy": 2,
+        "desiredHealthy": 1,
+        "disruptionsAllowed": 1,
+        "expectedPods": 2
+      }
+    },
+    {
+      "metadata": {
+        "name": "web",
+        "namespace": "default",
+        "uid": "uid-web",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "maxUnavailable": "25%",
+        "selector": {
+          "matchLabels": {
+            "app": "web"
+          }
+        }
+      },
+      "status": {
+        "currentHealthy": 0,
+        "desiredHealthy": 0,
+        "disruptionsAllowed": 0,
+        "expectedPods": 0
+      }
+    },
+    {
+      "metadata": {
+        "name": "zero",
+        "namespace": "default",
+        "uid": "uid-zero",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "minAvailable": 0
+      },
+      "status": {
+        "currentHealthy": 3,
+        "desiredHealthy": 3,
+        "disruptionsAllowed": 0,
+        "expectedPods": 3
+      }
+    }
+  ]
+}

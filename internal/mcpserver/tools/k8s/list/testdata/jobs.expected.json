@@ -1,0 +1,1 @@
+[{"name":"backup-2","namespace":"default","status":"succeeded","succeeded":1,"failed":0,"startTime":"2026-12-01T10:00:00.000Z","completionTime":"2026-12-01T10:05:30.000Z"},{"name":"broken-3","namespace":"default","status":"failed","succeeded":0,"failed":4},{"name":"migrate-1","namespace":"default","status":"active","succeeded":0,"failed":0,"startTime":"2026-12-01T10:00:00.000Z"}]

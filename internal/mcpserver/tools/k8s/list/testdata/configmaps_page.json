@@ -1,0 +1,33 @@
+{
+  "kind": "ConfigMapList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "7",
+    "continue": "ENCODED",
+    "remainingItemCount": 1
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "one",
+        "namespace": "default",
+        "uid": "uid-one",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "data": {
+        "a": "1"
+      }
+    },
+    {
+      "metadata": {
+        "name": "two",
+        "namespace": "default",
+        "uid": "uid-two",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "data": {
+        "b": "2"
+      }
+    }
+  ]
+}

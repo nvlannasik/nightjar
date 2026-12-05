@@ -1,0 +1,72 @@
+{
+  "kind": "CronJobList",
+  "apiVersion": "batch/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "hourly",
+        "namespace": "default",
+        "uid": "uid-hourly",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "schedule": "@hourly",
+        "jobTemplate": {
+          "spec": {
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "x"
+                }
+              },
+              "spec": {
+                "containers": []
+              }
+            }
+          }
+        }
+      },
+      "status": {}
+    },
+    {
+      "metadata": {
+        "name": "nightly",
+        "namespace": "default",
+        "uid": "uid-nightly",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "schedule": "0 2 * * *",
+        "suspend": true,
+        "jobTemplate": {
+          "spec": {
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app": "x"
+                }
+              },
+              "spec": {
+                "containers": []
+              }
+            }
+          }
+        }
+      },
+      "status": {
+        "lastScheduleTime": "2026-12-04T02:00:00Z",
+        "active": [
+          {
+            "name": "nightly-1"
+          },
+          {
+            "name": "nightly-2"
+          }
+        ]
+      }
+    }
+  ]
+}

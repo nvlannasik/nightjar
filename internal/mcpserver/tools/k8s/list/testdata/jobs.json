@@ -1,0 +1,81 @@
+{
+  "kind": "JobList",
+  "apiVersion": "batch/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "backup-2",
+        "namespace": "default",
+        "uid": "uid-backup-2",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": []
+          }
+        }
+      },
+      "status": {
+        "succeeded": 1,
+        "startTime": "2026-12-01T10:00:00Z",
+        "completionTime": "2026-12-01T10:05:30Z"
+      }
+    },
+    {
+      "metadata": {
+        "name": "broken-3",
+        "namespace": "default",
+        "uid": "uid-broken-3",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": []
+          }
+        }
+      },
+      "status": {
+        "failed": 4
+      }
+    },
+    {
+      "metadata": {
+        "name": "migrate-1",
+        "namespace": "default",
+        "uid": "uid-migrate-1",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": []
+          }
+        }
+      },
+      "status": {
+        "active": 1,
+        "startTime": "2026-12-01T10:00:00Z"
+      }
+    }
+  ]
+}

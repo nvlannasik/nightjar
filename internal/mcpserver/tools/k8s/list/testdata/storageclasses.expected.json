@@ -1,0 +1,1 @@
+[{"name":"bare","provisioner":"x","default":false},{"name":"local-path","provisioner":"rancher.io/local-path","default":false,"volumeBindingMode":"WaitForFirstConsumer"},{"name":"longhorn","provisioner":"driver.longhorn.io","default":true,"reclaimPolicy":"Delete","volumeBindingMode":"Immediate"}]

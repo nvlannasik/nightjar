@@ -1,0 +1,75 @@
+{
+  "apiVersion": "helm.toolkit.fluxcd.io/v2",
+  "kind": "HelmReleaseList",
+  "metadata": {
+    "resourceVersion": "9"
+  },
+  "items": [
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "web",
+        "namespace": "flux-system",
+        "creationTimestamp": "2026-11-01T08:00:00Z",
+        "labels": {
+          "a": "2",
+          "b": "1"
+        }
+      },
+      "spec": {
+        "suspend": true,
+        "interval": "5m"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Reconciling",
+            "status": "False"
+          },
+          {
+            "type": "Ready",
+            "status": "True",
+            "message": "Helm upgrade succeeded",
+            "lastTransitionTime": "2026-11-24T09:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "db",
+        "namespace": "flux-system",
+        "creationTimestamp": "2026-11-01T08:00:00Z",
+        "labels": {
+          "a": "2",
+          "b": "1"
+        }
+      },
+      "spec": {
+        "suspend": false
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Ready",
+            "status": "False",
+            "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx <&> yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "bare"
+      },
+      "spec": {
+        "suspend": "true"
+      }
+    }
+  ]
+}

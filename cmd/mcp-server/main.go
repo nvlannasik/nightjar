@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/transport"
 	nj "github.com/nvlannasik/nightjar/pkg/aws"
 	"github.com/nvlannasik/nightjar/pkg/config"
@@ -51,7 +53,7 @@ func run(ctx context.Context) error {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	reg := mcpserver.NewRegistry(cfg.EnableWriteTools, tools.All(cfg, tools.Deps{HTTP: &http.Client{}})...)
+	reg := mcpserver.NewRegistry(cfg.EnableWriteTools, tools.All(cfg, tools.Deps{HTTP: &http.Client{}, K8s: kubeClients(cfg, log)})...)
 	n := len(reg.List())
 	log.Info(fmt.Sprintf("MCP Server initialized with %d tools", n), "toolCount", n)
 	warnWriteTools(cfg)
@@ -73,6 +75,19 @@ func run(ctx context.Context) error {
 	default:
 		return transport.ServeStdio(ctx, reg, cfg.HandlerTimeout())
 	}
+}
+
+// kubeClients builds the Kubernetes clients. client.ts built its client on the first tool call, so
+// a missing kubeconfig never stopped the server: every Kubernetes tool failed on its own and the
+// rest kept working. A failure here is logged once and every Kubernetes call then reports it.
+func kubeClients(cfg mcpserver.Config, log *slog.Logger) *k8s.Clients {
+	c, err := k8s.NewClients(cfg)
+	if err != nil {
+		log.Error("Kubernetes client unavailable: every Kubernetes tool will fail until the server restarts with a usable configuration",
+			"authMode", cfg.K8sAuthMode, "error", err.Error())
+		return k8s.Unavailable(err)
+	}
+	return c
 }
 
 func warnWriteTools(cfg mcpserver.Config) {

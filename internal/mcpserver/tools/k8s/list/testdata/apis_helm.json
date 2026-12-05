@@ -1,0 +1,17 @@
+{
+  "kind": "APIResourceList",
+  "apiVersion": "v1",
+  "groupVersion": "helm.toolkit.fluxcd.io/v2",
+  "resources": [
+    {
+      "name": "helmreleases",
+      "singularName": "helmrelease",
+      "namespaced": true,
+      "kind": "HelmRelease",
+      "verbs": [
+        "get",
+        "list"
+      ]
+    }
+  ]
+}

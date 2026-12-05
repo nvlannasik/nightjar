@@ -1,0 +1,1 @@
+Error: Failed to get endpoints for service default/nope: no mock for /api/v1/namespaces/default/endpoints/nope

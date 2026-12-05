@@ -1,0 +1,119 @@
+{
+  "kind": "NodeList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "bare",
+        "uid": "uid-bare",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {}
+    },
+    {
+      "metadata": {
+        "name": "master1-raspi",
+        "uid": "uid-master1-raspi",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "labels": {
+          "kubernetes.io/arch": "arm64",
+          "node-role.kubernetes.io/control-plane": ""
+        }
+      },
+      "spec": {
+        "taints": [
+          {
+            "key": "node-role.kubernetes.io/control-plane",
+            "effect": "NoSchedule"
+          }
+        ]
+      },
+      "status": {
+        "capacity": {
+          "cpu": "4",
+          "ephemeral-storage": "59Gi",
+          "memory": "8052936Ki",
+          "pods": "110"
+        },
+        "allocatable": {
+          "cpu": "4",
+          "memory": "7950536Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "type": "MemoryPressure",
+            "status": "False"
+          },
+          {
+            "type": "DiskPressure",
+            "status": "False"
+          },
+          {
+            "type": "Ready",
+            "status": "True"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker1-raspi",
+        "uid": "uid-worker1-raspi",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "labels": {
+          "node-role.kubernetes.io/worker": "",
+          "kubernetes.io/hostname": "worker1-raspi"
+        }
+      },
+      "spec": {
+        "unschedulable": true,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/unschedulable",
+            "effect": "NoSchedule",
+            "timeAdded": "2026-12-01T00:00:00Z"
+          },
+          {
+            "key": "dedicated",
+            "value": "gpu",
+            "effect": "NoExecute"
+          }
+        ]
+      },
+      "status": {
+        "capacity": {
+          "cpu": "4",
+          "memory": "4040Mi",
+          "pods": "110"
+        },
+        "allocatable": {
+          "cpu": "3920m",
+          "memory": "3940Mi",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "type": "MemoryPressure",
+            "status": "True"
+          },
+          {
+            "type": "DiskPressure",
+            "status": "True"
+          },
+          {
+            "type": "PIDPressure",
+            "status": "False"
+          },
+          {
+            "type": "Ready",
+            "status": "False"
+          }
+        ]
+      }
+    }
+  ]
+}

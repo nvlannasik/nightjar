@@ -1,0 +1,45 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "5"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "p1",
+        "namespace": "default",
+        "creationTimestamp": "2026-12-02T03:04:05Z"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "i"
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Initialized",
+            "status": "True"
+          },
+          {
+            "type": "Ready",
+            "status": "False",
+            "message": "containers with unready status: [c]",
+            "lastTransitionTime": "2026-12-02T03:04:09Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p2",
+        "namespace": "other"
+      },
+      "status": {}
+    }
+  ]
+}

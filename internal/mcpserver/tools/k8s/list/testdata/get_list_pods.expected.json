@@ -1,0 +1,1 @@
+[{"name":"p1","namespace":"default","ready":"False","message":"containers with unready status: [c]","since":"2026-12-02T03:04:09.000Z","age":"2026-12-02T03:04:05.000Z"},{"name":"p2","namespace":"other"}]

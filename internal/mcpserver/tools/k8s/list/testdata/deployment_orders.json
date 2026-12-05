@@ -1,0 +1,118 @@
+{
+  "kind": "Deployment",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "name": "orders-api",
+    "namespace": "default",
+    "uid": "d1",
+    "resourceVersion": "12345",
+    "generation": 4,
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "labels": {
+      "app": "orders-api",
+      "app.kubernetes.io/managed-by": "Helm"
+    },
+    "annotations": {
+      "deployment.kubernetes.io/revision": "4"
+    },
+    "managedFields": [
+      {
+        "manager": "kubectl",
+        "operation": "Update",
+        "apiVersion": "apps/v1",
+        "time": "2026-11-07T10:11:12Z",
+        "fieldsType": "FieldsV1",
+        "fieldsV1": {
+          "f:metadata": {
+            "f:labels": {
+              ".": {},
+              "f:app": {}
+            }
+          }
+        }
+      }
+    ]
+  },
+  "spec": {
+    "replicas": 3,
+    "selector": {
+      "matchLabels": {
+        "app": "orders-api"
+      }
+    },
+    "template": {
+      "metadata": {
+        "creationTimestamp": null,
+        "labels": {
+          "app": "orders-api"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "api",
+            "image": "ghcr.io/x/orders:1.2.3",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "protocol": "TCP"
+              }
+            ],
+            "env": [
+              {
+                "name": "LOG",
+                "value": "debug"
+              },
+              {
+                "name": "DB",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "db",
+                    "key": "url"
+                  }
+                }
+              }
+            ],
+            "resources": {
+              "limits": {
+                "cpu": "500m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "100m"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent"
+          }
+        ],
+        "restartPolicy": "Always",
+        "terminationGracePeriodSeconds": 30
+      }
+    },
+    "strategy": {
+      "type": "RollingUpdate",
+      "rollingUpdate": {
+        "maxUnavailable": "25%",
+        "maxSurge": 1
+      }
+    }
+  },
+  "status": {
+    "observedGeneration": 4,
+    "replicas": 3,
+    "updatedReplicas": 3,
+    "readyReplicas": 2,
+    "availableReplicas": 2,
+    "unavailableReplicas": 1,
+    "conditions": [
+      {
+        "type": "Available",
+        "status": "False",
+        "lastUpdateTime": "2026-12-01T00:00:00Z",
+        "lastTransitionTime": "2026-12-01T00:00:00Z",
+        "reason": "MinimumReplicasUnavailable",
+        "message": "Deployment does not have minimum availability."
+      }
+    ]
+  }
+}

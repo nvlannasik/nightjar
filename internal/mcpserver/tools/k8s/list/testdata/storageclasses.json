@@ -1,0 +1,42 @@
+{
+  "kind": "StorageClassList",
+  "apiVersion": "storage.k8s.io/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "bare",
+        "uid": "uid-bare",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "provisioner": "x"
+    },
+    {
+      "metadata": {
+        "name": "local-path",
+        "uid": "uid-local-path",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "annotations": {
+          "storageclass.kubernetes.io/is-default-class": "false"
+        }
+      },
+      "provisioner": "rancher.io/local-path",
+      "volumeBindingMode": "WaitForFirstConsumer"
+    },
+    {
+      "metadata": {
+        "name": "longhorn",
+        "uid": "uid-longhorn",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "annotations": {
+          "storageclass.kubernetes.io/is-default-class": "true"
+        }
+      },
+      "provisioner": "driver.longhorn.io",
+      "reclaimPolicy": "Delete",
+      "volumeBindingMode": "Immediate"
+    }
+  ]
+}

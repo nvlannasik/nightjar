@@ -1,0 +1,1 @@
+[{"name":"postgres","namespace":"default","replicas":1,"readyReplicas":1,"containers":[{"name":"pg","image":"postgres:16"}],"age":"2026-11-07T10:11:12.000Z"},{"name":"redis","namespace":"default","replicas":3,"readyReplicas":0,"containers":[{"name":"redis","image":"redis:7"}],"age":"2026-11-07T10:11:12.000Z"}]

@@ -1,0 +1,126 @@
+{
+  "kind": "ReplicaSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "loose",
+        "namespace": "default",
+        "uid": "uid-loose",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": []
+          }
+        }
+      },
+      "status": {
+        "replicas": 0
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api-5c1",
+        "namespace": "default",
+        "uid": "uid-orders-api-5c1",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "annotations": {
+          "deployment.kubernetes.io/revision": "3"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "orders-api",
+            "uid": "d1"
+          },
+          {
+            "apiVersion": "v1",
+            "kind": "Foo",
+            "name": "ctl",
+            "uid": "f1",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 0,
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "api",
+                "image": "ghcr.io/x/orders:1.2.2"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "replicas": 0
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api-7d9",
+        "namespace": "default",
+        "uid": "uid-orders-api-7d9",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "annotations": {
+          "deployment.kubernetes.io/revision": "4"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "orders-api",
+            "uid": "d1",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 3,
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "x"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "api",
+                "image": "ghcr.io/x/orders:1.2.3"
+              },
+              {
+                "name": "proxy",
+                "image": "envoy:v1"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "replicas": 3,
+        "readyReplicas": 2
+      }
+    }
+  ]
+}
