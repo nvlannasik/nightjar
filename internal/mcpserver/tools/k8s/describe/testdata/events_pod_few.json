@@ -1,0 +1,41 @@
+{
+  "kind": "EventList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "ev01",
+        "uid": "uid-ev01",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R1",
+      "message": "m1 <x>",
+      "lastTimestamp": "2026-11-07T10:01:00Z"
+    },
+    {
+      "metadata": {
+        "name": "ev02",
+        "uid": "uid-ev02",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R2",
+      "message": "m2 <x>",
+      "lastTimestamp": "2026-11-07T10:02:00Z"
+    }
+  ]
+}

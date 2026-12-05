@@ -1,0 +1,453 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "p0",
+        "uid": "uid-p0",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-gateway",
+          "pod-template-hash": "api-gateway-h0"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p1",
+        "uid": "uid-p1",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-gateway",
+          "pod-template-hash": "api-gateway-h1"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p2",
+        "uid": "uid-p2",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-gateway",
+          "pod-template-hash": "api-gateway-h2"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p3",
+        "uid": "uid-p3",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-gateway",
+          "pod-template-hash": "api-gateway-h3"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p4",
+        "uid": "uid-p4",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "payments-api",
+          "pod-template-hash": "payments-api-h0"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p5",
+        "uid": "uid-p5",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "payments-api",
+          "pod-template-hash": "payments-api-h1"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p6",
+        "uid": "uid-p6",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "payments-api",
+          "pod-template-hash": "payments-api-h2"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p7",
+        "uid": "uid-p7",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "payments-api",
+          "pod-template-hash": "payments-api-h3"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p8",
+        "uid": "uid-p8",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-worker",
+          "pod-template-hash": "api-worker-h0"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p9",
+        "uid": "uid-p9",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-worker",
+          "pod-template-hash": "api-worker-h1"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p10",
+        "uid": "uid-p10",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-worker",
+          "pod-template-hash": "api-worker-h2"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p11",
+        "uid": "uid-p11",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bench-c06",
+        "labels": {
+          "app": "api-worker",
+          "pod-template-hash": "api-worker-h3"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

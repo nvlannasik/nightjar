@@ -38,28 +38,28 @@ func shapeJob(j *batchv1.Job) jobRow {
 	case j.Status.Succeeded != 0:
 		status = "succeeded"
 	}
-	return jobRow{j.Name, j.Namespace, status, j.Status.Succeeded, j.Status.Failed, ageP(j.Status.StartTime), ageP(j.Status.CompletionTime)}
+	return jobRow{j.Name, j.Namespace, status, j.Status.Succeeded, j.Status.Failed, k8s.AgeP(j.Status.StartTime), k8s.AgeP(j.Status.CompletionTime)}
 }
 
 func shapeCronJob(cj *batchv1.CronJob) cronJobRow {
-	return cronJobRow{cj.Name, cj.Namespace, cj.Spec.Schedule, cj.Spec.Suspend != nil && *cj.Spec.Suspend, ageP(cj.Status.LastScheduleTime), len(cj.Status.Active)}
+	return cronJobRow{cj.Name, cj.Namespace, cj.Spec.Schedule, cj.Spec.Suspend != nil && *cj.Spec.Suspend, k8s.AgeP(cj.Status.LastScheduleTime), len(cj.Status.Active)}
 }
 
 func batchTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		def(c, "k8s_list_jobs", "Failed to list jobs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_jobs", "Failed to list jobs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.BatchV1().Jobs(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, shapeJob), nil
+			return k8s.MapItems(res.Items, shapeJob), nil
 		}),
-		def(c, "k8s_list_cronjobs", "Failed to list cronjobs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_cronjobs", "Failed to list cronjobs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.BatchV1().CronJobs(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, shapeCronJob), nil
+			return k8s.MapItems(res.Items, shapeCronJob), nil
 		}),
 	}
 }

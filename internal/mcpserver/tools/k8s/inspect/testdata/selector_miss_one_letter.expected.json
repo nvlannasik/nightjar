@@ -1,0 +1,1 @@
+{"pods":[],"noPodsMatched":true,"note":"no pod in `bench-c06` matches `app=a`, and no pod there carries that value under another key. 12 pod(s) in the namespace; label keys in use: app, pod-template-hash."}

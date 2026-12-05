@@ -1,0 +1,1 @@
+Error: Failed to list pods: pods is forbidden: User "system:serviceaccount:devops-tools:mcp" cannot list resource "pods" in API group "" in the namespace "default"

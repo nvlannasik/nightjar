@@ -26,15 +26,15 @@ type pdbRow struct {
 }
 
 func policyTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{def(c, "k8s_list_pdbs", "Failed to list PodDisruptionBudgets",
+	return []mcpserver.Tool{k8s.Def(c, "k8s_list_pdbs", "Failed to list PodDisruptionBudgets",
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.PolicyV1().PodDisruptionBudgets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(p *policyv1.PodDisruptionBudget) pdbRow {
+			return k8s.MapItems(res.Items, func(p *policyv1.PodDisruptionBudget) pdbRow {
 				return pdbRow{p.Name, p.Namespace, p.Spec.MinAvailable, p.Spec.MaxUnavailable, p.Status.CurrentHealthy,
-					p.Status.DesiredHealthy, p.Status.DisruptionsAllowed, age(p.CreationTimestamp)}
+					p.Status.DesiredHealthy, p.Status.DisruptionsAllowed, k8s.Age(p.CreationTimestamp)}
 			}), nil
 		})}
 }

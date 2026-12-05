@@ -1,0 +1,1 @@
+Error: Failed to get rollout status for deployment default/ghost: deployments.apps "ghost" not found

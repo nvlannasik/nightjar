@@ -1,0 +1,21 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "term-2",
+    "uid": "uid-term-2",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default",
+    "deletionTimestamp": "2026-09-15T10:00:00Z"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "api"
+      }
+    ]
+  },
+  "status": {
+    "phase": "Running"
+  }
+}

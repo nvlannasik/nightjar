@@ -1,0 +1,55 @@
+// Package inspect holds the Kubernetes readers that answer "what is happening to this object":
+// pods, events, rollout progress and a ServiceAccount's permissions.
+package inspect
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"k8s.io/client-go/kubernetes"
+
+	"github.com/nvlannasik/nightjar/internal/mcpserver"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
+)
+
+// Tools returns the tools of this package.
+func Tools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
+	return []mcpserver.Tool{podsTool(c, cfg), eventsTool(c, cfg), rolloutTool(c), saPermissionsTool(c)}
+}
+
+type eventRow struct {
+	Type      string            `json:"type,omitempty"`
+	Reason    string            `json:"reason,omitempty"`
+	Message   string            `json:"message,omitempty"`
+	Object    string            `json:"object"`
+	Count     int32             `json:"count,omitempty"`
+	FirstTime *mcpserver.JSTime `json:"firstTime,omitempty"`
+	LastTime  *mcpserver.JSTime `json:"lastTime,omitempty"`
+}
+
+func eventsTool(c *k8s.Clients, cfg mcpserver.Config) mcpserver.Tool {
+	return k8s.Def(c, "k8s_list_events", "Failed to list events", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		since, err := mcpserver.PositiveInt(a, "since_minutes", 0)
+		if err != nil {
+			return nil, err
+		}
+		opts := k8s.Limited(cfg)
+		opts.FieldSelector = a.Str("field_selector")
+		res, err := kc.CoreV1().Events(k8s.Namespace(a)).List(ctx, opts)
+		if err != nil {
+			return nil, err
+		}
+		cutoff := time.Now().Add(-time.Duration(since) * time.Minute).UnixMilli()
+		rows := []eventRow{}
+		for i := range res.Items {
+			e := &res.Items[i]
+			if since > 0 && !e.LastTimestamp.IsZero() && e.LastTimestamp.UnixMilli() < cutoff {
+				continue
+			}
+			rows = append(rows, eventRow{e.Type, e.Reason, e.Message, fmt.Sprintf("%s/%s", e.InvolvedObject.Kind, e.InvolvedObject.Name),
+				e.Count, k8s.Age(e.FirstTimestamp), k8s.Age(e.LastTimestamp)})
+		}
+		return rows, nil
+	})
+}

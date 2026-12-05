@@ -1,0 +1,1 @@
+{"kind":"daemonset","name":"node-exporter","namespace":"default","desired":5,"updated":5,"ready":4,"available":4,"unavailable":1,"complete":false,"strategy":"OnDelete","conditions":[]}

@@ -1,0 +1,112 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "crash-1",
+    "uid": "uid-crash-1",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "nodeName": "worker1",
+    "containers": [
+      {
+        "name": "api",
+        "resources": {
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          },
+          "limits": {
+            "memory": "512Mi"
+          }
+        }
+      },
+      {
+        "name": "proxy",
+        "resources": {}
+      }
+    ]
+  },
+  "status": {
+    "phase": "Running",
+    "reason": "Evicted",
+    "message": "The node was low on <memory> & disk",
+    "podIP": "10.1.2.3",
+    "qosClass": "Burstable",
+    "startTime": "2026-11-07T10:11:12Z",
+    "conditions": [
+      {
+        "type": "Ready",
+        "status": "False",
+        "reason": "ContainersNotReady",
+        "message": "containers with unready status: [api]",
+        "lastTransitionTime": "2026-11-07T10:12:00Z"
+      },
+      {
+        "type": "PodScheduled",
+        "status": "True"
+      }
+    ],
+    "initContainerStatuses": [
+      {
+        "name": "migrate",
+        "ready": true,
+        "restartCount": 0,
+        "image": "mig:1",
+        "imageID": "",
+        "state": {
+          "terminated": {
+            "exitCode": 0,
+            "reason": "Completed",
+            "startedAt": "2026-11-07T10:11:20Z",
+            "finishedAt": "2026-11-07T10:11:25Z"
+          }
+        }
+      }
+    ],
+    "containerStatuses": [
+      {
+        "name": "api",
+        "ready": false,
+        "restartCount": 5,
+        "image": "repo/api:v1",
+        "imageID": "",
+        "state": {
+          "waiting": {
+            "reason": "CrashLoopBackOff",
+            "message": "back-off 5m0s restarting failed container=api"
+          }
+        },
+        "lastState": {
+          "terminated": {
+            "exitCode": 137,
+            "reason": "OOMKilled",
+            "startedAt": "2026-11-07T10:11:30Z",
+            "finishedAt": "2026-11-07T10:11:40Z"
+          }
+        }
+      },
+      {
+        "name": "proxy",
+        "ready": true,
+        "restartCount": 0,
+        "image": "envoy:v1",
+        "imageID": "",
+        "state": {
+          "running": {
+            "startedAt": "2026-11-07T10:11:30Z"
+          }
+        },
+        "lastState": {
+          "terminated": {
+            "exitCode": 1,
+            "message": "boom <err>",
+            "startedAt": "2026-11-07T10:00:00Z",
+            "finishedAt": "2026-11-07T10:00:05Z"
+          }
+        }
+      }
+    ]
+  }
+}

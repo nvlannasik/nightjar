@@ -19,13 +19,13 @@ type quotaRow struct {
 }
 
 func quotaTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{def(c, "k8s_list_resource_quotas", "Failed to list resource quotas",
+	return []mcpserver.Tool{k8s.Def(c, "k8s_list_resource_quotas", "Failed to list resource quotas",
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().ResourceQuotas(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(q *corev1.ResourceQuota) quotaRow {
+			return k8s.MapItems(res.Items, func(q *corev1.ResourceQuota) quotaRow {
 				return quotaRow{q.Name, q.Namespace, q.Status.Hard, q.Status.Used}
 			}), nil
 		})}

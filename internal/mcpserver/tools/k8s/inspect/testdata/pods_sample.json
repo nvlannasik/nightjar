@@ -1,0 +1,123 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "p0",
+        "uid": "uid-p0",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/name": "checkout-gateway",
+          "app.kubernetes.io/managed-by": "Helm",
+          "pod-template-hash": "774f8b79dd"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p1",
+        "uid": "uid-p1",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/name": "orders-api",
+          "app.kubernetes.io/managed-by": "Helm",
+          "pod-template-hash": "774f8b79dd"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "p2",
+        "uid": "uid-p2",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/name": "storefront",
+          "app.kubernetes.io/managed-by": "Helm",
+          "pod-template-hash": "774f8b79dd"
+        }
+      },
+      "spec": {
+        "nodeName": "w1",
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

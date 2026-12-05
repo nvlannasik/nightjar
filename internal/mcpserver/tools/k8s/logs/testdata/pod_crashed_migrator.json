@@ -1,0 +1,44 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "mig-1",
+    "uid": "uid-mig-1",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app"
+      },
+      {
+        "name": "migrator"
+      }
+    ],
+    "initContainers": [
+      {
+        "name": "migrate"
+      }
+    ]
+  },
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [
+      {
+        "name": "app",
+        "ready": false,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": ""
+      },
+      {
+        "name": "migrator",
+        "ready": true,
+        "restartCount": 4,
+        "image": "i",
+        "imageID": ""
+      }
+    ]
+  }
+}

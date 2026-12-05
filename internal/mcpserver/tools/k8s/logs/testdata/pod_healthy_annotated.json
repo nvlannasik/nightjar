@@ -1,0 +1,43 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "loki-0",
+    "uid": "uid-loki-0",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default",
+    "annotations": {
+      "kubectl.kubernetes.io/default-container": "loki"
+    }
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "loki"
+      },
+      {
+        "name": "loki-sc-rules"
+      }
+    ],
+    "initContainers": []
+  },
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [
+      {
+        "name": "loki",
+        "ready": true,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": ""
+      },
+      {
+        "name": "loki-sc-rules",
+        "ready": true,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": ""
+      }
+    ]
+  }
+}

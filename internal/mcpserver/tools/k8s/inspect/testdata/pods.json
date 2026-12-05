@@ -1,0 +1,127 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "crash-1",
+        "uid": "uid-crash-1",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "nodeName": "worker1",
+        "containers": [
+          {
+            "name": "api"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "api",
+            "ready": false,
+            "restartCount": 5,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "empty-cs-1",
+        "uid": "uid-empty-cs-1",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "nodeName": "worker2",
+        "containers": [
+          {
+            "name": "api"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": []
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api-1",
+        "uid": "uid-orders-api-1",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "nodeName": "worker1",
+        "containers": [
+          {
+            "name": "api"
+          },
+          {
+            "name": "proxy"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "api",
+            "ready": true,
+            "restartCount": 1,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          },
+          {
+            "name": "proxy",
+            "ready": true,
+            "restartCount": 2,
+            "image": "img:1",
+            "imageID": "",
+            "state": {
+              "running": {
+                "startedAt": "2026-11-07T10:12:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "pending-1",
+        "namespace": "default",
+        "uid": "u9"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "api"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Pending"
+      }
+    }
+  ]
+}

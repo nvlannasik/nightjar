@@ -1,0 +1,79 @@
+{
+  "kind": "EventList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "e-old",
+        "uid": "uid-e-old",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "api-1",
+        "namespace": "default"
+      },
+      "type": "Warning",
+      "reason": "BackOff",
+      "message": "Back-off restarting failed container <api> & more",
+      "lastTimestamp": "2020-01-01T00:00:00Z",
+      "firstTimestamp": "2020-01-01T00:00:00Z",
+      "count": 3
+    },
+    {
+      "metadata": {
+        "name": "e-future",
+        "uid": "uid-e-future",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "api-1",
+        "namespace": "default"
+      },
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Back-off restarting failed container <api> & more",
+      "lastTimestamp": "2099-01-01T00:00:00Z",
+      "firstTimestamp": "2098-12-31T23:00:00Z",
+      "count": 9
+    },
+    {
+      "metadata": {
+        "name": "e-notime",
+        "uid": "uid-e-notime",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "api-2"
+      },
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Back-off restarting failed container <api> & more"
+    },
+    {
+      "metadata": {
+        "name": "e-ms",
+        "uid": "uid-e-ms",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Deployment",
+        "name": "api"
+      },
+      "type": "Warning",
+      "reason": "BackOff",
+      "message": "Back-off restarting failed container <api> & more",
+      "lastTimestamp": "2099-02-01T00:00:00.5Z",
+      "firstTimestamp": "2099-02-01T00:00:00Z"
+    }
+  ]
+}

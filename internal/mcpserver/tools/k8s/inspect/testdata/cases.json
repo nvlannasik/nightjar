@@ -1,0 +1,329 @@
+[
+ {
+  "name": "list_pods_default",
+  "tool": "k8s_list_pods",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces/default/pods?limit=100&timeoutSeconds=30": "pods"
+  }
+ },
+ {
+  "name": "list_pods_selector_hit",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "label_selector": "app.kubernetes.io/name=orders-api"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/pods?labelSelector=app.kubernetes.io%2Fname%3Dorders-api&limit=100&timeoutSeconds=30": "pods_one"
+  }
+ },
+ {
+  "name": "list_pods_empty_no_selector",
+  "tool": "k8s_list_pods",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces/default/pods": "pods_empty"
+  }
+ },
+ {
+  "name": "list_pods_forbidden",
+  "tool": "k8s_list_pods",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces/default/pods": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"pods\\\" in API group \\\"\\\" in the namespace \\\"default\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "selector_miss_other_key",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "label_selector": "app=checkout-gateway"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/pods?labelSelector=app%3Dcheckout-gateway": "pods_empty",
+   "/api/v1/namespaces/sample-apps/pods": "pods_sample"
+  }
+ },
+ {
+  "name": "selector_miss_nowhere",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "label_selector": "app=payments"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/pods?labelSelector=app%3Dpayments": "pods_empty",
+   "/api/v1/namespaces/sample-apps/pods": "pods_sample"
+  }
+ },
+ {
+  "name": "selector_miss_name_key",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "label_selector": "name=checkout"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/pods?labelSelector=name%3Dcheckout": "pods_empty",
+   "/api/v1/namespaces/sample-apps/pods": "pods_sample"
+  }
+ },
+ {
+  "name": "selector_miss_partial_ambiguous",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "bench-c06",
+   "label_selector": "app=api"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench-c06/pods?labelSelector=app%3Dapi": "pods_empty",
+   "/api/v1/namespaces/bench-c06/pods": "pods_c06"
+  }
+ },
+ {
+  "name": "selector_miss_one_letter",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "bench-c06",
+   "label_selector": "app=a"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench-c06/pods?labelSelector=app%3Da": "pods_empty",
+   "/api/v1/namespaces/bench-c06/pods": "pods_c06"
+  }
+ },
+ {
+  "name": "selector_miss_set_based",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "label_selector": "app in (a,b),tier"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/pods?labelSelector=app%20in%20%28a%2Cb%29%2Ctier": "pods_empty",
+   "/api/v1/namespaces/sample-apps/pods": "pods_sample"
+  }
+ },
+ {
+  "name": "selector_miss_empty_namespace",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "empty-ns",
+   "label_selector": "app=x"
+  },
+  "routes": {
+   "/api/v1/namespaces/empty-ns/pods?labelSelector=app%3Dx": "pods_empty",
+   "/api/v1/namespaces/empty-ns/pods": "pods_empty"
+  }
+ },
+ {
+  "name": "selector_miss_probe_fails",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "label_selector": "app=x"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/pods?labelSelector=app%3Dx": "pods_empty",
+   "/api/v1/namespaces/sample-apps/pods": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"etcd unavailable\", \"reason\": \"InternalError\", \"code\": 500}"
+   }
+  }
+ },
+ {
+  "name": "selector_miss_more_than_eight",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "many",
+   "label_selector": "app=api"
+  },
+  "routes": {
+   "/api/v1/namespaces/many/pods?labelSelector=app%3Dapi": "pods_empty",
+   "/api/v1/namespaces/many/pods": "pods_many"
+  }
+ },
+ {
+  "name": "events_all",
+  "tool": "k8s_list_events",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces/default/events?limit=100&timeoutSeconds=30": "events"
+  }
+ },
+ {
+  "name": "events_since",
+  "tool": "k8s_list_events",
+  "args": {
+   "since_minutes": 5
+  },
+  "routes": {
+   "/api/v1/namespaces/default/events?limit=100&timeoutSeconds=30": "events"
+  }
+ },
+ {
+  "name": "events_field_selector",
+  "tool": "k8s_list_events",
+  "args": {
+   "field_selector": "involvedObject.name=api-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dapi-1&limit=100&timeoutSeconds=30": "events"
+  }
+ },
+ {
+  "name": "events_empty",
+  "tool": "k8s_list_events",
+  "args": {
+   "namespace": "quiet"
+  },
+  "routes": {
+   "/api/v1/namespaces/quiet/events": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"EventList\", \"apiVersion\": \"v1\", \"metadata\": {\"resourceVersion\": \"1\"}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "events_forbidden",
+  "tool": "k8s_list_events",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces/default/events": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"events is forbidden\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "rollout_deployment_default_kind",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "api",
+   "namespace": "p"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/p/deployments/api": "deploy_done"
+  }
+ },
+ {
+  "name": "rollout_deployment_stuck",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "api",
+   "kind": "deployment"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/default/deployments/api": "deploy_stuck"
+  }
+ },
+ {
+  "name": "rollout_deployment_bare",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "bare"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/default/deployments/bare": "deploy_bare"
+  }
+ },
+ {
+  "name": "rollout_statefulset",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "db",
+   "kind": "statefulset"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/default/statefulsets/db": "sts_ok"
+  }
+ },
+ {
+  "name": "rollout_daemonset",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "node-exporter",
+   "kind": "daemonset"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/default/daemonsets/node-exporter": "ds_one_down"
+  }
+ },
+ {
+  "name": "rollout_not_found",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "ghost"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/default/deployments/ghost": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"deployments.apps \\\"ghost\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "sa_permissions_full",
+  "tool": "k8s_get_sa_permissions",
+  "args": {
+   "serviceaccount": "mcp",
+   "namespace": "devops-tools"
+  },
+  "routes": {
+   "/apis/rbac.authorization.k8s.io/v1/namespaces/devops-tools/rolebindings": "rolebindings",
+   "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings": "clusterrolebindings",
+   "/apis/rbac.authorization.k8s.io/v1/namespaces/devops-tools/roles/reader": "role_reader",
+   "/apis/rbac.authorization.k8s.io/v1/clusterroles/view": "clusterrole_view",
+   "/apis/rbac.authorization.k8s.io/v1/clusterroles/edit-lite": "clusterrole_edit_lite",
+   "/apis/rbac.authorization.k8s.io/v1/clusterroles/empty-role": "clusterrole_empty",
+   "/apis/rbac.authorization.k8s.io/v1/clusterroles/no-rules": "clusterrole_norules",
+   "/apis/rbac.authorization.k8s.io/v1/clusterroles/missing": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"clusterroles.rbac.authorization.k8s.io \\\"missing\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "sa_permissions_none",
+  "tool": "k8s_get_sa_permissions",
+  "args": {
+   "serviceaccount": "nobody",
+   "namespace": "devops-tools"
+  },
+  "routes": {
+   "/apis/rbac.authorization.k8s.io/v1/namespaces/devops-tools/rolebindings": "no_bindings",
+   "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"ClusterRoleBindingList\", \"apiVersion\": \"rbac.authorization.k8s.io/v1\", \"metadata\": {\"resourceVersion\": \"1\"}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "sa_permissions_forbidden",
+  "tool": "k8s_get_sa_permissions",
+  "args": {
+   "serviceaccount": "mcp",
+   "namespace": "devops-tools"
+  },
+  "routes": {
+   "/apis/rbac.authorization.k8s.io/v1/namespaces/devops-tools/rolebindings": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"rolebindings is forbidden\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings": "no_bindings"
+  }
+ }
+]

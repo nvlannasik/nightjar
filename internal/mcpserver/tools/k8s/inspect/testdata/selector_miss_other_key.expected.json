@@ -1,0 +1,1 @@
+{"pods":[],"noPodsMatched":true,"note":"no pod in `sample-apps` matches `app=checkout-gateway`, but pods there carry `app.kubernetes.io/name=checkout-gateway` (1 pod(s)) — use that as label_selector."}

@@ -1,0 +1,1 @@
+{"kind":"deployment","name":"api","namespace":"default","desired":3,"updated":1,"ready":1,"available":0,"unavailable":2,"complete":false,"conditions":[{"type":"Progressing","status":"False","reason":"ProgressDeadlineExceeded","message":"ReplicaSet \"api-7d\" has timed out progressing."}]}

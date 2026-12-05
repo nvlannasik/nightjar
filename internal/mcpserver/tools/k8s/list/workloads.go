@@ -23,7 +23,7 @@ type containerRow struct {
 }
 
 func containersOf(tpl corev1.PodTemplateSpec) []containerRow {
-	return mapItems(tpl.Spec.Containers, func(c *corev1.Container) containerRow { return containerRow{c.Name, c.Image} })
+	return k8s.MapItems(tpl.Spec.Containers, func(c *corev1.Container) containerRow { return containerRow{c.Name, c.Image} })
 }
 
 type deploymentRow struct {
@@ -128,43 +128,43 @@ func deref(p *int32) int32 {
 
 func workloadTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		def(c, "k8s_list_deployments", "Failed to list deployments", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_deployments", "Failed to list deployments", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().Deployments(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(d *appsv1.Deployment) deploymentRow {
+			return k8s.MapItems(res.Items, func(d *appsv1.Deployment) deploymentRow {
 				return deploymentRow{d.Name, d.Namespace, d.Spec.Replicas, d.Status.ReadyReplicas, d.Status.AvailableReplicas,
-					containersOf(d.Spec.Template), age(d.CreationTimestamp)}
+					containersOf(d.Spec.Template), k8s.Age(d.CreationTimestamp)}
 			}), nil
 		}),
-		def(c, "k8s_list_statefulsets", "Failed to list statefulsets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_statefulsets", "Failed to list statefulsets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().StatefulSets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(s *appsv1.StatefulSet) statefulSetRow {
-				return statefulSetRow{s.Name, s.Namespace, s.Spec.Replicas, s.Status.ReadyReplicas, containersOf(s.Spec.Template), age(s.CreationTimestamp)}
+			return k8s.MapItems(res.Items, func(s *appsv1.StatefulSet) statefulSetRow {
+				return statefulSetRow{s.Name, s.Namespace, s.Spec.Replicas, s.Status.ReadyReplicas, containersOf(s.Spec.Template), k8s.Age(s.CreationTimestamp)}
 			}), nil
 		}),
-		def(c, "k8s_list_daemonsets", "Failed to list daemonsets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_daemonsets", "Failed to list daemonsets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().DaemonSets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(d *appsv1.DaemonSet) daemonSetRow {
+			return k8s.MapItems(res.Items, func(d *appsv1.DaemonSet) daemonSetRow {
 				return daemonSetRow{d.Name, d.Namespace, d.Status.DesiredNumberScheduled, d.Status.NumberReady, d.Status.NumberAvailable,
-					containersOf(d.Spec.Template), age(d.CreationTimestamp)}
+					containersOf(d.Spec.Template), k8s.Age(d.CreationTimestamp)}
 			}), nil
 		}),
-		def(c, "k8s_list_replicasets", "Failed to list ReplicaSets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_replicasets", "Failed to list ReplicaSets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().ReplicaSets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(r *appsv1.ReplicaSet) replicaSetRow {
+			return k8s.MapItems(res.Items, func(r *appsv1.ReplicaSet) replicaSetRow {
 				return replicaSetRow{r.Name, r.Namespace, controllerOf(r.OwnerReferences), r.Annotations["deployment.kubernetes.io/revision"],
-					deref(r.Spec.Replicas), r.Status.ReadyReplicas, age(r.CreationTimestamp), imagesOf(r.Spec.Template)}
+					deref(r.Spec.Replicas), r.Status.ReadyReplicas, k8s.Age(r.CreationTimestamp), imagesOf(r.Spec.Template)}
 			}), nil
 		}),
 	}

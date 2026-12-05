@@ -1,0 +1,1 @@
+{"name":"term-2","namespace":"default","phase":"Running","deletionTimestamp":"2026-09-15T10:00:00.000Z","finalizers":[],"containers":[],"resources":[{"name":"api"}],"recentEvents":[{"type":"Warning","reason":"R2","message":"m2 <x>","lastTime":"2026-11-07T10:02:00.000Z"},{"type":"Warning","reason":"R1","message":"m1 <x>","lastTime":"2026-11-07T10:01:00.000Z"}]}

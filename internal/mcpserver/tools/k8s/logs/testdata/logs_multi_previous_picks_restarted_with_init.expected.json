@@ -1,0 +1,1 @@
+{"container":"migrator","pickedBecause":"it restarted 4 time(s) — the previous instance is the crashed one","otherContainers":["app"],"initContainers":["migrate"],"logs":"migrator crashed"}

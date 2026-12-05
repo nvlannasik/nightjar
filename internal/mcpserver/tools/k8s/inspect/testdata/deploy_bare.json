@@ -1,0 +1,12 @@
+{
+  "kind": "Deployment",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "name": "bare",
+    "uid": "uid-bare",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {},
+  "status": {}
+}

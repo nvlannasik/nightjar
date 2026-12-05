@@ -18,14 +18,14 @@ type namespaceRow struct {
 }
 
 func namespaceTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{def(c, "k8s_list_namespaces", "Failed to list namespaces",
+	return []mcpserver.Tool{k8s.Def(c, "k8s_list_namespaces", "Failed to list namespaces",
 		func(ctx context.Context, kc kubernetes.Interface, _ mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().Namespaces().List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(n *corev1.Namespace) namespaceRow {
-				return namespaceRow{n.Name, n.Status.Phase, age(n.CreationTimestamp)}
+			return k8s.MapItems(res.Items, func(n *corev1.Namespace) namespaceRow {
+				return namespaceRow{n.Name, n.Status.Phase, k8s.Age(n.CreationTimestamp)}
 			}), nil
 		})}
 }

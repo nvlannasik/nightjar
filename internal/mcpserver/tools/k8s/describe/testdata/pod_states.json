@@ -1,0 +1,74 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "states-1",
+    "uid": "uid-states-1",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "nodeName": "w1",
+    "containers": [
+      {
+        "name": "a"
+      },
+      {
+        "name": "b"
+      },
+      {
+        "name": "c"
+      },
+      {
+        "name": "d"
+      }
+    ]
+  },
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [
+      {
+        "name": "a",
+        "ready": false,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": "",
+        "state": {
+          "waiting": {}
+        }
+      },
+      {
+        "name": "b",
+        "ready": false,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": "",
+        "state": {
+          "waiting": {
+            "reason": "ImagePullBackOff"
+          }
+        }
+      },
+      {
+        "name": "c",
+        "ready": false,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": "",
+        "state": {
+          "terminated": {
+            "exitCode": 2
+          }
+        }
+      },
+      {
+        "name": "d",
+        "ready": false,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": "",
+        "state": {}
+      }
+    ]
+  }
+}

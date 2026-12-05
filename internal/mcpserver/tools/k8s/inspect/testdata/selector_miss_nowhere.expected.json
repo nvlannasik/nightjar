@@ -1,0 +1,1 @@
+{"pods":[],"noPodsMatched":true,"note":"no pod in `sample-apps` matches `app=payments`, and no pod there carries that value under another key. 3 pod(s) in the namespace; label keys in use: app.kubernetes.io/managed-by, app.kubernetes.io/name, pod-template-hash."}

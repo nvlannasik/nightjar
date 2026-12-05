@@ -1,0 +1,10 @@
+{
+  "kind": "Node",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "bare",
+    "uid": "uid-bare",
+    "creationTimestamp": "2026-11-07T10:11:12Z"
+  },
+  "status": {}
+}

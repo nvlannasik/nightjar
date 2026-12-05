@@ -58,7 +58,7 @@ func undef(s string) string {
 }
 
 func shapeService(s *corev1.Service) serviceRow {
-	row := serviceRow{Name: s.Name, Namespace: s.Namespace, Type: s.Spec.Type, ClusterIP: s.Spec.ClusterIP, Age: age(s.CreationTimestamp)}
+	row := serviceRow{Name: s.Name, Namespace: s.Namespace, Type: s.Spec.Type, ClusterIP: s.Spec.ClusterIP, Age: k8s.Age(s.CreationTimestamp)}
 	if ing := s.Status.LoadBalancer.Ingress; len(ing) > 0 && ing[0].IP != "" {
 		row.ExternalIP = &ing[0].IP
 	}
@@ -73,11 +73,11 @@ func shapeNetworkPolicy(np *networkingv1.NetworkPolicy) networkPolicyRow {
 	if len(np.Spec.PodSelector.MatchLabels) > 0 {
 		selector = np.Spec.PodSelector.MatchLabels
 	}
-	return networkPolicyRow{np.Name, np.Namespace, selector, np.Spec.PolicyTypes, len(np.Spec.Ingress), len(np.Spec.Egress), age(np.CreationTimestamp)}
+	return networkPolicyRow{np.Name, np.Namespace, selector, np.Spec.PolicyTypes, len(np.Spec.Ingress), len(np.Spec.Egress), k8s.Age(np.CreationTimestamp)}
 }
 
 func shapeIngress(i *networkingv1.Ingress) ingressRow {
-	row := ingressRow{Name: i.Name, Namespace: i.Namespace, IngressClass: i.Spec.IngressClassName, Age: age(i.CreationTimestamp)}
+	row := ingressRow{Name: i.Name, Namespace: i.Namespace, IngressClass: i.Spec.IngressClassName, Age: k8s.Age(i.CreationTimestamp)}
 	for _, r := range i.Spec.Rules {
 		rule := ingressRule{Host: r.Host}
 		if r.HTTP != nil {
@@ -99,26 +99,26 @@ func shapeIngress(i *networkingv1.Ingress) ingressRow {
 
 func networkTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		def(c, "k8s_list_services", "Failed to list services", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_services", "Failed to list services", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().Services(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, shapeService), nil
+			return k8s.MapItems(res.Items, shapeService), nil
 		}),
-		def(c, "k8s_list_network_policies", "Failed to list NetworkPolicies", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_network_policies", "Failed to list NetworkPolicies", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.NetworkingV1().NetworkPolicies(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, shapeNetworkPolicy), nil
+			return k8s.MapItems(res.Items, shapeNetworkPolicy), nil
 		}),
-		def(c, "k8s_list_ingresses", "Failed to list ingresses", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.Def(c, "k8s_list_ingresses", "Failed to list ingresses", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.NetworkingV1().Ingresses(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, shapeIngress), nil
+			return k8s.MapItems(res.Items, shapeIngress), nil
 		}),
 		endpointsTool(c),
 	}

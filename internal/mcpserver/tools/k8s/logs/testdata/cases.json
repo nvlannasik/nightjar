@@ -1,0 +1,183 @@
+[
+ {
+  "name": "logs_explicit_container",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1",
+   "container": "api"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log?container=api&tailLines=100": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "line <1> & more\n{\"level\":\"error\",\"msg\":\"a && b > c\"}\nlast line without newline"
+   }
+  }
+ },
+ {
+  "name": "logs_single_container_defaults",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log?tailLines=100": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "line <1> & more\n{\"level\":\"error\",\"msg\":\"a && b > c\"}\nlast line without newline"
+   }
+  }
+ },
+ {
+  "name": "logs_blank_container_is_absent",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1",
+   "container": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log?tailLines=100": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "line <1> & more\n{\"level\":\"error\",\"msg\":\"a && b > c\"}\nlast line without newline"
+   }
+  }
+ },
+ {
+  "name": "logs_previous_since_tail",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1",
+   "namespace": "default",
+   "tail_lines": 20,
+   "previous": true,
+   "since_seconds": 600
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log?tailLines=20&previous=true&sinceSeconds=600": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "crash trace"
+   }
+  }
+ },
+ {
+  "name": "logs_empty_body",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log": {
+    "status": 200,
+    "type": "text/plain",
+    "body": ""
+   }
+  }
+ },
+ {
+  "name": "logs_multi_picks_not_ready",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "side-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/side-1/log": {
+    "status": 400,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"a container name must be specified for pod side-1, choose one of: [app envoy]\", \"reason\": \"BadRequest\", \"code\": 400}"
+   },
+   "/api/v1/namespaces/default/pods/side-1/log?container=envoy&tailLines=100": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "envoy log <x>"
+   },
+   "/api/v1/namespaces/default/pods/side-1": "pod_sidecar"
+  }
+ },
+ {
+  "name": "logs_multi_previous_picks_restarted_with_init",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "mig-1",
+   "previous": true
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/mig-1/log": {
+    "status": 400,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"a container name must be specified for pod mig-1, choose one of: [app migrator]\", \"reason\": \"BadRequest\", \"code\": 400}"
+   },
+   "/api/v1/namespaces/default/pods/mig-1/log?container=migrator&tailLines=100&previous=true": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "migrator crashed"
+   },
+   "/api/v1/namespaces/default/pods/mig-1": "pod_crashed_migrator"
+  }
+ },
+ {
+  "name": "logs_multi_default_annotation",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "loki-0"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/loki-0/log": {
+    "status": 400,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"a container name must be specified for pod loki-0, choose one of: [loki loki-sc-rules]\", \"reason\": \"BadRequest\", \"code\": 400}"
+   },
+   "/api/v1/namespaces/default/pods/loki-0/log?container=loki&tailLines=100": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "loki log"
+   },
+   "/api/v1/namespaces/default/pods/loki-0": "pod_healthy_annotated"
+  }
+ },
+ {
+  "name": "logs_must_name_but_single_container",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log": {
+    "status": 400,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"a container name must be specified for pod one-1, choose one of: [api]\", \"reason\": \"BadRequest\", \"code\": 400}"
+   },
+   "/api/v1/namespaces/default/pods/one-1": "pod_single"
+  }
+ },
+ {
+  "name": "logs_pod_not_found",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "ghost",
+   "namespace": "prod"
+  },
+  "routes": {
+   "/api/v1/namespaces/prod/pods/ghost/log": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods \\\"ghost\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "logs_secret_redacted",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "one-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/one-1/log": {
+    "status": 200,
+    "type": "text/plain",
+    "body": "starting\npassword=hunter2hunter2\nAuthorization: Bearer abcdefghijklmnop1234567890\n"
+   }
+  }
+ }
+]

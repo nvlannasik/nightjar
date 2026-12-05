@@ -1,0 +1,260 @@
+{
+  "kind": "EventList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "ev00",
+        "uid": "uid-ev00",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R0",
+      "message": "m0 <x>",
+      "lastTimestamp": "2026-11-07T10:00:00Z",
+      "count": 0
+    },
+    {
+      "metadata": {
+        "name": "ev01",
+        "uid": "uid-ev01",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R1",
+      "message": "m1 <x>",
+      "lastTimestamp": "2026-11-07T10:01:00Z",
+      "count": 1
+    },
+    {
+      "metadata": {
+        "name": "ev02",
+        "uid": "uid-ev02",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R2",
+      "message": "m2 <x>",
+      "lastTimestamp": "2026-11-07T10:02:00Z",
+      "count": 2
+    },
+    {
+      "metadata": {
+        "name": "ev03",
+        "uid": "uid-ev03",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R3",
+      "message": "m3 <x>",
+      "lastTimestamp": "2026-11-07T10:03:00Z",
+      "count": 3
+    },
+    {
+      "metadata": {
+        "name": "ev04",
+        "uid": "uid-ev04",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R4",
+      "message": "m4 <x>",
+      "lastTimestamp": "2026-11-07T10:04:00Z",
+      "count": 4
+    },
+    {
+      "metadata": {
+        "name": "ev05",
+        "uid": "uid-ev05",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R5",
+      "message": "m5 <x>",
+      "lastTimestamp": "2026-11-07T10:05:00Z",
+      "count": 5
+    },
+    {
+      "metadata": {
+        "name": "ev06",
+        "uid": "uid-ev06",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R6",
+      "message": "m6 <x>",
+      "lastTimestamp": "2026-11-07T10:06:00Z",
+      "count": 6
+    },
+    {
+      "metadata": {
+        "name": "ev07",
+        "uid": "uid-ev07",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R7",
+      "message": "m7 <x>",
+      "lastTimestamp": "2026-11-07T10:07:00Z",
+      "count": 7
+    },
+    {
+      "metadata": {
+        "name": "ev08",
+        "uid": "uid-ev08",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R8",
+      "message": "m8 <x>",
+      "lastTimestamp": "2026-11-07T10:08:00Z",
+      "count": 8
+    },
+    {
+      "metadata": {
+        "name": "ev09",
+        "uid": "uid-ev09",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R9",
+      "message": "m9 <x>",
+      "lastTimestamp": "2026-11-07T10:09:00Z",
+      "count": 9
+    },
+    {
+      "metadata": {
+        "name": "ev10",
+        "uid": "uid-ev10",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R10",
+      "message": "m10 <x>",
+      "lastTimestamp": "2026-11-07T10:10:00Z",
+      "count": 10
+    },
+    {
+      "metadata": {
+        "name": "ev11",
+        "uid": "uid-ev11",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "R11",
+      "message": "m11 <x>",
+      "lastTimestamp": "2026-11-07T10:11:00Z",
+      "count": 11
+    },
+    {
+      "metadata": {
+        "name": "ev20",
+        "uid": "uid-ev20",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "NoTime",
+      "message": "m20 <x>"
+    },
+    {
+      "metadata": {
+        "name": "ev21",
+        "uid": "uid-ev21",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "Same",
+      "message": "m21 <x>",
+      "lastTimestamp": "2026-11-07T10:05:00Z"
+    },
+    {
+      "metadata": {
+        "name": "ev22",
+        "uid": "uid-ev22",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "involvedObject": {
+        "kind": "Pod",
+        "name": "crash-1"
+      },
+      "type": "Warning",
+      "reason": "Same2",
+      "message": "m22 <x>",
+      "lastTimestamp": "2026-11-07T10:05:00Z"
+    }
+  ]
+}

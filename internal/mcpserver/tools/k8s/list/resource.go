@@ -70,7 +70,7 @@ func listAPIResources(ctx context.Context, kc kubernetes.Interface, _ mcpserver.
 		if g.Name == "" { // /apis has none; tolerate a server that lists it
 			continue
 		}
-		versions := mapItems(g.Versions, func(v *metav1.GroupVersionForDiscovery) string { return v.GroupVersion })
+		versions := k8s.MapItems(g.Versions, func(v *metav1.GroupVersionForDiscovery) string { return v.GroupVersion })
 		out.Groups = append(out.Groups, groupRow{g.Name, g.PreferredVersion.GroupVersion, versions})
 	}
 	return out, nil
@@ -247,8 +247,8 @@ func genericObject(raw []byte) (any, error) {
 
 func resourceTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		def(c, "k8s_list_api_resources", "Failed to list API resources", listAPIResources),
-		defL(c, "k8s_get_resource", func(a mcpserver.Args) string {
+		k8s.Def(c, "k8s_list_api_resources", "Failed to list API resources", listAPIResources),
+		k8s.DefL(c, "k8s_get_resource", func(a mcpserver.Args) string {
 			return fmt.Sprintf("Failed to get %s/%s", a.Str("api_version"), a.Str("kind"))
 		}, getResource),
 	}

@@ -1,0 +1,25 @@
+{
+  "kind": "DaemonSet",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "name": "node-exporter",
+    "uid": "uid-node-exporter",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "updateStrategy": {
+      "type": "OnDelete"
+    }
+  },
+  "status": {
+    "currentNumberScheduled": 5,
+    "desiredNumberScheduled": 5,
+    "updatedNumberScheduled": 5,
+    "numberReady": 4,
+    "numberAvailable": 4,
+    "numberUnavailable": 1,
+    "numberMisscheduled": 0,
+    "conditions": []
+  }
+}

@@ -35,7 +35,7 @@ const rolePrefix = "node-role.kubernetes.io/"
 
 func shapeNode(n *corev1.Node) nodeRow {
 	row := nodeRow{Name: n.Name, Unschedulable: n.Spec.Unschedulable, Taints: []string{}, Pressure: []string{}, Roles: []string{},
-		Capacity: n.Status.Capacity, Allocatable: n.Status.Allocatable, Age: age(n.CreationTimestamp)}
+		Capacity: n.Status.Capacity, Allocatable: n.Status.Allocatable, Age: k8s.Age(n.CreationTimestamp)}
 	for _, c := range n.Status.Conditions {
 		switch {
 		case c.Type == corev1.NodeReady:
@@ -63,12 +63,12 @@ func shapeNode(n *corev1.Node) nodeRow {
 }
 
 func nodeTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{def(c, "k8s_list_nodes", "Failed to list nodes",
+	return []mcpserver.Tool{k8s.Def(c, "k8s_list_nodes", "Failed to list nodes",
 		func(ctx context.Context, kc kubernetes.Interface, _ mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().Nodes().List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, shapeNode), nil
+			return k8s.MapItems(res.Items, shapeNode), nil
 		})}
 }

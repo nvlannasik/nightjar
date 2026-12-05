@@ -1,0 +1,17 @@
+{
+  "kind": "Node",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "tidy",
+    "uid": "uid-tidy",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "labels": {}
+  },
+  "spec": {
+    "taints": []
+  },
+  "status": {
+    "conditions": [],
+    "capacity": {}
+  }
+}

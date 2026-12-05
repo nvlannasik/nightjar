@@ -1,0 +1,1 @@
+{"kind":"statefulset","name":"db","namespace":"default","desired":2,"updated":2,"ready":2,"available":2,"unavailable":0,"complete":true,"strategy":"RollingUpdate"}

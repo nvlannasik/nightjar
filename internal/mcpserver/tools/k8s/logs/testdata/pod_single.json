@@ -1,0 +1,29 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "one-1",
+    "uid": "uid-one-1",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "api"
+      }
+    ]
+  },
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [
+      {
+        "name": "api",
+        "ready": true,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "pend-1",
+    "namespace": "default",
+    "uid": "u"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "api"
+      }
+    ]
+  },
+  "status": {
+    "phase": "Pending"
+  }
+}

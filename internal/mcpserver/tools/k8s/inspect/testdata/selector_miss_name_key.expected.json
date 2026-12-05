@@ -1,0 +1,1 @@
+{"pods":[],"noPodsMatched":true,"note":"no pod in `sample-apps` matches `name=checkout` exactly, but 1 label value(s) contain it: `app.kubernetes.io/name=checkout-gateway` (1 pod(s)). It is a candidate, not a match — say which object it is before treating it as the one asked about."}

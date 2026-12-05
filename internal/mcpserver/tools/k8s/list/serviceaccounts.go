@@ -19,14 +19,14 @@ type serviceAccountRow struct {
 }
 
 func serviceAccountTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{def(c, "k8s_list_service_accounts", "Failed to list service accounts",
+	return []mcpserver.Tool{k8s.Def(c, "k8s_list_service_accounts", "Failed to list service accounts",
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().ServiceAccounts(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(sa *corev1.ServiceAccount) serviceAccountRow {
-				return serviceAccountRow{sa.Name, sa.Namespace, mapItems(sa.Secrets, func(s *corev1.ObjectReference) string { return s.Name }), age(sa.CreationTimestamp)}
+			return k8s.MapItems(res.Items, func(sa *corev1.ServiceAccount) serviceAccountRow {
+				return serviceAccountRow{sa.Name, sa.Namespace, k8s.MapItems(sa.Secrets, func(s *corev1.ObjectReference) string { return s.Name }), k8s.Age(sa.CreationTimestamp)}
 			}), nil
 		})}
 }

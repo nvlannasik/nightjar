@@ -1,0 +1,36 @@
+{
+  "kind": "Role",
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "metadata": {
+    "name": "reader",
+    "uid": "uid-reader",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "devops-tools"
+  },
+  "rules": [
+    {
+      "apiGroups": [
+        ""
+      ],
+      "resources": [
+        "pods",
+        "pods/log"
+      ],
+      "verbs": [
+        "get",
+        "list"
+      ],
+      "resourceNames": [
+        "x"
+      ]
+    },
+    {
+      "nonResourceURLs": [
+        "/healthz"
+      ],
+      "verbs": [
+        "get"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "Node",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "worker2",
+    "uid": "uid-worker2",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "labels": {
+      "kubernetes.io/hostname": "worker2",
+      "node-role.kubernetes.io/control-plane": "",
+      "node-role.kubernetes.io/worker": ""
+    }
+  },
+  "spec": {
+    "unschedulable": true,
+    "taints": [
+      {
+        "key": "node.kubernetes.io/memory-pressure",
+        "effect": "NoSchedule"
+      },
+      {
+        "key": "dedicated",
+        "value": "gpu",
+        "effect": "NoExecute",
+        "timeAdded": "2026-12-01T00:00:00Z"
+      }
+    ]
+  },
+  "status": {
+    "conditions": [
+      {
+        "type": "Ready",
+        "status": "True"
+      },
+      {
+        "type": "MemoryPressure",
+        "status": "True",
+        "reason": "KubeletHasInsufficientMemory",
+        "message": "low <mem>",
+        "lastHeartbeatTime": "2026-12-01T00:00:00Z"
+      }
+    ],
+    "capacity": {
+      "cpu": "4",
+      "memory": "16Gi",
+      "pods": "110"
+    },
+    "allocatable": {
+      "cpu": "3920m",
+      "memory": "15Gi",
+      "pods": "110"
+    },
+    "nodeInfo": {
+      "kubeletVersion": "v1.30.2",
+      "osImage": "Ubuntu 24.04 LTS",
+      "kernelVersion": "6.8.0-1068-raspi",
+      "machineID": "",
+      "systemUUID": "",
+      "bootID": "",
+      "containerRuntimeVersion": "",
+      "kubeProxyVersion": "",
+      "operatingSystem": "linux",
+      "architecture": "arm64"
+    }
+  }
+}

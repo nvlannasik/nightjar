@@ -1,0 +1,1 @@
+{"logs":"line <1> & more\n{\"level\":\"error\",\"msg\":\"a && b > c\"}\nlast line without newline"}

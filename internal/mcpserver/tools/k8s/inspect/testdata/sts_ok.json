@@ -1,0 +1,22 @@
+{
+  "kind": "StatefulSet",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "name": "db",
+    "uid": "uid-db",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "replicas": 2,
+    "updateStrategy": {
+      "type": "RollingUpdate"
+    }
+  },
+  "status": {
+    "replicas": 2,
+    "updatedReplicas": 2,
+    "readyReplicas": 2,
+    "availableReplicas": 2
+  }
+}

@@ -1,0 +1,136 @@
+[
+ {
+  "name": "pod_crash",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "crash-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/crash-1": "pod_crash",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dcrash-1%2CinvolvedObject.kind%3DPod": "events_pod_many"
+  }
+ },
+ {
+  "name": "pod_states",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "states-1",
+   "namespace": "default"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/states-1": "pod_states",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dstates-1%2CinvolvedObject.kind%3DPod": "events_pod_few"
+  }
+ },
+ {
+  "name": "pod_terminating",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "term-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/term-1": "pod_terminating",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dterm-1%2CinvolvedObject.kind%3DPod": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"events is forbidden\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "pod_terminating_nofinalizer",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "term-2"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/term-2": "pod_terminating_nofinalizer",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dterm-2%2CinvolvedObject.kind%3DPod": "events_pod_few"
+  }
+ },
+ {
+  "name": "pod_plain",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "plain-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/plain-1": "pod_plain",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dplain-1%2CinvolvedObject.kind%3DPod": "events_pod_few"
+  }
+ },
+ {
+  "name": "pod_pending",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "pend-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/pend-1": "pod_pending",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dpend-1%2CinvolvedObject.kind%3DPod": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"EventList\", \"apiVersion\": \"v1\", \"metadata\": {\"resourceVersion\": \"1\"}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "pod_not_found",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "ghost",
+   "namespace": "prod"
+  },
+  "routes": {
+   "/api/v1/namespaces/prod/pods/ghost": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods \\\"ghost\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "node_cordoned",
+  "tool": "k8s_describe_node",
+  "args": {
+   "name": "worker2"
+  },
+  "routes": {
+   "/api/v1/nodes/worker2": "node_cordoned"
+  }
+ },
+ {
+  "name": "node_bare",
+  "tool": "k8s_describe_node",
+  "args": {
+   "name": "bare"
+  },
+  "routes": {
+   "/api/v1/nodes/bare": "node_bare"
+  }
+ },
+ {
+  "name": "node_empty_taints",
+  "tool": "k8s_describe_node",
+  "args": {
+   "name": "tidy"
+  },
+  "routes": {
+   "/api/v1/nodes/tidy": "node_empty_taints"
+  }
+ },
+ {
+  "name": "node_not_found",
+  "tool": "k8s_describe_node",
+  "args": {
+   "name": "ghost"
+  },
+  "routes": {
+   "/api/v1/nodes/ghost": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"nodes \\\"ghost\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ }
+]

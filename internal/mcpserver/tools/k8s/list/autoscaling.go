@@ -23,16 +23,16 @@ type hpaRow struct {
 }
 
 func autoscalingTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{def(c, "k8s_list_hpas", "Failed to list HPAs",
+	return []mcpserver.Tool{k8s.Def(c, "k8s_list_hpas", "Failed to list HPAs",
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AutoscalingV2().HorizontalPodAutoscalers(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return mapItems(res.Items, func(h *autoscalingv2.HorizontalPodAutoscaler) hpaRow {
+			return k8s.MapItems(res.Items, func(h *autoscalingv2.HorizontalPodAutoscaler) hpaRow {
 				ref := h.Spec.ScaleTargetRef
 				return hpaRow{h.Name, h.Namespace, ref.Kind + "/" + ref.Name, h.Spec.MinReplicas, h.Spec.MaxReplicas,
-					h.Status.CurrentReplicas, h.Status.DesiredReplicas, age(h.CreationTimestamp)}
+					h.Status.CurrentReplicas, h.Status.DesiredReplicas, k8s.Age(h.CreationTimestamp)}
 			}), nil
 		})}
 }

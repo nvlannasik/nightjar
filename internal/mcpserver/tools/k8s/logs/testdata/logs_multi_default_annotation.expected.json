@@ -1,0 +1,1 @@
+{"container":"loki","pickedBecause":"the pod's kubectl.kubernetes.io/default-container annotation names it — nothing is failing","otherContainers":["loki-sc-rules"],"logs":"loki log"}

@@ -1,0 +1,1 @@
+{"pods":[],"noPodsMatched":true,"note":"no pod in `bench-c06` matches `app=api` exactly, but 3 label value(s) contain it: `app=api-gateway` (4 pod(s)), `app=payments-api` (4 pod(s)), `app=api-worker` (4 pod(s)). The name is ambiguous — these are the candidates; ask which one is meant rather than reading them all."}

@@ -1,0 +1,43 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "side-1",
+    "uid": "uid-side-1",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default",
+    "annotations": {
+      "kubectl.kubernetes.io/default-container": "app"
+    }
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app"
+      },
+      {
+        "name": "envoy"
+      }
+    ],
+    "initContainers": []
+  },
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [
+      {
+        "name": "app",
+        "ready": true,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": ""
+      },
+      {
+        "name": "envoy",
+        "ready": false,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": ""
+      }
+    ]
+  }
+}
