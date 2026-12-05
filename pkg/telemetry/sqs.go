@@ -5,7 +5,9 @@ import (
 
 	sqstypes "github.com/aws/aws-sdk-go-v2/service/sqs/types"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // W3C context rides as SQS message attributes, never in the body (the bodies are cross-repo contracts).
@@ -36,3 +38,11 @@ func ExtractSQS(ctx context.Context, attrs map[string]sqstypes.MessageAttributeV
 }
 
 func strp(s string) *string { return &s }
+
+// StartSQSConsumer opens a CONSUMER span for one received message, parented on the sender's span
+// when its attributes carry one (else a new root). The caller ends it; a failure is marked
+// without its text, because a tool's error can quote what it read.
+func StartSQSConsumer(ctx context.Context, name string, attrs map[string]sqstypes.MessageAttributeValue) (context.Context, trace.Span) {
+	return otel.Tracer("sqs-consumer").Start(ExtractSQS(ctx, attrs), name, trace.WithSpanKind(trace.SpanKindConsumer),
+		trace.WithAttributes(attribute.String("messaging.system", "aws_sqs"), attribute.String("messaging.operation.type", "process")))
+}

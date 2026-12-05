@@ -3,7 +3,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -15,6 +14,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/transport"
+	nj "github.com/nvlannasik/nightjar/pkg/aws"
 	"github.com/nvlannasik/nightjar/pkg/config"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 	"github.com/nvlannasik/nightjar/pkg/telemetry"
@@ -65,7 +65,11 @@ func run(ctx context.Context) error {
 	case "http":
 		return serveHTTP(ctx, reg, cfg)
 	case "sqs":
-		return errors.New("sqs transport not implemented yet")
+		client, err := nj.NewSQS(ctx, cfg.SQS.Region)
+		if err != nil {
+			return err
+		}
+		return transport.RunBridge(ctx, cfg, client, reg)
 	default:
 		return transport.ServeStdio(ctx, reg, cfg.HandlerTimeout())
 	}
