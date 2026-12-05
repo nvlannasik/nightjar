@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -244,4 +245,18 @@ func parseProp(name string, v any) prop {
 		p.itemType, _ = it.vals["type"].(string)
 	}
 	return p
+}
+
+// PositiveInt is zod's number().int().positive() for an optional argument.
+func PositiveInt(a Args, key string, def int) (int, error) {
+	f, ok := a[key].(float64)
+	switch {
+	case !ok:
+		return def, nil
+	case f != math.Trunc(f):
+		return 0, &ValidationError{Msg: key + ": Invalid input: expected int, received number"}
+	case f <= 0:
+		return 0, &ValidationError{Msg: key + ": Too small: expected number to be >0"}
+	}
+	return int(f), nil
 }

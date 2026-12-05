@@ -63,26 +63,12 @@ func toSec(v string, fallback int64) (int64, error) {
 	return int64(math.Floor(ms / 1000)), nil
 }
 
-// positiveInt is zod's number().int().positive() for an optional argument.
-func positiveInt(a mcpserver.Args, key string, def int) (int, error) {
-	f, ok := a[key].(float64)
-	switch {
-	case !ok:
-		return def, nil
-	case f != math.Trunc(f):
-		return 0, &mcpserver.ValidationError{Msg: key + ": Invalid input: expected int, received number"}
-	case f <= 0:
-		return 0, &mcpserver.ValidationError{Msg: key + ": Too small: expected number to be >0"}
-	}
-	return int(f), nil
-}
-
 func searchArgs(a mcpserver.Args) (searchParams, error) {
-	minDur, err := positiveInt(a, "minDurationMs", 0)
+	minDur, err := mcpserver.PositiveInt(a, "minDurationMs", 0)
 	if err != nil {
 		return searchParams{}, err
 	}
-	limit, err := positiveInt(a, "limit", 20)
+	limit, err := mcpserver.PositiveInt(a, "limit", 20)
 	if err != nil {
 		return searchParams{}, err
 	}

@@ -1,0 +1,175 @@
+package loki
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/mcpserver"
+)
+
+func serve(t *testing.T, routes map[string]string) (*httptest.Server, *[]string) {
+	t.Helper()
+	var seen []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.URL.RequestURI())
+		body, ok := routes[r.URL.Path]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"message":"nope"}`))
+			return
+		}
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(srv.Close)
+	return srv, &seen
+}
+
+func run(t *testing.T, url, name string, args mcpserver.Args) (string, error) {
+	t.Helper()
+	cfg := mcpserver.Config{UpstreamTimeout: 5 * time.Second, Loki: mcpserver.Upstream{URL: url}}
+	for _, tl := range Tools(cfg, nil) {
+		if tl.Name == name {
+			v, err := tl.Handle(context.Background(), args)
+			if err != nil {
+				return "", err
+			}
+			return wire(t, v), nil
+		}
+	}
+	t.Fatalf("no tool %s", name)
+	return "", nil
+}
+
+func call(t *testing.T, url, name string, args mcpserver.Args) string {
+	t.Helper()
+	got, err := run(t, url, name, args)
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	return got
+}
+
+func TestToolsAreTheSixCatalogTools(t *testing.T) {
+	got := Tools(mcpserver.Config{}, nil)
+	if len(got) != 6 {
+		t.Fatalf("got %d tools", len(got))
+	}
+	for _, tl := range got {
+		if !strings.HasPrefix(tl.Name, "loki_") || tl.Write {
+			t.Errorf("%s", tl.Name)
+		}
+	}
+}
+
+// Expected from the TypeScript parseStreams (tsx): labels in upstream key order, ms ISO, no escaping.
+const queryAnswer = `{"status":"success","data":{"resultType":"streams","result":[{"stream":{"b":"1","a":"x > y"},"values":[["1700000000123456789","l <"],["1700000000000000000","m"]]}]}}`
+
+func TestQueryParsesStreamsLikeTheServer(t *testing.T) {
+	srv, seen := serve(t, map[string]string{"/loki/api/v1/query": queryAnswer})
+	got := call(t, srv.URL, "loki_query", mcpserver.Args{"query": `{a="b"} |= "x > y"`, "time": "5"})
+	want := `[{"timestamp":"2023-11-14T22:13:20.123Z","labels":{"b":"1","a":"x > y"},"line":"l <"},{"timestamp":"2023-11-14T22:13:20.000Z","labels":{"b":"1","a":"x > y"},"line":"m"}]`
+	if got != want {
+		t.Errorf("got %s\nwant %s", got, want)
+	}
+	u := (*seen)[0]
+	for _, p := range []string{"limit=100", "direction=backward", "time=5", "query=%7Ba%3D%22b%22%7D"} {
+		if !strings.Contains(u, p) {
+			t.Errorf("request %s lacks %s", u, p)
+		}
+	}
+	if len(*seen) != 1 {
+		t.Errorf("a non-empty answer must not probe: %v", *seen)
+	}
+}
+
+func TestEmptyQueryProbesNamespacesInTheSameWindow(t *testing.T) {
+	srv, seen := serve(t, map[string]string{
+		"/loki/api/v1/query_range":            `{"data":{"result":[]}}`,
+		"/loki/api/v1/label/namespace/values": `{"status":"success","data":["monitoring","sample-apps"]}`,
+	})
+	got := call(t, srv.URL, "loki_query_range", mcpserver.Args{"query": `{namespace="sample-apps"} |= "panic"`, "start": "1", "end": "2"})
+	if got != wantNoMatch {
+		t.Errorf("got %s", got)
+	}
+	probe := (*seen)[1]
+	if !strings.Contains(probe, "start=1") || !strings.Contains(probe, "end=2") {
+		t.Errorf("probe window: %s", probe)
+	}
+	// An instant query has no start: the probe sends only `end` (= time).
+	srv2, seen2 := serve(t, map[string]string{"/loki/api/v1/query": `{"data":{"result":[]}}`, "/loki/api/v1/label/namespace/values": `{"data":[]}`})
+	if got := call(t, srv2.URL, "loki_query", mcpserver.Args{"query": "{a=\"b\"}", "time": "9"}); !strings.Contains(got, `"verdict":"pipeline_silent"`) {
+		t.Errorf("got %s", got)
+	}
+	if p := (*seen2)[1]; strings.Contains(p, "start=") || !strings.Contains(p, "end=9") {
+		t.Errorf("probe %s", p)
+	}
+}
+
+// The probe is a courtesy, never a new way to fail.
+func TestEmptyQueryProbeFailureReturnsPlainEmptyList(t *testing.T) {
+	srv, _ := serve(t, map[string]string{"/loki/api/v1/query": `{"data":{"result":[]}}`})
+	if got := call(t, srv.URL, "loki_query", mcpserver.Args{"query": "{a=\"b\"}"}); got != `[]` {
+		t.Errorf("got %s", got)
+	}
+}
+
+func TestMetadataToolsPassUpstreamDataThrough(t *testing.T) {
+	srv, seen := serve(t, map[string]string{
+		"/loki/api/v1/labels":           `{"status":"success","data":["app","namespace"]}`,
+		"/loki/api/v1/label/app/values": `{"data":["a & b"]}`,
+		"/loki/api/v1/series":           `{"data":[{"z":"1","a":"2"}]}`,
+		"/loki/api/v1/index/stats":      `{"data":{"streams":1,"chunks":2,"bytes":3,"entries":4}}`,
+	})
+	for _, c := range []struct {
+		name string
+		args mcpserver.Args
+		want string
+		in   string
+	}{
+		{"loki_get_labels", mcpserver.Args{"start": "1"}, `["app","namespace"]`, "start=1"},
+		{"loki_get_label_values", mcpserver.Args{"label": "app"}, `["a & b"]`, "/label/app/values"},
+		{"loki_get_streams", mcpserver.Args{"query": `{a="b"}`, "limit": float64(5)}, `[{"z":"1","a":"2"}]`, "limit=5"},
+		{"loki_get_stats", mcpserver.Args{"query": `{a="b"}`, "end": "3"}, `{"streams":1,"chunks":2,"bytes":3,"entries":4}`, "end=3"},
+	} {
+		if got := call(t, srv.URL, c.name, c.args); got != c.want {
+			t.Errorf("%s: got %s", c.name, got)
+		}
+		if last := (*seen)[len(*seen)-1]; !strings.Contains(last, c.in) {
+			t.Errorf("%s: request %s lacks %s", c.name, last, c.in)
+		}
+	}
+}
+
+func TestBadInputAndUpstreamErrors(t *testing.T) {
+	srv, _ := serve(t, map[string]string{})
+	if _, err := run(t, srv.URL, "loki_query", mcpserver.Args{"query": ""}); err == nil || !strings.Contains(err.Error(), "query: Too small") {
+		t.Errorf("empty query: %v", err)
+	}
+	if _, err := run(t, srv.URL, "loki_get_streams", mcpserver.Args{"query": "x", "limit": float64(0)}); err == nil || !strings.Contains(err.Error(), "limit: Too small") {
+		t.Errorf("limit 0: %v", err)
+	}
+	if _, err := run(t, srv.URL, "loki_query", mcpserver.Args{"query": "x"}); err == nil || !strings.HasPrefix(err.Error(), "Loki query failed") {
+		t.Errorf("404: %v", err)
+	}
+	if _, err := run(t, srv.URL, "loki_get_label_values", mcpserver.Args{"label": "app"}); err == nil || !strings.HasPrefix(err.Error(), "Failed to get Loki label values for app") {
+		t.Errorf("label values: %v", err)
+	}
+}
+
+func TestBasicAuthWhenUsernameSet(t *testing.T) {
+	var user, pass string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, pass, _ = r.BasicAuth()
+		_, _ = w.Write([]byte(`{"data":[]}`))
+	}))
+	defer srv.Close()
+	cfg := mcpserver.Config{UpstreamTimeout: time.Second, Loki: mcpserver.Upstream{URL: srv.URL, Username: "u", Password: "p"}}
+	_, _ = Tools(cfg, nil)[2].Handle(context.Background(), mcpserver.Args{})
+	if user != "u" || pass != "p" {
+		t.Errorf("auth %q %q", user, pass)
+	}
+}

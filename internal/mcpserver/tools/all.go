@@ -7,6 +7,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/alertmanager"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/loki"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/prometheus"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/tracing"
 )
@@ -26,6 +27,7 @@ func All(cfg mcpserver.Config, d Deps) []mcpserver.Tool {
 	all = append(all, prometheus.Tools(cfg, d.HTTP)...)
 	all = append(all, alertmanager.Tools(cfg, d.HTTP)...)
 	all = append(all, tracing.Tools(cfg, d.HTTP)...)
+	all = append(all, loki.Tools(cfg, d.HTTP)...)
 	pos := map[string]int{}
 	for i, n := range mcpserver.CatalogNames() {
 		pos[n] = i
