@@ -54,13 +54,14 @@ func parseInt(raw json.RawMessage) (float64, error) {
 	if lead == "" {
 		return 0, errBadTime
 	}
-	return strconv.ParseFloat(strings.TrimSpace(lead), 64)
+	f, _ := strconv.ParseFloat(strings.TrimSpace(lead), 64) // out of range is +-Inf, refused as an invalid time
+	return f, nil
 }
 
 // parseStreams is utils/loki parseStreams: one entry per value, timestamp from nanoseconds. A
 // result without `values` (a LogQL metric query's vector) fails as it does in TypeScript; the
 // first element of a value, a matrix's number included, goes through parseInt as there.
-func parseStreams(data json.RawMessage) ([]entry, int, error) {
+func parseStreams(data json.RawMessage) ([]entry, error) {
 	var d struct {
 		Result []struct {
 			Stream json.RawMessage   `json:"stream"`
@@ -68,26 +69,26 @@ func parseStreams(data json.RawMessage) ([]entry, int, error) {
 		} `json:"result"`
 	}
 	if err := json.Unmarshal(data, &d); err != nil || d.Result == nil {
-		return nil, 0, errors.New("unexpected response: no result field")
+		return nil, errors.New("unexpected response: no result field")
 	}
 	out := []entry{}
 	for _, s := range d.Result {
 		if s.Values == nil {
-			return nil, 0, errors.New("Cannot read properties of undefined (reading 'map')")
+			return nil, errors.New("Cannot read properties of undefined (reading 'map')")
 		}
 		for _, raw := range s.Values {
 			var v []json.RawMessage
 			if json.Unmarshal(raw, &v) != nil {
-				return nil, 0, errors.New("unexpected response: bad log value")
+				return nil, errors.New("unexpected response: bad log value")
 			}
 			e, err := newEntry(s.Stream, v)
 			if err != nil {
-				return nil, 0, err
+				return nil, err
 			}
 			out = append(out, e)
 		}
 	}
-	return out, len(d.Result), nil
+	return out, nil
 }
 
 func newEntry(stream json.RawMessage, v []json.RawMessage) (entry, error) {
@@ -112,11 +113,11 @@ func newEntry(stream json.RawMessage, v []json.RawMessage) (entry, error) {
 	return e, nil
 }
 
-// explained: an empty answer (no result at all, not just no lines) gets one follow-up question to Loki — which namespaces hold ANY line
+// explained: an answer without log lines gets one follow-up question to Loki — which namespaces hold ANY line
 // in this window — so the caller learns whether the query or the pipeline came back empty. Only on
 // empty, and a failed probe returns the plain `[]`, never an error (handlers.ts explained).
-func (c *Client) explained(ctx context.Context, query string, entries []entry, results int, start, end string) (any, error) {
-	if results > 0 {
+func (c *Client) explained(ctx context.Context, query string, entries []entry, start, end string) (any, error) {
+	if len(entries) > 0 {
 		return entries, nil
 	}
 	p := url.Values{}
@@ -176,16 +177,15 @@ func (c *Client) queryLogs(ctx context.Context, a mcpserver.Args) (any, error) {
 	data, err := c.data(ctx, "/loki/api/v1/query", p)
 	var (
 		entries []entry
-		results int
 	)
 	if err == nil {
-		entries, results, err = parseStreams(data)
+		entries, err = parseStreams(data)
 	}
 	if err != nil {
 		return nil, mcpserver.WithUpstream(service, "Loki query failed", err)
 	}
 	// No start: an instant query has no window of its own, so the probe uses Loki's default one.
-	return c.explained(ctx, q, entries, results, "", at)
+	return c.explained(ctx, q, entries, "", at)
 }
 
 func (c *Client) queryLogsRange(ctx context.Context, a mcpserver.Args) (any, error) {
@@ -202,15 +202,14 @@ func (c *Client) queryLogsRange(ctx context.Context, a mcpserver.Args) (any, err
 	data, err := c.data(ctx, "/loki/api/v1/query_range", p)
 	var (
 		entries []entry
-		results int
 	)
 	if err == nil {
-		entries, results, err = parseStreams(data)
+		entries, err = parseStreams(data)
 	}
 	if err != nil {
 		return nil, mcpserver.WithUpstream(service, "Loki range query failed", err)
 	}
-	return c.explained(ctx, q, entries, results, start, end)
+	return c.explained(ctx, q, entries, start, end)
 }
 
 // passData returns res.data.data as the upstream sent it.

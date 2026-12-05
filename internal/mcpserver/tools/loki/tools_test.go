@@ -212,3 +212,23 @@ func TestLogLineWithLiteralBackslashU2028(t *testing.T) {
 		t.Errorf("got %s", got)
 	}
 }
+
+// tsx: parseStreams of a stream with `values: []` is [], so explained probes and answers EmptyLogs.
+func TestStreamWithEmptyValuesProbesLikeTheServer(t *testing.T) {
+	srv, seen := serve(t, map[string]string{
+		"/loki/api/v1/query":                  `{"data":{"result":[{"stream":{"a":"1"},"values":[]}]}}`,
+		"/loki/api/v1/label/namespace/values": `{"data":["monitoring"]}`,
+	})
+	got := call(t, srv.URL, "loki_query", mcpserver.Args{"query": `{app="x"}`})
+	if !strings.Contains(got, `"noLogLines":true`) || !strings.Contains(got, `"verdict":"no_match"`) || len(*seen) != 2 {
+		t.Errorf("got %s %v", got, *seen)
+	}
+}
+
+func TestHugeTimestampIsInvalidTimeNotItsLiteral(t *testing.T) {
+	srv, _ := serve(t, map[string]string{"/loki/api/v1/query": `{"data":{"result":[{"stream":{},"values":[["` + strings.Repeat("9", 400) + `","x"]]}]}}`})
+	_, err := run(t, srv.URL, "loki_query", mcpserver.Args{"query": "x"})
+	if err == nil || !strings.HasSuffix(err.Error(), "Invalid time value") || len(err.Error()) > 200 {
+		t.Errorf("%v", err)
+	}
+}
