@@ -1,0 +1,42 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - revive
+    - funlen
+    - gocognit
+    - depguard
+  settings:
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments:
+            - max: 400
+              skipComments: false
+              skipBlankLines: false
+    funlen:
+      lines: 60
+      statements: 40
+    gocognit:
+      min-complexity: 20
+    depguard:
+      rules:
+        pkg-no-internal:
+          files:
+            - "**/pkg/**"
+          deny:
+            - pkg: github.com/nvlannasik/nightjar/internal
+              desc: pkg/ never imports internal/
+        mcpserver-isolated:
+          files:
+            - "**/internal/mcpserver/**"
+          deny:
+            - pkg: github.com/nvlannasik/nightjar/internal/agent
+              desc: internal/mcpserver never imports internal/agent
+            - pkg: github.com/nvlannasik/nightjar/internal/worker
+              desc: internal/mcpserver never imports internal/worker
+  exclusions:
+    generated: strict
+    rules:
+      - path: _test\.go
+        linters: [revive, funlen, gocognit, depguard]
