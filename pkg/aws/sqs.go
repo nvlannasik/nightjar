@@ -1,0 +1,66 @@
+// Package aws holds the SQS client helpers shared by the bridge, worker and agent.
+package aws
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	awsconfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/sqs"
+	"github.com/aws/aws-sdk-go-v2/service/sqs/types"
+	"github.com/aws/smithy-go"
+
+	"github.com/nvlannasik/nightjar/pkg/logger"
+)
+
+// SQSAPI is the subset of *sqs.Client the services use, so tests can fake it.
+type SQSAPI interface {
+	GetQueueUrl(ctx context.Context, in *sqs.GetQueueUrlInput, opts ...func(*sqs.Options)) (*sqs.GetQueueUrlOutput, error)
+	CreateQueue(ctx context.Context, in *sqs.CreateQueueInput, opts ...func(*sqs.Options)) (*sqs.CreateQueueOutput, error)
+	ReceiveMessage(ctx context.Context, in *sqs.ReceiveMessageInput, opts ...func(*sqs.Options)) (*sqs.ReceiveMessageOutput, error)
+	SendMessage(ctx context.Context, in *sqs.SendMessageInput, opts ...func(*sqs.Options)) (*sqs.SendMessageOutput, error)
+	DeleteMessage(ctx context.Context, in *sqs.DeleteMessageInput, opts ...func(*sqs.Options)) (*sqs.DeleteMessageOutput, error)
+}
+
+// NewSQS builds a client on the default credential chain (env, shared config, credential_process).
+func NewSQS(ctx context.Context, region string) (*sqs.Client, error) {
+	cfg, err := awsconfig.LoadDefaultConfig(ctx, awsconfig.WithRegion(region))
+	if err != nil {
+		return nil, fmt.Errorf("load aws config: %w", err)
+	}
+	return sqs.NewFromConfig(cfg), nil
+}
+
+func isQueueMissing(err error) bool {
+	var missing *types.QueueDoesNotExist
+	if errors.As(err, &missing) {
+		return true
+	}
+	var api smithy.APIError
+	if errors.As(err, &api) {
+		c := api.ErrorCode()
+		return c == "AWS.SimpleQueueService.NonExistentQueue" || c == "QueueDoesNotExist"
+	}
+	return false
+}
+
+// ResolveQueueURL returns the queue's URL, creating it as a FIFO queue when it does not exist.
+func ResolveQueueURL(ctx context.Context, c SQSAPI, name string) (string, error) {
+	out, err := c.GetQueueUrl(ctx, &sqs.GetQueueUrlInput{QueueName: &name})
+	if err == nil {
+		return *out.QueueUrl, nil
+	}
+	if !isQueueMissing(err) {
+		return "", fmt.Errorf("get queue url %q: %w", name, err)
+	}
+	logger.FromContext(ctx).Warn(fmt.Sprintf("Bridge: queue %q not found — creating", name))
+	res, err := c.CreateQueue(ctx, &sqs.CreateQueueInput{
+		QueueName:  &name,
+		Attributes: map[string]string{"FifoQueue": "true", "ContentBasedDeduplication": "false"},
+	})
+	if err != nil {
+		return "", fmt.Errorf("create queue %q: %w", name, err)
+	}
+	return *res.QueueUrl, nil
+}
