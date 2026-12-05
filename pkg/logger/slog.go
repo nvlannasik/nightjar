@@ -1,0 +1,42 @@
+// Package logger builds the JSON slog logger and carries a correlation id in contexts.
+package logger
+
+import (
+	"context"
+	"log/slog"
+	"os"
+	"strings"
+)
+
+type ctxKey struct{}
+
+// New builds a JSON logger on stdout, installs it as the default and returns it.
+// Unknown levels mean info.
+func New(level string) *slog.Logger {
+	lv := slog.LevelInfo
+	switch strings.ToLower(level) {
+	case "debug":
+		lv = slog.LevelDebug
+	case "warn":
+		lv = slog.LevelWarn
+	case "error":
+		lv = slog.LevelError
+	}
+	l := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: lv}))
+	slog.SetDefault(l)
+	return l
+}
+
+// WithCorrelationID returns a context carrying id.
+func WithCorrelationID(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, ctxKey{}, id)
+}
+
+// FromContext returns the default logger, with correlationId when the context has one.
+func FromContext(ctx context.Context) *slog.Logger {
+	l := slog.Default()
+	if id, ok := ctx.Value(ctxKey{}).(string); ok && id != "" {
+		return l.With("correlationId", id)
+	}
+	return l
+}
