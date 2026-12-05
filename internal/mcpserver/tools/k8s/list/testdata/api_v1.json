@@ -52,6 +52,16 @@
       "verbs": [
         "create"
       ]
+    },
+    {
+      "name": "limitranges",
+      "singularName": "",
+      "namespaced": true,
+      "kind": "LimitRange",
+      "verbs": [
+        "get",
+        "list"
+      ]
     }
   ]
 }

@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/kubernetes"
@@ -43,13 +44,20 @@ type groupRow struct {
 // listAPIResources is the cluster-specific GVK map the agent needs to drive k8s_get_resource:
 // the core (/api/v1) kinds and every API group with its versions. CRD types and their plurals
 // are k8s_list_crds.
-func listAPIResources(_ context.Context, kc kubernetes.Interface, _ mcpserver.Args) (any, error) {
+func listAPIResources(ctx context.Context, kc kubernetes.Interface, _ mcpserver.Args) (any, error) {
 	core, err := kc.Discovery().ServerResourcesForGroupVersion("v1")
 	if err != nil {
 		return nil, err
 	}
-	groups, err := kc.Discovery().ServerGroups()
+	// The legacy /apis, as ApisApi.getAPIVersions reads it. ServerGroups() asks for aggregated
+	// discovery (>= 1.30) and drops a Stale version, so a group whose APIService is down
+	// (metrics-server) would print with no versions.
+	rawGroups, err := kc.Discovery().RESTClient().Get().AbsPath("/apis").Do(ctx).Raw()
 	if err != nil {
+		return nil, err
+	}
+	var groups metav1.APIGroupList
+	if err := json.Unmarshal(rawGroups, &groups); err != nil {
 		return nil, err
 	}
 	out := apiResourcesAnswer{Core: coreRow{APIVersion: "v1", Resources: []apiResourceRow{}}, Groups: []groupRow{}}
@@ -59,7 +67,7 @@ func listAPIResources(_ context.Context, kc kubernetes.Interface, _ mcpserver.Ar
 		}
 	}
 	for _, g := range groups.Groups {
-		if g.Name == "" { // ServerGroups lists the core group first; /apis has none
+		if g.Name == "" { // /apis has none; tolerate a server that lists it
 			continue
 		}
 		versions := mapItems(g.Versions, func(v *metav1.GroupVersionForDiscovery) string { return v.GroupVersion })
@@ -95,6 +103,10 @@ func resourcePath(apiVersion string, r metav1.APIResource, ns, name string) stri
 func lookupResource(kc kubernetes.Interface, apiVersion, kind string) (metav1.APIResource, error) {
 	list, err := kc.Discovery().ServerResourcesForGroupVersion(apiVersion)
 	if err != nil {
+		var st apierrors.APIStatus
+		if errors.As(err, &st) { // the API's own message, as conciseCause prefers it
+			return metav1.APIResource{}, err
+		}
 		return metav1.APIResource{}, fmt.Errorf("Failed to fetch resource metadata for %s/%s: %w", apiVersion, kind, err)
 	}
 	for _, r := range list.APIResources {
@@ -159,7 +171,7 @@ func readObject(raw []byte) (any, error) {
 		if err := json.Unmarshal(raw, obj); err != nil {
 			return nil, err
 		}
-		b, err := k8s.ModelJSON(obj)
+		b, err := k8s.ModelJSON(obj, raw)
 		return json.RawMessage(b), err
 	}
 	return genericObject(raw)
@@ -201,7 +213,7 @@ func member(k string, v json.RawMessage) ([]byte, error) {
 	if err := json.Unmarshal(v, &m); err != nil {
 		return nil, err
 	}
-	return k8s.ModelJSON(&m)
+	return k8s.ModelJSON(&m, v)
 }
 
 func genericObject(raw []byte) (any, error) {

@@ -33,6 +33,19 @@
       }
     },
     {
+      "name": "metrics.k8s.io",
+      "versions": [
+        {
+          "groupVersion": "metrics.k8s.io/v1beta1",
+          "version": "v1beta1"
+        }
+      ],
+      "preferredVersion": {
+        "groupVersion": "metrics.k8s.io/v1beta1",
+        "version": "v1beta1"
+      }
+    },
+    {
       "name": "odd.example.com",
       "versions": [],
       "preferredVersion": {

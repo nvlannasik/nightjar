@@ -170,6 +170,13 @@ func server(t *testing.T, routes map[string]string, onReq func(*http.Request)) *
 			_, _ = w.Write([]byte(`{"kind":"Status","apiVersion":"v1","status":"Failure","message":"no mock for ` + r.URL.Path + `","reason":"NotFound","code":404}`))
 			return
 		}
+		if r.URL.Path == "/apis" && strings.Contains(r.Header.Get("Accept"), "apidiscovery.k8s.io") {
+			// a >=1.30 apiserver: aggregated discovery, where an unavailable APIService is a Stale version
+			w.Header().Set("Content-Type", "application/json;g=apidiscovery.k8s.io;v=v2;as=APIGroupDiscoveryList")
+			_, _ = w.Write([]byte(`{"kind":"APIGroupDiscoveryList","apiVersion":"apidiscovery.k8s.io/v2","metadata":{},"items":[` +
+				`{"metadata":{"name":"metrics.k8s.io"},"versions":[{"version":"v1beta1","freshness":"Stale"}]}]}`))
+			return
+		}
 		_, _ = w.Write(fixture(t, file))
 	}))
 	t.Cleanup(srv.Close)
@@ -210,6 +217,10 @@ func TestDiscoveryAndGenericRead(t *testing.T) {
 		"/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases":     "helmreleases",
 		"/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/web": "helmrelease_web",
 		"/apis/apps/v1/namespaces/default/deployments/orders-api":                 "deployment_orders",
+		"/apis/networking.k8s.io/v1":                                              "apis_netv1",
+		"/apis/networking.k8s.io/v1/namespaces/default/networkpolicies/allow-db":  "netpol_allow_db",
+		"/api/v1/namespaces/default/limitranges/lr":                               "limitrange_lr",
+		"/apis/apps/v1/namespaces/default/deployments/nullts":                     "deployment_nullts",
 		"/api/v1/pods":                                    "pod_list",
 		"/apis/rbac.authorization.k8s.io/v1":              "apis_rbac",
 		"/apis/rbac.authorization.k8s.io/v1/clusterroles": "cluster_roles",
@@ -228,6 +239,10 @@ func TestDiscoveryAndGenericRead(t *testing.T) {
 		{"get_one_deploy_default_ns", "k8s_get_resource", mcpserver.Args{"api_version": "apps/v1", "kind": "Deployment", "name": "orders-api"}},
 		{"get_list_pods", "k8s_get_resource", mcpserver.Args{"api_version": "v1", "kind": "Pod"}},
 		{"get_list_clusterroles", "k8s_get_resource", mcpserver.Args{"api_version": "rbac.authorization.k8s.io/v1", "kind": "ClusterRole"}},
+		{"get_netpol", "k8s_get_resource", mcpserver.Args{"api_version": "networking.k8s.io/v1", "kind": "NetworkPolicy", "name": "allow-db", "namespace": "default"}},
+		{"get_limitrange", "k8s_get_resource", mcpserver.Args{"api_version": "v1", "kind": "LimitRange", "name": "lr", "namespace": "default"}},
+		{"get_deploy_nullts", "k8s_get_resource", mcpserver.Args{"api_version": "apps/v1", "kind": "Deployment", "name": "nullts", "namespace": "default"}},
+		{"get_unserved_version", "k8s_get_resource", mcpserver.Args{"api_version": "apps/v2", "kind": "Deployment", "name": "x"}},
 		{"get_unknown_kind", "k8s_get_resource", mcpserver.Args{"api_version": "apps/v1", "kind": "Nope", "name": "x"}},
 		{"get_missing_object", "k8s_get_resource", mcpserver.Args{"api_version": "apps/v1", "kind": "Deployment", "name": "ghost", "namespace": "default"}},
 		{"endpoints_missing", "k8s_get_endpoints", mcpserver.Args{"service": "nope", "namespace": "default"}},

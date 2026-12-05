@@ -109,3 +109,9 @@ func TestNewGuardReadsConfig(t *testing.T) {
 		t.Errorf("guard %+v", g)
 	}
 }
+
+func TestNamespaceNamedRawInMessages(t *testing.T) {
+	// TS interpolates "${namespace}" unescaped; %q would print a model-supplied quote as \"
+	wantErr(t, Guard{Allowed: []string{"a"}}.AllowedNamespace(`we"ird`), `Namespace "we"ird" is not in`)
+	wantErr(t, Guard{}.AllowedNamespace("kube-system"), `Namespace "kube-system" is protected`)
+}

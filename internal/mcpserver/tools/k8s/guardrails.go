@@ -33,7 +33,7 @@ func refuse(format string, a ...any) error {
 // AllowedNamespace is assertNamespaceAllowed.
 func (g Guard) AllowedNamespace(ns string) error {
 	if slices.Contains(alwaysBlocked, ns) {
-		return refuse("Namespace %q is protected and can never be targeted by write tools", ns)
+		return refuse("Namespace \"%s\" is protected and can never be targeted by write tools", ns)
 	}
 	if slices.Contains(g.Allowed, ns) {
 		return nil
@@ -41,7 +41,7 @@ func (g Guard) AllowedNamespace(ns string) error {
 	if len(g.Allowed) == 0 {
 		return refuse("Write tools are enabled but ALLOWED_REMEDIATION_NAMESPACES is empty — every namespace is blocked until namespaces are explicitly allowed")
 	}
-	return refuse("Namespace %q is not in ALLOWED_REMEDIATION_NAMESPACES (%s)", ns, strings.Join(g.Allowed, ", "))
+	return refuse("Namespace \"%s\" is not in ALLOWED_REMEDIATION_NAMESPACES (%s)", ns, strings.Join(g.Allowed, ", "))
 }
 
 // num formats a number the way a JavaScript template literal does.

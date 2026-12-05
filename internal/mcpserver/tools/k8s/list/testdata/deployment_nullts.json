@@ -1,0 +1,19 @@
+{
+  "kind": "Deployment",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "name": "nullts",
+    "namespace": "default",
+    "creationTimestamp": "2026-11-07T10:11:12Z"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "creationTimestamp": null
+      },
+      "spec": {
+        "containers": []
+      }
+    }
+  }
+}

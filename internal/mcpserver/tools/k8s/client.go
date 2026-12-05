@@ -50,6 +50,9 @@ func FromREST(rc *rest.Config) (*Clients, error) {
 	// client-node has no client-side rate limit; client-go's default (5 qps) would make a
 	// multi-call tool crawl.
 	rc.QPS, rc.Burst = 50, 100
+	// client-go prints API warnings ("v1 Endpoints is deprecated") as plain klog lines on stderr,
+	// which the JSON log stream cannot parse; client-node dropped them.
+	rc.WarningHandler = rest.NoWarnings{}
 	kube, err := kubernetes.NewForConfig(rc)
 	if err != nil {
 		return nil, fmt.Errorf("kubernetes client: %w", err)

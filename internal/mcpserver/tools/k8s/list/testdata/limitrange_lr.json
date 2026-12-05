@@ -1,0 +1,26 @@
+{
+  "kind": "LimitRange",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "lr",
+    "namespace": "default",
+    "creationTimestamp": "2026-11-07T10:11:12Z"
+  },
+  "spec": {
+    "limits": [
+      {
+        "type": "Container",
+        "max": {
+          "cpu": "2"
+        },
+        "default": {
+          "cpu": "500m",
+          "memory": "256Mi"
+        },
+        "defaultRequest": {
+          "cpu": "100m"
+        }
+      }
+    ]
+  }
+}

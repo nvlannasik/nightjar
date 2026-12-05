@@ -1,0 +1,50 @@
+{
+  "kind": "NetworkPolicy",
+  "apiVersion": "networking.k8s.io/v1",
+  "metadata": {
+    "name": "allow-db",
+    "namespace": "default",
+    "creationTimestamp": "2026-11-07T10:11:12Z"
+  },
+  "spec": {
+    "podSelector": {
+      "matchLabels": {
+        "app": "pg"
+      }
+    },
+    "ingress": [
+      {
+        "from": [
+          {
+            "podSelector": {
+              "matchLabels": {
+                "role": "api"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "protocol": "TCP",
+            "port": 5432
+          }
+        ]
+      }
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "ipBlock": {
+              "cidr": "10.0.0.0/8"
+            }
+          }
+        ]
+      }
+    ],
+    "policyTypes": [
+      "Ingress",
+      "Egress"
+    ]
+  }
+}
