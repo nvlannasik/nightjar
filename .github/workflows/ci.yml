@@ -37,6 +37,8 @@ jobs:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@v5
+      - name: Short SHA
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - uses: docker/setup-qemu-action@v4.3.0
       - uses: docker/setup-buildx-action@v4.3.0
       - name: Login to DockerHub
@@ -53,9 +55,9 @@ jobs:
           push: ${{ env.DOCKERHUB_USERNAME != '' }}
           build-args: |
             TARGET=mcp-server
-            VERSION=sha-${{ github.sha }}
+            VERSION=sha-${{ env.SHORT_SHA }}
           tags: |
             ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-mcp:latest
-            ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-mcp:sha-${{ github.sha }}
+            ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-mcp:sha-${{ env.SHORT_SHA }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
