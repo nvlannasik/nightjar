@@ -26,6 +26,12 @@ func (s *statusWriter) Write(b []byte) (int, error) {
 	return s.ResponseWriter.Write(b)
 }
 
+// Flush makes streaming (SSE) work through the wrapper; a flush commits the header.
+func (s *statusWriter) Flush() {
+	s.wrote = true
+	_ = http.NewResponseController(s.ResponseWriter).Flush()
+}
+
 func (s *statusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
 // Logging writes one "http" line per request: method, path, status, durationMs.

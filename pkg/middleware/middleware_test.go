@@ -104,3 +104,43 @@ func TestLoggingLogsHTTPLine(t *testing.T) {
 		t.Fatalf("%v", rec)
 	}
 }
+
+// bareWriter implements only ResponseWriter + Flusher (unlike httptest.ResponseRecorder).
+type bareWriter struct {
+	h       http.Header
+	codes   []int
+	body    bytes.Buffer
+	flushes int
+}
+
+func (b *bareWriter) Header() http.Header         { return b.h }
+func (b *bareWriter) WriteHeader(c int)           { b.codes = append(b.codes, c) }
+func (b *bareWriter) Write(p []byte) (int, error) { return b.body.Write(p) }
+func (b *bareWriter) Flush()                      { b.flushes++ }
+
+func TestWrappersKeepFlusher(t *testing.T) {
+	bw := &bareWriter{h: http.Header{}}
+	var isFlusher bool
+	h := Logging(Recover(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		f, okF := w.(http.Flusher)
+		isFlusher = okF
+		if okF {
+			f.Flush()
+		}
+	})))
+	h.ServeHTTP(bw, httptest.NewRequest(http.MethodGet, "/", nil))
+	if !isFlusher || bw.flushes != 1 {
+		t.Fatalf("flusher=%v flushes=%d", isFlusher, bw.flushes)
+	}
+}
+
+func TestRecoverAfterFlushWritesNothing(t *testing.T) {
+	bw := &bareWriter{h: http.Header{}}
+	Recover(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.(http.Flusher).Flush() // implicit 200, no explicit WriteHeader
+		panic("mid-stream")
+	})).ServeHTTP(bw, httptest.NewRequest(http.MethodGet, "/", nil))
+	if len(bw.codes) != 0 || bw.body.Len() != 0 {
+		t.Fatalf("codes=%v body=%q", bw.codes, bw.body.String())
+	}
+}
