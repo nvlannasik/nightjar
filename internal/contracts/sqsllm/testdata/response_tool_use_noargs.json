@@ -1,0 +1,1 @@
+{"requestId":"abc","response":{"content":[{"type":"tool_use","id":"toolu_01","name":"k8s_list_nodes","input":{}}],"stopReason":"tool_use"}}

@@ -6,6 +6,8 @@ package sqsllm
 import (
 	"bytes"
 	"encoding/json"
+
+	"github.com/nvlannasik/nightjar/pkg/response"
 )
 
 // ToolDefinition is one tool offered to the model; the schema is kept verbatim.
@@ -26,6 +28,27 @@ type ContentBlock struct {
 	Content   string         `json:"content,omitempty"`
 }
 
+// MarshalJSON keeps the field order and always writes `input` on a tool_use block (as {} when
+// nil): the agent replays it to Claude, where tool_use.input is required.
+func (b ContentBlock) MarshalJSON() ([]byte, error) {
+	w := struct {
+		Type      string          `json:"type"`
+		Text      string          `json:"text,omitempty"`
+		ID        string          `json:"id,omitempty"`
+		Name      string          `json:"name,omitempty"`
+		Input     *map[string]any `json:"input,omitempty"` // pointer: a non-nil pointer to {} is still written
+		ToolUseID string          `json:"tool_use_id,omitempty"`
+		Content   string          `json:"content,omitempty"`
+	}{b.Type, b.Text, b.ID, b.Name, nil, b.ToolUseID, b.Content}
+	switch {
+	case b.Type == "tool_use" && b.Input == nil:
+		w.Input = &map[string]any{}
+	case len(b.Input) > 0 || b.Type == "tool_use":
+		w.Input = &b.Input
+	}
+	return response.Marshal(w)
+}
+
 // Content is a message body: a plain string, or blocks (TypeScript's string | ContentBlock[]).
 type Content struct {
 	Text   string
@@ -35,9 +58,9 @@ type Content struct {
 // MarshalJSON writes the array form when Blocks is set, else the string.
 func (c Content) MarshalJSON() ([]byte, error) {
 	if c.Blocks != nil {
-		return json.Marshal(c.Blocks)
+		return response.Marshal(c.Blocks)
 	}
-	return json.Marshal(c.Text)
+	return response.Marshal(c.Text)
 }
 
 // UnmarshalJSON accepts a string or an array of blocks.
