@@ -40,3 +40,9 @@ func FromContext(ctx context.Context) *slog.Logger {
 	}
 	return l
 }
+
+// CorrelationID returns the id WithCorrelationID stored, or "".
+func CorrelationID(ctx context.Context) string {
+	id, _ := ctx.Value(ctxKey{}).(string)
+	return id
+}

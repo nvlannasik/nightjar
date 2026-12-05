@@ -20,6 +20,9 @@ type UpstreamError struct {
 func (e *UpstreamError) Error() string { return e.Msg }
 func (e *UpstreamError) Unwrap() error { return e.Cause }
 
+// TS conciseCause (whitespace collapse + 500-char cap, 7 cases in src/utils/errors/index.test.ts) is
+// ported by the first upstream-tool task.
+//
 // WithUpstream wraps err as "<label>: <err>" for service, except a ValidationError, which is
 // already a complete user-facing sentence and passes through (withUpstream in errors/index.ts).
 func WithUpstream(service, label string, err error) error {

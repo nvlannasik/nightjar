@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"encoding/json"
 	"regexp"
 	"unicode/utf16"
 
@@ -34,11 +35,11 @@ var patterns = []pattern{
 	// JWT, then dotless base64 JSON (cloudflared), Bearer, AWS key id, URL password, CLI flags, key=value
 	{regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`), always},
 	{regexp.MustCompile(`\beyJ[A-Za-z0-9+/_-]{30,}={0,2}`), always},
-	{regexp.MustCompile(`(?i)\b(Bearer)\s+[A-Za-z0-9\-._~+/]{12,}=*`), func(g []string) (string, bool) { return g[1] + " " + mask, true }},
+	{regexp.MustCompile(`(?i)\b(Bearer)[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+[A-Za-z0-9\-._~+/]{12,}=*`), func(g []string) (string, bool) { return g[1] + " " + mask, true }},
 	{regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b`), always},
-	{regexp.MustCompile(`(?i)\b([a-z][a-z0-9+.-]*://[^\s/:@]+):([^\s/@]+)@`), func(g []string) (string, bool) { return g[1] + ":" + mask + "@", true }},
+	{regexp.MustCompile(`(?i)\b([a-z][a-z0-9+.-]*://[^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}/:@]+):([^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}/@]+)@`), func(g []string) (string, bool) { return g[1] + ":" + mask + "@", true }},
 	{
-		regexp.MustCompile(`(?i)(--(?:password|passwd|secret|client-secret|token|access-token|api-key|access-key)\b)(\s*=\s*|\s+)([^\s"'&,;}\]]+)`),
+		regexp.MustCompile(`(?i)(--(?:password|passwd|secret|client-secret|token|access-token|api-key|access-key)\b)([\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*=[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*|[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+)([^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"'&,;}\]]+)`),
 		func(g []string) (string, bool) {
 			if jsLen(g[3]) < 6 || g[3][0] == '-' || g[3][0] == '[' {
 				return "", false
@@ -47,7 +48,7 @@ var patterns = []pattern{
 		},
 	},
 	{
-		regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|client_secret|aws_secret_access_key|token|access_token|refresh_token|api[_-]?key|access[_-]?key)\b(["']?\s*[:=]\s*["']?)([^\s"'&,;}]+)`),
+		regexp.MustCompile(`(?i)\b(password|passwd|pwd|secret|client_secret|aws_secret_access_key|token|access_token|refresh_token|api[_-]?key|access[_-]?key)\b(["']?[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*[:=][\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*["']?)([^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"'&,;}]+)`),
 		func(g []string) (string, bool) {
 			if jsLen(g[3]) < 6 || allDigits.MatchString(g[3]) || g[3][0] == '[' {
 				return "", false
@@ -126,7 +127,27 @@ func (r *redactor) walk(v any) any {
 		}
 		return out
 	}
-	return v
+	return r.walkTyped(v)
+}
+
+// walkTyped handles Go values outside the decoded-JSON shape (structs, []string, map[string]string):
+// marshal, decode in order, walk. Fails closed: an unmarshalable value is masked whole.
+func (r *redactor) walkTyped(v any) any {
+	switch v.(type) {
+	case nil, bool, float64, json.Number:
+		return v
+	}
+	b, err := response.Marshal(v)
+	if err != nil {
+		r.hits++
+		return mask
+	}
+	tree, err := decodeOrdered(b)
+	if err != nil {
+		r.hits++
+		return mask
+	}
+	return r.walk(tree)
 }
 
 func prevString(a []any, i int) (string, bool) {
@@ -152,8 +173,8 @@ func (r *redactor) field(k string, v any, secretEnv bool) any {
 }
 
 // Redact walks decoded-JSON values (maps, slices, strings) and returns the masked copy and how
-// many values were masked. Other types pass through unchanged: marshal a Go struct first and use
-// redactJSON, which keeps the key order.
+// many values were masked. Other Go values are marshalled and walked (map keys come back sorted; Invoke
+// uses redactJSON on the marshalled result, which keeps the handler's key order).
 func Redact(v any) (out any, hits int) {
 	r := &redactor{}
 	out = r.walk(v)

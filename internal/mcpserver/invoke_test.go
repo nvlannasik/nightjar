@@ -125,3 +125,29 @@ func TestWithUpstream(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+func TestInvokeAttachesCorrelationIDWhenMissing(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: slog.LevelInfo})))
+	defer slog.SetDefault(old)
+	tool := probe(func(context.Context, Args) (any, error) { return 1, nil })
+	ids := map[string]bool{}
+	for range 2 {
+		buf.Reset()
+		run(tool, `{"namespace":"x"}`)
+		var line map[string]any
+		id, _ := line["correlationId"].(string)
+		if json.Unmarshal(buf.Bytes(), &line) != nil {
+			t.Fatalf("bad log: %s", buf.String())
+		}
+		id, _ = line["correlationId"].(string)
+		if id == "" {
+			t.Fatalf("no correlationId: %s", buf.String())
+		}
+		ids[id] = true
+	}
+	if len(ids) != 2 {
+		t.Errorf("ids not distinct: %v", ids)
+	}
+}

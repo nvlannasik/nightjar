@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"runtime/debug"
 	"time"
+	"uuid"
 
 	"github.com/nvlannasik/nightjar/pkg/logger"
 	"github.com/nvlannasik/nightjar/pkg/response"
@@ -26,6 +27,9 @@ func fail(format string, a ...any) Outcome {
 // and a handler. Transports pass timeout = UPSTREAM_TIMEOUT_SECONDS + 5 s (Config.HandlerTimeout).
 func Invoke(ctx context.Context, t Tool, raw json.RawMessage, timeout time.Duration) Outcome {
 	start := time.Now()
+	if logger.CorrelationID(ctx) == "" { // invoke.ts: a fresh id when the transport passed none
+		ctx = logger.WithCorrelationID(ctx, uuid.NewV4().String())
+	}
 	log := logger.FromContext(ctx)
 	args, err := ValidateArgs(t.InputSchema, raw)
 	if err != nil {

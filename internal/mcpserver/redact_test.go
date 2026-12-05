@@ -58,6 +58,12 @@ func TestRedactStringPatterns(t *testing.T) {
 		{"numeric value kept", "password=1234567", "password=1234567"},
 		{"bracket value kept", "token=[x-hidden]", "token=[x-hidden]"},
 		{"json style", `{"api_key": "abcdef1234"}`, `{"api_key": "[REDACTED]"}`},
+		{"nbsp after Bearer", "Authorization: Bearer\u00a0abcDEF123456ghiJKL789", "Authorization: Bearer [REDACTED]"},
+		{"nbsp before flag value", "run --token\u00a0abcdefghij", "run --token\u00a0[REDACTED]"},
+		{"ideographic space before flag value", "run --token\u3000abcdefghij", "run --token\u3000[REDACTED]"},
+		{"vertical tab before flag value", "x --token\vabcdefghij", "x --token\v[REDACTED]"},
+		{"nbsp ends a value", "password=abcdef\u00a0rest", "password=[REDACTED]\u00a0rest"},
+		{"nbsp is not part of a URL password", "redis://u:pw\u00a0xxxxxx@h", "redis://u:pw\u00a0xxxxxx@h"},
 		{"promql untouched", "rate(x[5m]) > 0 && y < 1", "rate(x[5m]) > 0 && y < 1"},
 	} {
 		if got := RedactString(c.in); got != c.want {
@@ -76,5 +82,14 @@ func TestRedactJSONKeepsKeyOrderAndNumbers(t *testing.T) {
 	same, hits, _ := redactJSON([]byte(`{"b":1,"a":"ok"}`))
 	if hits != 0 || string(same) != `{"b":1,"a":"ok"}` {
 		t.Errorf("clean input must come back untouched: %s", same)
+	}
+}
+
+func TestRedactTypedGoValues(t *testing.T) {
+	out, hits := Redact(map[string]any{"args": []string{"--token", "abcdefgh"}, "env": map[string]string{"DB_PASSWORD": "hunter2hunter2"}})
+	b, _ := json.Marshal(out)
+	want := `{"args":["--token","[REDACTED]"],"env":{"DB_PASSWORD":"[REDACTED]"}}`
+	if hits < 2 || string(b) != want {
+		t.Errorf("hits=%d %s", hits, b)
 	}
 }
