@@ -1,0 +1,346 @@
+[
+ {
+  "tool": "k8s_cluster_health",
+  "args": {}
+ },
+ {
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "sample-apps",
+   "pods": [
+    "orders-api-5ffc9988b9-p7nbb"
+   ]
+  }
+ },
+ {
+  "tool": "k8s_list_namespaces",
+  "args": {}
+ },
+ {
+  "tool": "k8s_list_nodes",
+  "args": {}
+ },
+ {
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "orders-api-5ffc9988b9-p7nbb",
+   "namespace": "sample-apps",
+   "tail_lines": 20
+  }
+ },
+ {
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "orders-api-5ffc9988b9-p7nbb",
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_describe_node",
+  "args": {
+   "name": "worker1-raspi"
+  }
+ },
+ {
+  "tool": "k8s_get_endpoints",
+  "args": {
+   "service": "orders-api",
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_deployments",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_statefulsets",
+  "args": {
+   "namespace": "monitoring"
+  }
+ },
+ {
+  "tool": "k8s_list_daemonsets",
+  "args": {
+   "namespace": "monitoring"
+  }
+ },
+ {
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "orders-api",
+   "namespace": "sample-apps",
+   "kind": "deployment"
+  }
+ },
+ {
+  "tool": "k8s_list_replicasets",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps",
+   "sinceHours": 24
+  }
+ },
+ {
+  "tool": "k8s_list_pvs",
+  "args": {}
+ },
+ {
+  "tool": "k8s_list_storageclasses",
+  "args": {}
+ },
+ {
+  "tool": "k8s_list_network_policies",
+  "args": {
+   "namespace": "flux-system"
+  }
+ },
+ {
+  "tool": "k8s_list_pdbs",
+  "args": {
+   "namespace": "longhorn-system"
+  }
+ },
+ {
+  "tool": "k8s_get_sa_permissions",
+  "args": {
+   "serviceaccount": "devops-mcp-server",
+   "namespace": "devops-tools"
+  }
+ },
+ {
+  "tool": "k8s_list_jobs",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_cronjobs",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_services",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_ingresses",
+  "args": {
+   "namespace": "monitoring"
+  }
+ },
+ {
+  "tool": "k8s_list_hpas",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_pvcs",
+  "args": {
+   "namespace": "monitoring"
+  }
+ },
+ {
+  "tool": "k8s_list_resource_quotas",
+  "args": {
+   "namespace": "flux-system"
+  }
+ },
+ {
+  "tool": "k8s_list_events",
+  "args": {
+   "namespace": "longhorn-system",
+   "since_minutes": 1440
+  }
+ },
+ {
+  "tool": "k8s_list_crds",
+  "args": {}
+ },
+ {
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases",
+   "namespace": "flux-app"
+  }
+ },
+ {
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api"
+  }
+ },
+ {
+  "tool": "k8s_get_resource",
+  "args": {
+   "api_version": "apps/v1",
+   "kind": "Deployment",
+   "name": "orders-api",
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_api_resources",
+  "args": {}
+ },
+ {
+  "tool": "k8s_list_service_accounts",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_list_configmaps",
+  "args": {
+   "namespace": "monitoring"
+  }
+ },
+ {
+  "tool": "k8s_list_secrets",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "prometheus_query",
+  "args": {
+   "query": "up"
+  }
+ },
+ {
+  "tool": "prometheus_query_range",
+  "args": {
+   "query": "up",
+   "start": "{{now-5m}}",
+   "end": "{{now}}",
+   "step": "60s"
+  }
+ },
+ {
+  "tool": "prometheus_get_targets",
+  "args": {
+   "state": "active"
+  }
+ },
+ {
+  "tool": "prometheus_get_rules",
+  "args": {}
+ },
+ {
+  "tool": "prometheus_get_metadata",
+  "args": {
+   "metric": "container_pressure_io_stalled_seconds_total"
+  }
+ },
+ {
+  "tool": "prometheus_list_metric_names",
+  "args": {}
+ },
+ {
+  "tool": "alertmanager_get_alerts",
+  "args": {}
+ },
+ {
+  "tool": "loki_query",
+  "args": {
+   "query": "count_over_time({namespace=\"sample-apps\"}[5m])",
+   "limit": 5
+  }
+ },
+ {
+  "tool": "loki_query_range",
+  "args": {
+   "query": "{namespace=\"sample-apps\"}",
+   "start": "{{now-1h}}",
+   "end": "{{now}}",
+   "limit": 5
+  }
+ },
+ {
+  "tool": "loki_get_labels",
+  "args": {}
+ },
+ {
+  "tool": "loki_get_label_values",
+  "args": {
+   "label": "namespace"
+  }
+ },
+ {
+  "tool": "loki_get_streams",
+  "args": {
+   "query": "{namespace=\"sample-apps\"}",
+   "start": "{{now-1h}}",
+   "end": "{{now}}",
+   "limit": 5
+  }
+ },
+ {
+  "tool": "loki_get_stats",
+  "args": {
+   "query": "{namespace=\"sample-apps\"}",
+   "start": "{{now-1h}}",
+   "end": "{{now}}"
+  }
+ },
+ {
+  "tool": "tracing_search",
+  "args": {
+   "service": "devops-mcp-server",
+   "limit": 5
+  }
+ },
+ {
+  "tool": "tracing_get_trace",
+  "args": {
+   "traceId": "{{traceId}}"
+  }
+ },
+ {
+  "tool": "tracing_list_services",
+  "args": {}
+ },
+ {
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "namespace": "sample-apps",
+   "window": "6h"
+  }
+ },
+ {
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  }
+ }
+]
