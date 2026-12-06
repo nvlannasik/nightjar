@@ -155,8 +155,11 @@ func restorableManifest(kind string, obj map[string]any) object {
 		}
 		out = append(out, member{"spec", jsOrder(spec)})
 	}
-	for _, f := range []string{"data", "binaryData", "secrets", "imagePullSecrets"} {
-		if v := obj[f]; truthy(v) {
+	// data and the like are kept when set; immutable and automountServiceAccountToken whenever
+	// present, because false is the value that matters (TypeScript dropped both: a restored
+	// ServiceAccount would mount API tokens into every pod again)
+	for _, f := range []string{"data", "binaryData", "immutable", "secrets", "imagePullSecrets", "automountServiceAccountToken"} {
+		if v, ok := obj[f]; ok && (truthy(v) || f == "immutable" || f == "automountServiceAccountToken") && v != nil {
 			out = append(out, member{f, jsOrder(v)})
 		}
 	}

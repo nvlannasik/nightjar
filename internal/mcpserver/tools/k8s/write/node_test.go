@@ -74,9 +74,10 @@ func backupOf(t *testing.T, text string) map[string]any {
 	return out.Backup
 }
 
-// The backup is the object the delete removed, whole: every spec field and the data survive, only
-// what the apiserver owns (or would reject on re-apply) goes; and it is captured from the read
-// that came right before the delete, which is sent after it and carries no body.
+// The backup is the object the delete removed, whole: every spec field, the data and the fields
+// that are a ServiceAccount's or ConfigMap's content (automountServiceAccountToken, immutable,
+// even when false) survive; only what the apiserver owns (or would reject on re-apply) goes. It is
+// captured from the read right before the delete, which is sent after it and carries no body.
 func TestOrphanBackupIsWholeManifest(t *testing.T) {
 	for _, c := range []struct {
 		name, fx string
@@ -85,7 +86,9 @@ func TestOrphanBackupIsWholeManifest(t *testing.T) {
 		{"orphan_deployment_zero", "dep_zero", []string{"spec"}},
 		{"orphan_statefulset_zero", "sts_zero", []string{"spec"}},
 		{"orphan_configmap", "cm_old", []string{"data", "binaryData"}},
-		{"orphan_serviceaccount", "sa_old", []string{"secrets", "imagePullSecrets"}},
+		{"orphan_serviceaccount", "sa_old", []string{"secrets", "imagePullSecrets", "automountServiceAccountToken"}},
+		{"orphan_serviceaccount_no_automount", "sa_no_automount", []string{"automountServiceAccountToken"}},
+		{"orphan_configmap_immutable", "cm_immutable", []string{"data", "immutable"}},
 	} {
 		text, reqs := k8stest.CallRec(t, build, caseNamed(t, c.name))
 		src, got := fixture(t, c.fx), backupOf(t, text)
@@ -94,7 +97,7 @@ func TestOrphanBackupIsWholeManifest(t *testing.T) {
 				t.Errorf("%s: %s differs from the live object\n got: %v\nwant: %v", c.name, k, got[k], src[k])
 			}
 		}
-		for _, k := range []string{"status", "automountServiceAccountToken"} {
+		for _, k := range []string{"status"} {
 			if _, has := got[k]; has {
 				t.Errorf("%s: %s is not manifest content", c.name, k)
 			}

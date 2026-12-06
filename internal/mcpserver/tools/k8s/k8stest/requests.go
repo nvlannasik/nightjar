@@ -28,7 +28,7 @@ type recorder struct {
 	reqs []Request
 }
 
-func (r *recorder) add(h *http.Request) {
+func (r *recorder) add(h *http.Request) Request {
 	q := h.URL.Query()
 	var parts []string
 	for k, vs := range q {
@@ -45,6 +45,7 @@ func (r *recorder) add(h *http.Request) {
 	r.mu.Lock()
 	r.reqs = append(r.reqs, req)
 	r.mu.Unlock()
+	return req
 }
 
 func (r *recorder) all() []Request {

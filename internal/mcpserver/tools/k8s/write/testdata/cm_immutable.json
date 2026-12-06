@@ -1,0 +1,15 @@
+{
+  "kind": "ConfigMap",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "leftover",
+    "namespace": "apps",
+    "uid": "u",
+    "resourceVersion": "1",
+    "creationTimestamp": "2026-02-14T02:11:00Z"
+  },
+  "immutable": true,
+  "data": {
+    "a": "b"
+  }
+}

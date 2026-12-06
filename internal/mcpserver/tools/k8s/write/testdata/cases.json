@@ -3040,5 +3040,29 @@
    "node": ""
   },
   "routes": {}
+ },
+ {
+  "name": "orphan_serviceaccount_no_automount",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "deployer",
+   "kind": "serviceaccount"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/serviceaccounts/deployer": "sa_no_automount"
+  }
+ },
+ {
+  "name": "orphan_configmap_immutable",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_immutable"
+  }
  }
 ]
