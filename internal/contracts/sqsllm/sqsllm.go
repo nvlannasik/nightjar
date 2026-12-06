@@ -3,7 +3,10 @@
 // worker's job, never this package's.
 package sqsllm
 
-import "github.com/nvlannasik/nightjar/pkg/llm"
+import (
+	"github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/response"
+)
 
 // The message types live in pkg/llm; these aliases keep the contract's names.
 type (
@@ -31,3 +34,7 @@ type Response struct {
 	Response  *LLMResponse `json:"response,omitempty"`
 	Error     string       `json:"error,omitempty"`
 }
+
+// Encode is the one way to serialise a reply: response.Marshal keeps <, > and & verbatim, as
+// JSON.stringify does (encoding/json would escape them).
+func (r Response) Encode() ([]byte, error) { return response.Marshal(r) }

@@ -1,0 +1,1074 @@
+[
+ {
+  "name": "openai",
+  "env": {
+   "LLM_API_FORMAT": "openai",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "stop",
+       "message": {
+        "content": "a <b> & c"
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"a <b> & c\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":7,\"outputTokens\":3,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "openai_tool",
+  "env": {
+   "LLM_API_FORMAT": "openai",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100",
+   "LLM_TEMPERATURE": "0",
+   "LLM_SEED": "7",
+   "LLM_REASONING_EFFORT": "low"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "message": {
+        "content": "",
+        "tool_calls": [
+         {
+          "id": "c1",
+          "type": "function",
+          "function": {
+           "name": "k8s_get",
+           "arguments": "{\"ns\":\"a&b\"}"
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "reasoning_effort": "low",
+     "temperature": 0,
+     "seed": 7,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"c1\",\"name\":\"k8s_get\",\"input\":{\"ns\":\"a&b\"}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":7,\"outputTokens\":3,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "anthropic",
+  "env": {
+   "LLM_API_FORMAT": "anthropic",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "content": [
+      {
+       "type": "text",
+       "text": "x<y"
+      },
+      {
+       "type": "tool_use",
+       "id": "t1",
+       "name": "k8s_get",
+       "input": {
+        "ns": "z"
+       }
+      }
+     ],
+     "stop_reason": "tool_use",
+     "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/messages",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "system": "sys & <prompt>",
+     "messages": [
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_get",
+       "description": "get <thing>",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "ns": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"x<y\"},{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"k8s_get\",\"input\":{\"ns\":\"z\"}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":4,\"outputTokens\":2,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "agent_builder",
+  "env": {
+   "LLM_API_FORMAT": "agent-builder",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/api/v1/run/flow",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "outputs": [
+      {
+       "outputs": [
+        {
+         "results": {
+          "message": {
+           "text": "final & <answer>"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/api/v1/run/flow",
+    "body": {
+     "input_type": "chat",
+     "output_type": "chat",
+     "input_value": "sys & <prompt>\n\n=== Tool protocol ===\nYou cannot run tools yourself. The calling agent runs them for you inside the cluster.\nEach round you may either ask for tool results, or deliver the final answer.\n\nTO ASK FOR TOOLS — reply with ONLY this JSON. No prose before or after it, no code fence:\n{\"tool_calls\":[{\"id\":\"c1\",\"name\":\"<tool>\",\"args\":{...}}]}\nAsk for up to four tools in one reply; they run in parallel. Ask for everything you can\ndetermine now — a round trip is expensive — but never more than four in one reply.\n\nTO FINISH — reply with the final answer as prose, in the format the instructions above give.\nNever mix the two: a reply containing that JSON is treated as a tool request and its prose is\ndiscarded.\n\nStop asking and answer as soon as the evidence supports a conclusion. Never assert what a\ntool did not return: if you did not run it, you may not rule it out. Say \"inconclusive\" and\nname what you ruled out rather than filling the template with a cause you cannot show.\nOutput nothing after the final line of the required format.\n\n=== Available tools ===\nk8s_get(ns?) — get <thing>\n\n--- Conversation ---\nUser: why is rate(x[5m]) > 0 && y < 1 <b>?",
+     "session_id": "1700.01"
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"final & <answer>\"}],\"stopReason\":\"end_turn\"}}"
+ },
+ {
+  "name": "openai_empty_then_ok",
+  "env": {
+   "LLM_API_FORMAT": "openai",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "length",
+       "message": {
+        "content": ""
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "stop",
+       "message": {
+        "content": "ok"
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 200,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":7,\"outputTokens\":3,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "openai_empty_twice",
+  "env": {
+   "LLM_API_FORMAT": "openai",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100",
+   "LLM_USE_MAX_COMPLETION_TOKENS": "true"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "length",
+       "message": {
+        "content": ""
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "length",
+       "message": {
+        "content": ""
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_completion_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_completion_tokens": 200,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[],\"stopReason\":\"max_tokens\",\"usage\":{\"inputTokens\":7,\"outputTokens\":3,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "anthropic_empty_then_ok",
+  "env": {
+   "LLM_API_FORMAT": "anthropic",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "content": [],
+     "stop_reason": "max_tokens",
+     "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2
+     }
+    }
+   },
+   {
+    "status": 200,
+    "body": {
+     "content": [
+      {
+       "type": "text",
+       "text": "ok"
+      }
+     ],
+     "stop_reason": "end_turn",
+     "usage": {
+      "input_tokens": 4,
+      "output_tokens": 2
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/messages",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "system": "sys & <prompt>",
+     "messages": [
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_get",
+       "description": "get <thing>",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "ns": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "path": "/v1/messages",
+    "body": {
+     "model": "m",
+     "max_tokens": 200,
+     "system": "sys & <prompt>",
+     "messages": [
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_get",
+       "description": "get <thing>",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "ns": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":4,\"outputTokens\":2,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "openai_partial_not_retried",
+  "env": {
+   "LLM_API_FORMAT": "openai",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 200,
+    "body": {
+     "choices": [
+      {
+       "finish_reason": "length",
+       "message": {
+        "content": "partial"
+       }
+      }
+     ],
+     "usage": {
+      "prompt_tokens": 7,
+      "completion_tokens": 3
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"response\":{\"content\":[{\"type\":\"text\",\"text\":\"partial\"}],\"stopReason\":\"max_tokens\",\"usage\":{\"inputTokens\":7,\"outputTokens\":3,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}}"
+ },
+ {
+  "name": "openai_500",
+  "env": {
+   "LLM_API_FORMAT": "openai",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 500,
+    "body": {
+     "error": {
+      "message": "boom"
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "path": "/v1/chat/completions",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys & <prompt>"
+      },
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_get",
+        "description": "get <thing>",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "ns": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"error\":\"500 boom\"}"
+ },
+ {
+  "name": "anthropic_500",
+  "env": {
+   "LLM_API_FORMAT": "anthropic",
+   "LLM_MODEL": "m",
+   "LLM_API_KEY": "sekret-key-123",
+   "LLM_MAX_TOKENS": "100"
+  },
+  "suffix": "/v1",
+  "requestId": "req-1",
+  "messages": [
+   {
+    "role": "user",
+    "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+   }
+  ],
+  "tools": [
+   {
+    "name": "k8s_get",
+    "description": "get <thing>",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "ns": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  ],
+  "system": "sys & <prompt>",
+  "traceId": "1700.01",
+  "replies": [
+   {
+    "status": 500,
+    "body": {
+     "error": {
+      "message": "boom"
+     }
+    }
+   }
+  ],
+  "seen": [
+   {
+    "path": "/v1/messages",
+    "body": {
+     "model": "m",
+     "max_tokens": 100,
+     "system": "sys & <prompt>",
+     "messages": [
+      {
+       "role": "user",
+       "content": "why is rate(x[5m]) > 0 && y < 1 <b>?"
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_get",
+       "description": "get <thing>",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "ns": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "reply": "{\"requestId\":\"req-1\",\"error\":\"Anthropic API 500: {\\\"error\\\":{\\\"message\\\":\\\"boom\\\"}}\"}"
+ }
+]
