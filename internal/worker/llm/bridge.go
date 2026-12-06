@@ -71,6 +71,12 @@ func NewBridge(cfg Config, hc *http.Client) (*Bridge, error) {
 	default:
 		return nil, fmt.Errorf("LLM_API_FORMAT=%q is not a known format (openai, anthropic, agent-builder)", cfg.APIFormat)
 	}
+	if cfg.BaseURL == "" {
+		return nil, fmt.Errorf("LLM_BASE_URL is required")
+	}
+	if cfg.Options.Model == "" && cfg.APIFormat != "agent-builder" { // the flow owns the model there
+		return nil, fmt.Errorf("LLM_MODEL is required for LLM_API_FORMAT=%s", cfg.APIFormat)
+	}
 	slog.Info("llm api format", "format", cfg.APIFormat, "model", cfg.Options.Model)
 	return &Bridge{cfg: cfg, hc: hc}, nil
 }

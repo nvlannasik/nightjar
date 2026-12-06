@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -123,8 +124,8 @@ func TestHandleEachFormat(t *testing.T) {
 				t.Fatalf("requests: got %d, TS sent %d", len(seen), len(c.Seen))
 			}
 			for i := range seen {
-				if budget(seen[i]) != budget(c.Seen[i].Body) {
-					t.Errorf("request %d token budget: got %v, TS %v", i, budget(seen[i]), budget(c.Seen[i].Body))
+				if !reflect.DeepEqual(seen[i], c.Seen[i].Body) {
+					t.Errorf("request %d body\n got %v\nwant %v", i, seen[i], c.Seen[i].Body)
 				}
 			}
 		})
@@ -175,6 +176,37 @@ func TestLLMErrorIsReplyNotPanic(t *testing.T) {
 func TestUnknownFormatFailsAtStart(t *testing.T) {
 	if _, err := NewBridge(Config{APIFormat: "bedrock"}, nil); err == nil || !strings.Contains(err.Error(), `"bedrock"`) {
 		t.Errorf("got %v", err)
+	}
+}
+
+func TestRequiredEnvFailsAtStart(t *testing.T) {
+	for _, f := range []string{"openai", "anthropic", "agent-builder"} {
+		if _, err := NewBridge(Config{APIFormat: f, Options: wire.Options{Model: "m"}}, nil); err == nil || !strings.Contains(err.Error(), "LLM_BASE_URL") {
+			t.Errorf("%s without base url: %v", f, err)
+		}
+	}
+	for _, f := range []string{"openai", "anthropic"} {
+		if _, err := NewBridge(Config{APIFormat: f, BaseURL: "http://x"}, nil); err == nil || !strings.Contains(err.Error(), "LLM_MODEL") {
+			t.Errorf("%s without model: %v", f, err)
+		}
+	}
+	if _, err := NewBridge(Config{APIFormat: "agent-builder", BaseURL: "http://x"}, nil); err != nil {
+		t.Errorf("agent-builder needs no model: %v", err)
+	}
+}
+
+type panicRT struct{}
+
+func (panicRT) RoundTrip(*http.Request) (*http.Response, error) { panic("boom") }
+
+func TestHandleRecoversPanic(t *testing.T) {
+	b, err := NewBridge(Config{APIFormat: "openai", BaseURL: "http://x", Options: wire.Options{Model: "m"}}, &http.Client{Transport: panicRT{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep := b.Handle(context.Background(), sqsllm.Request{RequestID: "r1"})
+	if rep.RequestID != "r1" || rep.Response != nil || !strings.Contains(rep.Error, "panic") {
+		t.Errorf("%+v", rep)
 	}
 }
 
