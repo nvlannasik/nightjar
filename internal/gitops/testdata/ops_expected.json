@@ -11,7 +11,7 @@
    {
     "path": "apps/base/systems/ingress-nginx/release.yaml",
     "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 3",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/base/systems/ingress-nginx/release.yaml",
     "branch": "remediation/ingress-nginx-req-1234",
     "message": "Remediation: scale `ingress-nginx` to 3 replicas"
    }
@@ -29,7 +29,7 @@
    {
     "path": "apps/dev/applications/api/release.yaml",
     "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: v1.5.0",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/dev/applications/api/release.yaml",
     "branch": "remediation/api-r-img-00",
     "message": "Remediation: bump `api` image to v1.5.0"
    }
@@ -53,7 +53,7 @@
    {
     "path": "apps/base/systems/ingress-nginx/release.yaml",
     "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 3",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/base/systems/ingress-nginx/release.yaml",
     "branch": "remediation/ingress-nginx-req-1234",
     "message": "Remediation: scale `ingress-nginx` to 3 replicas"
    }
@@ -71,7 +71,7 @@
    {
     "path": "apps/base/systems/ingress-nginx/release.yaml",
     "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 3",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/base/systems/ingress-nginx/release.yaml",
     "branch": "remediation/ingress-nginx-req-1234",
     "message": "Remediation: scale `ingress-nginx` to 3 replicas"
    }
@@ -89,7 +89,7 @@
    {
     "path": "apps/base/systems/ingress-nginx/release.yaml",
     "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          memory: 256Mi\n          cpu: 250m\n        limits:\n          memory: 1Gi\n          cpu: 500m",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/base/systems/ingress-nginx/release.yaml",
     "branch": "remediation/ingress-nginx-r-res-00",
     "message": "Remediation: update `ingress-nginx` resources"
    }
@@ -131,7 +131,7 @@
    {
     "path": "apps/dev/systems/headlamp/release.yaml",
     "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0\n    replicaCount: 3",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/dev/systems/headlamp/release.yaml",
     "branch": "remediation/headlamp-r-base-0",
     "message": "Remediation: scale `headlamp` to 3 replicas"
    }
@@ -221,7 +221,7 @@
    {
     "path": "apps/dev/applications/api/release.yaml",
     "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/dev/applications/api/release.yaml",
     "branch": "revert/api-abc1234-req12345",
     "message": "Revert abc1234: bump env"
    }
@@ -239,7 +239,7 @@
    {
     "path": "apps/dev/applications/api/release.yaml",
     "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n",
-    "sha": "blob-HEAD",
+    "sha": "blob-HEAD@apps/dev/applications/api/release.yaml",
     "branch": "revert/api-abc1234-req12345",
     "message": "Revert abc1234: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    }
@@ -247,6 +247,55 @@
   "branch": "revert/api-abc1234-req12345",
   "pr": {
    "title": "Revert abc1234: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "branch": "revert/api-abc1234-req12345",
+   "body": "Reverts abc1234def for HelmRelease `flux-app/api`.\n\n_Proposed by the **DevOps AI agent** from the incident's change timeline. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"no image change provided\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"no replica change provided\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"no resource changes provided\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"revert_pr\",\"dryRun\":true,\"paths\":[\"apps/dev/applications/api/release.yaml\",\"apps/base/applications/api/release.yaml\"],\"diff\":\"--- a/apps/dev/applications/api/release.yaml\\n+++ b/apps/dev/applications/api/release.yaml\\n@@ line 7 @@\\n-    env: loose\\n+    env: strict\\n--- a/apps/base/applications/api/release.yaml\\n+++ b/apps/base/applications/api/release.yaml\\n@@ line 7 @@\\n-    env: loose\\n+    env: strict\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"revert_pr\",\"dryRun\":false,\"paths\":[\"apps/dev/applications/api/release.yaml\",\"apps/base/applications/api/release.yaml\"],\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n",
+    "sha": "blob-HEAD@apps/dev/applications/api/release.yaml",
+    "branch": "revert/api-abc1234-req12345",
+    "message": "Revert abc1234: bump env"
+   },
+   {
+    "path": "apps/base/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n",
+    "sha": "blob-HEAD@apps/base/applications/api/release.yaml",
+    "branch": "revert/api-abc1234-req12345",
+    "message": "Revert abc1234: bump env"
+   }
+  ],
+  "branch": "revert/api-abc1234-req12345",
+  "pr": {
+   "title": "Revert abc1234: bump env",
    "branch": "revert/api-abc1234-req12345",
    "body": "Reverts abc1234def for HelmRelease `flux-app/api`.\n\n_Proposed by the **DevOps AI agent** from the incident's change timeline. Review & merge to apply — Flux reconciles the cluster after merge._"
   }

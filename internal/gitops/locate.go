@@ -3,6 +3,7 @@ package gitops
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsgitops"
@@ -20,17 +21,25 @@ func ResolveEdit(ctx context.Context, t Tree, hr HelmRef, spec ChangeSpec, pathP
 	}
 	res := Edit(files, hr, spec, nil)
 	if res.OK || !res.TryBase || pathPrefix == "" {
-		return res, nil
+		return withOriginal(res, files), nil
 	}
 	basePrefix, ok := DeriveBasePrefix(pathPrefix)
 	if !ok {
-		return res, nil
+		return withOriginal(res, files), nil
 	}
 	base, err := Candidates(ctx, t, basePrefix)
 	if err != nil {
 		return EditResult{}, err
 	}
-	return Edit(files, hr, spec, base), nil
+	return withOriginal(Edit(files, hr, spec, base), files), nil
+}
+
+// withOriginal records the overlay file the edit was computed from.
+func withOriginal(res EditResult, files []RepoFile) EditResult {
+	if i := slices.IndexFunc(files, func(f RepoFile) bool { return f.Path == res.Path }); res.OK && i >= 0 {
+		res.Original = files[i].Content
+	}
+	return res
 }
 
 // Locate answers a locate request: read-only and batched — every target is answered from ONE

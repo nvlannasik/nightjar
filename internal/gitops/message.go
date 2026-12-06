@@ -62,9 +62,6 @@ func validate(req sqsgitops.Request) error {
 		if req.Action != "set_image" && req.Action != "scale" && req.Action != "set_resources" {
 			return fmt.Errorf("unknown action %q", req.Action)
 		}
-		if len(req.Changes) == 0 {
-			return errors.New("gitops request has no changes")
-		}
 	default:
 		return fmt.Errorf("unknown op %q", req.Op)
 	}

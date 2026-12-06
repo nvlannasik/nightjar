@@ -26,6 +26,7 @@ type fakeRepo struct {
 	branch, title, body string
 	pushed              map[string]FileEdit
 	prs                 int
+	commitCalls         int
 }
 
 func (f *fakeRepo) ReadFile(_ context.Context, path, ref string) (string, string, error) {
@@ -34,19 +35,20 @@ func (f *fakeRepo) ReadFile(_ context.Context, path, ref string) (string, string
 		if f.headGone || !ok {
 			return "", "", fmt.Errorf("%w: %s", ErrNotFound, path)
 		}
-		return c, "blob-HEAD", nil
+		return c, "blob-HEAD@" + path, nil
 	}
 	c, ok := f.blobs[ref+"|"+path]
 	if !ok {
 		return "", "", fmt.Errorf("%w: %s@%s", ErrNotFound, path, ref)
 	}
-	return c, "blob-" + ref, nil
+	return c, "blob-" + ref + "@" + path, nil
 }
 
 func (f *fakeRepo) CommitInfo(context.Context, string) (CommitInfo, error) { return f.info, nil }
 
 // CommitsForPaths merges by sha like GitHub.CommitsForPaths does, newest first.
 func (f *fakeRepo) CommitsForPaths(_ context.Context, paths []string, _ time.Time) ([]sqsgitops.Commit, error) {
+	f.commitCalls++
 	var out []sqsgitops.Commit
 	idx := map[string]int{}
 	for _, p := range paths {
@@ -137,6 +139,9 @@ func TestTSOpsGoldens(t *testing.T) {
 				t.Fatalf("reply\n got %s\nwant %s", got, *want.Reply)
 			}
 			checkWrites(t, f, wants[i])
+			if strings.HasPrefix(c.Name, "history ambiguous") && f.commitCalls != 0 {
+				t.Fatalf("an ambiguous history read %d commit lists", f.commitCalls)
+			}
 		})
 	}
 }
@@ -211,7 +216,24 @@ func TestOpenPRKeepsTheBlobShaItRead(t *testing.T) {
 	f := newFake(RepoFile{Path: "r.yaml", Content: "kind: HelmRelease\nmetadata:\n  name: a\nspec:\n  values:\n    replicaCount: 1"})
 	req := mustParse(t, `{"requestId":"abcdefghij","op":"open_pr","helmRelease":{"name":"a","namespace":"b"},"action":"scale","changes":[{"field":"replicas","from":1,"to":3}]}`)
 	r := newHandler(f, "").Handle(context.Background(), req)
-	if !r.Response.OK || f.pushed["r.yaml"].SHA != "blob-HEAD" || f.branch != "remediation/a-abcdefgh" {
+	if !r.Response.OK || f.pushed["r.yaml"].SHA != "blob-HEAD@r.yaml" || f.branch != "remediation/a-abcdefgh" {
 		t.Fatalf("got %+v branch %q pushed %+v", r.Response, f.branch, f.pushed)
+	}
+}
+
+// A commit landing between the candidate read and the sha read must not be silently overwritten.
+type movedRepo struct{ *fakeRepo }
+
+func (m movedRepo) ReadFile(ctx context.Context, path, ref string) (string, string, error) {
+	c, sha, err := m.fakeRepo.ReadFile(ctx, path, ref)
+	return c + "# landed\n", sha, err
+}
+
+func TestOpenPRRefusesWhenTheFileChangedSinceItWasRead(t *testing.T) {
+	f := newFake(RepoFile{Path: "r.yaml", Content: "kind: HelmRelease\nmetadata:\n  name: a\nspec:\n  values:\n    replicaCount: 1"})
+	req := mustParse(t, `{"requestId":"abcdefghij","op":"open_pr","helmRelease":{"name":"a","namespace":"b"},"action":"scale","changes":[{"field":"replicas","from":1,"to":3}]}`)
+	r := newHandler(movedRepo{f}, "").Handle(context.Background(), req)
+	if r.Response == nil || r.Response.OK || !strings.Contains(r.Response.Reason, "changed since it was read") || f.prs != 0 {
+		t.Fatalf("got %+v prs %d", r, f.prs)
 	}
 }

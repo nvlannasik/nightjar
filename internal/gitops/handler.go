@@ -99,12 +99,17 @@ func cmpPrefix(req, def string) string {
 	return def
 }
 
-// openPR commits res's file with the blob sha read now (this catches a change since the dry
-// run), and opens the PR. The sha goes to GitHub as read: a commit landing later is a 409.
+// openPR commits res's file and opens the PR. It reads the file once more for its blob sha and
+// refuses when the content differs from what the edit was computed from (deliberately safer than
+// the TS, which took the sha from a later read and so overwrote a commit landing in between).
+// The sha goes to GitHub as read: a commit landing after this check is a 409.
 func (h *Handler) openPR(ctx context.Context, req sqsgitops.Request, res EditResult) (sqsgitops.Payload, error) {
-	_, sha, err := h.repo.ReadFile(ctx, res.Path, "")
+	content, sha, err := h.repo.ReadFile(ctx, res.Path, "")
 	if err != nil {
 		return sqsgitops.Payload{}, err
+	}
+	if content != res.Original {
+		return refusal(fmt.Sprintf("`%s` changed since it was read — re-run the request", res.Path)), nil
 	}
 	branch := fmt.Sprintf("remediation/%s-%s", slug(req.HelmRelease.Name), cutUTF16(req.RequestID, 8))
 	slog.Info("gitops open_pr", "requestId", req.RequestID, "path", res.Path, "key", res.ValuesKey, "branch", branch)

@@ -173,7 +173,12 @@ func TestCommitsForPaths(t *testing.T) {
 	if got[1].Author != "unknown" || len([]rune(got[1].Message)) != 120 {
 		t.Fatalf("s2 = %+v", got[1])
 	}
-	q := (*reqs)[0].Query
+	q := ""
+	for _, r := range *reqs { // the paths are fetched concurrently: any order
+		if strings.Contains(r.Query, "path=a.yaml") {
+			q = r.Query
+		}
+	}
 	for _, want := range []string{"sha=main", "path=a.yaml", "since=2026-02-01T00%3A00%3A00Z", "per_page=20"} {
 		if !strings.Contains(q, want) {
 			t.Fatalf("query %q lacks %q", q, want)
@@ -398,5 +403,32 @@ func TestRateLimitNamed(t *testing.T) {
 	_, err := newPAT(t, apiURL(srv)).Head(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "rate limit exhausted, resets at") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestCommitsForPathsTiesKeepPathThenAPIOrder(t *testing.T) {
+	commit := func(sha string) string {
+		return `{"sha":"` + sha + `","html_url":"u","author":null,"commit":{"message":"m","author":{"name":"A","date":"2026-01-01T00:00:00Z"},"committer":{"date":"2026-03-01T00:00:00Z"}}}`
+	}
+	srv, _ := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/commits": func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			if r.URL.Query().Get("path") == "a.yaml" {
+				_, _ = w.Write([]byte("[" + commit("a1") + "," + commit("a2") + "," + commit("a3") + "]"))
+				return
+			}
+			_, _ = w.Write([]byte("[" + commit("b1") + "," + commit("a2") + "]"))
+		},
+	})
+	g := newPAT(t, apiURL(srv))
+	for range 20 {
+		got, err := g.CommitsForPaths(context.Background(), []string{"a.yaml", "b.yaml"}, time.Time{})
+		var shas []string
+		for _, c := range got {
+			shas = append(shas, c.SHA)
+		}
+		if err != nil || strings.Join(shas, ",") != "a1,a2,a3,b1" || len(got[1].Paths) != 2 {
+			t.Fatalf("got %v %v", shas, err)
+		}
 	}
 }

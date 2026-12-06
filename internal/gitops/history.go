@@ -2,8 +2,10 @@ package gitops
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsgitops"
@@ -86,15 +88,9 @@ func (h *Handler) history(ctx context.Context, req sqsgitops.Request) (sqsgitops
 		return sqsgitops.Payload{}, err
 	}
 	hr := *req.HelmRelease
-	overlay, err := h.historyFiles(ctx, req.PathPrefix)
+	overlay, base, err := h.historyPair(ctx, req.PathPrefix)
 	if err != nil {
 		return sqsgitops.Payload{}, err
-	}
-	var base []RepoFile
-	if basePrefix, ok := DeriveBasePrefix(req.PathPrefix); ok && req.PathPrefix != "" {
-		if base, err = h.historyFiles(ctx, basePrefix); err != nil {
-			return sqsgitops.Payload{}, err
-		}
 	}
 	over, bas := ofName(overlay, hr.Name), ofName(base, hr.Name)
 	for _, set := range [][]RepoFile{over, bas} {
@@ -131,4 +127,18 @@ func uniquePaths(sets ...[]RepoFile) []string {
 		}
 	}
 	return out
+}
+
+// historyPair reads overlay and base at the same time: a cold read of each is 3-4 s of GitHub
+// calls and the agent waits 8 s for the whole history.
+func (h *Handler) historyPair(ctx context.Context, prefix string) (overlay, base []RepoFile, err error) {
+	basePrefix, hasBase := DeriveBasePrefix(prefix)
+	var baseErr error
+	var wg sync.WaitGroup
+	if hasBase && prefix != "" {
+		wg.Go(func() { base, baseErr = h.historyFiles(ctx, basePrefix) })
+	}
+	overlay, err = h.historyFiles(ctx, prefix)
+	wg.Wait()
+	return overlay, base, errors.Join(err, baseErr)
 }

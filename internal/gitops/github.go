@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/go-github/v90/github"
@@ -199,30 +200,37 @@ func (g *GitHub) Head(ctx context.Context) (string, error) {
 	return ref.GetObject().GetSHA(), nil
 }
 
-// CommitsForPaths lists, per path, the branch commits since `since` (one page of 20 each),
-// merged by sha (Paths = every given path the commit touched), newest first. The caller caps.
+// CommitsForPaths lists, per path, the branch commits since `since` (one page of 20 each, the
+// paths fetched concurrently like the TS did), merged by sha (Paths = every given path the commit
+// touched), newest first. Ties keep path order, then API order. The caller caps.
 func (g *GitHub) CommitsForPaths(ctx context.Context, paths []string, since time.Time) ([]sqsgitops.Commit, error) {
-	bySHA := map[string]*sqsgitops.Commit{}
-	for _, p := range paths {
-		opts := &github.CommitsListOptions{SHA: g.branch, Path: p, Since: since, ListOptions: github.ListOptions{PerPage: 20}}
-		raw, resp, err := g.c.Repositories.ListCommits(ctx, g.owner, g.repo, opts)
-		if err := wrap("list commits "+p, resp, err); err != nil {
-			return nil, err
-		}
-		for _, rc := range raw {
-			if c, ok := bySHA[rc.GetSHA()]; ok {
-				c.Paths = append(c.Paths, p)
+	pages := make([][]*github.RepositoryCommit, len(paths))
+	errs := make([]error, len(paths))
+	var wg sync.WaitGroup
+	for i, p := range paths {
+		wg.Go(func() {
+			opts := &github.CommitsListOptions{SHA: g.branch, Path: p, Since: since, ListOptions: github.ListOptions{PerPage: 20}}
+			raw, resp, err := g.c.Repositories.ListCommits(ctx, g.owner, g.repo, opts)
+			pages[i], errs[i] = raw, wrap("list commits "+p, resp, err)
+		})
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	out := []sqsgitops.Commit{}
+	idx := map[string]int{}
+	for i, p := range paths {
+		for _, rc := range pages[i] {
+			if j, ok := idx[rc.GetSHA()]; ok {
+				out[j].Paths = append(out[j].Paths, p)
 				continue
 			}
-			c := toCommit(rc, p)
-			bySHA[c.SHA] = &c
+			idx[rc.GetSHA()] = len(out)
+			out = append(out, toCommit(rc, p))
 		}
 	}
-	out := make([]sqsgitops.Commit, 0, len(bySHA))
-	for _, c := range bySHA {
-		out = append(out, *c)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].At > out[j].At })
+	sort.SliceStable(out, func(i, j int) bool { return out[i].At > out[j].At })
 	return out, nil
 }
 

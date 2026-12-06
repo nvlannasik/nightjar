@@ -85,3 +85,20 @@ func TestAFailedHistoryReadIsNotRemembered(t *testing.T) {
 		t.Fatalf("recovered read: %+v", r)
 	}
 }
+
+type slowTree struct{ *fakeRepo }
+
+func (s slowTree) List(ctx context.Context, p string) ([]string, error) {
+	time.Sleep(200 * time.Millisecond)
+	return s.fakeRepo.List(ctx, p)
+}
+
+// The agent waits 8 s for history: overlay and base are read at the same time.
+func TestHistoryReadsOverlayAndBaseConcurrently(t *testing.T) {
+	h := newHandler(slowTree{apiTree()}, "")
+	start := time.Now()
+	r := h.Handle(context.Background(), mustParse(t, histBody))
+	if d := time.Since(start); d > 350*time.Millisecond || !r.Response.OK {
+		t.Fatalf("took %v: %+v", d, r)
+	}
+}

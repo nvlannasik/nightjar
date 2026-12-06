@@ -26,6 +26,7 @@ type EditResult struct {
 	ValuesKey     string
 	Before, After string
 	NewContent    string
+	Original      string // the overlay file as read, when the edit is OK: what open_pr checks again
 	Diff          string
 	AddedFromBase bool
 	Reason        string
