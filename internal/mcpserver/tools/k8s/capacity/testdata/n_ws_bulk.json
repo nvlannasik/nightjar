@@ -1,0 +1,238 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-00-abc"
+        },
+        "value": [
+          1764590400.123,
+          "1048576"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-02-abc"
+        },
+        "value": [
+          1764590400.123,
+          "15728640"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-04-abc"
+        },
+        "value": [
+          1764590400.123,
+          "6291456"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-06-abc"
+        },
+        "value": [
+          1764590400.123,
+          "20971520"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-08-abc"
+        },
+        "value": [
+          1764590400.123,
+          "11534336"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-10-abc"
+        },
+        "value": [
+          1764590400.123,
+          "2097152"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-12-abc"
+        },
+        "value": [
+          1764590400.123,
+          "16777216"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-14-abc"
+        },
+        "value": [
+          1764590400.123,
+          "7340032"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-16-abc"
+        },
+        "value": [
+          1764590400.123,
+          "22020096"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-18-abc"
+        },
+        "value": [
+          1764590400.123,
+          "12582912"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-20-abc"
+        },
+        "value": [
+          1764590400.123,
+          "3145728"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-22-abc"
+        },
+        "value": [
+          1764590400.123,
+          "17825792"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-24-abc"
+        },
+        "value": [
+          1764590400.123,
+          "8388608"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-26-abc"
+        },
+        "value": [
+          1764590400.123,
+          "23068672"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-28-abc"
+        },
+        "value": [
+          1764590400.123,
+          "13631488"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-30-abc"
+        },
+        "value": [
+          1764590400.123,
+          "4194304"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-32-abc"
+        },
+        "value": [
+          1764590400.123,
+          "18874368"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-34-abc"
+        },
+        "value": [
+          1764590400.123,
+          "9437184"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-36-abc"
+        },
+        "value": [
+          1764590400.123,
+          "24117248"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-38-abc"
+        },
+        "value": [
+          1764590400.123,
+          "14680064"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-40-abc"
+        },
+        "value": [
+          1764590400.123,
+          "5242880"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-42-abc"
+        },
+        "value": [
+          1764590400.123,
+          "19922944"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "bulk",
+          "pod": "worker-44-abc"
+        },
+        "value": [
+          1764590400.123,
+          "10485760"
+        ]
+      }
+    ]
+  }
+}

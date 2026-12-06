@@ -1,0 +1,177 @@
+{
+  "kind": "DeploymentList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711",
+    "continue": "dep-tok-1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-api",
+        "uid": "uid-orders-api",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/name": "orders-api"
+        },
+        "generation": 2
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "orders-api"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "orders-api"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "api",
+                "image": "ghcr.io/nvlannasik/x:1",
+                "resources": {
+                  "requests": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "512Mi"
+                  }
+                },
+                "imagePullPolicy": "IfNotPresent",
+                "terminationMessagePath": "/dev/termination-log"
+              },
+              {
+                "name": "proxy",
+                "image": "ghcr.io/nvlannasik/x:1",
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  }
+                },
+                "imagePullPolicy": "IfNotPresent",
+                "terminationMessagePath": "/dev/termination-log"
+              }
+            ],
+            "restartPolicy": "Always",
+            "terminationGracePeriodSeconds": 30
+          }
+        },
+        "replicas": 2
+      },
+      "status": {
+        "replicas": 2,
+        "readyReplicas": 2
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api-canary",
+        "uid": "uid-orders-api-canary",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/name": "orders-api-canary"
+        },
+        "generation": 2
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "orders-api-canary"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "orders-api-canary"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "api",
+                "image": "ghcr.io/nvlannasik/x:1",
+                "resources": {},
+                "imagePullPolicy": "IfNotPresent",
+                "terminationMessagePath": "/dev/termination-log"
+              }
+            ],
+            "restartPolicy": "Always",
+            "terminationGracePeriodSeconds": 30
+          }
+        },
+        "replicas": 0
+      },
+      "status": {
+        "replicas": 0
+      }
+    },
+    {
+      "metadata": {
+        "name": "storefront",
+        "uid": "uid-storefront",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/name": "storefront"
+        },
+        "generation": 2
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "storefront"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "storefront"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "web",
+                "image": "ghcr.io/nvlannasik/x:1",
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "memory": "256Mi"
+                  }
+                },
+                "imagePullPolicy": "IfNotPresent",
+                "terminationMessagePath": "/dev/termination-log"
+              }
+            ],
+            "restartPolicy": "Always",
+            "terminationGracePeriodSeconds": 30
+          }
+        },
+        "replicas": 1
+      },
+      "status": {
+        "replicas": 1,
+        "readyReplicas": 1
+      }
+    }
+  ]
+}

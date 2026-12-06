@@ -1,0 +1,1 @@
+Error: Failed to build resource recommendations: statefulsets is forbidden: User "system:serviceaccount:devops-tools:mcp" cannot list resource "statefulsets" in API group "apps" at the cluster scope

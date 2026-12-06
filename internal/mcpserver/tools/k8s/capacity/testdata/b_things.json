@@ -1,0 +1,8 @@
+{
+  "kind": "ThingList",
+  "apiVersion": "bulk.example.com/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": []
+}

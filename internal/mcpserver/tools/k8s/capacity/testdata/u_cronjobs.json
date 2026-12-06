@@ -1,0 +1,43 @@
+{
+  "kind": "CronJobList",
+  "apiVersion": "batch/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "nightly-report",
+        "uid": "uid-nightly-report",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "schedule": "0 2 * * *",
+        "jobTemplate": {
+          "spec": {
+            "template": {
+              "spec": {
+                "serviceAccountName": "reporter",
+                "containers": [
+                  {
+                    "name": "r",
+                    "image": "x:1",
+                    "envFrom": [
+                      {
+                        "secretRef": {
+                          "name": "report-creds"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

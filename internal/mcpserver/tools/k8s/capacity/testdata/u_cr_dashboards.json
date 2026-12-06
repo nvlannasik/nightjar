@@ -1,0 +1,45 @@
+{
+  "kind": "GrafanaDashboardList",
+  "apiVersion": "grafana.integreatly.org/v1beta1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "apiVersion": "grafana.integreatly.org/v1beta1",
+      "kind": "GrafanaDashboard",
+      "metadata": {
+        "name": "home",
+        "uid": "uid-home",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kustomize-controller",
+            "operation": "Apply",
+            "apiVersion": "v1",
+            "time": "2026-11-07T10:11:12Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                "f:old-feature-flags": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "configMapRef": {
+          "name": "grafana-dash-home",
+          "key": "home.json"
+        },
+        "instanceSelector": {
+          "matchLabels": {
+            "dashboards": "grafana"
+          }
+        }
+      }
+    }
+  ]
+}

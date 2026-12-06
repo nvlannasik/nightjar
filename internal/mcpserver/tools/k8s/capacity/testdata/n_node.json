@@ -1,0 +1,35 @@
+{
+  "kind": "Node",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "worker1-raspi",
+    "uid": "uid-worker1-raspi",
+    "resourceVersion": "100",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "labels": {
+      "kubernetes.io/hostname": "worker1-raspi",
+      "kubernetes.io/arch": "arm64"
+    }
+  },
+  "spec": {
+    "podCIDR": "10.233.66.0/24"
+  },
+  "status": {
+    "capacity": {
+      "cpu": "4",
+      "memory": "3882384Ki",
+      "pods": "110"
+    },
+    "allocatable": {
+      "cpu": "3900m",
+      "memory": "3780000Ki",
+      "pods": "110"
+    },
+    "conditions": [
+      {
+        "type": "Ready",
+        "status": "True"
+      }
+    ]
+  }
+}

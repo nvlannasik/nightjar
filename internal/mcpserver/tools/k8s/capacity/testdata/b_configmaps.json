@@ -1,0 +1,374 @@
+{
+  "kind": "ConfigMapList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "cm-00",
+        "uid": "uid-cm-00",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-01",
+        "uid": "uid-cm-01",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-02",
+        "uid": "uid-cm-02",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-03",
+        "uid": "uid-cm-03",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-04",
+        "uid": "uid-cm-04",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-05",
+        "uid": "uid-cm-05",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-06",
+        "uid": "uid-cm-06",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-07",
+        "uid": "uid-cm-07",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-08",
+        "uid": "uid-cm-08",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-09",
+        "uid": "uid-cm-09",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-10",
+        "uid": "uid-cm-10",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-11",
+        "uid": "uid-cm-11",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-12",
+        "uid": "uid-cm-12",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-13",
+        "uid": "uid-cm-13",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-14",
+        "uid": "uid-cm-14",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-15",
+        "uid": "uid-cm-15",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {}
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-16",
+        "uid": "uid-cm-16",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {}
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-17",
+        "uid": "uid-cm-17",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {}
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-18",
+        "uid": "uid-cm-18",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {}
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-19",
+        "uid": "uid-cm-19",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk",
+        "labels": {}
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm0",
+        "uid": "uid-cm0",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm1",
+        "uid": "uid-cm1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm2",
+        "uid": "uid-cm2",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm.dot",
+        "uid": "uid-cm.dot",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "cm-x",
+        "uid": "uid-cm-x",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "data": {
+        "k": "v"
+      }
+    }
+  ]
+}

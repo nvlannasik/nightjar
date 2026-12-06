@@ -1,0 +1,96 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "container": "api",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "398458880"
+        ]
+      },
+      {
+        "metric": {
+          "container": "api",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-p9q"
+        },
+        "value": [
+          1764590400.123,
+          "429928505"
+        ]
+      },
+      {
+        "metric": {
+          "container": "proxy",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "41943040"
+        ]
+      },
+      {
+        "metric": {
+          "container": "web",
+          "namespace": "sample-apps",
+          "pod": "storefront-5d8f7-abc"
+        },
+        "value": [
+          1764590400.123,
+          "94371840"
+        ]
+      },
+      {
+        "metric": {
+          "container": "gateway",
+          "namespace": "sample-apps",
+          "pod": "checkout-gateway-6b7c8-aaa"
+        },
+        "value": [
+          1764590400.123,
+          "31457280"
+        ]
+      },
+      {
+        "metric": {
+          "container": "worker",
+          "namespace": "sample-apps",
+          "pod": "settlement-worker-9f8e7-zzz"
+        },
+        "value": [
+          1764590400.123,
+          "96468992"
+        ]
+      },
+      {
+        "metric": {
+          "container": "prometheus",
+          "namespace": "monitoring",
+          "pod": "prometheus-0"
+        },
+        "value": [
+          1764590400.123,
+          "3435973836"
+        ]
+      },
+      {
+        "metric": {
+          "container": "node-exporter",
+          "namespace": "monitoring",
+          "pod": "node-exporter-abcde"
+        },
+        "value": [
+          1764590400.123,
+          "20971520"
+        ]
+      }
+    ]
+  }
+}

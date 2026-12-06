@@ -1,0 +1,195 @@
+{
+  "kind": "ConfigMapList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-config",
+        "uid": "uid-orders-config",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "bootstrap-cm",
+        "uid": "uid-bootstrap-cm",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "storefront-nginx",
+        "uid": "uid-storefront-nginx",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "legacy-config",
+        "uid": "uid-legacy-config",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "migrate-sql",
+        "uid": "uid-migrate-sql",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "uid": "uid-kube-root-ca.crt",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "old-feature-flags",
+        "uid": "uid-old-feature-flags",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "grafana-dash-home",
+        "uid": "uid-grafana-dash-home",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "tmp-debug",
+        "uid": "uid-tmp-debug",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-08-01T09:00:00Z",
+        "namespace": "sample-apps",
+        "annotations": {
+          "meta.helm.sh/release-name": "orders-api",
+          "meta.helm.sh/release-namespace": "sample-apps"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "flux-managed-cm",
+        "uid": "uid-flux-managed-cm",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-07-04T11:20:31Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "owned-cm",
+        "uid": "uid-owned-cm",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "cert-manager.io/v1",
+            "kind": "Certificate",
+            "name": "api-tls",
+            "uid": "owner-api-tls",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "coredns",
+        "uid": "uid-coredns",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "extension-apiserver-authentication",
+        "uid": "uid-extension-apiserver-authentication",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "uid": "uid-kube-root-ca.crt",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring"
+      },
+      "data": {
+        "k": "v"
+      }
+    }
+  ]
+}

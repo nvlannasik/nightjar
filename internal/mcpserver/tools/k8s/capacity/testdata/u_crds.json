@@ -1,0 +1,134 @@
+{
+  "kind": "CustomResourceDefinitionList",
+  "apiVersion": "apiextensions.k8s.io/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "grafanadashboards.grafana.integreatly.org",
+        "uid": "uid-grafanadashboards.grafana.integreatly.org",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "grafana.integreatly.org",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "grafanadashboards",
+          "singular": "grafanadashboard",
+          "kind": "GrafanaDashboard"
+        },
+        "versions": [
+          {
+            "name": "v1beta1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "clusterissuers.cert-manager.io",
+        "uid": "uid-clusterissuers.cert-manager.io",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "cert-manager.io",
+        "scope": "Cluster",
+        "names": {
+          "plural": "clusterissuers",
+          "singular": "clusterissuer",
+          "kind": "ClusterIssuer"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "certificates.cert-manager.io",
+        "uid": "uid-certificates.cert-manager.io",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "cert-manager.io",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "certificates",
+          "singular": "certificate",
+          "kind": "Certificate"
+        },
+        "versions": [
+          {
+            "name": "v1alpha2",
+            "served": true,
+            "storage": false
+          },
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "volumes.longhorn.io",
+        "uid": "uid-volumes.longhorn.io",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "longhorn.io",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "volumes",
+          "singular": "volume",
+          "kind": "Volume"
+        },
+        "versions": [
+          {
+            "name": "v1beta2",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "oldthings.legacy.example.com",
+        "uid": "uid-oldthings.legacy.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "legacy.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "oldthings",
+          "singular": "oldthing",
+          "kind": "OldThing"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": false,
+            "storage": true
+          }
+        ]
+      }
+    }
+  ]
+}

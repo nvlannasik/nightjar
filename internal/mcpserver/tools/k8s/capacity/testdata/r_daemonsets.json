@@ -1,0 +1,63 @@
+{
+  "kind": "DaemonSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "node-exporter",
+        "uid": "uid-node-exporter",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring",
+        "labels": {
+          "app.kubernetes.io/name": "node-exporter"
+        },
+        "generation": 2
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "node-exporter"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "node-exporter"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "node-exporter",
+                "image": "ghcr.io/nvlannasik/x:1",
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "50000Ki"
+                  },
+                  "limits": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  }
+                },
+                "imagePullPolicy": "IfNotPresent",
+                "terminationMessagePath": "/dev/termination-log"
+              }
+            ],
+            "restartPolicy": "Always",
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "desiredNumberScheduled": 3,
+        "currentNumberScheduled": 3,
+        "numberReady": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "JobList",
+  "apiVersion": "batch/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "db-migrate",
+        "uid": "uid-db-migrate",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {},
+        "annotations": {}
+      },
+      "spec": {
+        "replicas": 1,
+        "template": {
+          "metadata": {},
+          "spec": {
+            "containers": [
+              {
+                "name": "m",
+                "image": "x:1"
+              }
+            ],
+            "volumes": [
+              {
+                "name": "sql",
+                "configMap": {
+                  "name": "migrate-sql",
+                  "defaultMode": 420
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "kind": "PersistentVolumeClaimList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-data",
+        "uid": "uid-orders-data",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "10Gi"
+          }
+        },
+        "storageClassName": "longhorn"
+      },
+      "status": {
+        "phase": "Bound",
+        "capacity": {
+          "storage": "10Gi"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "data-postgresql-0",
+        "uid": "uid-data-postgresql-0",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "8Gi"
+          }
+        },
+        "storageClassName": "longhorn"
+      },
+      "status": {
+        "phase": "Bound",
+        "capacity": {
+          "storage": "8Gi"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "old-backup-pvc",
+        "uid": "uid-old-backup-pvc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-02-14T02:11:00Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "50Gi"
+          }
+        },
+        "storageClassName": "longhorn"
+      },
+      "status": {
+        "phase": "Bound",
+        "capacity": {
+          "storage": "50Gi"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "pending-pvc",
+        "uid": "uid-pending-pvc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "5Gi"
+          }
+        },
+        "storageClassName": "longhorn"
+      },
+      "status": {
+        "phase": "Pending"
+      }
+    },
+    {
+      "metadata": {
+        "name": "lost-pvc",
+        "uid": "uid-lost-pvc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        },
+        "storageClassName": "longhorn"
+      },
+      "status": {}
+    }
+  ]
+}

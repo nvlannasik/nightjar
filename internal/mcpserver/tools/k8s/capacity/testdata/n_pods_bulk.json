@@ -1,0 +1,2582 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "worker-00-abc",
+        "uid": "uid-worker-00-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "10m",
+                "memory": "16Mi"
+              },
+              "limits": {
+                "memory": "64Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-01-abc",
+        "uid": "uid-worker-01-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "11m",
+                "memory": "17Mi"
+              },
+              "limits": {
+                "memory": "65Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-02-abc",
+        "uid": "uid-worker-02-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "12m",
+                "memory": "18Mi"
+              },
+              "limits": {
+                "memory": "66Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-03-abc",
+        "uid": "uid-worker-03-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "13m",
+                "memory": "19Mi"
+              },
+              "limits": {
+                "memory": "67Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-04-abc",
+        "uid": "uid-worker-04-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "14m",
+                "memory": "20Mi"
+              },
+              "limits": {
+                "memory": "68Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-05-abc",
+        "uid": "uid-worker-05-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "15m",
+                "memory": "21Mi"
+              },
+              "limits": {
+                "memory": "69Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-06-abc",
+        "uid": "uid-worker-06-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "16m",
+                "memory": "22Mi"
+              },
+              "limits": {
+                "memory": "70Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-07-abc",
+        "uid": "uid-worker-07-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "17m",
+                "memory": "23Mi"
+              },
+              "limits": {
+                "memory": "71Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-08-abc",
+        "uid": "uid-worker-08-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "18m",
+                "memory": "24Mi"
+              },
+              "limits": {
+                "memory": "72Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-09-abc",
+        "uid": "uid-worker-09-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "19m",
+                "memory": "25Mi"
+              },
+              "limits": {
+                "memory": "73Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-10-abc",
+        "uid": "uid-worker-10-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "20m",
+                "memory": "26Mi"
+              },
+              "limits": {
+                "memory": "74Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-11-abc",
+        "uid": "uid-worker-11-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "21m",
+                "memory": "27Mi"
+              },
+              "limits": {
+                "memory": "75Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-12-abc",
+        "uid": "uid-worker-12-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "22m",
+                "memory": "28Mi"
+              },
+              "limits": {
+                "memory": "76Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-13-abc",
+        "uid": "uid-worker-13-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "23m",
+                "memory": "29Mi"
+              },
+              "limits": {
+                "memory": "77Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-14-abc",
+        "uid": "uid-worker-14-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "24m",
+                "memory": "30Mi"
+              },
+              "limits": {
+                "memory": "78Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-15-abc",
+        "uid": "uid-worker-15-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "25m",
+                "memory": "31Mi"
+              },
+              "limits": {
+                "memory": "79Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-16-abc",
+        "uid": "uid-worker-16-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "26m",
+                "memory": "32Mi"
+              },
+              "limits": {
+                "memory": "80Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-17-abc",
+        "uid": "uid-worker-17-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "27m",
+                "memory": "33Mi"
+              },
+              "limits": {
+                "memory": "81Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-18-abc",
+        "uid": "uid-worker-18-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "28m",
+                "memory": "34Mi"
+              },
+              "limits": {
+                "memory": "82Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-19-abc",
+        "uid": "uid-worker-19-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "29m",
+                "memory": "35Mi"
+              },
+              "limits": {
+                "memory": "83Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-20-abc",
+        "uid": "uid-worker-20-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "30m",
+                "memory": "36Mi"
+              },
+              "limits": {
+                "memory": "84Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-21-abc",
+        "uid": "uid-worker-21-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "31m",
+                "memory": "37Mi"
+              },
+              "limits": {
+                "memory": "85Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-22-abc",
+        "uid": "uid-worker-22-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "32m",
+                "memory": "38Mi"
+              },
+              "limits": {
+                "memory": "86Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-23-abc",
+        "uid": "uid-worker-23-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "33m",
+                "memory": "39Mi"
+              },
+              "limits": {
+                "memory": "87Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-24-abc",
+        "uid": "uid-worker-24-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "34m",
+                "memory": "40Mi"
+              },
+              "limits": {
+                "memory": "88Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-25-abc",
+        "uid": "uid-worker-25-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "35m",
+                "memory": "41Mi"
+              },
+              "limits": {
+                "memory": "89Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-26-abc",
+        "uid": "uid-worker-26-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "36m",
+                "memory": "42Mi"
+              },
+              "limits": {
+                "memory": "90Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-27-abc",
+        "uid": "uid-worker-27-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "37m",
+                "memory": "43Mi"
+              },
+              "limits": {
+                "memory": "91Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-28-abc",
+        "uid": "uid-worker-28-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "38m",
+                "memory": "44Mi"
+              },
+              "limits": {
+                "memory": "92Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-29-abc",
+        "uid": "uid-worker-29-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "39m",
+                "memory": "45Mi"
+              },
+              "limits": {
+                "memory": "93Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-30-abc",
+        "uid": "uid-worker-30-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "40m",
+                "memory": "46Mi"
+              },
+              "limits": {
+                "memory": "94Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-31-abc",
+        "uid": "uid-worker-31-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "41m",
+                "memory": "47Mi"
+              },
+              "limits": {
+                "memory": "95Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-32-abc",
+        "uid": "uid-worker-32-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "42m",
+                "memory": "48Mi"
+              },
+              "limits": {
+                "memory": "96Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-33-abc",
+        "uid": "uid-worker-33-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "43m",
+                "memory": "49Mi"
+              },
+              "limits": {
+                "memory": "97Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-34-abc",
+        "uid": "uid-worker-34-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "44m",
+                "memory": "50Mi"
+              },
+              "limits": {
+                "memory": "98Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-35-abc",
+        "uid": "uid-worker-35-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "45m",
+                "memory": "51Mi"
+              },
+              "limits": {
+                "memory": "99Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-36-abc",
+        "uid": "uid-worker-36-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "46m",
+                "memory": "52Mi"
+              },
+              "limits": {
+                "memory": "100Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-37-abc",
+        "uid": "uid-worker-37-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "47m",
+                "memory": "53Mi"
+              },
+              "limits": {
+                "memory": "101Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-38-abc",
+        "uid": "uid-worker-38-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "48m",
+                "memory": "54Mi"
+              },
+              "limits": {
+                "memory": "102Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-39-abc",
+        "uid": "uid-worker-39-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "49m",
+                "memory": "55Mi"
+              },
+              "limits": {
+                "memory": "103Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-40-abc",
+        "uid": "uid-worker-40-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "50m",
+                "memory": "56Mi"
+              },
+              "limits": {
+                "memory": "104Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-41-abc",
+        "uid": "uid-worker-41-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "51m",
+                "memory": "57Mi"
+              },
+              "limits": {
+                "memory": "105Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-42-abc",
+        "uid": "uid-worker-42-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "52m",
+                "memory": "58Mi"
+              },
+              "limits": {
+                "memory": "106Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-43-abc",
+        "uid": "uid-worker-43-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "53m",
+                "memory": "59Mi"
+              },
+              "limits": {
+                "memory": "107Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-44-abc",
+        "uid": "uid-worker-44-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "54m",
+                "memory": "60Mi"
+              },
+              "limits": {
+                "memory": "108Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "worker-45-abc",
+        "uid": "uid-worker-45-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "requests": {
+                "cpu": "55m",
+                "memory": "61Mi"
+              },
+              "limits": {
+                "memory": "109Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "qosClass": "Burstable",
+        "containerStatuses": [
+          {
+            "name": "c0",
+            "ready": true,
+            "restartCount": 0,
+            "image": "x:1",
+            "imageID": "",
+            "started": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-00",
+        "uid": "uid-victim-00",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-01",
+        "uid": "uid-victim-01",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:01:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-02",
+        "uid": "uid-victim-02",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:02:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-03",
+        "uid": "uid-victim-03",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:03:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-04",
+        "uid": "uid-victim-04",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:04:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-05",
+        "uid": "uid-victim-05",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:05:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-06",
+        "uid": "uid-victim-06",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:06:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-07",
+        "uid": "uid-victim-07",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:07:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-08",
+        "uid": "uid-victim-08",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:08:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-09",
+        "uid": "uid-victim-09",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:09:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-10",
+        "uid": "uid-victim-10",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:10:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-11",
+        "uid": "uid-victim-11",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:11:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-12",
+        "uid": "uid-victim-12",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:12:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-13",
+        "uid": "uid-victim-13",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:13:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-14",
+        "uid": "uid-victim-14",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:14:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-15",
+        "uid": "uid-victim-15",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:15:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "victim-16",
+        "uid": "uid-victim-16",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "bulk"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c0",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {},
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Failed",
+        "reason": "Evicted",
+        "message": "The node was low on resource: memory.",
+        "qosClass": "BestEffort",
+        "conditions": [
+          {
+            "type": "DisruptionTarget",
+            "status": "True",
+            "reason": "TerminationByKubelet",
+            "lastTransitionTime": "2026-11-15T02:16:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}

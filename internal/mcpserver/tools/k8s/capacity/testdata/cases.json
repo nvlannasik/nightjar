@@ -1,0 +1,842 @@
+[
+ {
+  "name": "recommend_default",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_namespace",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/namespaces/sample-apps/pods": "r_pods_sample"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_workload_short_window",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "workload": "orders-api",
+   "window": "1h"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_week_window",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "namespace": "monitoring",
+   "window": "7d"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/namespaces/monitoring/pods": "empty"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_blank_args",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "namespace": "",
+   "workload": "",
+   "window": ""
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_no_match",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "namespace": "nothing-here",
+   "workload": "ghost"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_no_match_all",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "workload": "ghost"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_no_metrics",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_vec_empty",
+   "container_memory_working_set_bytes": "r_vec_empty",
+   "container_cpu_cfs": "r_vec_empty"
+  }
+ },
+ {
+  "name": "recommend_no_metrics_short",
+  "tool": "k8s_recommend_resources",
+  "args": {
+   "window": "30m"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_vec_empty",
+   "container_memory_working_set_bytes": "r_vec_empty",
+   "container_cpu_cfs": "r_vec_empty"
+  }
+ },
+ {
+  "name": "recommend_prom_down",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": {
+    "status": 503,
+    "type": "text/plain",
+    "body": "no healthy upstream"
+   },
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_prom_error_body",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": {
+    "status": 422,
+    "type": "application/json",
+    "body": "{\"status\": \"error\", \"errorType\": \"execution\", \"error\": \"expanding series: context deadline exceeded\"}"
+   },
+   "container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_pods_forbidden",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/api/v1/pods": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"pods\\\" in API group \\\"\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_apps_forbidden",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments",
+   "/apis/apps/v1/statefulsets": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"statefulsets is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"statefulsets\\\" in API group \\\"apps\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/apps/v1/daemonsets": "r_daemonsets"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "recommend_paged",
+  "tool": "k8s_recommend_resources",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/deployments": "r_deployments_p1",
+   "/apis/apps/v1/statefulsets": "r_statefulsets",
+   "/apis/apps/v1/daemonsets": "r_daemonsets",
+   "/apis/apps/v1/deployments?continue=dep-tok-1": "r_deployments_p2",
+   "/api/v1/pods": "r_pods"
+  },
+  "prom": {
+   "quantile_over_time": "r_cpu",
+   "max_over_time(container_memory_working_set_bytes": "r_mem",
+   "container_cpu_cfs_throttled_periods_total": "r_throttle"
+  }
+ },
+ {
+  "name": "node_pods_ok",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": "n_pods"
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "n_avail",
+   "node_memory_MemTotal_bytes": "n_total",
+   "node_filesystem_avail_bytes": "n_fsavail",
+   "node_filesystem_size_bytes": "n_fssize",
+   "container_memory_working_set_bytes": "n_ws"
+  }
+ },
+ {
+  "name": "node_pods_prom_partial",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": "n_pods"
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "n_avail",
+   "node_memory_MemTotal_bytes": {
+    "status": 500,
+    "type": "text/plain",
+    "body": "upstream connect error"
+   },
+   "node_filesystem_avail_bytes": "n_fsavail",
+   "node_filesystem_size_bytes": "n_fssize",
+   "container_memory_working_set_bytes": {
+    "status": 502,
+    "type": "text/plain",
+    "body": "bad gateway"
+   }
+  }
+ },
+ {
+  "name": "node_pods_no_series",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": "n_pods"
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "r_vec_empty",
+   "node_memory_MemTotal_bytes": "r_vec_empty",
+   "node_filesystem_avail_bytes": "r_vec_empty",
+   "node_filesystem_size_bytes": "r_vec_empty",
+   "container_memory_working_set_bytes": "r_vec_empty"
+  }
+ },
+ {
+  "name": "node_pods_prom_down",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": "n_pods"
+  },
+  "prom": {}
+ },
+ {
+  "name": "node_pods_bulk",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": "n_pods_bulk"
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "n_avail",
+   "node_memory_MemTotal_bytes": "n_total",
+   "node_filesystem_avail_bytes": "n_fsavail",
+   "node_filesystem_size_bytes": "n_fssize",
+   "container_memory_working_set_bytes": "n_ws_bulk"
+  }
+ },
+ {
+  "name": "node_pods_node_missing",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker9-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker9-raspi": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"nodes \\\"worker9-raspi\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "n_avail",
+   "node_memory_MemTotal_bytes": "n_total",
+   "node_filesystem_avail_bytes": "n_fsavail",
+   "node_filesystem_size_bytes": "n_fssize",
+   "container_memory_working_set_bytes": "n_ws"
+  }
+ },
+ {
+  "name": "node_pods_pods_forbidden",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"pods\\\" in API group \\\"\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "n_avail",
+   "node_memory_MemTotal_bytes": "n_total",
+   "node_filesystem_avail_bytes": "n_fsavail",
+   "node_filesystem_size_bytes": "n_fssize",
+   "container_memory_working_set_bytes": "n_ws"
+  }
+ },
+ {
+  "name": "node_pods_no_pods",
+  "tool": "k8s_node_pods",
+  "args": {
+   "name": "worker1-raspi"
+  },
+  "routes": {
+   "/api/v1/nodes/worker1-raspi": "n_node",
+   "/api/v1/pods?fieldSelector=spec.nodeName%3Dworker1-raspi": "empty"
+  },
+  "prom": {
+   "node_memory_MemAvailable_bytes": "n_avail",
+   "node_memory_MemTotal_bytes": "n_total",
+   "node_filesystem_avail_bytes": "n_fsavail",
+   "node_filesystem_size_bytes": "n_fssize",
+   "container_memory_working_set_bytes": "n_ws"
+  }
+ },
+ {
+  "name": "unused_default",
+  "tool": "k8s_find_unused_resources",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_namespace",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_blank_namespace",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_system_namespaces",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "include_system_namespaces": true
+  },
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_no_crosscheck",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "cross_check_crds": false
+  },
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_other_namespace",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": "monitoring"
+  },
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_empty_namespace_scope",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": "ghost"
+  },
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_secrets_forbidden",
+  "tool": "k8s_find_unused_resources",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"secrets is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"secrets\\\" in API group \\\"\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "u_crds",
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_crds_forbidden",
+  "tool": "k8s_find_unused_resources",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": "u_pods",
+   "/apis/apps/v1/deployments": "u_deployments",
+   "/apis/apps/v1/statefulsets": "u_statefulsets",
+   "/apis/apps/v1/daemonsets": "u_daemonsets",
+   "/apis/batch/v1/jobs": "u_jobs",
+   "/apis/batch/v1/cronjobs": "u_cronjobs",
+   "/api/v1/configmaps": "u_configmaps",
+   "/api/v1/secrets": "u_secrets",
+   "/api/v1/persistentvolumeclaims": "u_pvcs",
+   "/api/v1/serviceaccounts": "u_serviceaccounts",
+   "/api/v1/services": "u_services",
+   "/api/v1/endpoints": "u_endpoints",
+   "/apis/networking.k8s.io/v1/ingresses": "u_ingresses",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"customresourcedefinitions is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"customresourcedefinitions\\\" in API group \\\"apiextensions.k8s.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/grafana.integreatly.org/v1beta1/grafanadashboards": "u_cr_dashboards",
+   "/apis/cert-manager.io/v1/clusterissuers": "u_cr_issuers",
+   "/apis/cert-manager.io/v1/certificates": "u_cr_certs",
+   "/apis/longhorn.io/v1beta2/volumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"volumes.longhorn.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"volumes.longhorn.io\\\" in API group \\\"longhorn.io\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "unused_clean",
+  "tool": "k8s_find_unused_resources",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": "c_pods",
+   "/apis/apps/v1/deployments": "empty",
+   "/apis/apps/v1/statefulsets": "empty",
+   "/apis/apps/v1/daemonsets": "empty",
+   "/apis/batch/v1/jobs": "empty",
+   "/apis/batch/v1/cronjobs": "empty",
+   "/api/v1/configmaps": "c_configmaps",
+   "/api/v1/secrets": "empty",
+   "/api/v1/persistentvolumeclaims": "empty",
+   "/api/v1/serviceaccounts": "empty",
+   "/api/v1/services": "empty",
+   "/api/v1/endpoints": "empty",
+   "/apis/networking.k8s.io/v1/ingresses": "empty"
+  }
+ },
+ {
+  "name": "unused_bulk",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": "bulk"
+  },
+  "routes": {
+   "/api/v1/pods": "empty",
+   "/apis/apps/v1/deployments": "empty",
+   "/apis/apps/v1/statefulsets": "empty",
+   "/apis/apps/v1/daemonsets": "empty",
+   "/apis/batch/v1/jobs": "empty",
+   "/apis/batch/v1/cronjobs": "empty",
+   "/api/v1/configmaps": "b_configmaps",
+   "/api/v1/secrets": "empty",
+   "/api/v1/persistentvolumeclaims": "empty",
+   "/api/v1/serviceaccounts": "empty",
+   "/api/v1/services": "empty",
+   "/api/v1/endpoints": "empty",
+   "/apis/networking.k8s.io/v1/ingresses": "empty",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "b_crds"
+  }
+ },
+ {
+  "name": "unused_crd_cap",
+  "tool": "k8s_find_unused_resources",
+  "args": {
+   "namespace": "bulk"
+  },
+  "routes": {
+   "/api/v1/pods": "empty",
+   "/apis/apps/v1/deployments": "empty",
+   "/apis/apps/v1/statefulsets": "empty",
+   "/apis/apps/v1/daemonsets": "empty",
+   "/apis/batch/v1/jobs": "empty",
+   "/apis/batch/v1/cronjobs": "empty",
+   "/api/v1/configmaps": "b_configmaps",
+   "/api/v1/secrets": "empty",
+   "/api/v1/persistentvolumeclaims": "empty",
+   "/api/v1/serviceaccounts": "empty",
+   "/api/v1/services": "empty",
+   "/api/v1/endpoints": "empty",
+   "/apis/networking.k8s.io/v1/ingresses": "empty",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "b_crds_many",
+   "/apis/bulk.example.com/v1/things00": "b_things",
+   "/apis/bulk.example.com/v1/things01": "b_things",
+   "/apis/bulk.example.com/v1/things02": "b_things",
+   "/apis/bulk.example.com/v1/things03": "b_things",
+   "/apis/bulk.example.com/v1/things04": "b_things",
+   "/apis/bulk.example.com/v1/things05": "b_things",
+   "/apis/bulk.example.com/v1/things06": "b_things",
+   "/apis/bulk.example.com/v1/things07": "b_things",
+   "/apis/bulk.example.com/v1/things08": "b_things",
+   "/apis/bulk.example.com/v1/things09": "b_things",
+   "/apis/bulk.example.com/v1/things10": "b_things",
+   "/apis/bulk.example.com/v1/things11": "b_things",
+   "/apis/bulk.example.com/v1/things12": "b_things",
+   "/apis/bulk.example.com/v1/things13": "b_things",
+   "/apis/bulk.example.com/v1/things14": "b_things",
+   "/apis/bulk.example.com/v1/things15": "b_things",
+   "/apis/bulk.example.com/v1/things16": "b_things",
+   "/apis/bulk.example.com/v1/things17": "b_things",
+   "/apis/bulk.example.com/v1/things18": "b_things",
+   "/apis/bulk.example.com/v1/things19": "b_things",
+   "/apis/bulk.example.com/v1/things20": "b_things",
+   "/apis/bulk.example.com/v1/things21": "b_things",
+   "/apis/bulk.example.com/v1/things22": "b_things",
+   "/apis/bulk.example.com/v1/things23": "b_things",
+   "/apis/bulk.example.com/v1/things24": "b_things",
+   "/apis/bulk.example.com/v1/things25": "b_things",
+   "/apis/bulk.example.com/v1/things26": "b_things",
+   "/apis/bulk.example.com/v1/things27": "b_things",
+   "/apis/bulk.example.com/v1/things28": "b_things",
+   "/apis/bulk.example.com/v1/things29": "b_things",
+   "/apis/bulk.example.com/v1/things30": "b_things",
+   "/apis/bulk.example.com/v1/things31": "b_things",
+   "/apis/bulk.example.com/v1/things32": "b_things",
+   "/apis/bulk.example.com/v1/things33": "b_things",
+   "/apis/bulk.example.com/v1/things34": "b_things",
+   "/apis/bulk.example.com/v1/things35": "b_things",
+   "/apis/bulk.example.com/v1/things36": "b_things",
+   "/apis/bulk.example.com/v1/things37": "b_things",
+   "/apis/bulk.example.com/v1/things38": "b_things",
+   "/apis/bulk.example.com/v1/things39": "b_things",
+   "/apis/bulk.example.com/v1/things40": "b_things",
+   "/apis/bulk.example.com/v1/things41": "b_things",
+   "/apis/bulk.example.com/v1/things42": "b_things",
+   "/apis/bulk.example.com/v1/things43": "b_things",
+   "/apis/bulk.example.com/v1/things44": "b_things",
+   "/apis/bulk.example.com/v1/things45": "b_things",
+   "/apis/bulk.example.com/v1/things46": "b_things",
+   "/apis/bulk.example.com/v1/things47": "b_things",
+   "/apis/bulk.example.com/v1/things48": "b_things",
+   "/apis/bulk.example.com/v1/things49": "b_things",
+   "/apis/bulk.example.com/v1/things50": "b_things",
+   "/apis/bulk.example.com/v1/things51": "b_things",
+   "/apis/bulk.example.com/v1/things52": "b_things",
+   "/apis/bulk.example.com/v1/things53": "b_things",
+   "/apis/bulk.example.com/v1/things54": "b_things",
+   "/apis/bulk.example.com/v1/things55": "b_things",
+   "/apis/bulk.example.com/v1/things56": "b_things",
+   "/apis/bulk.example.com/v1/things57": "b_things",
+   "/apis/bulk.example.com/v1/things58": "b_things",
+   "/apis/bulk.example.com/v1/things59": "b_things",
+   "/apis/bulk.example.com/v1/things60": "b_things",
+   "/apis/bulk.example.com/v1/things61": "b_things",
+   "/apis/bulk.example.com/v1/things62": "b_things",
+   "/apis/bulk.example.com/v1/things63": "b_things",
+   "/apis/bulk.example.com/v1/things64": "b_things",
+   "/apis/bulk.example.com/v1/things65": "b_things",
+   "/apis/bulk.example.com/v1/things66": "b_things",
+   "/apis/bulk.example.com/v1/things67": "b_things",
+   "/apis/bulk.example.com/v1/things68": "b_things",
+   "/apis/bulk.example.com/v1/things69": "b_things",
+   "/apis/bulk.example.com/v1/things70": "b_things",
+   "/apis/bulk.example.com/v1/things71": "b_things",
+   "/apis/bulk.example.com/v1/things72": "b_things",
+   "/apis/bulk.example.com/v1/things73": "b_things",
+   "/apis/bulk.example.com/v1/things74": "b_things",
+   "/apis/bulk.example.com/v1/things75": "b_things",
+   "/apis/bulk.example.com/v1/things76": "b_things",
+   "/apis/bulk.example.com/v1/things77": "b_things",
+   "/apis/bulk.example.com/v1/things78": "b_things",
+   "/apis/bulk.example.com/v1/things79": "b_things",
+   "/apis/bulk.example.com/v1/things80": "b_things",
+   "/apis/bulk.example.com/v1/things81": "b_things",
+   "/apis/bulk.example.com/v1/things82": "b_things"
+  }
+ }
+]

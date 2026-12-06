@@ -1,0 +1,35 @@
+{
+  "kind": "StatefulSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "postgresql",
+        "uid": "uid-postgresql",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring",
+        "labels": {},
+        "annotations": {}
+      },
+      "spec": {
+        "replicas": 1,
+        "template": {
+          "metadata": {},
+          "spec": {
+            "containers": [
+              {
+                "name": "pg",
+                "image": "postgres:16"
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
+    }
+  ]
+}

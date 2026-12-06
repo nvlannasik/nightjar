@@ -1,0 +1,64 @@
+{
+  "kind": "DaemonSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "node-exporter",
+        "uid": "uid-node-exporter",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring",
+        "labels": {},
+        "annotations": {}
+      },
+      "spec": {
+        "template": {
+          "spec": {
+            "containers": [
+              {
+                "name": "ne",
+                "image": "x:1"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "desiredNumberScheduled": 3
+      }
+    },
+    {
+      "metadata": {
+        "name": "gpu-agent",
+        "uid": "uid-gpu-agent",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {},
+        "annotations": {}
+      },
+      "spec": {
+        "template": {
+          "spec": {
+            "containers": [
+              {
+                "name": "g",
+                "image": "x:1"
+              }
+            ],
+            "nodeSelector": {
+              "gpu": "true"
+            }
+          }
+        }
+      },
+      "status": {
+        "desiredNumberScheduled": 0
+      }
+    }
+  ]
+}

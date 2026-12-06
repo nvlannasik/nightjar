@@ -1,0 +1,185 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-api-7c9d4-x2k",
+        "uid": "uid-orders-api-7c9d4-x2k",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kustomize-controller",
+            "operation": "Apply",
+            "apiVersion": "v1",
+            "time": "2026-11-07T10:11:12Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                "f:old-feature-flags": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "api",
+            "image": "x:1",
+            "env": [
+              {
+                "name": "DB_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "orders-db",
+                    "key": "password"
+                  }
+                }
+              }
+            ],
+            "envFrom": [
+              {
+                "secretRef": {
+                  "name": "orders-secrets"
+                }
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "cfg",
+            "configMap": {
+              "name": "orders-config",
+              "defaultMode": 420
+            }
+          },
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "orders-data"
+            }
+          }
+        ],
+        "imagePullSecrets": [
+          {
+            "name": "regcred"
+          }
+        ],
+        "serviceAccountName": "orders-sa",
+        "serviceAccount": "orders-sa",
+        "initContainers": [
+          {
+            "name": "init",
+            "image": "x:1",
+            "envFrom": [
+              {
+                "configMapRef": {
+                  "name": "bootstrap-cm"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running"
+      }
+    },
+    {
+      "metadata": {
+        "name": "postgresql-0",
+        "uid": "uid-postgresql-0",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring",
+        "managedFields": [
+          {
+            "manager": "kustomize-controller",
+            "operation": "Apply",
+            "apiVersion": "v1",
+            "time": "2026-11-07T10:11:12Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                "f:old-feature-flags": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c",
+            "image": "x:1"
+          }
+        ],
+        "volumes": [
+          {
+            "name": "d",
+            "persistentVolumeClaim": {
+              "claimName": "data-postgresql-0"
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running"
+      }
+    },
+    {
+      "metadata": {
+        "name": "coredns-5dd5756b68-jk2l9",
+        "uid": "uid-coredns-5dd5756b68-jk2l9",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system",
+        "managedFields": [
+          {
+            "manager": "kustomize-controller",
+            "operation": "Apply",
+            "apiVersion": "v1",
+            "time": "2026-11-07T10:11:12Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                "f:old-feature-flags": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c",
+            "image": "x:1"
+          }
+        ],
+        "volumes": [
+          {
+            "name": "cfg",
+            "configMap": {
+              "name": "coredns",
+              "defaultMode": 420
+            }
+          }
+        ],
+        "serviceAccountName": "coredns"
+      },
+      "status": {
+        "phase": "Running"
+      }
+    }
+  ]
+}

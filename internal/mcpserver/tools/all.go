@@ -8,6 +8,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/alertmanager"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/capacity"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/describe"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/inspect"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/list"
@@ -39,6 +40,7 @@ func All(cfg mcpserver.Config, d Deps) []mcpserver.Tool {
 	all = append(all, describe.Tools(d.K8s, cfg)...)
 	all = append(all, inspect.Tools(d.K8s, cfg)...)
 	all = append(all, logs.Tools(d.K8s, cfg)...)
+	all = append(all, capacity.Tools(d.K8s, cfg, d.HTTP)...)
 	pos := map[string]int{}
 	for i, n := range mcpserver.CatalogNames() {
 		pos[n] = i

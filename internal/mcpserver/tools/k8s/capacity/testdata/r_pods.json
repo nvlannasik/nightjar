@@ -1,0 +1,245 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-api-7c9d4-x2k",
+        "uid": "uid-orders-api-7c9d4-x2k",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "api",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "limits": {
+                "memory": "512Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          },
+          {
+            "name": "proxy",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "limits": {
+                "memory": "128Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "api",
+            "ready": true,
+            "restartCount": 0,
+            "image": "ghcr.io/nvlannasik/x:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T10:00:00Z"
+              }
+            }
+          },
+          {
+            "name": "proxy",
+            "ready": true,
+            "restartCount": 0,
+            "image": "ghcr.io/nvlannasik/x:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T10:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "orders-api-6b5c3-old",
+        "uid": "uid-orders-api-6b5c3-old",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "api",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "limits": {
+                "memory": "512Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          },
+          {
+            "name": "proxy",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "limits": {
+                "memory": "64Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "api",
+            "ready": true,
+            "restartCount": 0,
+            "image": "ghcr.io/nvlannasik/x:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T10:00:00Z"
+              }
+            }
+          },
+          {
+            "name": "proxy",
+            "ready": false,
+            "restartCount": 3,
+            "image": "ghcr.io/nvlannasik/x:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T10:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "OOMKilled",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-12-01T09:20:11Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "settlement-worker-9f8e7-zzz",
+        "uid": "uid-settlement-worker-9f8e7-zzz",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "worker",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "limits": {
+                "memory": "128Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "worker",
+            "ready": false,
+            "restartCount": 3,
+            "image": "ghcr.io/nvlannasik/x:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T10:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "OOMKilled",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-12-01T09:20:11Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "storefront-5d8f7-abc",
+        "uid": "uid-storefront-5d8f7-abc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "web",
+            "image": "ghcr.io/nvlannasik/x:1",
+            "resources": {
+              "limits": {
+                "memory": "256Mi"
+              }
+            },
+            "imagePullPolicy": "IfNotPresent",
+            "terminationMessagePath": "/dev/termination-log"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "web",
+            "ready": true,
+            "restartCount": 0,
+            "image": "ghcr.io/nvlannasik/x:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T10:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

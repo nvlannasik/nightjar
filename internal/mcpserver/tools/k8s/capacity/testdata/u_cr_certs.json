@@ -1,0 +1,44 @@
+{
+  "kind": "CertificateList",
+  "apiVersion": "cert-manager.io/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "apiVersion": "cert-manager.io/v1",
+      "kind": "Certificate",
+      "metadata": {
+        "name": "api-tls",
+        "uid": "uid-api-tls",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kustomize-controller",
+            "operation": "Apply",
+            "apiVersion": "v1",
+            "time": "2026-11-07T10:11:12Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                "f:old-feature-flags": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "secretName": "api-tls",
+        "issuerRef": {
+          "name": "letsencrypt-prod",
+          "kind": "ClusterIssuer"
+        },
+        "dnsNames": [
+          "api.annasik.cloud"
+        ]
+      }
+    }
+  ]
+}

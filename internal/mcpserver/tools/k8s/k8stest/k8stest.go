@@ -29,6 +29,9 @@ type Case struct {
 	Tool   string                     `json:"tool"`
 	Args   mcpserver.Args             `json:"args"`
 	Routes map[string]json.RawMessage `json:"routes"`
+	// Prom answers Prometheus: a key is a substring of the PromQL (the longest one wins), a value
+	// a fixture name or {status, type, body}. A query nothing matches gets a 404.
+	Prom map[string]json.RawMessage `json:"prom"`
 }
 
 type reply struct {
@@ -42,18 +45,56 @@ func Config() mcpserver.Config {
 	return mcpserver.Config{K8sListLimit: 100, UpstreamTimeout: 30 * time.Second}
 }
 
+// withProm serves prom as the Prometheus of a Config.
+func withProm(t *testing.T, prom map[string]json.RawMessage) mcpserver.Config {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rp, err := matchProm(r.URL.Query().Get("query"), prom)
+		if err != nil {
+			t.Errorf("mock prometheus: %v", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		if rp == nil {
+			rp = &reply{404, "application/json", `{"status":"error","errorType":"not_found","error":"no mock"}`}
+		}
+		w.Header().Set("Content-Type", rp.Type)
+		w.WriteHeader(rp.Status)
+		_, _ = w.Write([]byte(rp.Body))
+	}))
+	t.Cleanup(srv.Close)
+	cfg := Config()
+	cfg.Prometheus.URL = srv.URL
+	return cfg
+}
+
+func matchProm(query string, prom map[string]json.RawMessage) (*reply, error) {
+	best := ""
+	for key := range prom {
+		if strings.Contains(query, key) && len(key) > len(best) {
+			best = key
+		}
+	}
+	if best == "" {
+		return nil, nil
+	}
+	return decodeReply(prom[best])
+}
+
+func decodeReply(rv json.RawMessage) (*reply, error) {
+	var fixture string
+	if json.Unmarshal(rv, &fixture) == nil {
+		b, err := os.ReadFile(filepath.Join("testdata", fixture+".json"))
+		return &reply{200, "application/json", string(b)}, err
+	}
+	rp := reply{Status: 200, Type: "application/json"}
+	return &rp, json.Unmarshal(rv, &rp)
+}
+
 // Run executes every case in testdata/cases.json against the tools build returns.
 func Run(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.Tool) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("testdata", "cases.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var cases []Case
-	if err := json.Unmarshal(raw, &cases); err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range cases {
+	for _, c := range Cases(t) {
 		t.Run(c.Name, func(t *testing.T) {
 			got := Call(t, build, c)
 			want, err := os.ReadFile(filepath.Join("testdata", c.Name+".expected.json"))
@@ -71,7 +112,7 @@ func Run(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.To
 func Call(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.Tool, c Case) string {
 	t.Helper()
 	clients := serve(t, c.Routes)
-	for _, tl := range build(clients, Config()) {
+	for _, tl := range build(clients, withProm(t, c.Prom)) {
 		if tl.Name != c.Tool {
 			continue
 		}
@@ -138,14 +179,7 @@ func match(r *http.Request, routes map[string]json.RawMessage) (*reply, error) {
 	if bestN < 0 {
 		return nil, nil
 	}
-	rv := routes[best]
-	var fixture string
-	if json.Unmarshal(rv, &fixture) == nil {
-		b, err := os.ReadFile(filepath.Join("testdata", fixture+".json"))
-		return &reply{200, "application/json", string(b)}, err
-	}
-	rp := reply{Status: 200, Type: "application/json"}
-	return &rp, json.Unmarshal(rv, &rp)
+	return decodeReply(routes[best])
 }
 
 func subset(want, got url.Values) bool {
@@ -155,4 +189,18 @@ func subset(want, got url.Values) bool {
 		}
 	}
 	return true
+}
+
+// Cases loads testdata/cases.json for a test that runs one case by name.
+func Cases(t *testing.T) []Case {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", "cases.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []Case
+	if err := json.Unmarshal(raw, &cases); err != nil {
+		t.Fatal(err)
+	}
+	return cases
 }

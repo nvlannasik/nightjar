@@ -1,0 +1,2001 @@
+{
+  "kind": "CustomResourceDefinitionList",
+  "apiVersion": "apiextensions.k8s.io/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "things00.bulk.example.com",
+        "uid": "uid-things00.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things00",
+          "singular": "thing0",
+          "kind": "Thing0"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things01.bulk.example.com",
+        "uid": "uid-things01.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things01",
+          "singular": "thing1",
+          "kind": "Thing1"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things02.bulk.example.com",
+        "uid": "uid-things02.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things02",
+          "singular": "thing2",
+          "kind": "Thing2"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things03.bulk.example.com",
+        "uid": "uid-things03.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things03",
+          "singular": "thing3",
+          "kind": "Thing3"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things04.bulk.example.com",
+        "uid": "uid-things04.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things04",
+          "singular": "thing4",
+          "kind": "Thing4"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things05.bulk.example.com",
+        "uid": "uid-things05.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things05",
+          "singular": "thing5",
+          "kind": "Thing5"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things06.bulk.example.com",
+        "uid": "uid-things06.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things06",
+          "singular": "thing6",
+          "kind": "Thing6"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things07.bulk.example.com",
+        "uid": "uid-things07.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things07",
+          "singular": "thing7",
+          "kind": "Thing7"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things08.bulk.example.com",
+        "uid": "uid-things08.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things08",
+          "singular": "thing8",
+          "kind": "Thing8"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things09.bulk.example.com",
+        "uid": "uid-things09.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things09",
+          "singular": "thing9",
+          "kind": "Thing9"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things10.bulk.example.com",
+        "uid": "uid-things10.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things10",
+          "singular": "thing10",
+          "kind": "Thing10"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things11.bulk.example.com",
+        "uid": "uid-things11.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things11",
+          "singular": "thing11",
+          "kind": "Thing11"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things12.bulk.example.com",
+        "uid": "uid-things12.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things12",
+          "singular": "thing12",
+          "kind": "Thing12"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things13.bulk.example.com",
+        "uid": "uid-things13.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things13",
+          "singular": "thing13",
+          "kind": "Thing13"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things14.bulk.example.com",
+        "uid": "uid-things14.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things14",
+          "singular": "thing14",
+          "kind": "Thing14"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things15.bulk.example.com",
+        "uid": "uid-things15.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things15",
+          "singular": "thing15",
+          "kind": "Thing15"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things16.bulk.example.com",
+        "uid": "uid-things16.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things16",
+          "singular": "thing16",
+          "kind": "Thing16"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things17.bulk.example.com",
+        "uid": "uid-things17.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things17",
+          "singular": "thing17",
+          "kind": "Thing17"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things18.bulk.example.com",
+        "uid": "uid-things18.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things18",
+          "singular": "thing18",
+          "kind": "Thing18"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things19.bulk.example.com",
+        "uid": "uid-things19.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things19",
+          "singular": "thing19",
+          "kind": "Thing19"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things20.bulk.example.com",
+        "uid": "uid-things20.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things20",
+          "singular": "thing20",
+          "kind": "Thing20"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things21.bulk.example.com",
+        "uid": "uid-things21.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things21",
+          "singular": "thing21",
+          "kind": "Thing21"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things22.bulk.example.com",
+        "uid": "uid-things22.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things22",
+          "singular": "thing22",
+          "kind": "Thing22"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things23.bulk.example.com",
+        "uid": "uid-things23.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things23",
+          "singular": "thing23",
+          "kind": "Thing23"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things24.bulk.example.com",
+        "uid": "uid-things24.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things24",
+          "singular": "thing24",
+          "kind": "Thing24"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things25.bulk.example.com",
+        "uid": "uid-things25.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things25",
+          "singular": "thing25",
+          "kind": "Thing25"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things26.bulk.example.com",
+        "uid": "uid-things26.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things26",
+          "singular": "thing26",
+          "kind": "Thing26"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things27.bulk.example.com",
+        "uid": "uid-things27.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things27",
+          "singular": "thing27",
+          "kind": "Thing27"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things28.bulk.example.com",
+        "uid": "uid-things28.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things28",
+          "singular": "thing28",
+          "kind": "Thing28"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things29.bulk.example.com",
+        "uid": "uid-things29.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things29",
+          "singular": "thing29",
+          "kind": "Thing29"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things30.bulk.example.com",
+        "uid": "uid-things30.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things30",
+          "singular": "thing30",
+          "kind": "Thing30"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things31.bulk.example.com",
+        "uid": "uid-things31.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things31",
+          "singular": "thing31",
+          "kind": "Thing31"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things32.bulk.example.com",
+        "uid": "uid-things32.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things32",
+          "singular": "thing32",
+          "kind": "Thing32"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things33.bulk.example.com",
+        "uid": "uid-things33.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things33",
+          "singular": "thing33",
+          "kind": "Thing33"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things34.bulk.example.com",
+        "uid": "uid-things34.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things34",
+          "singular": "thing34",
+          "kind": "Thing34"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things35.bulk.example.com",
+        "uid": "uid-things35.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things35",
+          "singular": "thing35",
+          "kind": "Thing35"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things36.bulk.example.com",
+        "uid": "uid-things36.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things36",
+          "singular": "thing36",
+          "kind": "Thing36"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things37.bulk.example.com",
+        "uid": "uid-things37.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things37",
+          "singular": "thing37",
+          "kind": "Thing37"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things38.bulk.example.com",
+        "uid": "uid-things38.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things38",
+          "singular": "thing38",
+          "kind": "Thing38"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things39.bulk.example.com",
+        "uid": "uid-things39.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things39",
+          "singular": "thing39",
+          "kind": "Thing39"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things40.bulk.example.com",
+        "uid": "uid-things40.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things40",
+          "singular": "thing40",
+          "kind": "Thing40"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things41.bulk.example.com",
+        "uid": "uid-things41.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things41",
+          "singular": "thing41",
+          "kind": "Thing41"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things42.bulk.example.com",
+        "uid": "uid-things42.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things42",
+          "singular": "thing42",
+          "kind": "Thing42"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things43.bulk.example.com",
+        "uid": "uid-things43.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things43",
+          "singular": "thing43",
+          "kind": "Thing43"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things44.bulk.example.com",
+        "uid": "uid-things44.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things44",
+          "singular": "thing44",
+          "kind": "Thing44"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things45.bulk.example.com",
+        "uid": "uid-things45.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things45",
+          "singular": "thing45",
+          "kind": "Thing45"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things46.bulk.example.com",
+        "uid": "uid-things46.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things46",
+          "singular": "thing46",
+          "kind": "Thing46"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things47.bulk.example.com",
+        "uid": "uid-things47.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things47",
+          "singular": "thing47",
+          "kind": "Thing47"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things48.bulk.example.com",
+        "uid": "uid-things48.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things48",
+          "singular": "thing48",
+          "kind": "Thing48"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things49.bulk.example.com",
+        "uid": "uid-things49.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things49",
+          "singular": "thing49",
+          "kind": "Thing49"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things50.bulk.example.com",
+        "uid": "uid-things50.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things50",
+          "singular": "thing50",
+          "kind": "Thing50"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things51.bulk.example.com",
+        "uid": "uid-things51.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things51",
+          "singular": "thing51",
+          "kind": "Thing51"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things52.bulk.example.com",
+        "uid": "uid-things52.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things52",
+          "singular": "thing52",
+          "kind": "Thing52"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things53.bulk.example.com",
+        "uid": "uid-things53.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things53",
+          "singular": "thing53",
+          "kind": "Thing53"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things54.bulk.example.com",
+        "uid": "uid-things54.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things54",
+          "singular": "thing54",
+          "kind": "Thing54"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things55.bulk.example.com",
+        "uid": "uid-things55.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things55",
+          "singular": "thing55",
+          "kind": "Thing55"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things56.bulk.example.com",
+        "uid": "uid-things56.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things56",
+          "singular": "thing56",
+          "kind": "Thing56"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things57.bulk.example.com",
+        "uid": "uid-things57.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things57",
+          "singular": "thing57",
+          "kind": "Thing57"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things58.bulk.example.com",
+        "uid": "uid-things58.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things58",
+          "singular": "thing58",
+          "kind": "Thing58"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things59.bulk.example.com",
+        "uid": "uid-things59.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things59",
+          "singular": "thing59",
+          "kind": "Thing59"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things60.bulk.example.com",
+        "uid": "uid-things60.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things60",
+          "singular": "thing60",
+          "kind": "Thing60"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things61.bulk.example.com",
+        "uid": "uid-things61.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things61",
+          "singular": "thing61",
+          "kind": "Thing61"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things62.bulk.example.com",
+        "uid": "uid-things62.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things62",
+          "singular": "thing62",
+          "kind": "Thing62"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things63.bulk.example.com",
+        "uid": "uid-things63.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things63",
+          "singular": "thing63",
+          "kind": "Thing63"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things64.bulk.example.com",
+        "uid": "uid-things64.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things64",
+          "singular": "thing64",
+          "kind": "Thing64"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things65.bulk.example.com",
+        "uid": "uid-things65.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things65",
+          "singular": "thing65",
+          "kind": "Thing65"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things66.bulk.example.com",
+        "uid": "uid-things66.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things66",
+          "singular": "thing66",
+          "kind": "Thing66"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things67.bulk.example.com",
+        "uid": "uid-things67.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things67",
+          "singular": "thing67",
+          "kind": "Thing67"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things68.bulk.example.com",
+        "uid": "uid-things68.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things68",
+          "singular": "thing68",
+          "kind": "Thing68"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things69.bulk.example.com",
+        "uid": "uid-things69.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things69",
+          "singular": "thing69",
+          "kind": "Thing69"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things70.bulk.example.com",
+        "uid": "uid-things70.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things70",
+          "singular": "thing70",
+          "kind": "Thing70"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things71.bulk.example.com",
+        "uid": "uid-things71.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things71",
+          "singular": "thing71",
+          "kind": "Thing71"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things72.bulk.example.com",
+        "uid": "uid-things72.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things72",
+          "singular": "thing72",
+          "kind": "Thing72"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things73.bulk.example.com",
+        "uid": "uid-things73.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things73",
+          "singular": "thing73",
+          "kind": "Thing73"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things74.bulk.example.com",
+        "uid": "uid-things74.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things74",
+          "singular": "thing74",
+          "kind": "Thing74"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things75.bulk.example.com",
+        "uid": "uid-things75.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things75",
+          "singular": "thing75",
+          "kind": "Thing75"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things76.bulk.example.com",
+        "uid": "uid-things76.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things76",
+          "singular": "thing76",
+          "kind": "Thing76"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things77.bulk.example.com",
+        "uid": "uid-things77.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things77",
+          "singular": "thing77",
+          "kind": "Thing77"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things78.bulk.example.com",
+        "uid": "uid-things78.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things78",
+          "singular": "thing78",
+          "kind": "Thing78"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things79.bulk.example.com",
+        "uid": "uid-things79.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things79",
+          "singular": "thing79",
+          "kind": "Thing79"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things80.bulk.example.com",
+        "uid": "uid-things80.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things80",
+          "singular": "thing80",
+          "kind": "Thing80"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things81.bulk.example.com",
+        "uid": "uid-things81.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things81",
+          "singular": "thing81",
+          "kind": "Thing81"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "things82.bulk.example.com",
+        "uid": "uid-things82.bulk.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "bulk.example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "things82",
+          "singular": "thing82",
+          "kind": "Thing82"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      }
+    }
+  ]
+}

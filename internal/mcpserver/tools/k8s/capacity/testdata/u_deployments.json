@@ -1,0 +1,105 @@
+{
+  "kind": "DeploymentList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "storefront",
+        "uid": "uid-storefront",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {},
+        "annotations": {}
+      },
+      "spec": {
+        "replicas": 1,
+        "template": {
+          "metadata": {},
+          "spec": {
+            "containers": [
+              {
+                "name": "web",
+                "image": "x:1"
+              }
+            ],
+            "volumes": [
+              {
+                "name": "nginx",
+                "configMap": {
+                  "name": "storefront-nginx",
+                  "defaultMode": 420
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
+    },
+    {
+      "metadata": {
+        "name": "legacy-api",
+        "uid": "uid-legacy-api",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "spec": {
+        "replicas": 0,
+        "template": {
+          "metadata": {},
+          "spec": {
+            "containers": [
+              {
+                "name": "api",
+                "image": "x:1"
+              }
+            ],
+            "volumes": [
+              {
+                "name": "c",
+                "configMap": {
+                  "name": "legacy-config",
+                  "defaultMode": 420
+                }
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
+    },
+    {
+      "metadata": {
+        "name": "paused-worker",
+        "uid": "uid-paused-worker",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-02-14T02:11:00Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "replicas": 0,
+        "template": {
+          "metadata": {},
+          "spec": {
+            "containers": [
+              {
+                "name": "w",
+                "image": "x:1"
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
+    }
+  ]
+}

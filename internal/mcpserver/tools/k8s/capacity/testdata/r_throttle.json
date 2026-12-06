@@ -1,0 +1,30 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "container": "api",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "0.1234"
+        ]
+      },
+      {
+        "metric": {
+          "container": "web",
+          "namespace": "sample-apps",
+          "pod": "storefront-5d8f7-abc"
+        },
+        "value": [
+          1764590400.123,
+          "0"
+        ]
+      }
+    ]
+  }
+}

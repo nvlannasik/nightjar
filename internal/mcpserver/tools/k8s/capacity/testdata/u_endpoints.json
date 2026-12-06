@@ -1,0 +1,150 @@
+{
+  "kind": "EndpointsList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-api",
+        "uid": "uid-orders-api",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "subsets": [
+        {
+          "ports": [
+            {
+              "port": 8080,
+              "protocol": "TCP"
+            }
+          ],
+          "addresses": [
+            {
+              "ip": "10.233.66.10",
+              "nodeName": "worker1-raspi"
+            },
+            {
+              "ip": "10.233.66.11",
+              "nodeName": "worker1-raspi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "name": "storefront",
+        "uid": "uid-storefront",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "subsets": [
+        {
+          "ports": [
+            {
+              "port": 8080,
+              "protocol": "TCP"
+            }
+          ],
+          "addresses": [
+            {
+              "ip": "10.233.66.10",
+              "nodeName": "worker1-raspi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "name": "notready-svc",
+        "uid": "uid-notready-svc",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "subsets": [
+        {
+          "ports": [
+            {
+              "port": 8080,
+              "protocol": "TCP"
+            }
+          ],
+          "notReadyAddresses": [
+            {
+              "ip": "10.233.66.50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "name": "kubernetes",
+        "uid": "uid-kubernetes",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "subsets": [
+        {
+          "ports": [
+            {
+              "port": 8080,
+              "protocol": "TCP"
+            }
+          ],
+          "addresses": [
+            {
+              "ip": "10.233.66.10",
+              "nodeName": "worker1-raspi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "metadata": {
+        "name": "headless-empty",
+        "uid": "uid-headless-empty",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-dns",
+        "uid": "uid-kube-dns",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "subsets": [
+        {
+          "ports": [
+            {
+              "port": 8080,
+              "protocol": "TCP"
+            }
+          ],
+          "addresses": [
+            {
+              "ip": "10.233.66.10",
+              "nodeName": "worker1-raspi"
+            },
+            {
+              "ip": "10.233.66.11",
+              "nodeName": "worker1-raspi"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

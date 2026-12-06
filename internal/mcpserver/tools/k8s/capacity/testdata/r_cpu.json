@@ -1,0 +1,139 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "container": "api",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "0.3104651162790698"
+        ]
+      },
+      {
+        "metric": {
+          "container": "api",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-p9q"
+        },
+        "value": [
+          1764590400.123,
+          "0.6187654321"
+        ]
+      },
+      {
+        "metric": {
+          "container": "proxy",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "0.0118"
+        ]
+      },
+      {
+        "metric": {
+          "container": "proxy",
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-p9q"
+        },
+        "value": [
+          1764590400.123,
+          "0.0121"
+        ]
+      },
+      {
+        "metric": {
+          "container": "web",
+          "namespace": "sample-apps",
+          "pod": "storefront-5d8f7-abc"
+        },
+        "value": [
+          1764590400.123,
+          "0.0402"
+        ]
+      },
+      {
+        "metric": {
+          "container": "gateway",
+          "namespace": "sample-apps",
+          "pod": "checkout-gateway-6b7c8-aaa"
+        },
+        "value": [
+          1764590400.123,
+          "0.0008333333333333334"
+        ]
+      },
+      {
+        "metric": {
+          "container": "worker",
+          "namespace": "sample-apps",
+          "pod": "settlement-worker-9f8e7-zzz"
+        },
+        "value": [
+          1764590400.123,
+          "0.0102"
+        ]
+      },
+      {
+        "metric": {
+          "container": "coredns",
+          "namespace": "kube-system",
+          "pod": "coredns-5dd5756b68-jk2l9"
+        },
+        "value": [
+          1764590400.123,
+          "0.0213"
+        ]
+      },
+      {
+        "metric": {
+          "container": "prometheus",
+          "namespace": "monitoring",
+          "pod": "prometheus-0"
+        },
+        "value": [
+          1764590400.123,
+          "0.4"
+        ]
+      },
+      {
+        "metric": {
+          "container": "node-exporter",
+          "namespace": "monitoring",
+          "pod": "node-exporter-abcde"
+        },
+        "value": [
+          1764590400.123,
+          "0.004"
+        ]
+      },
+      {
+        "metric": {
+          "container": "node-exporter",
+          "namespace": "monitoring",
+          "pod": "node-exporter-fghij"
+        },
+        "value": [
+          1764590400.123,
+          "NaN"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "0.9"
+        ]
+      }
+    ]
+  }
+}

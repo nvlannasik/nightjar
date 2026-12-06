@@ -1,0 +1,48 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "namespace": "kube-system",
+          "pod": "calico-node-x7k2p"
+        },
+        "value": [
+          1764590400.123,
+          "145752064"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "sample-apps",
+          "pod": "orders-api-7c9d4-x2k"
+        },
+        "value": [
+          1764590400.123,
+          "429916237"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "monitoring",
+          "pod": "prometheus-0"
+        },
+        "value": [
+          1764590400.123,
+          "1153433600"
+        ]
+      },
+      {
+        "metric": {
+          "namespace": "sample-apps",
+          "pod": "bursty-5f6d8-mm2xq"
+        },
+        "value": [
+          1764590400.123,
+          "12582912"
+        ]
+      }
+    ]
+  }
+}

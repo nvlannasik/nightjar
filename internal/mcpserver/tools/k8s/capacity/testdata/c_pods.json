@@ -1,0 +1,53 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "api-1",
+        "uid": "uid-api-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app",
+        "managedFields": [
+          {
+            "manager": "kustomize-controller",
+            "operation": "Apply",
+            "apiVersion": "v1",
+            "time": "2026-11-07T10:11:12Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {
+                "f:old-feature-flags": {}
+              }
+            }
+          }
+        ]
+      },
+      "spec": {
+        "nodeName": "worker1-raspi",
+        "containers": [
+          {
+            "name": "c",
+            "image": "x:1"
+          }
+        ],
+        "volumes": [
+          {
+            "name": "c",
+            "configMap": {
+              "name": "api-config",
+              "defaultMode": 420
+            }
+          }
+        ]
+      },
+      "status": {
+        "phase": "Running"
+      }
+    }
+  ]
+}

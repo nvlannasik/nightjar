@@ -1,0 +1,39 @@
+{
+  "kind": "IngressList",
+  "apiVersion": "networking.k8s.io/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "storefront",
+        "uid": "uid-storefront",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "ingressClassName": "nginx",
+        "tls": [
+          {
+            "hosts": [
+              "shop.annasik.cloud"
+            ],
+            "secretName": "ingress-tls"
+          },
+          {
+            "hosts": [
+              "x"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "host": "shop.annasik.cloud"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "ConfigMapList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "api-config",
+        "uid": "uid-api-config",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app"
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-root-ca.crt",
+        "uid": "uid-kube-root-ca.crt",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app"
+      },
+      "data": {
+        "k": "v"
+      }
+    }
+  ]
+}
