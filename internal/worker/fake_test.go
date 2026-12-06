@@ -187,7 +187,7 @@ func waitFor(t *testing.T, what string, cond func() bool) {
 		}
 		time.Sleep(2 * time.Millisecond)
 	}
-	t.Fatalf("timed out waiting for %s; calls=%s", what, "")
+	t.Fatalf("timed out waiting for %s; calls=", what)
 }
 
 func has(calls []string, prefix string) bool {
@@ -197,4 +197,22 @@ func has(calls []string, prefix string) bool {
 		}
 	}
 	return false
+}
+
+func (f *fakeSQS) deletes() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.deleted...)
+}
+
+func (f *fakeSQS) receives() []*sqs.ReceiveMessageInput {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]*sqs.ReceiveMessageInput(nil), f.recvIn...)
+}
+
+func (f *fakeSQS) attrs() []*sqs.SetQueueAttributesInput {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]*sqs.SetQueueAttributesInput(nil), f.setAttrs...)
 }

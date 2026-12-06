@@ -24,7 +24,7 @@ func TestVisibilityExtendedWhileRunning(t *testing.T) {
 	go func() { done <- c.run(ctx) }()
 	waitFor(t, "3 extensions while blocked", func() bool { return f.vis() >= 3 })
 	close(release)
-	waitFor(t, "deleted", func() bool { return len(f.deleted) == 1 })
+	waitFor(t, "deleted", func() bool { return len(f.deletes()) == 1 })
 	settled := f.vis()
 	time.Sleep(60 * time.Millisecond)
 	if f.vis() != settled {
@@ -63,10 +63,8 @@ func TestConcurrencyCapAndDrain(t *testing.T) {
 	if peak.Load() != 2 {
 		t.Fatalf("peak %d, cap 2", peak.Load())
 	}
-	f.mu.Lock()
-	first := *f.recvIn[0].QueueUrl
-	max := f.recvIn[0].MaxNumberOfMessages
-	f.mu.Unlock()
+	first := *f.receives()[0].QueueUrl
+	max := f.receives()[0].MaxNumberOfMessages
 	if first != reqURL || max != 2 {
 		t.Errorf("first receive: %s max=%d, want min(5, free 2, 10)", first, max)
 	}
@@ -87,10 +85,10 @@ func TestConcurrencyCapAndDrain(t *testing.T) {
 func TestReceiveRequestsTraceAttributesAndReceiveCount(t *testing.T) {
 	f := newFake()
 	cancel, done := start(t, f, llmFn(okLLM), nil)
-	waitFor(t, "polling", func() bool { f.mu.Lock(); defer f.mu.Unlock(); return len(f.recvIn) > 0 })
+	waitFor(t, "polling", func() bool { return len(f.receives()) > 0 })
 	cancel()
 	<-done
-	in := f.recvIn[0]
+	in := f.receives()[0]
 	if in.WaitTimeSeconds != 1 || len(in.MessageAttributeNames) != 2 ||
 		len(in.MessageSystemAttributeNames) != 1 || in.MessageSystemAttributeNames[0] != types.MessageSystemAttributeNameApproximateReceiveCount {
 		t.Errorf("receive input: %+v", in)

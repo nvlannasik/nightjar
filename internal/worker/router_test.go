@@ -45,7 +45,7 @@ func TestPoisonGoesToDLQAndIsDeleted(t *testing.T) {
 		f.enqueue(reqURL, msg(b, "rh1", 1))
 		var called atomic.Bool
 		cancel, done := start(t, f, llmFn(func(ctx context.Context, r sqsllm.Request) sqsllm.Response { called.Store(true); return okLLM(ctx, r) }), nil)
-		waitFor(t, "poison deleted", func() bool { return len(f.deleted) > 0 && has(f.callList(), "delete:") })
+		waitFor(t, "poison deleted", func() bool { return len(f.deletes()) > 0 && has(f.callList(), "delete:") })
 		cancel()
 		<-done
 		dlq := f.sentTo(dlqURL)
@@ -88,11 +88,11 @@ func TestRedriveAfterMaxReceives(t *testing.T) {
 		<-done
 		dlq := f.sentTo(dlqURL)
 		if tc.redrive {
-			if len(dlq) != 1 || aws.ToString(dlq[0].MessageDeduplicationId) != "dlq-r1" || aws.ToString(dlq[0].MessageGroupId) != "r1" || len(f.deleted) != 1 {
-				t.Errorf("receives=%d: dlq=%v deleted=%v", tc.receives, dlq, f.deleted)
+			if len(dlq) != 1 || aws.ToString(dlq[0].MessageDeduplicationId) != "dlq-r1" || aws.ToString(dlq[0].MessageGroupId) != "r1" || len(f.deletes()) != 1 {
+				t.Errorf("receives=%d: dlq=%v deleted=%v", tc.receives, dlq, f.deletes())
 			}
-		} else if len(dlq) != 0 || len(f.deleted) != 0 {
-			t.Errorf("receives=%d: must stay for redelivery: dlq=%v deleted=%v", tc.receives, dlq, f.deleted)
+		} else if len(dlq) != 0 || len(f.deletes()) != 0 {
+			t.Errorf("receives=%d: must stay for redelivery: dlq=%v deleted=%v", tc.receives, dlq, f.deletes())
 		}
 	}
 }
@@ -103,7 +103,7 @@ func TestLLMErrorIsDLQedRepliedThenDeleted(t *testing.T) {
 	cancel, done := start(t, f, llmFn(func(_ context.Context, r sqsllm.Request) sqsllm.Response {
 		return sqsllm.Response{RequestID: r.RequestID, Error: "backend 500 <boom>"}
 	}), nil)
-	waitFor(t, "deleted", func() bool { return len(f.deleted) == 1 })
+	waitFor(t, "deleted", func() bool { return len(f.deletes()) == 1 })
 	cancel()
 	<-done
 	var order []string
@@ -132,7 +132,7 @@ func TestReplyFIFOParams(t *testing.T) {
 	m.MessageAttributes = map[string]sqstypes.MessageAttributeValue{"traceparent": {DataType: aws.String("String"), StringValue: aws.String(tp0)}}
 	f.enqueue(reqURL, m)
 	cancel, done := start(t, f, llmFn(okLLM), nil)
-	waitFor(t, "deleted", func() bool { return len(f.deleted) == 1 })
+	waitFor(t, "deleted", func() bool { return len(f.deletes()) == 1 })
 	cancel()
 	<-done
 	r := f.sentTo(respURL)
@@ -158,7 +158,7 @@ func TestGitOpsRoutedAndMalformedDropped(t *testing.T) {
 		got.Store(r.RequestID)
 		return sqsgitops.Reply{RequestID: r.RequestID, Error: "x<y"}
 	}))
-	waitFor(t, "both deleted", func() bool { return len(f.deleted) == 2 })
+	waitFor(t, "both deleted", func() bool { return len(f.deletes()) == 2 })
 	cancel()
 	<-done
 	if got.Load() != "g1" {
@@ -181,11 +181,11 @@ func TestGitOpsRoutedAndMalformedDropped(t *testing.T) {
 func TestRedrivePolicyEnsuredBestEffort(t *testing.T) {
 	f := newFake()
 	cancel, done := start(t, f, llmFn(okLLM), nil)
-	waitFor(t, "polling", func() bool { f.mu.Lock(); defer f.mu.Unlock(); return len(f.recvIn) > 0 })
+	waitFor(t, "polling", func() bool { return len(f.receives()) > 0 })
 	cancel()
 	<-done
 	var redrive, vis bool
-	for _, a := range f.setAttrs {
+	for _, a := range f.attrs() {
 		if *a.QueueUrl == reqURL && a.Attributes["RedrivePolicy"] == `{"deadLetterTargetArn":"arn:dlq","maxReceiveCount":3}` {
 			redrive = true
 		}
@@ -194,6 +194,6 @@ func TestRedrivePolicyEnsuredBestEffort(t *testing.T) {
 		}
 	}
 	if !redrive || !vis {
-		t.Errorf("redrive=%v visibility=%v attrs=%+v", redrive, vis, f.setAttrs)
+		t.Errorf("redrive=%v visibility=%v attrs=%+v", redrive, vis, f.attrs())
 	}
 }
