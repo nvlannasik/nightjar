@@ -211,3 +211,56 @@ func TestServeStdioCancelledReturnsNil(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func names(ts []*mcp.Tool) []string {
+	var out []string
+	for _, t := range ts {
+		out = append(out, t.Name)
+	}
+	return out
+}
+
+// Registry order, deliberately not alphabetical: the SDK sorts by name, TypeScript did not.
+func orderRegistry() *mcpserver.Registry {
+	noop := func(context.Context, mcpserver.Args) (any, error) { return nil, nil }
+	return mcpserver.NewRegistry(false, mcpserver.Def("k8s_cluster_health", noop),
+		mcpserver.Def("prometheus_query", noop), mcpserver.Def("alertmanager_get_alerts", noop))
+}
+
+func TestToolsListInRegistryOrder(t *testing.T) {
+	want := []string{"k8s_cluster_health", "prometheus_query", "alertmanager_get_alerts"}
+	// in-memory = the stdio path (same server, no HTTP)
+	ct, st := mcp.NewInMemoryTransports()
+	if _, err := NewMCPServer(orderRegistry(), time.Second).Connect(context.Background(), st, nil); err != nil {
+		t.Fatal(err)
+	}
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "t", Version: "1"}, nil).Connect(context.Background(), ct, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = cs.Close() }()
+	res, err := cs.ListTools(context.Background(), nil)
+	if err != nil || !reflect.DeepEqual(names(res.Tools), want) {
+		t.Fatalf("stdio path: %v %v", names(res.Tools), err)
+	}
+	// and on the HTTP wire
+	srv := httptest.NewServer(HTTPHandler(orderRegistry(), mcpserver.Config{}))
+	defer srv.Close()
+	req, _ := http.NewRequest("POST", srv.URL+"/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	body, _ := io.ReadAll(resp.Body)
+	var last int
+	for _, n := range want {
+		i := strings.Index(string(body), `"name":"`+n+`"`)
+		if i < last {
+			t.Fatalf("%s out of order on the wire: %s", n, body)
+		}
+		last = i
+	}
+}

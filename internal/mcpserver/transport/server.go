@@ -4,6 +4,7 @@ package transport
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -22,7 +23,7 @@ func NewMCPServer(reg *mcpserver.Registry, timeout time.Duration) *mcp.Server {
 // stdio: none, so each call gets its own).
 func newServer(reg *mcpserver.Registry, timeout time.Duration, corrID string) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "devops-mcp-server", Version: "1.0.0"}, nil)
-	s.AddReceivingMiddleware(unknownToolAsResult(reg))
+	s.AddReceivingMiddleware(unknownToolAsResult(reg), toolsInRegistryOrder(reg))
 	for _, t := range reg.List() {
 		s.AddTool(&mcp.Tool{Name: t.Name, Description: t.Description, InputSchema: t.AdvertisedSchema}, handler(t, timeout, corrID))
 	}
@@ -57,6 +58,25 @@ func unknownToolAsResult(reg *mcpserver.Registry) mcp.Middleware {
 				}
 			}
 			return next(ctx, method, req)
+		}
+	}
+}
+
+// toolsInRegistryOrder lists tools in catalog order like the TS server; the SDK sorts them by name,
+// and the agent hands the list to the LLM unchanged. The SDK's page size (1000) exceeds the catalog,
+// so tools/list is one page; a page still only reorders what it holds.
+func toolsInRegistryOrder(reg *mcpserver.Registry) mcp.Middleware {
+	pos := map[string]int{}
+	for i, t := range reg.List() {
+		pos[t.Name] = i
+	}
+	return func(next mcp.MethodHandler) mcp.MethodHandler {
+		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+			res, err := next(ctx, method, req)
+			if l, ok := res.(*mcp.ListToolsResult); ok && err == nil && method == "tools/list" {
+				slices.SortStableFunc(l.Tools, func(a, b *mcp.Tool) int { return pos[a.Name] - pos[b.Name] })
+			}
+			return res, err
 		}
 	}
 }
