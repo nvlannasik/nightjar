@@ -14,7 +14,7 @@
   "args": {
    "namespace": "sample-apps",
    "pods": [
-    "orders-api-5ffc9988b9-p7nbb"
+    "{{pod}}"
    ]
   }
  },
@@ -35,7 +35,7 @@
  {
   "tool": "k8s_get_pod_logs",
   "args": {
-   "pod_name": "orders-api-5ffc9988b9-p7nbb",
+   "pod_name": "{{pod}}",
    "namespace": "sample-apps",
    "tail_lines": 20
   }
@@ -43,7 +43,7 @@
  {
   "tool": "k8s_describe_pod",
   "args": {
-   "pod_name": "orders-api-5ffc9988b9-p7nbb",
+   "pod_name": "{{pod}}",
    "namespace": "sample-apps"
   }
  },

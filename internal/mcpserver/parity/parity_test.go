@@ -72,6 +72,18 @@ func post(url, token string, tool string, args any) (result, error) {
 }
 
 // shape renders ordered key paths and value types; arrays collapse to the set of their element shapes.
+func wholeShape(text string) (string, error) {
+	dec := json.NewDecoder(strings.NewReader(text))
+	s, err := shape(dec)
+	if err != nil {
+		return "", err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return "", fmt.Errorf("trailing data")
+	}
+	return s, nil
+}
+
 func shape(dec *json.Decoder) (string, error) {
 	tok, err := dec.Token()
 	if err != nil {
@@ -123,11 +135,15 @@ func compare(tool string, a, b result) string {
 	if textOnlyDeviations[tool] && a.IsError && b.IsError {
 		return ""
 	}
+	if a.IsError && b.IsError {
+		// a read tool failing on both servers means the arguments are wrong, not that parity holds
+		return fmt.Sprintf("both servers error (bad arguments?): ts=%.150q go=%.150q", a.Text, b.Text)
+	}
 	if a.IsError != b.IsError {
 		return fmt.Sprintf("isError ts=%v go=%v; ts=%.150q go=%.150q", a.IsError, b.IsError, a.Text, b.Text)
 	}
-	sa, ea := shape(json.NewDecoder(strings.NewReader(a.Text)))
-	sb, eb := shape(json.NewDecoder(strings.NewReader(b.Text)))
+	sa, ea := wholeShape(a.Text)
+	sb, eb := wholeShape(b.Text)
 	if ea != nil || eb != nil {
 		if (ea == nil) != (eb == nil) {
 			return fmt.Sprintf("json vs text: ts=%.150q go=%.150q", a.Text, b.Text)
@@ -191,9 +207,26 @@ func TestLiveParity(t *testing.T) {
 		_ = json.Unmarshal([]byte(r.Text), &v)
 		traceID = walk(v)
 	}
+	if traceID == "" {
+		t.Fatal("no traceId from tracing_search on the TS server")
+	}
+	pod := ""
+	if r, err := post(tsURL, token, "k8s_list_pods", map[string]any{"namespace": "sample-apps"}); err == nil {
+		var pods []struct{ Name, Status string }
+		_ = json.Unmarshal([]byte(r.Text), &pods)
+		for _, p := range pods {
+			if strings.HasPrefix(p.Name, "orders-api-") && p.Status == "Running" {
+				pod = p.Name
+				break
+			}
+		}
+	}
+	if pod == "" {
+		t.Fatal("no running orders-api pod in sample-apps")
+	}
 	now := time.Now().UTC()
 	repl := strings.NewReplacer("{{now}}", now.Format(time.RFC3339), "{{now-5m}}", now.Add(-5*time.Minute).Format(time.RFC3339),
-		"{{now-1h}}", now.Add(-time.Hour).Format(time.RFC3339), "{{traceId}}", traceID)
+		"{{now-1h}}", now.Add(-time.Hour).Format(time.RFC3339), "{{traceId}}", traceID, "{{pod}}", pod)
 	for _, c := range calls {
 		t.Run(c.Tool, func(t *testing.T) {
 			b, _ := json.Marshal(c.Args)
