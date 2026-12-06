@@ -3,13 +3,17 @@ package write
 import (
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/client-go/rest"
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
@@ -373,5 +377,55 @@ func TestIsFailedRevisionTest(t *testing.T) {
 		if got := isFailedRevisionTest(c.err); got != c.want {
 			t.Errorf("%v: got %v", c.err, got)
 		}
+	}
+}
+
+// client-node never retries; client-go retries a 500/429 that carries Retry-After, and a write the
+// apiserver answered that way may already have committed. Every request must go out exactly once.
+func retryServer(t *testing.T, body string) (*k8s.Clients, *atomic.Int32) {
+	t.Helper()
+	var n atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n.Add(1)
+		w.Header().Set("Retry-After", "1")
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet && body != "" {
+			w.WriteHeader(200)
+			_, _ = w.Write([]byte(body))
+			return
+		}
+		w.WriteHeader(500)
+		_, _ = w.Write([]byte(`{"kind":"Status","apiVersion":"v1","status":"Failure","message":"etcd unavailable","reason":"InternalError","code":500}`))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := k8s.FromREST(&rest.Config{Host: srv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c, &n
+}
+
+func TestRequestsAreNeverRetried(t *testing.T) {
+	// (a) a raw write through a tool: the read answers, the PATCH gets 500 + Retry-After
+	c, n := retryServer(t, `{"metadata":{},"spec":{"replicas":2}}`)
+	var tl mcpserver.Tool
+	for _, x := range build(c, k8stest.Config()) {
+		if x.Name == "k8s_scale" {
+			tl = x
+		}
+	}
+	got := mcpserver.Invoke(t.Context(), tl, json.RawMessage(`{"namespace":"apps","name":"web","kind":"deployment","replicas":3}`), 30*time.Second).Text
+	if got != "Error: Failed to scale deployment `apps/web`: etcd unavailable" || n.Load() != 2 {
+		t.Errorf("raw write: %q after %d requests, want the error after 2 (GET + one PATCH)", got, n.Load())
+	}
+	// (b) a typed-client write
+	c, n = retryServer(t, "")
+	if err := c.Kube.CoreV1().Pods("apps").Delete(t.Context(), "p", metav1.DeleteOptions{}); err == nil || n.Load() != 1 {
+		t.Errorf("typed delete: %v after %d requests, want 1", err, n.Load())
+	}
+	// (c) a read
+	c, n = retryServer(t, "")
+	if _, err := c.Kube.CoreV1().Pods("apps").Get(t.Context(), "p", metav1.GetOptions{}); err == nil || n.Load() != 1 {
+		t.Errorf("read: %v after %d requests, want 1", err, n.Load())
 	}
 }

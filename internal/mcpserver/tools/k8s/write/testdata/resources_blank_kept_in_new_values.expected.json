@@ -1,0 +1,1 @@
+{"action":"set_resources","workload":"deployment/apps/web","container":"app","previousResources":{"limits":{"memory":"512Mi"},"requests":{"cpu":"100m"}},"newValues":{"cpu_request":"","memory_limit":"1Gi"},"dryRun":false,"result":"resources updated — rolling update in progress"}

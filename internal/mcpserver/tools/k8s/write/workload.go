@@ -195,12 +195,30 @@ type resources = struct {
 	Requests map[string]string `json:"requests"`
 }
 
+// suppliedFields are the keys the caller sent, blank ones included (zod keeps what is present).
+type suppliedFields struct {
+	CPURequest    *string `json:"cpu_request,omitempty"`
+	MemoryRequest *string `json:"memory_request,omitempty"`
+	CPULimit      *string `json:"cpu_limit,omitempty"`
+	MemoryLimit   *string `json:"memory_limit,omitempty"`
+}
+
+func supplied(a mcpserver.Args) suppliedFields {
+	p := func(k string) *string {
+		if s, ok := a[k].(string); ok {
+			return &s
+		}
+		return nil
+	}
+	return suppliedFields{p("cpu_request"), p("memory_request"), p("cpu_limit"), p("memory_limit")}
+}
+
 type setResourcesResult struct {
 	Action            string          `json:"action"`
 	Workload          string          `json:"workload"`
 	Container         string          `json:"container"`
 	PreviousResources json.RawMessage `json:"previousResources"`
-	NewValues         resourceFields  `json:"newValues"`
+	NewValues         suppliedFields  `json:"newValues"`
 	DryRun            bool            `json:"dryRun"`
 	Result            string          `json:"result"`
 }
@@ -208,6 +226,7 @@ type setResourcesResult struct {
 type resourcesCall struct {
 	kind, ns, name, container, label string
 	fields                           resourceFields
+	shown                            suppliedFields
 	dry                              bool
 }
 
@@ -217,6 +236,7 @@ func (e env) setResources() mcpserver.Tool {
 		is.str(a, "namespace")
 		is.str(a, "name")
 		c := resourcesCall{kind: a.Str("kind"), ns: a.Str("namespace"), name: a.Str("name"), container: a.Str("container"), dry: dryOf(a),
+			shown:  supplied(a),
 			fields: resourceFields{a.Str("cpu_request"), a.Str("memory_request"), a.Str("cpu_limit"), a.Str("memory_limit")}}
 		if len(is) == 0 && !c.fields.any() {
 			is.custom("at least one of cpu_request/memory_request/cpu_limit/memory_limit is required")
@@ -246,7 +266,7 @@ func setResourcesOn(ctx context.Context, rc rest.Interface, c resourcesCall) (an
 	if err := sendPatch(ctx, workloadReq(rc.Patch(types.StrategicMergePatchType), c.kind, c.ns, c.name), resourcesPatch(target.Name, c.fields), c.dry, nil); err != nil {
 		return nil, err
 	}
-	out := setResourcesResult{"set_resources", id, target.Name, previousResources(target.Resources), c.fields, c.dry, "resources updated — rolling update in progress"}
+	out := setResourcesResult{"set_resources", id, target.Name, previousResources(target.Resources), c.shown, c.dry, "resources updated — rolling update in progress"}
 	if c.dry {
 		out.Result = "validated (nothing was changed)"
 	}

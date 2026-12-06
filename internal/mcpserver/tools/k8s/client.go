@@ -5,6 +5,7 @@ package k8s
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 
@@ -53,6 +54,16 @@ func FromREST(rc *rest.Config) (*Clients, error) {
 	// client-go prints API warnings ("v1 Endpoints is deprecated") as plain klog lines on stderr,
 	// which the JSON log stream cannot parse; client-node dropped them.
 	rc.WarningHandler = rest.NoWarnings{}
+	// client-node never retries; client-go retries a 429 or a 5xx that carries Retry-After (up to 10
+	// times), and a write the apiserver answered 500 + Retry-After may already have committed.
+	// Dropping the header from every answer turns the retry path off for every client built here.
+	prev := rc.WrapTransport
+	rc.WrapTransport = func(rt http.RoundTripper) http.RoundTripper {
+		if prev != nil {
+			rt = prev(rt)
+		}
+		return noRetryAfter{rt}
+	}
 	kube, err := kubernetes.NewForConfig(rc)
 	if err != nil {
 		return nil, fmt.Errorf("kubernetes client: %w", err)
@@ -79,3 +90,14 @@ func (c *Clients) Ready() error {
 
 // Raw is the REST client for GETs by absolute path (the one reader for kinds without a typed API).
 func (c *Clients) Raw() rest.Interface { return c.Kube.CoreV1().RESTClient() }
+
+// noRetryAfter removes Retry-After from every response so client-go sends each request once.
+type noRetryAfter struct{ next http.RoundTripper }
+
+func (n noRetryAfter) RoundTrip(r *http.Request) (*http.Response, error) {
+	resp, err := n.next.RoundTrip(r)
+	if resp != nil {
+		resp.Header.Del("Retry-After")
+	}
+	return resp, err
+}

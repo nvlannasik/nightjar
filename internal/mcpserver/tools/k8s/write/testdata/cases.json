@@ -920,6 +920,34 @@
   }
  },
  {
+  "name": "undo_nan_revision_annotation",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 1,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_nan",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "resources_blank_kept_in_new_values",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "cpu_request": "",
+   "memory_limit": "1Gi"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
   "name": "undo_same_revision",
   "tool": "k8s_rollout_undo",
   "args": {

@@ -116,7 +116,7 @@ func jsNumber(s string, present bool) (float64, bool) {
 		return 0, true // Number("") is 0
 	}
 	f, err := strconv.ParseFloat(s, 64)
-	return f, err == nil && !math.IsInf(f, 0)
+	return f, err == nil && !math.IsInf(f, 0) && !math.IsNaN(f)
 }
 
 type rollbackPreview struct {

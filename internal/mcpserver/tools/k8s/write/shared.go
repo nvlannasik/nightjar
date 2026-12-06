@@ -88,7 +88,7 @@ func workloadReq(r *rest.Request, kind, ns, name string) *rest.Request {
 
 // send runs r and decodes the answer into out (nil: ignore it).
 func send(ctx context.Context, r *rest.Request, out any) error {
-	res := r.Do(ctx)
+	res := r.MaxRetries(0).Do(ctx)
 	if err := res.Error(); err != nil { // Error, not Raw: only it reads the API's own Status message
 		return err
 	}
