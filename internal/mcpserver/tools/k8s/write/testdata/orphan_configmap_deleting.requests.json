@@ -1,1 +1,1 @@
-[{"method":"GET","path":"/api/v1/namespaces/apps/configmaps/leftover","query":""},{"method":"DELETE","path":"/api/v1/namespaces/apps/configmaps/leftover","query":""}]
+[{"method":"GET","path":"/api/v1/namespaces/apps/configmaps/leftover","query":""},{"method":"DELETE","path":"/api/v1/namespaces/apps/configmaps/leftover","query":"","body":{"kind":"DeleteOptions","apiVersion":"v1","preconditions":{"uid":"0d6c1f9e-0000-4000-8000-000000000000","resourceVersion":"84610233"}}}]

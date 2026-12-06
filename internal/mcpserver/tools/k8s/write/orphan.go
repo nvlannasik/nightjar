@@ -2,9 +2,12 @@ package write
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/client-go/rest"
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
@@ -131,11 +134,7 @@ func (e env) deleteOrphan() mcpserver.Tool {
 				return nil, &mcpserver.ValidationError{Msg: msg}
 			}
 			manifest := restorableManifest(kind, cur)
-			del := at(rc.Delete(), k.prefix, ns, k.resource, name)
-			if dry {
-				del = del.Param("dryRun", "All")
-			}
-			if err := send(ctx, del, nil); err != nil {
+			if err := deletePinned(ctx, rc, k, ns, name, cur, dry); err != nil {
 				return nil, err
 			}
 			age, _ := k8s.AgeInDays(prov.CreatedAt, e.now().UnixMilli())
@@ -147,6 +146,31 @@ func (e env) deleteOrphan() mcpserver.Tool {
 			return out, nil
 		})
 	})
+}
+
+// deletePinned deletes the object cur was read from only if it is still that one: uid and
+// resourceVersion preconditions (a deliberate deviation from TypeScript, which sent no body, so an
+// object recreated or changed since the re-read was removed unchecked).
+func deletePinned(ctx context.Context, rc rest.Interface, k orphanKind, ns, name string, cur map[string]any, dry bool) error {
+	del := at(rc.Delete(), k.prefix, ns, k.resource, name).Body(preconditionBody(cur))
+	if dry {
+		del = del.Param("dryRun", "All")
+	}
+	err := send(ctx, del, nil)
+	if apierrors.IsConflict(err) {
+		return fmt.Errorf("%s `%s/%s` changed since it was checked — re-run the scan", strings.ToLower(k.kind), ns, name)
+	}
+	return err
+}
+
+// preconditionBody is DeleteOptions pinning the uid and resourceVersion of the object just read.
+func preconditionBody(cur map[string]any) []byte {
+	meta, _ := cur["metadata"].(map[string]any)
+	uid, _ := meta["uid"].(string)
+	rv, _ := meta["resourceVersion"].(string)
+	b, _ := json.Marshal(map[string]any{"kind": "DeleteOptions", "apiVersion": "v1",
+		"preconditions": map[string]string{"uid": uid, "resourceVersion": rv}})
+	return b
 }
 
 // judgeOrphan is provenance plus the refusal for the object as it is now.

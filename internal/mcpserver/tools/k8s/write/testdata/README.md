@@ -16,3 +16,9 @@ the expected files of `orphan_serviceaccount`, `orphan_serviceaccount_no_automou
   `imagePullSecrets`).
 - It keeps fields client-node 1.4 does not model in `spec` and `data` (TypeScript's models dropped
   them); unknown `metadata` keys are still dropped, as TypeScript did.
+
+A third, in `k8s_delete_orphan`'s DELETE request (every `orphan_*.requests.json` that has one,
+dry runs included): it carries a `DeleteOptions` body with `preconditions: {uid, resourceVersion}`
+taken from the safety re-read. TypeScript sent no body, so an object recreated or changed between
+the GET and the DELETE was removed unchecked. A 409 from a failed precondition becomes
+"... changed since it was checked — re-run the scan"; nothing else in those logs differs.

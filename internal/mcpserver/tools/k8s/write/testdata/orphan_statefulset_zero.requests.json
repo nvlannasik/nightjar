@@ -1,1 +1,1 @@
-[{"method":"GET","path":"/apis/apps/v1/namespaces/apps/statefulsets/old-api","query":""},{"method":"DELETE","path":"/apis/apps/v1/namespaces/apps/statefulsets/old-api","query":""}]
+[{"method":"GET","path":"/apis/apps/v1/namespaces/apps/statefulsets/old-api","query":""},{"method":"DELETE","path":"/apis/apps/v1/namespaces/apps/statefulsets/old-api","query":"","body":{"kind":"DeleteOptions","apiVersion":"v1","preconditions":{"uid":"0d6c1f9e-0000-4000-8000-000000000000","resourceVersion":"84610233"}}}]

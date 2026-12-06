@@ -102,8 +102,8 @@ func TestOrphanBackupIsWholeManifest(t *testing.T) {
 				t.Errorf("%s: %s is not manifest content", c.name, k)
 			}
 		}
-		if len(reqs) != 2 || reqs[0].Method != "GET" || reqs[1].Method != "DELETE" || reqs[1].Body != nil {
-			t.Errorf("%s: want a read then a bare delete, got %v", c.name, reqs)
+		if len(reqs) != 2 || reqs[0].Method != "GET" || reqs[1].Method != "DELETE" || !hasPreconditions(reqs[1].Body) {
+			t.Errorf("%s: want a read then a delete with uid/resourceVersion preconditions, got %v", c.name, reqs)
 		}
 	}
 	// a Service loses only what its allocator owns
@@ -558,5 +558,30 @@ func TestNodePatchIsStrategicMerge(t *testing.T) {
 		if !found {
 			t.Errorf("%s: no node patch", name)
 		}
+	}
+}
+
+// hasPreconditions: the delete body pins the object the safety re-read saw (uid and resourceVersion).
+func hasPreconditions(body any) bool {
+	b, _ := body.(map[string]any)
+	p, _ := b["preconditions"].(map[string]any)
+	uid, _ := p["uid"].(string)
+	rv, _ := p["resourceVersion"].(string)
+	return uid != "" && rv != ""
+}
+
+// A delete the apiserver refuses on a precondition (409) says so, and returns no backup.
+func TestOrphanDeleteConflictIsClearError(t *testing.T) {
+	c := caseNamed(t, "orphan_delete_500")
+	c.Name = "orphan_delete_conflict"
+	c.Routes["DELETE /api/v1/namespaces/apps/configmaps/leftover"] = json.RawMessage(
+		`{"status":409,"type":"application/json","body":"{\"kind\":\"Status\",\"apiVersion\":\"v1\",\"status\":\"Failure\",\"message\":\"Precondition failed: UID in precondition: x, UID in object meta: y\",\"reason\":\"Conflict\",\"code\":409}"}`)
+	text, reqs := k8stest.CallRec(t, build, c)
+	want := "Error: Failed to delete configmap `apps/leftover`: configmap `apps/leftover` changed since it was checked — re-run the scan"
+	if text != want {
+		t.Errorf("got %s\nwant %s", text, want)
+	}
+	if strings.Contains(text, "backupManifest") || len(reqs) != 2 || !hasPreconditions(reqs[1].Body) {
+		t.Errorf("reqs %v", reqs)
 	}
 }
