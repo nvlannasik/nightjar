@@ -11,8 +11,8 @@ import (
 // base64 form, not the decoded form, not the copy kubectl apply keeps in an annotation.
 func TestGetResourceNeverReturnsSecretValues(t *testing.T) {
 	c := server(t, map[string]string{
-		"/api":    "api_versions",
-		"/api/v1": "api_v1_secrets",
+		"/api":                               "api_versions",
+		"/api/v1":                            "api_v1_secrets",
 		"/api/v1/namespaces/apps/secrets/db": "secret_db",
 		"/api/v1/namespaces/apps/secrets":    "secret_list",
 	}, nil)
