@@ -32,7 +32,7 @@ func fakeAPI(t *testing.T, routes map[string]func(w http.ResponseWriter, r *http
 		r.Body = io.NopCloser(bytes.NewReader(b))
 		mu.Lock()
 		path := strings.TrimPrefix(r.URL.Path, "/api/v3")
-		reqs = append(reqs, recorded{r.Method, path, r.URL.Path, r.URL.RawQuery, r.Header.Get("Authorization"), string(b)})
+		reqs = append(reqs, recorded{r.Method, path, r.URL.EscapedPath(), r.URL.RawQuery, r.Header.Get("Authorization"), string(b)})
 		mu.Unlock()
 		h, ok := routes[r.Method+" "+path]
 		if !ok {
