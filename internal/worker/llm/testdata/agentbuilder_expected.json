@@ -830,6 +830,7 @@
  "http": [
   {
    "name": "prose",
+   "traceId": "",
    "replies": [
     {
      "status": 200,
@@ -878,6 +879,7 @@
   },
   {
    "name": "tool_call",
+   "traceId": "",
    "replies": [
     {
      "status": 200,
@@ -931,6 +933,7 @@
   },
   {
    "name": "correction_then_ok",
+   "traceId": "",
    "replies": [
     {
      "status": 200,
@@ -1014,6 +1017,7 @@
   },
   {
    "name": "wreckage",
+   "traceId": "",
    "replies": [
     {
      "status": 200,
@@ -1092,6 +1096,7 @@
   },
   {
    "name": "http_500",
+   "traceId": "",
    "replies": [
     {
      "status": 500,
@@ -1119,6 +1124,7 @@
   },
   {
    "name": "no_output",
+   "traceId": "",
    "replies": [
     {
      "status": 200,
@@ -1146,6 +1152,7 @@
   },
   {
    "name": "flow_error",
+   "traceId": "",
    "replies": [
     {
      "status": 200,
@@ -1182,6 +1189,142 @@
    ],
    "result": {
     "error": "Agent builder flow error: flow not found"
+   }
+  },
+  {
+   "name": "trace_prose",
+   "traceId": "1700000000.000200",
+   "replies": [
+    {
+     "status": 200,
+     "body": {
+      "outputs": [
+       {
+        "outputs": [
+         {
+          "results": {
+           "message": {
+            "text": "final",
+            "error": false
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/api/v1/run/flow-1",
+     "xapikey": "sekret-key",
+     "contentType": "application/json",
+     "body": {
+      "input_type": "chat",
+      "output_type": "chat",
+      "input_value": "sys\n\n=== Tool protocol ===\nYou cannot run tools yourself. The calling agent runs them for you inside the cluster.\nEach round you may either ask for tool results, or deliver the final answer.\n\nTO ASK FOR TOOLS — reply with ONLY this JSON. No prose before or after it, no code fence:\n{\"tool_calls\":[{\"id\":\"c1\",\"name\":\"<tool>\",\"args\":{...}}]}\nAsk for up to four tools in one reply; they run in parallel. Ask for everything you can\ndetermine now — a round trip is expensive — but never more than four in one reply.\n\nTO FINISH — reply with the final answer as prose, in the format the instructions above give.\nNever mix the two: a reply containing that JSON is treated as a tool request and its prose is\ndiscarded.\n\nStop asking and answer as soon as the evidence supports a conclusion. Never assert what a\ntool did not return: if you did not run it, you may not rule it out. Say \"inconclusive\" and\nname what you ruled out rather than filling the template with a cause you cannot show.\nOutput nothing after the final line of the required format.\n\n=== Available tools ===\nk8s_describe_pod(namespace, name) — pod state, containers, limits, events\nk8s_get_pod_logs(namespace, name, container?, previous?) — container logs\n\n--- Conversation ---\nUser: hi",
+      "session_id": "1700000000.000200"
+     }
+    }
+   ],
+   "result": {
+    "response": {
+     "content": [
+      {
+       "type": "text",
+       "text": "final"
+      }
+     ],
+     "stopReason": "end_turn"
+    }
+   }
+  },
+  {
+   "name": "trace_correction",
+   "traceId": "1700000000.000200",
+   "replies": [
+    {
+     "status": 200,
+     "body": {
+      "outputs": [
+       {
+        "outputs": [
+         {
+          "results": {
+           "message": {
+            "text": "{\"tool_calls\":[{\"id\":\"c1\",\"name\":",
+            "error": false
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "status": 200,
+     "body": {
+      "outputs": [
+       {
+        "outputs": [
+         {
+          "results": {
+           "message": {
+            "text": "{\"tool_calls\":[{\"id\":\"c1\",\"name\":\"k8s_describe_pod\",\"args\":{\"namespace\":\"payment\",\"name\":\"payment-api-7d9f6c4b8-xk2p9\"}}]}",
+            "error": false
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/api/v1/run/flow-1",
+     "xapikey": "sekret-key",
+     "contentType": "application/json",
+     "body": {
+      "input_type": "chat",
+      "output_type": "chat",
+      "input_value": "sys\n\n=== Tool protocol ===\nYou cannot run tools yourself. The calling agent runs them for you inside the cluster.\nEach round you may either ask for tool results, or deliver the final answer.\n\nTO ASK FOR TOOLS — reply with ONLY this JSON. No prose before or after it, no code fence:\n{\"tool_calls\":[{\"id\":\"c1\",\"name\":\"<tool>\",\"args\":{...}}]}\nAsk for up to four tools in one reply; they run in parallel. Ask for everything you can\ndetermine now — a round trip is expensive — but never more than four in one reply.\n\nTO FINISH — reply with the final answer as prose, in the format the instructions above give.\nNever mix the two: a reply containing that JSON is treated as a tool request and its prose is\ndiscarded.\n\nStop asking and answer as soon as the evidence supports a conclusion. Never assert what a\ntool did not return: if you did not run it, you may not rule it out. Say \"inconclusive\" and\nname what you ruled out rather than filling the template with a cause you cannot show.\nOutput nothing after the final line of the required format.\n\n=== Available tools ===\nk8s_describe_pod(namespace, name) — pod state, containers, limits, events\nk8s_get_pod_logs(namespace, name, container?, previous?) — container logs\n\n--- Conversation ---\nUser: hi",
+      "session_id": "1700000000.000200"
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/v1/run/flow-1",
+     "xapikey": "sekret-key",
+     "contentType": "application/json",
+     "body": {
+      "input_type": "chat",
+      "output_type": "chat",
+      "input_value": "sys\n\n=== Tool protocol ===\nYou cannot run tools yourself. The calling agent runs them for you inside the cluster.\nEach round you may either ask for tool results, or deliver the final answer.\n\nTO ASK FOR TOOLS — reply with ONLY this JSON. No prose before or after it, no code fence:\n{\"tool_calls\":[{\"id\":\"c1\",\"name\":\"<tool>\",\"args\":{...}}]}\nAsk for up to four tools in one reply; they run in parallel. Ask for everything you can\ndetermine now — a round trip is expensive — but never more than four in one reply.\n\nTO FINISH — reply with the final answer as prose, in the format the instructions above give.\nNever mix the two: a reply containing that JSON is treated as a tool request and its prose is\ndiscarded.\n\nStop asking and answer as soon as the evidence supports a conclusion. Never assert what a\ntool did not return: if you did not run it, you may not rule it out. Say \"inconclusive\" and\nname what you ruled out rather than filling the template with a cause you cannot show.\nOutput nothing after the final line of the required format.\n\n=== Available tools ===\nk8s_describe_pod(namespace, name) — pod state, containers, limits, events\nk8s_get_pod_logs(namespace, name, container?, previous?) — container logs\n\n--- Conversation ---\nUser: hi\n\nAssistant: {\"tool_calls\":[{\"id\":\"c1\",\"name\":\n\nUser: Your last reply could not be parsed. It was not a valid JSON object of the required shape,\nand it was not a final answer either.\n\nReply again. Either ONLY a JSON object exactly like\n{\"tool_calls\":[{\"id\":\"c1\",\"name\":\"<tool>\",\"args\":{...}}]}\nwith no prose before or after it, all keys quoted and args a JSON object; or the final answer\nas prose with no JSON in it.\n\nThis is the only correction you will receive.",
+      "session_id": "1700000000.000200"
+     }
+    }
+   ],
+   "result": {
+    "response": {
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "k8s_describe_pod",
+       "input": {
+        "namespace": "payment",
+        "name": "payment-api-7d9f6c4b8-xk2p9"
+       }
+      }
+     ],
+     "stopReason": "tool_use"
+    }
    }
   }
  ]

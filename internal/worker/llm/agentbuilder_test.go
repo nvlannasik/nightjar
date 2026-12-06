@@ -40,6 +40,7 @@ type abGolden struct {
 	} `json:"extract"`
 	HTTP []struct {
 		Name    string `json:"name"`
+		TraceID string `json:"traceId"`
 		Replies []struct {
 			Status int `json:"status"`
 			Body   any `json:"body"`
@@ -165,7 +166,7 @@ func TestAgentBuilderCallMatchesTS(t *testing.T) {
 			}))
 			defer srv.Close()
 			g := loadGolden(t).Prompts[0]
-			got, err := AgentBuilderCall(context.Background(), srv.Client(), srv.URL+"/api/v1/run/flow-1", "sekret-key", g.System, g.Messages, g.Tools)
+			got, err := AgentBuilderCall(context.Background(), srv.Client(), srv.URL+"/api/v1/run/flow-1", "sekret-key", c.TraceID, g.System, g.Messages, g.Tools)
 
 			if len(seen) != len(c.Requests) {
 				t.Fatalf("%d requests, TS sent %d", len(seen), len(c.Requests))
@@ -196,7 +197,7 @@ func TestAgentBuilderErrorsNeverCarryURLOrKey(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	url := srv.URL + "/api/v1/run/secret-flow"
 	srv.Close() // connection refused
-	_, err := AgentBuilderCall(context.Background(), http.DefaultClient, url, "sekret-key", "s", nil, nil)
+	_, err := AgentBuilderCall(context.Background(), http.DefaultClient, url, "sekret-key", "", "s", nil, nil)
 	if err == nil || strings.Contains(err.Error(), "secret-flow") || strings.Contains(err.Error(), "sekret-key") ||
 		strings.Contains(err.Error(), "127.0.0.1") {
 		t.Fatalf("error leaks the endpoint or key: %v", err)

@@ -152,6 +152,7 @@ func renderToolCalls(uses []wire.ContentBlock, names map[string]string) string {
 		Name string         `json:"name"`
 		Args map[string]any `json:"args"`
 	}
+	// Go sorts the keys of args; TS keeps insertion order. Accepted: only the echoed history differs.
 	calls := make([]call, len(uses))
 	for i, b := range uses {
 		names[b.ID] = b.Name
@@ -179,8 +180,11 @@ func ToAgentBuilderPrompt(system string, msgs []wire.Message, tools []wire.ToolD
 	return strings.Join(parts, "\n\n")
 }
 
-func post(ctx context.Context, hc *http.Client, runURL, apiKey, input string) (string, error) {
+func post(ctx context.Context, hc *http.Client, runURL, apiKey, input, traceID string) (string, error) {
 	body := map[string]string{"input_type": "chat", "output_type": "chat", "input_value": input}
+	if traceID != "" { // the agent's Slack threadId: joins Langflow's logs to ours and the thread
+		body["session_id"] = traceID
+	}
 	data, err := wire.PostJSON(ctx, hc, abLabel, runURL, map[string]string{"x-api-key": apiKey}, body)
 	if err != nil {
 		return "", err
@@ -193,13 +197,13 @@ func post(ctx context.Context, hc *http.Client, runURL, apiKey, input string) (s
 }
 
 // AgentBuilderCall sends one round to the flow at runURL (the full run endpoint) with the key as
-// x-api-key. An unparseable tool request gets one correction round; if that fails too the
+// x-api-key; a non-empty traceID goes out as session_id on both rounds. An unparseable tool request gets one correction round; if that fails too the
 // wreckage is returned as the answer (visible in Slack) rather than an error, which would retry
 // the SQS message into the DLQ and lose the investigation silently. No usage: the envelope has
 // no token counts.
-func AgentBuilderCall(ctx context.Context, hc *http.Client, runURL, apiKey, system string, msgs []wire.Message, tools []wire.ToolDefinition) (wire.Response, error) {
+func AgentBuilderCall(ctx context.Context, hc *http.Client, runURL, apiKey, traceID, system string, msgs []wire.Message, tools []wire.ToolDefinition) (wire.Response, error) {
 	prompt := ToAgentBuilderPrompt(system, msgs, tools)
-	first, err := post(ctx, hc, runURL, apiKey, prompt)
+	first, err := post(ctx, hc, runURL, apiKey, prompt, traceID)
 	if err != nil {
 		return wire.Response{}, err
 	}
@@ -207,7 +211,7 @@ func AgentBuilderCall(ctx context.Context, hc *http.Client, runURL, apiKey, syst
 		return r, nil
 	}
 	slog.Warn("Agent builder sent an unparseable tool request — spending the one correction")
-	second, err := post(ctx, hc, runURL, apiKey, prompt+"\n\nAssistant: "+first+"\n\nUser: "+correction)
+	second, err := post(ctx, hc, runURL, apiKey, prompt+"\n\nAssistant: "+first+"\n\nUser: "+correction, traceID)
 	if err != nil {
 		return wire.Response{}, err
 	}
