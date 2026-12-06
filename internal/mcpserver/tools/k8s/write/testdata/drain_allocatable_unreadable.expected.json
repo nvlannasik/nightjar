@@ -1,0 +1,1 @@
+Error: cannot read node `worker2`'s allocatable resources — cannot check where `worker1`'s pods would fit, so it is not drained

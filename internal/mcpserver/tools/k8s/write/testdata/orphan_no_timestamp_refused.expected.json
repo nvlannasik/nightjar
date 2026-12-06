@@ -1,0 +1,1 @@
+Error: configmap `apps/leftover` has no creationTimestamp, so its age cannot be established — and age is the only evidence of abandonment available here.

@@ -1,0 +1,1 @@
+[{"method":"GET","path":"/apis/apps/v1/namespaces/apps/deployments/old-api","query":""},{"method":"DELETE","path":"/apis/apps/v1/namespaces/apps/deployments/old-api","query":"dryRun=All"}]

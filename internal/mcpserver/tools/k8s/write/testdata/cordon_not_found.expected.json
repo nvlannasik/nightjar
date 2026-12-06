@@ -1,0 +1,1 @@
+Error: Failed to cordon node `ghost`: no mock for /api/v1/nodes/ghost

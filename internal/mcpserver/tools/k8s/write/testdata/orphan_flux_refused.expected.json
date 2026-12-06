@@ -1,0 +1,1 @@
+Error: configmap `apps/leftover` is declared by flux — deleting it from the cluster is undone on the next reconcile, and something declaring it on purpose is evidence the "unused" finding is wrong. Remove it from the GitOps repo instead.

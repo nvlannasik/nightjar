@@ -1,0 +1,18 @@
+{
+  "kind": "ConfigMap",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "leftover",
+    "namespace": "apps",
+    "uid": "0d6c1f9e-0000-4000-8000-000000000000",
+    "resourceVersion": "84610233",
+    "creationTimestamp": "2026-02-14T02:11:00Z"
+  },
+  "data": {
+    "-1": "neg",
+    "01": "zero-one",
+    "10": "ten",
+    "2": "two",
+    "a": "<html>&amp;"
+  }
+}

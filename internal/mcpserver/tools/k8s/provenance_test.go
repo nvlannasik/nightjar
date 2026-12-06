@@ -39,4 +39,7 @@ func TestAgeInDays(t *testing.T) {
 			t.Errorf("%q measured", bad)
 		}
 	}
+	if d, ok := AgeInDays("2026-11-11T00:00:00.000Z", now); !ok || d != -1 { // Math.floor(-0.5): the day before, not 0
+		t.Errorf("a future timestamp: %d %v", d, ok)
+	}
 }

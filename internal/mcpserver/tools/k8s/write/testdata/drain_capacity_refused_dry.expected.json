@@ -1,0 +1,1 @@
+Error: draining `worker1` would move 1 pod(s) requesting 1.5Gi memory / 200m CPU, but the other schedulable nodes have only 1.0Gi / 1.80 cores free — they would sit Pending. Nothing was changed.

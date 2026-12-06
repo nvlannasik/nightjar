@@ -1,0 +1,1 @@
+Error: Failed to delete configmap `apps/leftover`: no mock for /api/v1/namespaces/apps/configmaps/leftover

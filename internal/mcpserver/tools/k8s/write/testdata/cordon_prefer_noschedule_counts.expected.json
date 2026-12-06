@@ -1,0 +1,1 @@
+{"action":"cordon","node":"worker1","dryRun":false,"result":"node `worker1` cordoned — no new pods are scheduled there"}

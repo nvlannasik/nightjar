@@ -1,0 +1,49 @@
+{
+  "kind": "Service",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "orders",
+    "namespace": "apps",
+    "uid": "0d6c1f9e-0000-4000-8000-000000000000",
+    "resourceVersion": "84610233",
+    "creationTimestamp": "2026-02-14T02:11:00Z",
+    "labels": {
+      "app": "orders"
+    }
+  },
+  "spec": {
+    "clusterIP": "10.43.12.9",
+    "clusterIPs": [
+      "10.43.12.9"
+    ],
+    "type": "NodePort",
+    "selector": {
+      "app": "orders"
+    },
+    "ports": [
+      {
+        "name": "http",
+        "protocol": "TCP",
+        "port": 80,
+        "targetPort": 8080,
+        "nodePort": 30080,
+        "appProtocol": "http"
+      },
+      {
+        "name": "named",
+        "port": 81,
+        "targetPort": "metrics"
+      }
+    ],
+    "sessionAffinity": "None",
+    "externalTrafficPolicy": "Cluster",
+    "internalTrafficPolicy": "Cluster",
+    "ipFamilies": [
+      "IPv4"
+    ],
+    "ipFamilyPolicy": "SingleStack"
+  },
+  "status": {
+    "loadBalancer": {}
+  }
+}

@@ -1,0 +1,1 @@
+{"action":"drain","node":"worker1","dryRun":false,"evicted":[],"blocked":[],"pinned":[],"skipped":[],"capacity":{"moving":{"cpu":"0m","memory":"0Mi"},"free":{"cpu":"4.00 cores","memory":"8.0Gi"}},"result":"node `worker1` cordoned; evicted 0 pod(s), 0 left in place (DaemonSet, static or finished); moved requests 0Mi / 0m onto 8.0Gi / 4.00 cores free elsewhere"}

@@ -1,5 +1,6 @@
-// Package write ports the workload write tools (handlers/remediation/{shared,workload,rollback,flux}.ts):
-// rollout restart, set image / resources, scale, delete pod, rollout undo and flux reconcile. They
+// Package write ports the write tools (handlers/remediation/{shared,workload,rollback,flux,orphan,node}.ts):
+// rollout restart, set image / resources, scale, delete pod, rollout undo, flux reconcile, delete
+// orphan, cordon, uncordon and drain. They
 // change a live cluster and run only after a human approved a card, after a dry run. They are
 // registered only under MCP_ENABLE_WRITE_TOOLS (the catalog marks them write).
 //
@@ -27,17 +28,18 @@ import (
 
 // env is what every write tool needs: the clients, the guardrails and a clock.
 type env struct {
-	c     *k8s.Clients
-	guard k8s.Guard
-	now   func() time.Time
+	c      *k8s.Clients
+	guard  k8s.Guard
+	now    func() time.Time
+	minAge int // MIN_ORPHAN_AGE_DAYS
 }
 
 // Tools returns the write tools; the registry lists them only when write tools are enabled.
 func Tools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool { return toolsAt(c, cfg, time.Now) }
 
 func toolsAt(c *k8s.Clients, cfg mcpserver.Config, now func() time.Time) []mcpserver.Tool {
-	e := env{c, k8s.NewGuard(cfg), now}
-	return []mcpserver.Tool{e.rolloutRestart(), e.rolloutUndo(), e.setImage(), e.setResources(), e.scale(), e.deletePod(), e.fluxReconcile()}
+	e := env{c, k8s.NewGuard(cfg), now, cfg.MinOrphanAgeDays}
+	return []mcpserver.Tool{e.rolloutRestart(), e.rolloutUndo(), e.setImage(), e.setResources(), e.scale(), e.deletePod(), e.fluxReconcile(), e.deleteOrphan(), e.cordon(), e.uncordon(), e.drain()}
 }
 
 // run is withUpstream("kubernetes", label, fn): the client is built lazily in TypeScript, so a

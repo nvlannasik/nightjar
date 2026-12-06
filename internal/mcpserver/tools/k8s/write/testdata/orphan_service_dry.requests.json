@@ -1,0 +1,1 @@
+[{"method":"GET","path":"/api/v1/namespaces/apps/services/orders","query":""},{"method":"DELETE","path":"/api/v1/namespaces/apps/services/orders","query":"dryRun=All"}]

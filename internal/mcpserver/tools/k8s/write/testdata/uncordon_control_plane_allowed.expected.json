@@ -1,0 +1,1 @@
+{"action":"uncordon","node":"master","dryRun":false,"result":"node `master` uncordoned — it takes new pods again"}

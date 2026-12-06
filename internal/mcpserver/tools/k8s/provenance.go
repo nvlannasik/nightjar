@@ -57,5 +57,5 @@ func AgeInDays(createdAt string, nowMs int64) (int, bool) {
 	if math.IsNaN(t) {
 		return 0, false
 	}
-	return int((float64(nowMs) - t) / 86_400_000), true
+	return int(math.Floor((float64(nowMs) - t) / 86_400_000)), true // Math.floor: a timestamp in the future is -1 day, not 0
 }

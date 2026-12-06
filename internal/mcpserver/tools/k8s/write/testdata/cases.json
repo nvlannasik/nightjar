@@ -1234,5 +1234,1811 @@
    "name": "web"
   },
   "routes": {}
+ },
+ {
+  "name": "orphan_configmap",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_old"
+  }
+ },
+ {
+  "name": "orphan_configmap_dry",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_old"
+  }
+ },
+ {
+  "name": "orphan_configmap_noise_only",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_noise_only"
+  }
+ },
+ {
+  "name": "orphan_configmap_keys",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_keys"
+  }
+ },
+ {
+  "name": "orphan_configmap_nodata",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_nodata"
+  }
+ },
+ {
+  "name": "orphan_configmap_deleting",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_deleting"
+  }
+ },
+ {
+  "name": "orphan_age_14d_passes",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_14d"
+  }
+ },
+ {
+  "name": "orphan_age_13d_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_13d"
+  }
+ },
+ {
+  "name": "orphan_age_3d_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_new"
+  }
+ },
+ {
+  "name": "orphan_no_timestamp_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_notimestamp"
+  }
+ },
+ {
+  "name": "orphan_flux_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_flux"
+  }
+ },
+ {
+  "name": "orphan_helm_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_helm"
+  }
+ },
+ {
+  "name": "orphan_owned_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_owned"
+  }
+ },
+ {
+  "name": "orphan_service",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "orders",
+   "kind": "service"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/services/orders": "svc_old"
+  }
+ },
+ {
+  "name": "orphan_service_dry",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "orders",
+   "kind": "service",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/services/orders": "svc_old"
+  }
+ },
+ {
+  "name": "orphan_serviceaccount",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "deployer",
+   "kind": "serviceaccount"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/serviceaccounts/deployer": "sa_old"
+  }
+ },
+ {
+  "name": "orphan_serviceaccount_bare",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "deployer",
+   "kind": "serviceaccount"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/serviceaccounts/deployer": "sa_bare"
+  }
+ },
+ {
+  "name": "orphan_deployment_zero",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "old-api",
+   "kind": "deployment"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/old-api": "dep_zero"
+  }
+ },
+ {
+  "name": "orphan_deployment_zero_dry",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "old-api",
+   "kind": "deployment",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/old-api": "dep_zero"
+  }
+ },
+ {
+  "name": "orphan_deployment_replicas_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "old-api",
+   "kind": "deployment"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/old-api": "dep_two"
+  }
+ },
+ {
+  "name": "orphan_deployment_no_replicas_field",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "old-api",
+   "kind": "deployment"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/old-api": "dep_noreplicas"
+  }
+ },
+ {
+  "name": "orphan_statefulset_zero",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "old-api",
+   "kind": "statefulset"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/statefulsets/old-api": "sts_zero"
+  }
+ },
+ {
+  "name": "orphan_statefulset_replicas_refused",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "old-api",
+   "kind": "statefulset"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/statefulsets/old-api": "sts_one"
+  }
+ },
+ {
+  "name": "orphan_not_found",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {}
+ },
+ {
+  "name": "orphan_delete_500",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_old",
+   "DELETE /api/v1/namespaces/apps/configmaps/leftover": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"etcd on fire\", \"reason\": \"InternalServerError\", \"code\": 500}"
+   }
+  }
+ },
+ {
+  "name": "orphan_delete_forbidden",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_old",
+   "DELETE /api/v1/namespaces/apps/configmaps/leftover": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"configmaps \\\"leftover\\\" is forbidden: cannot delete\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "orphan_namespace_not_allowed",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "other",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_old"
+  }
+ },
+ {
+  "name": "orphan_namespace_protected",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "kube-system",
+   "name": "leftover",
+   "kind": "configmap"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/configmaps/leftover": "cm_old"
+  }
+ },
+ {
+  "name": "orphan_empty_name",
+  "tool": "k8s_delete_orphan",
+  "args": {
+   "namespace": "apps",
+   "name": "",
+   "kind": "configmap"
+  },
+  "routes": {}
+ },
+ {
+  "name": "cordon_control_plane",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "master"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/control-plane\": \"true\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/master": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/control-plane\": \"true\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_master_label",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "master"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/master\": \"\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/master": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/master\": \"\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_last_schedulable",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master1\", \"labels\": {\"kubernetes.io/hostname\": \"master1\"}}, \"spec\": {\"taints\": [{\"key\": \"k\", \"effect\": \"NoSchedule\"}]}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_last_schedulable_peer_cordoned",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_last_schedulable_noexecute",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"taints\": [{\"key\": \"k\", \"effect\": \"NoExecute\"}]}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_prefer_noschedule_counts",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"taints\": [{\"key\": \"k\", \"effect\": \"PreferNoSchedule\"}]}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_dry",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_already_cordoned",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_not_found",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "ghost"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   }
+  }
+ },
+ {
+  "name": "cordon_list_error",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"list nodes failed\", \"reason\": \"InternalServerError\", \"code\": 500}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "cordon_patch_error",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "PATCH /api/v1/nodes/worker1": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"etcd on fire\", \"reason\": \"InternalServerError\", \"code\": 500}"
+   }
+  }
+ },
+ {
+  "name": "cordon_empty_node",
+  "tool": "k8s_cordon",
+  "args": {
+   "node": ""
+  },
+  "routes": {}
+ },
+ {
+  "name": "uncordon_already_schedulable",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "uncordon",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": "worker2"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker2": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "uncordon_dry",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": "worker2",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker2": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "uncordon_control_plane_allowed",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": "master"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/control-plane\": \"true\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/master": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/control-plane\": \"true\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   }
+  }
+ },
+ {
+  "name": "uncordon_not_found",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": "ghost"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   }
+  }
+ },
+ {
+  "name": "uncordon_patch_error",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": "worker2"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker2": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "PATCH /api/v1/nodes/worker2": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"nodes \\\"worker2\\\" is forbidden\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "uncordon_empty_node",
+  "tool": "k8s_uncordon",
+  "args": {
+   "node": ""
+  },
+  "routes": {}
+ },
+ {
+  "name": "drain_basic",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"kube-system\", \"name\": \"fluentbit-x\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"DaemonSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"kube-system\", \"name\": \"static-y\", \"annotations\": {\"kubernetes.io/config.mirror\": \"abc\"}}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"job-z\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"Job\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Succeeded\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/kube-system/pods/fluentbit-x/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/kube-system/pods/static-y/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/job-z/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_dry",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pdb_blocked",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 429,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"Cannot evict pod as it would violate the pod's disruption budget.\", \"reason\": \"TooManyRequests\", \"code\": 429}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pdb_blocked_dry",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 429,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"Cannot evict pod as it would violate the pod's disruption budget.\", \"reason\": \"TooManyRequests\", \"code\": 429}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pinned_local",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"postgresql\", \"name\": \"postgresql-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-postgresql-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-data-postgresql-0\"}, \"spec\": {\"claimRef\": {\"namespace\": \"postgresql\", \"name\": \"data-postgresql-0\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"kubernetes.io/hostname\", \"operator\": \"In\", \"values\": [\"worker1\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/postgresql/pods/postgresql-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pv_reachable_elsewhere",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\", \"zone\": \"a\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\", \"zone\": \"a\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\", \"zone\": \"a\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-db-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-data-db-0\"}, \"spec\": {\"claimRef\": {\"namespace\": \"apps\", \"name\": \"data-db-0\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"zone\", \"operator\": \"In\", \"values\": [\"a\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pv_cordoned_peer_does_not_unpin",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\", \"zone\": \"a\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\", \"zone\": \"a\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker3\", \"labels\": {\"kubernetes.io/hostname\": \"worker3\", \"zone\": \"b\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\", \"zone\": \"a\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-db-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-data-db-0\"}, \"spec\": {\"claimRef\": {\"namespace\": \"apps\", \"name\": \"data-db-0\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"zone\", \"operator\": \"In\", \"values\": [\"a\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_ephemeral_pinned",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"cache-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"scratch\", \"ephemeral\": {\"volumeClaimTemplate\": {\"spec\": {}}}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-cache-0-scratch\"}, \"spec\": {\"claimRef\": {\"namespace\": \"apps\", \"name\": \"cache-0-scratch\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"kubernetes.io/hostname\", \"operator\": \"In\", \"values\": [\"worker1\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/cache-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pv_matchfields_reachable",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-db-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-data-db-0\"}, \"spec\": {\"claimRef\": {\"namespace\": \"apps\", \"name\": \"data-db-0\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchFields\": [{\"key\": \"metadata.name\", \"operator\": \"In\", \"values\": [\"worker2\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pv_without_claimref_or_affinity",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-db-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-free\"}, \"spec\": {\"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"kubernetes.io/hostname\", \"operator\": \"In\", \"values\": [\"worker1\"]}]}]}}}}, {\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-any\"}, \"spec\": {\"claimRef\": {\"namespace\": \"apps\", \"name\": \"data-db-0\"}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_pinned_claim_pv_missing",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-db-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_capacity_refused",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"2\", \"memory\": \"2Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"big-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"200m\", \"memory\": \"1500Mi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"busy-2\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"200m\", \"memory\": \"1Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker2\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/big-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/busy-2/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_capacity_refused_dry",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"2\", \"memory\": \"2Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"big-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"200m\", \"memory\": \"1500Mi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"busy-2\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"200m\", \"memory\": \"1Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker2\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/big-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/busy-2/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_capacity_ignores_finished_and_pinned",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"2\", \"memory\": \"2Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"1Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"postgresql\", \"name\": \"postgresql-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"4Gi\"}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-postgresql-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"kube-system\", \"name\": \"fluentbit-x\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"DaemonSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"4Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"job-done\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"Job\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"2Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker2\"}, \"status\": {\"phase\": \"Succeeded\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"job-failed\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"Job\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"2Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker2\"}, \"status\": {\"phase\": \"Failed\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"unscheduled\"}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"9Gi\"}}}], \"volumes\": []}, \"status\": {\"phase\": \"Pending\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-data-postgresql-0\"}, \"spec\": {\"claimRef\": {\"namespace\": \"postgresql\", \"name\": \"data-postgresql-0\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"kubernetes.io/hostname\", \"operator\": \"In\", \"values\": [\"worker1\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/postgresql/pods/postgresql-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/kube-system/pods/fluentbit-x/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/job-done/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/job-failed/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/unscheduled/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_allocatable_ki",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"3400m\", \"memory\": \"7100476Ki\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"1Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_allocatable_unreadable",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"2\", \"memory\": \"lots\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_init_container_larger",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"2\", \"memory\": \"2Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"migrate-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"memory\": \"100Mi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\", \"initContainers\": [{\"name\": \"i\", \"resources\": {\"requests\": {\"memory\": \"3Gi\"}}}]}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/migrate-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_formats",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"16\", \"memory\": \"64Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"a\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"1500m\", \"memory\": \"2Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"b\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"250m\", \"memory\": \"100Mi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"c\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {\"cpu\": \"1\", \"memory\": \"0.5Gi\"}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/a/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/b/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/c/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_control_plane",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "master"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/control-plane\": \"true\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/master": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master\", \"labels\": {\"kubernetes.io/hostname\": \"master\", \"node-role.kubernetes.io/control-plane\": \"true\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"master\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_last_schedulable",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"master1\", \"labels\": {\"kubernetes.io/hostname\": \"master1\"}}, \"spec\": {\"taints\": [{\"key\": \"k\", \"effect\": \"NoSchedule\"}]}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_not_found",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "ghost"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "drain_already_cordoned",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {\"unschedulable\": true}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_no_pods",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "drain_eviction_500",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-2\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"evict failed\", \"reason\": \"InternalError\", \"code\": 500}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-2/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_eviction_pod_gone",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-2\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-2/eviction": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods \\\"web-2\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "drain_pods_error",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"list pods failed\", \"reason\": \"InternalError\", \"code\": 500}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "drain_pvs_error",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"persistentvolumes is forbidden\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "drain_same_pod_name_two_namespaces",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"batch\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/batch/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_all_buckets",
+  "tool": "k8s_drain",
+  "args": {
+   "node": "worker1"
+  },
+  "routes": {
+   "/api/v1/nodes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"NodeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}, {\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker2\", \"labels\": {\"kubernetes.io/hostname\": \"worker2\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}]}"
+   },
+   "/api/v1/nodes/worker1": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Node\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"worker1\", \"labels\": {\"kubernetes.io/hostname\": \"worker1\"}}, \"spec\": {}, \"status\": {\"allocatable\": {\"cpu\": \"4\", \"memory\": \"8Gi\"}}}"
+   },
+   "/api/v1/pods": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PodList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"db-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"apps\", \"name\": \"web-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"ReplicaSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"postgresql\", \"name\": \"postgresql-0\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"StatefulSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [{\"name\": \"data\", \"persistentVolumeClaim\": {\"claimName\": \"data-postgresql-0\"}}], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}, {\"kind\": \"Pod\", \"apiVersion\": \"v1\", \"metadata\": {\"namespace\": \"kube-system\", \"name\": \"ds-1\", \"ownerReferences\": [{\"apiVersion\": \"v1\", \"kind\": \"DaemonSet\", \"name\": \"x\", \"uid\": \"u\", \"controller\": true}]}, \"spec\": {\"containers\": [{\"name\": \"c\", \"resources\": {\"requests\": {}}}], \"volumes\": [], \"nodeName\": \"worker1\"}, \"status\": {\"phase\": \"Running\"}}]}"
+   },
+   "/api/v1/persistentvolumes": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"PersistentVolumeList\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": [{\"kind\": \"PersistentVolume\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"pv-data-postgresql-0\"}, \"spec\": {\"claimRef\": {\"namespace\": \"postgresql\", \"name\": \"data-postgresql-0\"}, \"nodeAffinity\": {\"required\": {\"nodeSelectorTerms\": [{\"matchExpressions\": [{\"key\": \"kubernetes.io/hostname\", \"operator\": \"In\", \"values\": [\"worker1\"]}]}]}}}}]}"
+   },
+   "POST /api/v1/namespaces/apps/pods/db-0/eviction": {
+    "status": 429,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"Cannot evict pod as it would violate the pod's disruption budget.\", \"reason\": \"TooManyRequests\", \"code\": 429}"
+   },
+   "POST /api/v1/namespaces/apps/pods/web-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/postgresql/pods/postgresql-0/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   },
+   "POST /api/v1/namespaces/kube-system/pods/ds-1/eviction": {
+    "status": 201,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Success\"}"
+   }
+  }
+ },
+ {
+  "name": "drain_empty_node",
+  "tool": "k8s_drain",
+  "args": {
+   "node": ""
+  },
+  "routes": {}
  }
 ]

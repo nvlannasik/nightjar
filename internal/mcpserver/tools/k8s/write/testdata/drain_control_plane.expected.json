@@ -1,0 +1,1 @@
+Error: node `master` is a control-plane node — taking it out of scheduling is not a remediation this agent makes

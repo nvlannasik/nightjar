@@ -1,0 +1,1 @@
+Error: node `worker1` is the last schedulable node in this cluster — cordoning it leaves nowhere for pods to go

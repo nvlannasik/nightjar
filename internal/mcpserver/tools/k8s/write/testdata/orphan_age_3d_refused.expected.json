@@ -1,0 +1,1 @@
+Error: configmap `apps/leftover` is 3 day(s) old. Under 14 days that is not abandoned, it is new — somebody is probably still building what will reference it.

@@ -1,0 +1,1 @@
+{"action":"drain","node":"worker1","dryRun":true,"evicted":["apps/web-1"],"blocked":[],"pinned":[],"skipped":[],"capacity":{"moving":{"cpu":"0m","memory":"1.0Gi"},"free":{"cpu":"3.40 cores","memory":"6.8Gi"}},"result":"validated — would evict 1 pod(s), 0 left in place (DaemonSet, static or finished); moved requests 1.0Gi / 0m onto 6.8Gi / 3.40 cores free elsewhere"}

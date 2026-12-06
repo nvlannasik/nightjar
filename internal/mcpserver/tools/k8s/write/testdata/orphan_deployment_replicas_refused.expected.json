@@ -1,0 +1,1 @@
+Error: deployment `apps/old-api` still runs 2 replica(s) — quarantine it to zero and let it sit before proposing removal.

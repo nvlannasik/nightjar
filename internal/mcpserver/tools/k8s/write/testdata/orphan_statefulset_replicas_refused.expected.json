@@ -1,0 +1,1 @@
+Error: statefulset `apps/old-api` still runs 1 replica(s) — quarantine it to zero and let it sit before proposing removal.

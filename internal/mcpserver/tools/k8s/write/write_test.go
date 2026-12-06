@@ -21,9 +21,9 @@ import (
 )
 
 // build is the write tools under the configuration the TypeScript outputs were generated with:
-// ALLOWED_REMEDIATION_NAMESPACES=apps, MAX_SCALE_DELTA=5, the clock at 2026-12-01T12:00:00Z.
+// ALLOWED_REMEDIATION_NAMESPACES=apps, MAX_SCALE_DELTA=5, MIN_ORPHAN_AGE_DAYS=14, the clock at 2026-12-01T12:00:00Z.
 func build(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
-	cfg.AllowedNamespaces, cfg.MaxScaleDelta = []string{"apps"}, 5
+	cfg.AllowedNamespaces, cfg.MaxScaleDelta, cfg.MinOrphanAgeDays = []string{"apps"}, 5, 14
 	fixed := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	return toolsAt(c, cfg, func() time.Time { return fixed })
 }
@@ -64,6 +64,7 @@ func TestWriteToolsRefuseOutsideAllowlist(t *testing.T) {
 		"k8s_scale":           {"name": "web", "kind": "deployment", "replicas": 1.0},
 		"k8s_delete_pod":      {"pod": "web-abc"},
 		"flux_reconcile":      {"name": "web"},
+		"k8s_delete_orphan":   {"name": "leftover", "kind": "configmap"},
 	}
 	for tool, args := range calls {
 		for ns, want := range map[string]string{
@@ -84,7 +85,7 @@ func TestWriteToolsRefuseOutsideAllowlist(t *testing.T) {
 			}
 		}
 	}
-	if len(calls) != 7 {
+	if len(calls) != 8 {
 		t.Fatal("a write tool is missing from this table")
 	}
 }
@@ -131,7 +132,8 @@ func TestRolloutUndoPatchTestsRevision(t *testing.T) {
 }
 
 // Every write tool with dry_run: true sends no write that persists: each mutating request
-// carries the server-side dry run (dryRun=All), and a GitOps preview or a refusal sends none.
+// carries the server-side dry run (dryRun=All; an eviction carries it in its deleteOptions), and
+// a GitOps preview, a refusal, a cordon or an uncordon sends none.
 func TestDryRunChangesNothing(t *testing.T) {
 	seen := map[string]bool{}
 	for _, c := range k8stest.Cases(t) {
@@ -142,7 +144,7 @@ func TestDryRunChangesNothing(t *testing.T) {
 			text, reqs := k8stest.CallRec(t, build, c)
 			seen[c.Tool] = true
 			for _, r := range mutating(reqs) {
-				if r.Query != "dryRun=All" {
+				if r.Query != "dryRun=All" && !evictionDryRun(r) {
 					t.Errorf("%s %s?%s would persist (reply %s)", r.Method, r.Path, r.Query, text)
 				}
 			}

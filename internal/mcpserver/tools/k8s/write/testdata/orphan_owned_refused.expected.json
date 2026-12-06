@@ -1,0 +1,1 @@
+Error: configmap `apps/leftover` is owned by Certificate/api-tls — its controller manages its lifecycle and Kubernetes garbage-collects it with the owner.

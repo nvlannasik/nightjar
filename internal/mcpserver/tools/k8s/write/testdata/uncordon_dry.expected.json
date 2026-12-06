@@ -1,0 +1,1 @@
+{"action":"uncordon","node":"worker2","dryRun":true,"result":"validated — `worker2` can be uncordoned (nothing was changed)"}
