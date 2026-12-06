@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
@@ -123,9 +124,14 @@ func TestLLMErrorIsDLQedRepliedThenDeleted(t *testing.T) {
 
 func TestReplyFIFOParams(t *testing.T) {
 	otel.SetTextMapPropagator(propagation.TraceContext{})
+	prevTP := otel.GetTracerProvider()
 	tp := sdktrace.NewTracerProvider()
 	otel.SetTracerProvider(tp)
-	t.Cleanup(func() { otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator()) })
+	t.Cleanup(func() {
+		otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator())
+		otel.SetTracerProvider(prevTP)
+		_ = tp.Shutdown(context.Background())
+	})
 	f := newFake()
 	m := msg(body("r1"), "rh1", 1)
 	const tp0 = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
@@ -196,4 +202,74 @@ func TestRedrivePolicyEnsuredBestEffort(t *testing.T) {
 	if !redrive || !vis {
 		t.Errorf("redrive=%v visibility=%v attrs=%+v", redrive, vis, f.attrs())
 	}
+}
+
+const gitBody = `{"requestId":"g1","op":"history","helmRelease":{"name":"a","namespace":"b"},"since":"2026-01-01T00:00:00Z"}`
+
+func failResponses(f *fakeSQS) {
+	f.failSend = func(in *sqs.SendMessageInput) error {
+		if *in.QueueUrl == respURL {
+			return errors.New("too big")
+		}
+		return nil
+	}
+}
+
+func TestGitOpsReplyFailureNeverLoops(t *testing.T) {
+	for _, tc := range []struct {
+		receives int
+		deleted  bool
+	}{{99, true}, {1, false}} {
+		f := newFake()
+		failResponses(f)
+		f.enqueue(gitURL, msg(gitBody, "g1", tc.receives))
+		cancel, done := start(t, f, nil, gitFn(func(_ context.Context, r sqsgitops.Request) sqsgitops.Reply {
+			return sqsgitops.Reply{RequestID: r.RequestID}
+		}))
+		waitFor(t, "reply attempted", func() bool { return has(f.callList(), "send:"+respURL) })
+		if tc.deleted {
+			waitFor(t, "deleted", func() bool { return len(f.deletes()) == 1 })
+		}
+		cancel()
+		<-done
+		if got := len(f.deletes()) == 1; got != tc.deleted {
+			t.Errorf("receives=%d: deleted=%v want %v", tc.receives, got, tc.deleted)
+		}
+	}
+}
+
+func TestGitOpsPanicBecomesErrorReply(t *testing.T) {
+	f := newFake()
+	f.enqueue(gitURL, msg(gitBody, "g1", 1))
+	cancel, done := start(t, f, nil, gitFn(func(context.Context, sqsgitops.Request) sqsgitops.Reply { panic("boom") }))
+	waitFor(t, "deleted", func() bool { return len(f.deletes()) == 1 })
+	cancel()
+	<-done
+	r := f.sentTo(respURL)
+	if len(r) != 1 || !strings.Contains(*r[0].MessageBody, `"requestId":"g1"`) || !strings.Contains(*r[0].MessageBody, "boom") {
+		t.Errorf("reply: %+v", r)
+	}
+}
+
+func TestPanickingLLMStopsExtender(t *testing.T) {
+	f := newFake()
+	f.enqueue(reqURL, msg(body("r1"), "rh1", 1))
+	ctx, cancelRun := context.WithCancel(context.Background())
+	defer cancelRun()
+	c := &consumer{cfg: testCfg(), sqs: f, extendEvery: 5 * time.Millisecond, backoff: time.Millisecond,
+		llm: llmFn(func(context.Context, sqsllm.Request) sqsllm.Response {
+			time.Sleep(30 * time.Millisecond)
+			panic("boom")
+		})}
+	done := make(chan error, 1)
+	go func() { done <- c.run(ctx) }()
+	waitFor(t, "extensions", func() bool { return f.vis() >= 2 })
+	time.Sleep(60 * time.Millisecond) // the panic has happened by now
+	settled := f.vis()
+	time.Sleep(60 * time.Millisecond)
+	if f.vis() != settled {
+		t.Errorf("extender leaked after a panic: %d -> %d", settled, f.vis())
+	}
+	cancelRun()
+	<-done
 }

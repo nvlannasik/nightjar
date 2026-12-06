@@ -113,6 +113,7 @@ func (c *consumer) failedToReply(ctx context.Context, m types.Message, body, id 
 func (c *consumer) callLLM(ctx context.Context, req sqsllm.Request, receipt, tr string) sqsllm.Response {
 	log := logger.FromContext(ctx)
 	stop := c.keepVisible(ctx, c.urls.request, receipt, req.RequestID)
+	defer stop() // also on a panicking handler: a leaked extender would keep the message invisible
 	started := time.Now()
 	reply := c.llm.Handle(ctx, req)
 	stop()
@@ -177,12 +178,17 @@ func (c *consumer) processGitOps(ctx context.Context, m types.Message) error {
 	}
 	trace.SpanFromContext(ctx).SetAttributes(attribute.String("gitops.op", req.Op))
 	log.Info(fmt.Sprintf("GitOps %s requestId=%s (%s)", req.Op, req.RequestID, gitopsAction(req)))
-	reply := c.gh.Handle(ctx, req)
+	reply := c.runGitOps(ctx, req)
 	if reply.Error != "" {
 		log.Error(fmt.Sprintf("GitOps error requestId=%s: %s", req.RequestID, reply.Error))
 	}
 	if err := c.reply(ctx, c.urls.response, req.RequestID, reply.Encode); err != nil {
-		return err
+		// TS deleted alongside the send. Keep a retry only while the delivery count allows it.
+		if receiveCount(m) < c.cfg.MaxReceiveCount {
+			return err
+		}
+		log.Error(fmt.Sprintf("GitOps requestId=%s reply failed after %d receives (%v) — dropping", req.RequestID, receiveCount(m), err))
+		return c.remove(ctx, c.urls.gitops, receipt)
 	}
 	status := "ok"
 	if reply.Error != "" {
@@ -190,4 +196,14 @@ func (c *consumer) processGitOps(ctx context.Context, m types.Message) error {
 	}
 	log.Info(fmt.Sprintf("GitOps replied requestId=%s (%s)", req.RequestID, status))
 	return c.remove(ctx, c.urls.gitops, receipt)
+}
+
+// runGitOps turns a panic in the handler into an error reply, as TS turned exceptions into one.
+func (c *consumer) runGitOps(ctx context.Context, req sqsgitops.Request) (reply sqsgitops.Reply) {
+	defer func() {
+		if p := recover(); p != nil {
+			reply = sqsgitops.Reply{RequestID: req.RequestID, Error: fmt.Sprint("gitops handler panic: ", p)}
+		}
+	}()
+	return c.gh.Handle(ctx, req)
 }

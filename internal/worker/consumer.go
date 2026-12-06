@@ -27,6 +27,7 @@ import (
 // SQSConfig is the SQS_* part of the worker's environment (src/config.ts). The queue fields are names.
 type SQSConfig struct {
 	Region, RequestQueue, ResponseQueue, DLQ, GitOpsQueue                                   string
+	GitOpsRepo, GitHubAPIURL                                                                string
 	MaxConcurrency, MaxMessages, MaxReceiveCount, PollWaitSeconds, VisibilityTimeoutSeconds int
 }
 
@@ -131,7 +132,7 @@ func (c *consumer) resolve(ctx context.Context) (err error) {
 		if c.urls.gitops, err = c.queue(ctx, c.cfg.GitOpsQueue, true); err != nil {
 			return err
 		}
-		log.Info("GitOps PR-flow enabled — queue " + c.urls.gitops)
+		log.Info(fmt.Sprintf("GitOps PR-flow enabled — repo %s via %s", c.cfg.GitOpsRepo, c.cfg.GitHubAPIURL))
 	}
 	return nil
 }
@@ -192,6 +193,7 @@ func (c *consumer) handle(ctx context.Context, label, span string, m types.Messa
 	defer sp.End()
 	defer func() {
 		if r := recover(); r != nil {
+			sp.SetStatus(codes.Error, "")
 			logger.FromContext(ctx).Error(fmt.Sprintf("[%s] handler failed (message will redeliver): %v", label, r))
 		}
 	}()

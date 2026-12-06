@@ -216,3 +216,9 @@ func (f *fakeSQS) attrs() []*sqs.SetQueueAttributesInput {
 	defer f.mu.Unlock()
 	return append([]*sqs.SetQueueAttributesInput(nil), f.setAttrs...)
 }
+
+func (f *fakeSQS) pending(url string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return len(f.queues[url])
+}

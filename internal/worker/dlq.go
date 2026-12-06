@@ -8,13 +8,13 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	"github.com/aws/aws-sdk-go-v2/service/sqs/types"
-	"github.com/google/uuid"
+	"uuid"
 )
 
 // deadLetterRaw forwards a poison message under a synthetic id (there is no requestId to use for
 // the FIFO group/dedup), so it can be inspected but is never retried against the LLM.
 func (c *consumer) deadLetterRaw(ctx context.Context, body string) error {
-	id := "malformed-" + uuid.NewString()
+	id := "malformed-" + uuid.NewV4().String()
 	return c.send(ctx, c.urls.dlq, body, id, id, nil)
 }
 

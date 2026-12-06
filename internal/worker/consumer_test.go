@@ -77,8 +77,8 @@ func TestConcurrencyCapAndDrain(t *testing.T) {
 	close(release)
 	<-done
 	// the two in flight were answered during the drain; nothing new was started
-	if got := len(f.sentTo(respURL)); got < 2 || got > 3 || peak.Load() != 2 {
-		t.Errorf("replies after drain: %d peak=%d", got, peak.Load())
+	if got := len(f.sentTo(respURL)); got != 2 || f.pending(reqURL) != 3 || peak.Load() != 2 {
+		t.Errorf("replies after drain: %d pending=%d peak=%d", got, f.pending(reqURL), peak.Load())
 	}
 }
 
