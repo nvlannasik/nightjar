@@ -236,11 +236,18 @@ func insertPath(content, name string, path []string, value string) (out, existin
 	if strings.Contains(content, "\r\n") {
 		cr = "\r"
 	}
+	eof := at == len(lines) // appending after an unterminated last line
+	if eof && cr != "" && !strings.HasSuffix(lines[at-1], "\r") {
+		lines[at-1] += cr
+	}
 	add := make([]string, 0, len(path)-depth)
 	for i, k := range path[depth:] {
 		line := strings.Repeat(" ", indent+step*i) + k + ":"
 		if depth+i == len(path)-1 {
 			line += " " + value
+		}
+		if eof && depth+i == len(path)-1 {
+			cr = ""
 		}
 		add = append(add, line+cr)
 	}
@@ -248,20 +255,33 @@ func insertPath(content, name string, path []string, value string) (out, existin
 }
 
 // blockEnd is the 1-based last line of the block whose first line is first and whose keys sit at
-// indent: the last content line before one indented less (or a document marker). Blank and
-// comment lines do not count, and a multi-line scalar or flow collection, indented deeper than
-// its key, stays inside.
+// indent: the last content line before one indented less (or a document marker). Any line
+// indented deeper than the keys is content whatever it starts with (a `#` line can belong to a
+// block scalar); only blank lines and comments at or below the keys' indent are skipped. A
+// multi-line scalar or flow collection, indented deeper than its key, stays inside.
 func blockEnd(lines []string, first, indent int) int {
 	end := first
 	for i := first; i < len(lines); i++ {
 		t := strings.TrimSpace(lines[i])
-		if t == "" || strings.HasPrefix(t, "#") {
+		if t == "" {
 			continue
 		}
-		if strings.HasPrefix(lines[i], "---") || strings.HasPrefix(lines[i], "...") || len(lines[i])-len(strings.TrimLeft(lines[i], " \t")) < indent {
+		deep := len(lines[i]) - len(strings.TrimLeft(lines[i], " \t"))
+		if isDocMarker(t, lines[i]) || deep < indent {
 			break
+		}
+		if strings.HasPrefix(t, "#") && deep <= indent {
+			continue
 		}
 		end = i + 1
 	}
 	return end
+}
+
+// isDocMarker: `---` or `...` at column 0, followed by whitespace or the end of the line.
+func isDocMarker(trimmed, line string) bool {
+	if !strings.HasPrefix(line, "---") && !strings.HasPrefix(line, "...") {
+		return false
+	}
+	return len(trimmed) == 3 || trimmed[3] == ' ' || trimmed[3] == '\t'
 }

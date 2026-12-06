@@ -86,3 +86,39 @@ func TestBaseAddFollowsCRLFAndIndentStep(t *testing.T) {
 		t.Fatalf("%+v", res)
 	}
 }
+
+func TestBaseAddKeepsHashLinesInsideBlockScalars(t *testing.T) {
+	head := "kind: HelmRelease\nmetadata:\n  name: headlamp\nspec:\n  values:\n    image:\n      tag: v1\n"
+	for name, last := range map[string]string{
+		"literal": "    foo: |\n      one\n      # not a comment\n",
+		"folded":  "    foo: >\n      one\n      # not a comment\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			res := addReplicas(head + last)
+			if !res.OK || res.NewContent != head+last+"    replicaCount: 3\n" {
+				t.Fatalf("%+v", res)
+			}
+		})
+	}
+}
+
+func TestBaseAddLeavesTrailingCommentToTheNextDocument(t *testing.T) {
+	hr := "kind: HelmRelease\nmetadata:\n  name: headlamp\nspec:\n  values:\n    image:\n      tag: v1\n"
+	res := addReplicas(hr + "# keep\n---\nkind: ConfigMap\n")
+	if !res.OK || res.NewContent != hr+"    replicaCount: 3\n# keep\n---\nkind: ConfigMap\n" {
+		t.Fatalf("%+v", res)
+	}
+	// a marker needs a separator after it: `---x` is a value, not a document start
+	res = addReplicas(hr + "    note: x\n---x\n")
+	if res.OK && strings.Contains(res.NewContent, "---x\n    replicaCount") {
+		t.Fatalf("%+v", res)
+	}
+}
+
+func TestBaseAddCRLFWithoutTrailingNewline(t *testing.T) {
+	src := "kind: HelmRelease\r\nmetadata:\r\n  name: headlamp\r\nspec:\r\n  values:\r\n    image:\r\n      tag: v1"
+	res := addReplicas(src)
+	if !res.OK || res.NewContent != src+"\r\n    replicaCount: 3" {
+		t.Fatalf("%q", res.NewContent)
+	}
+}
