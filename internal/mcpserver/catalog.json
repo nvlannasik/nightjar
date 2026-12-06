@@ -978,7 +978,7 @@
  {
   "name": "k8s_get_resource",
   "write": false,
-  "description": "Get ANY Kubernetes resource by apiVersion + kind — the full object (spec + status) when `name` is given, or a compact list when it's omitted. Works for built-ins (apiVersion `v1`, `apps/v1`, `batch/v1`, `networking.k8s.io/v1`, …) AND custom resources. Use when there's no dedicated tool for the kind, or you need the raw object. Discover which apiVersions this cluster serves via k8s_list_api_resources.",
+  "description": "Get ANY Kubernetes resource by apiVersion + kind — the full object (spec + status) when `name` is given, or a compact list when it's omitted. Works for built-ins (apiVersion `v1`, `apps/v1`, `batch/v1`, `networking.k8s.io/v1`, …) AND custom resources. Use when there's no dedicated tool for the kind, or you need the raw object. Discover which apiVersions this cluster serves via k8s_list_api_resources. A Secret comes back as metadata, type and key names only — never its values.",
   "inputSchema": {
    "type": "object",
    "required": [

@@ -136,6 +136,9 @@ func getResource(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args)
 		return nil, err
 	}
 	if a.Str("name") != "" {
+		if isCoreSecret(a.Str("api_version"), r.Kind) {
+			return readSecret(raw)
+		}
 		return readObject(raw)
 	}
 	return listObjects(raw)

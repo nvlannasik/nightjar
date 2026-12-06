@@ -25,7 +25,7 @@ The dev cluster's MCP server runs the Go image since 2026-12-06 13:57 UTC.
 
 ## Deliberate differences from the TypeScript server
 
-Parity with TS was the rule; these four depart from it on purpose (details in
+Parity with TS was the rule; these depart from it on purpose (details in
 `internal/mcpserver/tools/k8s/write/testdata/README.md`):
 
 1. **Node cordon/uncordon/drain patch** is `application/strategic-merge-patch+json`. TS sent the
@@ -41,6 +41,11 @@ Parity with TS was the rule; these four depart from it on purpose (details in
    with `Retry-After` (exactly what the apiserver answers when etcd is down). TS never retried either;
    this keeps it that way on purpose (`k8s/client.go`).
 
+5. **`k8s_get_resource` never returns a Secret's values** (owner, 2026-12-06): one core Secret comes
+   back as metadata, type and key names; the `last-applied-configuration` annotation is masked
+   (kubectl apply keeps the whole Secret, values included, in it). TS returned the full object.
+   The tool's catalog description says so.
+
 Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by name.
 
 ## Known gaps (not needed for HTTP mode; do before relying on them)
@@ -55,7 +60,6 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 - **`loki_get_stats` errors on both servers** — TS reads `res.data.data` from Loki's flat
   `/index/stats` body. Go returns a clean error; returning the flat stats is a small follow-up
   (then drop the parity whitelist entry).
-- **`k8s_get_resource` can read a Secret in full**, as TS did — owner's decision whether to keep it.
 - **`k8s_find_unused_resources` lists operator-owned Services** (e.g. CNPG `postgresql-ro`) as orphan
   candidates, as TS did; the delete tool's live ownership check refuses them.
 
