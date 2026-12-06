@@ -55,6 +55,12 @@ var sleep = func(ctx context.Context, d time.Duration) error {
 	}
 }
 
+// PostJSON is postJSON with no retries, for formats whose TypeScript twin uses a bare fetch
+// (agent-builder): one attempt, the same error texts, the same user agent.
+func PostJSON(ctx context.Context, hc *http.Client, label, url string, headers map[string]string, body any) ([]byte, error) {
+	return postJSON(ctx, hc, label, url, headers, body, 0)
+}
+
 // postJSON sends body as JSON and returns the 2xx response body. A non-2xx becomes an error that
 // carries the backend's reason (`label status: body`), never the URL or a header; a transport
 // error is `label: connection error` (the private host stays out of Slack, the detail is logged).
