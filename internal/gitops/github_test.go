@@ -1,0 +1,348 @@
+package gitops
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type recorded struct{ Method, Path, Raw, Query, Auth, Body string }
+
+// apiURL is how tests reach the fake: any non-github.com host is GitHub Enterprise, so /api/v3.
+func apiURL(srv *httptest.Server) string { return srv.URL + "/api/v3" }
+
+// fakeAPI serves handlers by "METHOD /path" and records every request.
+func fakeAPI(t *testing.T, routes map[string]func(w http.ResponseWriter, r *http.Request)) (*httptest.Server, *[]recorded) {
+	t.Helper()
+	var mu sync.Mutex
+	var reqs []recorded
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		r.Body = io.NopCloser(bytes.NewReader(b))
+		mu.Lock()
+		path := strings.TrimPrefix(r.URL.Path, "/api/v3")
+		reqs = append(reqs, recorded{r.Method, path, r.URL.Path, r.URL.RawQuery, r.Header.Get("Authorization"), string(b)})
+		mu.Unlock()
+		h, ok := routes[r.Method+" "+path]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"message":"Not Found"}`))
+			return
+		}
+		h(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	return srv, &reqs
+}
+
+func jsonOK(body string) func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(body))
+	}
+}
+
+func newPAT(t *testing.T, apiURL string) *GitHub {
+	t.Helper()
+	gh, err := NewGitHub(GitHubConfig{APIURL: apiURL, Token: "ghp_test123", Repo: "o/r", Branch: "main"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return gh
+}
+
+func TestPATUsedDirectlyNoExchange(t *testing.T) {
+	content := base64.StdEncoding.EncodeToString([]byte("hi"))
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/contents/apps/x.yaml": jsonOK(`{"type":"file","content":"` + content + `","encoding":"base64","sha":"s1"}`),
+	})
+	gh := newPAT(t, apiURL(srv))
+	got, err := gh.Read(context.Background(), "apps/x.yaml", "")
+	if err != nil || got != "hi" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	r := (*reqs)[0]
+	if r.Auth != "Bearer ghp_test123" || r.Query != "ref=main" {
+		t.Fatalf("request %+v", r)
+	}
+	for _, q := range *reqs {
+		if strings.Contains(q.Path, "access_tokens") {
+			t.Fatal("App exchange called with a PAT")
+		}
+	}
+}
+
+func TestEnterpriseBaseURL(t *testing.T) {
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/ref/heads/main": jsonOK(`{"object":{"sha":"abc"}}`),
+	})
+	gh := newPAT(t, srv.URL+"/api/v3")
+	sha, err := gh.Head(context.Background())
+	if err != nil || sha != "abc" {
+		t.Fatalf("got %q, %v", sha, err)
+	}
+	if len(*reqs) != 1 || !strings.HasPrefix((*reqs)[0].Raw, "/api/v3/") {
+		t.Fatalf("requests %+v", *reqs)
+	}
+}
+
+func TestListYAMLFiles(t *testing.T) {
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/trees/main": jsonOK(`{"truncated":false,"tree":[
+			{"path":"apps/dev/a.yaml","type":"blob"},{"path":"apps/dev/b.yml","type":"blob"},
+			{"path":"apps/dev/c.json","type":"blob"},{"path":"apps/dev/dir.yaml","type":"tree"},
+			{"path":"apps/base/d.yaml","type":"blob"}]}`),
+	})
+	gh, _ := NewGitHub(GitHubConfig{APIURL: apiURL(srv), Token: "t", Repo: "o/r", Branch: "main", PathPrefix: "apps/dev"}, nil)
+	for _, tc := range []struct {
+		prefix string
+		want   int
+	}{{"", 2}, {"apps/base", 1}} {
+		got, err := gh.List(context.Background(), tc.prefix)
+		if err != nil || len(got) != tc.want {
+			t.Fatalf("prefix %q: %v, %v", tc.prefix, got, err)
+		}
+	}
+	if (*reqs)[0].Query != "recursive=1" {
+		t.Fatalf("query %q", (*reqs)[0].Query)
+	}
+}
+
+func TestListTruncatedIsAnError(t *testing.T) {
+	srv, _ := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/trees/main": jsonOK(`{"truncated":true,"tree":[]}`),
+	})
+	_, err := newPAT(t, apiURL(srv)).List(context.Background(), "")
+	if err == nil || !strings.Contains(err.Error(), "TRUNCATED") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestReadNotFoundAtRef(t *testing.T) {
+	srv, reqs := fakeAPI(t, nil)
+	_, err := newPAT(t, apiURL(srv)).Read(context.Background(), "x.yaml", "deadbeef")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("err = %v", err)
+	}
+	if (*reqs)[0].Query != "ref=deadbeef" {
+		t.Fatalf("query %q", (*reqs)[0].Query)
+	}
+}
+
+func TestCommitsForPaths(t *testing.T) {
+	commit := func(sha, login, name, cdate, msg string) string {
+		author := "null"
+		if login != "" {
+			author = `{"login":"` + login + `"}`
+		}
+		return `{"sha":"` + sha + `","html_url":"https://gh/c/` + sha + `","author":` + author +
+			`,"commit":{"message":` + jsonStr(msg) + `,"author":{"name":"` + name + `","date":"2026-01-01T00:00:00Z"},"committer":{"date":"` + cdate + `"}}}`
+	}
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/commits": func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			switch r.URL.Query().Get("path") {
+			case "a.yaml":
+				_, _ = w.Write([]byte("[" + commit("s1", "alice", "A", "2026-03-02T00:00:00Z", "bump\n\nbody") + "," +
+					commit("s2", "", "dev@example.com", "2026-03-01T00:00:00Z", strings.Repeat("é", 200)) + "]"))
+			default:
+				_, _ = w.Write([]byte("[" + commit("s1", "alice", "A", "2026-03-02T00:00:00Z", "bump\n\nbody") + "]"))
+			}
+		},
+	})
+	since := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
+	got, err := newPAT(t, apiURL(srv)).CommitsForPaths(context.Background(), []string{"a.yaml", "b.yaml"}, since)
+	if err != nil || len(got) != 2 {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if got[0].SHA != "s1" || got[0].Author != "alice" || got[0].Message != "bump" || got[0].At != "2026-03-02T00:00:00Z" ||
+		got[0].URL != "https://gh/c/s1" || len(got[0].Paths) != 2 {
+		t.Fatalf("s1 = %+v", got[0])
+	}
+	if got[1].Author != "unknown" || len([]rune(got[1].Message)) != 120 {
+		t.Fatalf("s2 = %+v", got[1])
+	}
+	q := (*reqs)[0].Query
+	for _, want := range []string{"sha=main", "path=a.yaml", "since=2026-02-01T00%3A00%3A00Z", "per_page=20"} {
+		if !strings.Contains(q, want) {
+			t.Fatalf("query %q lacks %q", q, want)
+		}
+	}
+}
+
+func jsonStr(s string) string { b, _ := json.Marshal(s); return string(b) }
+
+func TestCommitInfo(t *testing.T) {
+	srv, _ := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/commits/abc":  jsonOK(`{"parents":[{"sha":"p1"}],"files":[{"filename":"a.yaml"}],"commit":{"message":"m","committer":{"date":"2026-03-02T00:00:00Z"}}}`),
+		"GET /repos/o/r/commits/root": jsonOK(`{"parents":[],"commit":{"message":"m"}}`),
+	})
+	gh := newPAT(t, apiURL(srv))
+	ci, err := gh.CommitInfo(context.Background(), "abc")
+	if err != nil || ci.Parent != "p1" || ci.Files[0] != "a.yaml" || ci.Message != "m" || ci.Date != "2026-03-02T00:00:00Z" {
+		t.Fatalf("%+v %v", ci, err)
+	}
+	ci, err = gh.CommitInfo(context.Background(), "root")
+	if err != nil || ci.Parent != "" || len(ci.Files) != 0 {
+		t.Fatalf("%+v %v", ci, err)
+	}
+}
+
+func TestHeadSHA(t *testing.T) {
+	srv, _ := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/contents/a.yaml": jsonOK(`{"type":"file","content":"","encoding":"base64","sha":"blob1"}`),
+	})
+	gh := newPAT(t, apiURL(srv))
+	if sha, err := gh.HeadSHA(context.Background(), "a.yaml"); err != nil || sha != "blob1" {
+		t.Fatalf("%q %v", sha, err)
+	}
+	if _, err := gh.HeadSHA(context.Background(), "gone.yaml"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestOpenPR(t *testing.T) {
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/ref/heads/main":  jsonOK(`{"object":{"sha":"head1"}}`),
+		"POST /repos/o/r/git/refs":           jsonOK(`{}`),
+		"GET /repos/o/r/contents/a.yaml":     jsonOK(`{"type":"file","content":"","encoding":"base64","sha":"blobA"}`),
+		"PUT /repos/o/r/contents/a.yaml":     jsonOK(`{}`),
+		"PUT /repos/o/r/contents/new/b.yaml": jsonOK(`{}`),
+		"POST /repos/o/r/pulls": func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(201)
+			_, _ = w.Write([]byte(`{"html_url":"https://gh/o/r/pull/7"}`))
+		},
+	})
+	url, err := newPAT(t, apiURL(srv)).OpenPR(context.Background(), "remediation/x-1234", "Scale x", "body", map[string]string{"new/b.yaml": "B", "a.yaml": "A"})
+	if err != nil || url != "https://gh/o/r/pull/7" {
+		t.Fatalf("%q %v", url, err)
+	}
+	var seq []string
+	for _, r := range *reqs {
+		seq = append(seq, r.Method+" "+r.Path)
+	}
+	want := []string{"GET /repos/o/r/git/ref/heads/main", "POST /repos/o/r/git/refs", "GET /repos/o/r/contents/a.yaml", "PUT /repos/o/r/contents/a.yaml",
+		"GET /repos/o/r/contents/new/b.yaml", "PUT /repos/o/r/contents/new/b.yaml", "POST /repos/o/r/pulls"}
+	if strings.Join(seq, "|") != strings.Join(want, "|") {
+		t.Fatalf("sequence\n%v\nwant\n%v", seq, want)
+	}
+	var ref, put, newFile, pr map[string]any
+	_ = json.Unmarshal([]byte((*reqs)[1].Body), &ref)
+	_ = json.Unmarshal([]byte((*reqs)[3].Body), &put)
+	_ = json.Unmarshal([]byte((*reqs)[5].Body), &newFile)
+	_ = json.Unmarshal([]byte((*reqs)[6].Body), &pr)
+	if ref["ref"] != "refs/heads/remediation/x-1234" || ref["sha"] != "head1" {
+		t.Fatalf("ref %v", ref)
+	}
+	if put["sha"] != "blobA" || put["branch"] != "remediation/x-1234" || put["message"] != "Scale x" ||
+		put["content"] != base64.StdEncoding.EncodeToString([]byte("A")) {
+		t.Fatalf("put %v", put)
+	}
+	if _, has := newFile["sha"]; has {
+		t.Fatalf("a new file must not carry sha: %v", newFile)
+	}
+	if pr["head"] != "remediation/x-1234" || pr["base"] != "main" || pr["title"] != "Scale x" || pr["body"] != "body" {
+		t.Fatalf("pr %v", pr)
+	}
+}
+
+func TestAppAuthCachesInstallationToken(t *testing.T) {
+	_, pemStr := testKey(t)
+	var exchanges atomic.Int32
+	var expires atomic.Value
+	expires.Store(time.Now().Add(time.Hour).UTC().Format(time.RFC3339))
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"POST /app/installations/42/access_tokens": func(w http.ResponseWriter, _ *http.Request) {
+			n := exchanges.Add(1)
+			w.WriteHeader(201)
+			_, _ = w.Write([]byte(`{"token":"ghs_inst` + string(rune('0'+n)) + `","expires_at":"` + expires.Load().(string) + `"}`))
+		},
+		"GET /repos/o/r/git/ref/heads/main": jsonOK(`{"object":{"sha":"abc"}}`),
+	})
+	gh, err := NewGitHub(GitHubConfig{APIURL: apiURL(srv), AppID: "7", InstallationID: "42", PrivateKey: pemStr, Repo: "o/r", Branch: "main"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, err := gh.Head(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if exchanges.Load() != 1 {
+		t.Fatalf("exchanges = %d, want 1 (cached)", exchanges.Load())
+	}
+	if (*reqs)[0].Auth == "" || !strings.HasPrefix((*reqs)[0].Auth, "Bearer ey") || (*reqs)[1].Auth != "Bearer ghs_inst1" {
+		t.Fatalf("auth headers: %q / %q", (*reqs)[0].Auth, (*reqs)[1].Auth)
+	}
+	// within a minute of expiry the token is renewed
+	gh.app.setExpiry(time.Now().Add(30 * time.Second))
+	if _, err := gh.Head(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if exchanges.Load() != 2 {
+		t.Fatalf("exchanges = %d, want 2 (renewed)", exchanges.Load())
+	}
+}
+
+func TestNewGitHubValidation(t *testing.T) {
+	_, pemStr := testKey(t)
+	for name, cfg := range map[string]GitHubConfig{
+		"no auth":        {Repo: "o/r"},
+		"bad repo":       {Token: "t", Repo: "nope"},
+		"app missing id": {AppID: "1", PrivateKey: pemStr, Repo: "o/r"},
+		"bad key":        {AppID: "1", InstallationID: "2", PrivateKey: "junk", Repo: "o/r"},
+	} {
+		if _, err := NewGitHub(cfg, nil); err == nil {
+			t.Errorf("%s: want error", name)
+		}
+	}
+}
+
+func TestTokenNeverInErrorText(t *testing.T) {
+	_, pemStr := testKey(t)
+	var logs bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	t.Cleanup(func() { slog.SetDefault(old) })
+
+	for _, status := range []int{401, 500} {
+		srv, _ := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+			"GET /repos/o/r/git/ref/heads/main": func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(status)
+				_, _ = w.Write([]byte(`{"message":"Bad credentials"}`))
+			},
+			"POST /app/installations/42/access_tokens": func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(status)
+				_, _ = w.Write([]byte(`{"message":"nope"}`))
+			},
+		})
+		pat := newPAT(t, apiURL(srv))
+		_, errPAT := pat.Head(context.Background())
+		app, _ := NewGitHub(GitHubConfig{APIURL: apiURL(srv), AppID: "7", InstallationID: "42", PrivateKey: pemStr, Repo: "o/r"}, nil)
+		_, errApp := app.Head(context.Background())
+		for _, err := range []error{errPAT, errApp} {
+			if err == nil {
+				t.Fatal("want error")
+			}
+			for _, secret := range []string{"ghp_test123", "PRIVATE KEY", "Bearer"} {
+				if strings.Contains(err.Error(), secret) || strings.Contains(logs.String(), secret) {
+					t.Fatalf("%q leaked (status %d): %v / %s", secret, status, err, logs.String())
+				}
+			}
+		}
+		if !strings.Contains(errPAT.Error(), "Bad credentials") {
+			t.Fatalf("GitHub's message should survive: %v", errPAT)
+		}
+	}
+}
