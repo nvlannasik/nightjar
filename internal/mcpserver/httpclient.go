@@ -10,6 +10,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/nvlannasik/nightjar/pkg/telemetry"
 )
 
 // HTTPClient is createHttpClient (utils/http/index.ts): a base URL, basic auth when a username is
@@ -27,6 +29,9 @@ func NewHTTPClient(hc *http.Client, u Upstream, timeout time.Duration) *HTTPClie
 	if hc == nil {
 		hc = http.DefaultClient
 	}
+	traced := *hc // a copy: the caller's client is not changed
+	traced.Transport = telemetry.Transport(hc.Transport)
+	hc = &traced
 	return &HTTPClient{hc: hc, base: u.URL, user: u.Username, pass: u.Password, timeout: timeout}
 }
 

@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"os"
 	"strings"
+
+	"go.opentelemetry.io/otel/trace"
 )
 
 type ctxKey struct{}
@@ -32,11 +34,15 @@ func WithCorrelationID(ctx context.Context, id string) context.Context {
 	return context.WithValue(ctx, ctxKey{}, id)
 }
 
-// FromContext returns the default logger, with correlationId when the context has one.
+// FromContext returns the default logger, with correlationId when the context has one and the
+// trace_id/span_id/trace_flags keys of the TS winston instrumentation when it carries a valid span.
 func FromContext(ctx context.Context) *slog.Logger {
 	l := slog.Default()
 	if id, ok := ctx.Value(ctxKey{}).(string); ok && id != "" {
-		return l.With("correlationId", id)
+		l = l.With("correlationId", id)
+	}
+	if sc := trace.SpanContextFromContext(ctx); sc.IsValid() {
+		l = l.With("trace_id", sc.TraceID().String(), "span_id", sc.SpanID().String(), "trace_flags", sc.TraceFlags().String())
 	}
 	return l
 }

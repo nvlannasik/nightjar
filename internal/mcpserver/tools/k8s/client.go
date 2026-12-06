@@ -16,6 +16,7 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
+	"github.com/nvlannasik/nightjar/pkg/telemetry"
 )
 
 // Clients are the Kubernetes API clients every tool shares.
@@ -62,7 +63,8 @@ func FromREST(rc *rest.Config) (*Clients, error) {
 		if prev != nil {
 			rt = prev(rt)
 		}
-		return noRetryAfter{rt}
+		// The span wraps the stripper; client-go still sees the answer without Retry-After.
+		return telemetry.Transport(noRetryAfter{rt})
 	}
 	kube, err := kubernetes.NewForConfig(rc)
 	if err != nil {

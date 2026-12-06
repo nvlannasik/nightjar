@@ -27,13 +27,18 @@ func Init(ctx context.Context, service string) (func(context.Context) error, err
 	if err != nil {
 		return nil, fmt.Errorf("otlp exporter: %w", err)
 	}
-	res := resource.NewSchemaless(
-		semconv.ServiceName(config.String("OTEL_SERVICE_NAME", service)),
-		semconv.ServiceVersion(config.String("SERVICE_VERSION", "unknown")),
-		semconv.DeploymentEnvironmentName(config.String("DEPLOYMENT_ENV", "unknown")),
-	)
-	tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exp), sdktrace.WithResource(res))
+	tp := sdktrace.NewTracerProvider(sdktrace.WithBatcher(NewRedactingExporter(exp)), sdktrace.WithResource(newResource(service)))
 	otel.SetTracerProvider(tp)
 	otel.SetTextMapPropagator(propagation.TraceContext{})
 	return tp.Shutdown, nil
+}
+
+// newResource mirrors the TS preload defaults: version "dev", environment DEPLOYMENT_ENV, then
+// NODE_ENV, then "dev".
+func newResource(service string) *resource.Resource {
+	return resource.NewSchemaless(
+		semconv.ServiceName(config.String("OTEL_SERVICE_NAME", service)),
+		semconv.ServiceVersion(config.String("SERVICE_VERSION", "dev")),
+		semconv.DeploymentEnvironmentName(config.String("DEPLOYMENT_ENV", config.String("NODE_ENV", "dev"))),
+	)
 }

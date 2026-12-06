@@ -55,7 +55,7 @@ func run(ctx context.Context) error {
 
 	reg := mcpserver.NewRegistry(cfg.EnableWriteTools, tools.All(cfg, tools.Deps{HTTP: &http.Client{}, K8s: kubeClients(cfg, log)})...)
 	n := len(reg.List())
-	log.Info(fmt.Sprintf("MCP Server initialized with %d tools", n), "toolCount", n)
+	log.Info(fmt.Sprintf("MCP Server initialized with %d tools", n), "toolCount", n, "version", version)
 	warnWriteTools(cfg)
 
 	// A bridge's observability URLs belong to the central server: probing them from a workload

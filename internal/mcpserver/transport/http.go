@@ -10,6 +10,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 	"github.com/nvlannasik/nightjar/pkg/middleware"
+	"github.com/nvlannasik/nightjar/pkg/telemetry"
 )
 
 // HTTPHandler serves POST /mcp (stateless, a fresh MCP server per request, as the TS server does)
@@ -35,5 +36,6 @@ func HTTPHandler(reg *mcpserver.Registry, cfg mcpserver.Config) http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok", "tools": len(reg.List())})
 	})
-	return middleware.RequestID(middleware.Logging(middleware.Recover(mux)))
+	// The span is outermost so the request id, the access log and tool logs all see it.
+	return telemetry.HTTPHandler(middleware.RequestID(middleware.Logging(middleware.Recover(mux))), "mcp")
 }
