@@ -99,7 +99,7 @@ func addFromBase(overlay RepoFile, base []RepoFile, hr HelmRef, spec ChangeSpec)
 			return refuse("ambiguous: `%s` appears %d× in base%s — refusing to guess where to override", m.label, len(paths), component(spec))
 		}
 		path := paths[0].path
-		next, existing, found, why := insertPath(content, path, m.to)
+		next, existing, found, why := insertPath(content, hr.Name, path, m.to)
 		switch {
 		case why != "":
 			return refuse("`%s` can't be added to the overlay `%s`: %s", m.label, overlay.Path, why)
@@ -141,15 +141,74 @@ func additiveDiff(path, prev, next string) string {
 	return strings.Join(out, "\n")
 }
 
-// insertPath adds path = value to the overlay as new lines under the deepest block mapping that
-// already exists on it — a text insertion, so nothing else in the file is re-emitted. found
-// reports the key already being there (existing is its value). why is a refusal.
-func insertPath(content string, path []string, value string) (out, existing string, found bool, why string) {
-	docs := decodeDocs(content)
-	if len(docs) == 0 {
-		return "", "", false, "the file has no YAML document"
+// helmReleaseDoc picks the one document that is the named HelmRelease.
+func helmReleaseDoc(docs []*yaml.Node, name string) (*yaml.Node, string) {
+	var hit []*yaml.Node
+	for _, d := range docs {
+		if scalarAt(d, "kind") == "HelmRelease" && scalarAt(mapAt(d, "metadata"), "name") == name {
+			hit = append(hit, d)
+		}
 	}
-	n, key, depth := docs[0], (*yaml.Node)(nil), 0
+	switch len(hit) {
+	case 0:
+		return nil, "no document in the file is the HelmRelease `" + name + "`"
+	case 1:
+		return hit[0], ""
+	}
+	return nil, fmt.Sprintf("%d documents in the file are the HelmRelease `%s`", len(hit), name)
+}
+
+func valueAt(n *yaml.Node, key string) *yaml.Node {
+	if n == nil || n.Kind != yaml.MappingNode {
+		return nil
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		if n.Content[i].Value == key {
+			return n.Content[i+1]
+		}
+	}
+	return nil
+}
+
+func mapAt(n *yaml.Node, key string) *yaml.Node { return valueAt(n, key) }
+
+func scalarAt(n *yaml.Node, key string) string {
+	if v := valueAt(n, key); v != nil && v.Kind == yaml.ScalarNode {
+		return v.Value
+	}
+	return ""
+}
+
+// indentStep is the file's own nesting step: the first block mapping nested in a block mapping.
+func indentStep(n *yaml.Node) int {
+	if n.Kind != yaml.MappingNode || n.Style&yaml.FlowStyle != 0 {
+		return 0
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		v := n.Content[i+1]
+		if v.Kind == yaml.MappingNode && v.Style&yaml.FlowStyle == 0 && len(v.Content) > 0 {
+			if d := v.Content[0].Column - n.Content[i].Column; d > 0 {
+				return d
+			}
+		}
+	}
+	for i := 1; i < len(n.Content); i += 2 {
+		if d := indentStep(n.Content[i]); d > 0 {
+			return d
+		}
+	}
+	return 0
+}
+
+// insertPath adds path = value to the named HelmRelease document as new lines under the deepest
+// block mapping that already exists on it — a text insertion, so nothing else in the file is
+// re-emitted. found reports the key already being there (existing is its value). why is a refusal.
+func insertPath(content, name string, path []string, value string) (out, existing string, found bool, why string) {
+	root, why := helmReleaseDoc(decodeDocs(content), name)
+	if root == nil {
+		return "", "", false, why
+	}
+	n, key, depth := root, (*yaml.Node)(nil), 0
 	for depth < len(path) && n.Kind == yaml.MappingNode && n.Style&yaml.FlowStyle == 0 {
 		i := slices.IndexFunc(n.Content, func(c *yaml.Node) bool { return c.Kind == yaml.ScalarNode && c.Value == path[depth] })
 		if i < 0 || i%2 == 1 {
@@ -161,35 +220,48 @@ func insertPath(content string, path []string, value string) (out, existing stri
 		}
 		n, depth = n.Content[i+1], depth+1
 	}
+	step := max(indentStep(root), 2)
 	lines := strings.Split(content, "\n")
 	var at, indent int
 	switch {
 	case n.Kind == yaml.MappingNode && n.Style&yaml.FlowStyle == 0 && len(n.Content) > 0:
-		at, indent = lastLine(n), n.Content[0].Column-1
+		indent = n.Content[0].Column - 1
+		at = blockEnd(lines, n.Content[0].Line, indent)
 	case key != nil && n.Kind == yaml.ScalarNode && n.Value == "" && n.Tag == "!!null":
-		at, indent = key.Line, key.Column+1
+		at, indent = key.Line, key.Column-1+step
 	default:
 		return "", "", false, "the block it belongs to is not a block mapping"
 	}
+	cr := ""
+	if strings.Contains(content, "\r\n") {
+		cr = "\r"
+	}
 	add := make([]string, 0, len(path)-depth)
 	for i, k := range path[depth:] {
-		line := strings.Repeat(" ", indent+2*i) + k + ":"
+		line := strings.Repeat(" ", indent+step*i) + k + ":"
 		if depth+i == len(path)-1 {
 			line += " " + value
 		}
-		add = append(add, line)
+		add = append(add, line+cr)
 	}
 	return strings.Join(slices.Insert(lines, at, add...), "\n"), "", false, ""
 }
 
-// lastLine is the 1-based last line a mapping's content reaches.
-func lastLine(n *yaml.Node) int {
-	last := n.Line
-	if n.Kind == yaml.ScalarNode && n.Style&(yaml.LiteralStyle|yaml.FoldedStyle) != 0 {
-		last += strings.Count(strings.TrimRight(n.Value, "\n"), "\n") + 1
+// blockEnd is the 1-based last line of the block whose first line is first and whose keys sit at
+// indent: the last content line before one indented less (or a document marker). Blank and
+// comment lines do not count, and a multi-line scalar or flow collection, indented deeper than
+// its key, stays inside.
+func blockEnd(lines []string, first, indent int) int {
+	end := first
+	for i := first; i < len(lines); i++ {
+		t := strings.TrimSpace(lines[i])
+		if t == "" || strings.HasPrefix(t, "#") {
+			continue
+		}
+		if strings.HasPrefix(lines[i], "---") || strings.HasPrefix(lines[i], "...") || len(lines[i])-len(strings.TrimLeft(lines[i], " \t")) < indent {
+			break
+		}
+		end = i + 1
 	}
-	for _, c := range n.Content {
-		last = max(last, lastLine(c))
-	}
-	return last
+	return end
 }
