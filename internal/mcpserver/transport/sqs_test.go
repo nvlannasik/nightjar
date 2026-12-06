@@ -41,6 +41,15 @@ func (*fakeSQS) SendMessage(context.Context, *sqs.SendMessageInput, ...func(*sqs
 func (*fakeSQS) DeleteMessage(context.Context, *sqs.DeleteMessageInput, ...func(*sqs.Options)) (*sqs.DeleteMessageOutput, error) {
 	return nil, errors.New("unexpected")
 }
+func (*fakeSQS) ChangeMessageVisibility(context.Context, *sqs.ChangeMessageVisibilityInput, ...func(*sqs.Options)) (*sqs.ChangeMessageVisibilityOutput, error) {
+	return nil, errors.New("unexpected")
+}
+func (*fakeSQS) GetQueueAttributes(context.Context, *sqs.GetQueueAttributesInput, ...func(*sqs.Options)) (*sqs.GetQueueAttributesOutput, error) {
+	return nil, errors.New("unexpected")
+}
+func (*fakeSQS) SetQueueAttributes(context.Context, *sqs.SetQueueAttributesInput, ...func(*sqs.Options)) (*sqs.SetQueueAttributesOutput, error) {
+	return nil, errors.New("unexpected")
+}
 
 func msg(body, rh string) types.Message {
 	return types.Message{Body: aws.String(body), ReceiptHandle: aws.String(rh)}
