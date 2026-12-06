@@ -121,7 +121,7 @@ func AnthropicMessages(ctx context.Context, hc *http.Client, baseURL, apiKey str
 		body.Tools = append(body.Tools, anthropicTool{t.Name, t.Description, t.InputSchema})
 	}
 	headers := map[string]string{"x-api-key": apiKey, "anthropic-version": anthropicVersion}
-	data, err := postJSON(ctx, hc, "Anthropic API", MessagesEndpoint(baseURL), headers, body)
+	data, err := postJSON(ctx, hc, "Anthropic API", MessagesEndpoint(baseURL), headers, body, 0)
 	if err != nil {
 		return Response{}, err
 	}

@@ -104,6 +104,10 @@ func toolCalls(blocks []ContentBlock) []OpenAIToolCall {
 	return calls
 }
 
+// openAIRetries matches the openai SDK default (maxRetries 2) the TS worker relied on; the TS
+// anthropic path is a plain fetch and does not retry.
+const openAIRetries = 2
+
 type openAITool struct {
 	Type     string `json:"type"`
 	Function struct {
@@ -178,7 +182,7 @@ func OpenAIChat(ctx context.Context, hc *http.Client, baseURL, apiKey string, o 
 		headers["Authorization"] = "Bearer " + apiKey
 	}
 	url := strings.TrimRight(baseURL, "/") + "/chat/completions"
-	data, err := postJSON(ctx, hc, "OpenAI API", url, headers, buildChatBody(o, system, msgs, tools))
+	data, err := postJSON(ctx, hc, "OpenAI API", url, headers, buildChatBody(o, system, msgs, tools), openAIRetries)
 	if err != nil {
 		return Response{}, err
 	}
