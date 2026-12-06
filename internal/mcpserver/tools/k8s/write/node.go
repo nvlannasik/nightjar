@@ -81,13 +81,14 @@ func assertCanTakeOut(ctx context.Context, rc rest.Interface, node string) (node
 	return target, others, nil
 }
 
-// patchNode sets spec.unschedulable. TypeScript passed this object to client-node's patchNode with
-// no content type, which sends it as a JSON Patch (application/json-patch+json), so that is what
-// goes out here, byte for byte (testdata/cordon.requests.json). A JSON Patch is an array of
-// operations, which this body is not: a real apiserver is expected to refuse it. See the report.
+// patchNode sets spec.unschedulable with a strategic merge patch, as kubectl cordon does.
+// DELIBERATE DEVIATION from TypeScript, which passed this object to client-node's patchNode with no
+// content type, so it went out as application/json-patch+json; a JSON Patch must be an array and
+// the apiserver always answers 400 "cannot unmarshal object" (confirmed with a server-side dry run
+// on the live k3s, 2026-12-06). Matching that request would have no parity value.
 func patchNode(ctx context.Context, rc rest.Interface, node string, unschedulable bool) error {
 	body := map[string]any{"spec": map[string]any{"unschedulable": unschedulable}}
-	return sendPatch(ctx, at(rc.Patch(types.JSONPatchType), "api/v1", "", "nodes", node), body, false, nil)
+	return sendPatch(ctx, at(rc.Patch(types.StrategicMergePatchType), "api/v1", "", "nodes", node), body, false, nil)
 }
 
 type nodeResult struct {

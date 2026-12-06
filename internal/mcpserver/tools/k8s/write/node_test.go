@@ -534,3 +534,26 @@ func TestDrainEvictionIs429NotRetried(t *testing.T) {
 		t.Errorf("%d eviction(s): %s", evictions.Load(), got)
 	}
 }
+
+// The node PATCH is a strategic merge patch (TypeScript's JSON Patch with an object body is a 400
+// on a real apiserver, and the mock rejects it the same way).
+func TestNodePatchIsStrategicMerge(t *testing.T) {
+	for _, name := range []string{"cordon", "uncordon", "drain_basic"} {
+		text, reqs := k8stest.CallRec(t, build, caseNamed(t, name))
+		if strings.HasPrefix(text, "Error") {
+			t.Fatalf("%s: %s", name, text)
+		}
+		found := false
+		for _, r := range reqs {
+			if r.Method == "PATCH" && strings.HasPrefix(r.Path, "/api/v1/nodes/") {
+				found = true
+				if r.ContentType != "application/strategic-merge-patch+json" || r.Query != "" {
+					t.Errorf("%s: node patch %s ?%s", name, r.ContentType, r.Query)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%s: no node patch", name)
+		}
+	}
+}

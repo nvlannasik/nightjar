@@ -156,6 +156,12 @@ func serve(t *testing.T, routes map[string]json.RawMessage) (*k8s.Clients, *reco
 	rec := &recorder{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rec.add(r)
+		if bad := rejectsJSONPatch(r, rec); bad {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"kind":"Status","apiVersion":"v1","status":"Failure","message":"error decoding patch: json: cannot unmarshal object into Go value of type []handlers.jsonPatchOp","reason":"BadRequest","code":400}`))
+			return
+		}
 		rp, err := match(r, routes)
 		if err != nil {
 			t.Errorf("mock apiserver: %v", err)
@@ -225,4 +231,15 @@ func Cases(t *testing.T) []Case {
 		t.Fatal(err)
 	}
 	return cases
+}
+
+// rejectsJSONPatch is the real apiserver's answer to a JSON Patch whose body is an object (a JSON
+// Patch is an array of operations): 400, whatever the route says.
+func rejectsJSONPatch(r *http.Request, rec *recorder) bool {
+	if r.Method != http.MethodPatch || r.Header.Get("Content-Type") != "application/json-patch+json" {
+		return false
+	}
+	all := rec.all()
+	_, isObject := all[len(all)-1].Body.(map[string]any)
+	return isObject
 }

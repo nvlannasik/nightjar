@@ -1,1 +1,1 @@
-[{"method":"GET","path":"/api/v1/nodes/worker2","query":""},{"method":"PATCH","path":"/api/v1/nodes/worker2","query":"","contentType":"application/json-patch+json","body":{"spec":{"unschedulable":false}}}]
+[{"method":"GET","path":"/api/v1/nodes/worker2","query":""},{"method":"PATCH","path":"/api/v1/nodes/worker2","query":"","contentType":"application/strategic-merge-patch+json","body":{"spec":{"unschedulable":false}}}]
