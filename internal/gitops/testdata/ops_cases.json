@@ -1,0 +1,1115 @@
+[
+ {
+  "name": "dry_run scale",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "req": {
+   "requestId": "req-12345678-abcd",
+   "op": "dry_run",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "incident": {
+    "summary": "scale ingress to 3",
+    "threadUrl": "https://slack/thread"
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr scale",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "req": {
+   "requestId": "req-12345678-abcd",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "incident": {
+    "summary": "scale ingress to 3",
+    "threadUrl": "https://slack/thread"
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr set_image with checks",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: v1.4.0"
+   }
+  ],
+  "req": {
+   "requestId": "r-img-0001",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "action": "set_image",
+   "container": "api",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.local/api:v1.4.0",
+     "to": "registry.local/api:v1.5.0"
+    }
+   ],
+   "pathPrefix": "apps/dev/applications",
+   "incident": {
+    "summary": "bad | tag\nnew line <x> & y",
+    "threadUrl": "https://slack/t/1",
+    "checks": [
+     {
+      "name": "Workload now",
+      "status": "info",
+      "detail": "1/2 pods ready, 4 restarts"
+     },
+     {
+      "name": "Git changes (24 h)",
+      "status": "warn",
+      "detail": "1 commit | by dev1\r\nsecond line\n\nthird"
+     },
+     {
+      "name": "bad",
+      "status": "pwned",
+      "detail": "x"
+     },
+     {
+      "name": 5,
+      "status": "ok",
+      "detail": "x"
+     }
+    ]
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr set_image untagged",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: v1.4.0"
+   }
+  ],
+  "req": {
+   "requestId": "r-img-0002",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "action": "set_image",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.local/api:v1.4.0",
+     "to": "registry.local/api"
+    }
+   ]
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr checks sanitised and capped",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "req": {
+   "requestId": "req-12345678-abcd",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "incident": {
+    "summary": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+    "checks": [
+     {
+      "name": "Workload now",
+      "status": "info",
+      "detail": "1/2 pods ready, 4 restarts"
+     },
+     {
+      "name": "Git changes (24 h)",
+      "status": "warn",
+      "detail": "1 commit | by dev1\r\nsecond line\n\nthird"
+     },
+     {
+      "name": "bad",
+      "status": "pwned",
+      "detail": "x"
+     },
+     {
+      "name": 5,
+      "status": "ok",
+      "detail": "x"
+     },
+     {
+      "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "status": "ok",
+      "detail": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+     },
+     {
+      "name": "<b> & \"q\"",
+      "status": "unknown",
+      "detail": "a|b|c"
+     },
+     {
+      "name": "emoji 😀",
+      "status": "ok",
+      "detail": "ok ✅ done"
+     },
+     {
+      "name": "row0",
+      "status": "ok",
+      "detail": "d0"
+     },
+     {
+      "name": "row1",
+      "status": "ok",
+      "detail": "d1"
+     },
+     {
+      "name": "row2",
+      "status": "ok",
+      "detail": "d2"
+     },
+     {
+      "name": "row3",
+      "status": "ok",
+      "detail": "d3"
+     },
+     {
+      "name": "row4",
+      "status": "ok",
+      "detail": "d4"
+     },
+     {
+      "name": "row5",
+      "status": "ok",
+      "detail": "d5"
+     },
+     {
+      "name": "row6",
+      "status": "ok",
+      "detail": "d6"
+     },
+     {
+      "name": "row7",
+      "status": "ok",
+      "detail": "d7"
+     }
+    ]
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr no incident",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "req": {
+   "requestId": "req-12345678-abcd",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr set_resources",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          memory: 256Mi\n          cpu: 250m\n        limits:\n          memory: 512Mi\n          cpu: 500m"
+   }
+  ],
+  "req": {
+   "requestId": "r-res-00001",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "set_resources",
+   "changes": [
+    {
+     "field": "limits.memory",
+     "from": "512Mi",
+     "to": "1Gi"
+    }
+   ]
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr unresolvable refuses",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\nspec:\n  values: {}"
+   }
+  ],
+  "req": {
+   "requestId": "req-12345678-abcd",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "incident": {
+    "summary": "scale ingress to 3",
+    "threadUrl": "https://slack/thread"
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "dry_run drift",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: v1.4.0"
+   }
+  ],
+  "req": {
+   "requestId": "r-drift-01",
+   "op": "dry_run",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "action": "set_image",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.local/api:v9.9.9",
+     "to": "registry.local/api:v1.4.0"
+    }
+   ]
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "dry_run no file",
+  "files": [],
+  "req": {
+   "requestId": "req-12345678-abcd",
+   "op": "dry_run",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "incident": {
+    "summary": "scale ingress to 3",
+    "threadUrl": "https://slack/thread"
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "dry_run ambiguous",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1"
+   },
+   {
+    "path": "apps/dev/ingress/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "req": {
+   "requestId": "r-amb-0001",
+   "op": "dry_run",
+   "helmRelease": {
+    "name": "ingress-nginx",
+    "namespace": "nginx-ingress"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 2
+    }
+   ]
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "open_pr base-add",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0"
+   },
+   {
+    "path": "apps/base/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    replicaCount: 1\n    resources:\n      limits:\n        memory: 512Mi"
+   }
+  ],
+  "req": {
+   "requestId": "r-base-001",
+   "op": "open_pr",
+   "helmRelease": {
+    "name": "headlamp",
+    "namespace": "flux-system"
+   },
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "pathPrefix": "apps/dev/systems",
+   "incident": {
+    "summary": "scale",
+    "checks": [
+     {
+      "name": "c",
+      "status": "ok",
+      "detail": "d"
+     }
+    ]
+   }
+  },
+  "headGone": false,
+  "addedFromBase": true
+ },
+ {
+  "name": "history overlay and base",
+  "files": [
+   {
+    "path": "apps/base/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values: {}\n"
+   },
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values: {}\n"
+   },
+   {
+    "path": "apps/dev/applications/other/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: other\nspec:\n  values: {}\n"
+   }
+  ],
+  "commits": {
+   "apps/dev/applications/api/release.yaml": [
+    {
+     "sha": "s1",
+     "at": "2026-10-08T03:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/s1",
+     "paths": [
+      "apps/dev/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "s2",
+     "at": "2026-10-08T01:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/s2",
+     "paths": [
+      "apps/dev/applications/api/release.yaml"
+     ]
+    }
+   ],
+   "apps/base/applications/api/release.yaml": [
+    {
+     "sha": "s2",
+     "at": "2026-10-08T01:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/s2",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b0",
+     "at": "2026-10-07T00:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b0",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b1",
+     "at": "2026-10-07T01:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b1",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b2",
+     "at": "2026-10-07T02:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b2",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b3",
+     "at": "2026-10-07T03:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b3",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b4",
+     "at": "2026-10-07T04:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b4",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b5",
+     "at": "2026-10-07T05:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b5",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b6",
+     "at": "2026-10-07T06:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b6",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b7",
+     "at": "2026-10-07T07:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b7",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b8",
+     "at": "2026-10-07T08:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b8",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b9",
+     "at": "2026-10-07T09:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b9",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b10",
+     "at": "2026-10-07T10:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b10",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    },
+    {
+     "sha": "b11",
+     "at": "2026-10-07T11:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u/b11",
+     "paths": [
+      "apps/base/applications/api/release.yaml"
+     ]
+    }
+   ]
+  },
+  "req": {
+   "requestId": "r",
+   "op": "history",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "pathPrefix": "apps/dev/applications",
+   "since": "2026-10-07T00:00:00Z"
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "history no file",
+  "files": [],
+  "req": {
+   "requestId": "r",
+   "op": "history",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "x"
+   },
+   "since": "2026-10-07T00:00:00Z"
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "history ambiguous",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values: {}\n"
+   },
+   {
+    "path": "apps/dev/applications/other-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values: {}\n"
+   }
+  ],
+  "req": {
+   "requestId": "r",
+   "op": "history",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "since": "2026-10-07T00:00:00Z"
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "history empty commits",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values: {}\n"
+   }
+  ],
+  "req": {
+   "requestId": "r",
+   "op": "history",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "since": "2026-10-07T00:00:00Z"
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert dry clean",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "commits": {
+   "apps/dev/applications/api/release.yaml": [
+    {
+     "sha": "later99",
+     "at": "2026-10-09T02:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u",
+     "paths": []
+    }
+   ]
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert changed after",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: newer\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "commits": {
+   "apps/dev/applications/api/release.yaml": [
+    {
+     "sha": "later99",
+     "at": "2026-10-09T02:00:00Z",
+     "author": "a",
+     "message": "m",
+     "url": "u",
+     "paths": []
+    }
+   ]
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert changed after no later",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: newer\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert root commit",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: \n"
+   }
+  ],
+  "info": {
+   "parent": "",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "initial import",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert untouched",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: \n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: \n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: \n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "README.md"
+   ],
+   "message": "docs",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert created by commit",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: \n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: \n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert nothing to revert",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: same\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: same\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: same\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert head gone",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: x\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: x\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: y\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": true
+  },
+  "headGone": true,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert execute",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "bump env\n\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": false,
+   "incident": {
+    "summary": "env broke it",
+    "threadUrl": "https://slack/t/9",
+    "checks": [
+     {
+      "name": "Workload now",
+      "status": "ok",
+      "detail": "2/2 | ready"
+     }
+    ]
+   }
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "revert execute plain",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n"
+   }
+  ],
+  "blobs": {
+   "abc1234def|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: loose\n",
+   "p0|apps/dev/applications/api/release.yaml": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n"
+  },
+  "info": {
+   "parent": "p0",
+   "files": [
+    "apps/dev/applications/api/release.yaml"
+   ],
+   "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nbody",
+   "date": "2026-10-09T01:00:00Z"
+  },
+  "req": {
+   "requestId": "req12345abc",
+   "op": "revert_pr",
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-app"
+   },
+   "sha": "abc1234def",
+   "pathPrefix": "apps/dev/applications",
+   "dryRun": false
+  },
+  "headGone": false,
+  "addedFromBase": false
+ },
+ {
+  "name": "locate",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   },
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}"
+   }
+  ],
+  "head": "abc1234def5678abc1234def5678abc1234def56",
+  "req": {
+   "requestId": "r",
+   "op": "locate",
+   "pathPrefix": "apps/dev/applications",
+   "targets": [
+    {
+     "name": "orders-api",
+     "namespace": "flux-app",
+     "current": {
+      "replicas": 2
+     }
+    },
+    {
+     "name": "missing",
+     "namespace": "flux-app",
+     "current": {
+      "replicas": 1
+     }
+    }
+   ]
+  },
+  "headGone": false,
+  "addedFromBase": false
+ }
+]

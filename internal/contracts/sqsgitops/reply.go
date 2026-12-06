@@ -1,5 +1,7 @@
 package sqsgitops
 
+import "github.com/nvlannasik/nightjar/pkg/response"
+
 // Commit is one history entry; Author is a login or name, never an email.
 type Commit struct {
 	SHA     string   `json:"sha"`
@@ -75,3 +77,7 @@ type Reply struct {
 	Response  *Payload `json:"response,omitempty"`
 	Error     string   `json:"error,omitempty"`
 }
+
+// Encode is the one way to serialise a reply: response.Marshal keeps <, > and & verbatim, as
+// JSON.stringify does (encoding/json would escape them).
+func (r Reply) Encode() ([]byte, error) { return response.Marshal(r) }

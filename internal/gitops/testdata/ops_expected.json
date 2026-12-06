@@ -1,0 +1,260 @@
+[
+ {
+  "reply": "{\"ok\":true,\"op\":\"dry_run\",\"path\":\"apps/base/systems/ingress-nginx/release.yaml\",\"valuesKey\":\"replicaCount\",\"before\":\"      replicaCount: 1\",\"after\":\"      replicaCount: 3\",\"diff\":\"--- a/apps/base/systems/ingress-nginx/release.yaml\\n+++ b/apps/base/systems/ingress-nginx/release.yaml\\n@@ line 8 @@\\n-      replicaCount: 1\\n+      replicaCount: 3\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"open_pr\",\"path\":\"apps/base/systems/ingress-nginx/release.yaml\",\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 3",
+    "sha": "blob-HEAD",
+    "branch": "remediation/ingress-nginx-req-1234",
+    "message": "Remediation: scale `ingress-nginx` to 3 replicas"
+   }
+  ],
+  "branch": "remediation/ingress-nginx-req-1234",
+  "pr": {
+   "title": "Remediation: scale `ingress-nginx` to 3 replicas",
+   "branch": "remediation/ingress-nginx-req-1234",
+   "body": "### 🔧 Automated remediation — `ingress-nginx`\n\n**Workload:** Flux HelmRelease `nginx-ingress/ingress-nginx`\n**File:** `apps/base/systems/ingress-nginx/release.yaml` · **values key:** `replicaCount`\n**Why:** scale ingress to 3\n\n| Field | From | To |\n|-------|------|----|\n| `replicas` | `1` | `3` |\n\n<details><summary>Diff</summary>\n\n```diff\n--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 8 @@\n-      replicaCount: 1\n+      replicaCount: 3\n```\n\n</details>\n\n\n\n**Incident thread:** https://slack/thread\n\n---\n_Proposed by the **DevOps AI agent** after an incident investigation. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"open_pr\",\"path\":\"apps/dev/applications/api/release.yaml\",\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: v1.5.0",
+    "sha": "blob-HEAD",
+    "branch": "remediation/api-r-img-00",
+    "message": "Remediation: bump `api` image to v1.5.0"
+   }
+  ],
+  "branch": "remediation/api-r-img-00",
+  "pr": {
+   "title": "Remediation: bump `api` image to v1.5.0",
+   "branch": "remediation/api-r-img-00",
+   "body": "### 🔧 Automated remediation — `api`\n\n**Workload:** Flux HelmRelease `flux-system/api` · **Container:** `api`\n**File:** `apps/dev/applications/api/release.yaml` · **values key:** `tag`\n**Why:** bad \\| tag new line <x> & y\n\n| Field | From | To |\n|-------|------|----|\n| `image` | `registry.local/api:v1.4.0` | `registry.local/api:v1.5.0` |\n\n<details><summary>Diff</summary>\n\n```diff\n--- a/apps/dev/applications/api/release.yaml\n+++ b/apps/dev/applications/api/release.yaml\n@@ line 9 @@\n-      tag: v1.4.0\n+      tag: v1.5.0\n```\n\n</details>\n\n#### Pre-merge checks\n_Read by the agent when this PR was approved — the state may have moved since._\n\n| | Check | Result |\n|---|---|---|\n| ℹ️ | Workload now | 1/2 pods ready, 4 restarts |\n| ⚠️ | Git changes (24 h) | 1 commit \\| by dev1 second line third |\n\n\n**Incident thread:** https://slack/t/1\n\n---\n_Proposed by the **DevOps AI agent** after an incident investigation. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"the value is not set in the overlay `apps/dev/applications/api/release.yaml`\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"open_pr\",\"path\":\"apps/base/systems/ingress-nginx/release.yaml\",\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 3",
+    "sha": "blob-HEAD",
+    "branch": "remediation/ingress-nginx-req-1234",
+    "message": "Remediation: scale `ingress-nginx` to 3 replicas"
+   }
+  ],
+  "branch": "remediation/ingress-nginx-req-1234",
+  "pr": {
+   "title": "Remediation: scale `ingress-nginx` to 3 replicas",
+   "branch": "remediation/ingress-nginx-req-1234",
+   "body": "### 🔧 Automated remediation — `ingress-nginx`\n\n**Workload:** Flux HelmRelease `nginx-ingress/ingress-nginx`\n**File:** `apps/base/systems/ingress-nginx/release.yaml` · **values key:** `replicaCount`\n**Why:** ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss\n\n| Field | From | To |\n|-------|------|----|\n| `replicas` | `1` | `3` |\n\n<details><summary>Diff</summary>\n\n```diff\n--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 8 @@\n-      replicaCount: 1\n+      replicaCount: 3\n```\n\n</details>\n\n#### Pre-merge checks\n_Read by the agent when this PR was approved — the state may have moved since._\n\n| | Check | Result |\n|---|---|---|\n| ℹ️ | Workload now | 1/2 pods ready, 4 restarts |\n| ⚠️ | Git changes (24 h) | 1 commit \\| by dev1 second line third |\n| ✅ | nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn | dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd |\n| ❔ | <b> & \"q\" | a\\|b\\|c |\n| ✅ | emoji 😀 | ok ✅ done |\n| ✅ | row0 | d0 |\n| ✅ | row1 | d1 |\n| ✅ | row2 | d2 |\n| ✅ | row3 | d3 |\n| ✅ | row4 | d4 |\n\n\n---\n_Proposed by the **DevOps AI agent** after an incident investigation. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"open_pr\",\"path\":\"apps/base/systems/ingress-nginx/release.yaml\",\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  values:\n    controller:\n      replicaCount: 3",
+    "sha": "blob-HEAD",
+    "branch": "remediation/ingress-nginx-req-1234",
+    "message": "Remediation: scale `ingress-nginx` to 3 replicas"
+   }
+  ],
+  "branch": "remediation/ingress-nginx-req-1234",
+  "pr": {
+   "title": "Remediation: scale `ingress-nginx` to 3 replicas",
+   "branch": "remediation/ingress-nginx-req-1234",
+   "body": "### 🔧 Automated remediation — `ingress-nginx`\n\n**Workload:** Flux HelmRelease `nginx-ingress/ingress-nginx`\n**File:** `apps/base/systems/ingress-nginx/release.yaml` · **values key:** `replicaCount`\n\n| Field | From | To |\n|-------|------|----|\n| `replicas` | `1` | `3` |\n\n<details><summary>Diff</summary>\n\n```diff\n--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 8 @@\n-      replicaCount: 1\n+      replicaCount: 3\n```\n\n</details>\n\n\n\n---\n_Proposed by the **DevOps AI agent** after an incident investigation. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"open_pr\",\"path\":\"apps/base/systems/ingress-nginx/release.yaml\",\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          memory: 256Mi\n          cpu: 250m\n        limits:\n          memory: 1Gi\n          cpu: 500m",
+    "sha": "blob-HEAD",
+    "branch": "remediation/ingress-nginx-r-res-00",
+    "message": "Remediation: update `ingress-nginx` resources"
+   }
+  ],
+  "branch": "remediation/ingress-nginx-r-res-00",
+  "pr": {
+   "title": "Remediation: update `ingress-nginx` resources",
+   "branch": "remediation/ingress-nginx-r-res-00",
+   "body": "### 🔧 Automated remediation — `ingress-nginx`\n\n**Workload:** Flux HelmRelease `nginx-ingress/ingress-nginx`\n**File:** `apps/base/systems/ingress-nginx/release.yaml` · **values key:** `limits.memory`\n\n| Field | From | To |\n|-------|------|----|\n| `limits.memory` | `512Mi` | `1Gi` |\n\n<details><summary>Diff</summary>\n\n```diff\n--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 17 @@\n-          memory: 512Mi\n+          memory: 1Gi\n```\n\n</details>\n\n\n\n---\n_Proposed by the **DevOps AI agent** after an incident investigation. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"the value is not set in the overlay `apps/base/systems/ingress-nginx/release.yaml`\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"cluster/GitOps drift: `spec.values.image.tag` is `v1.4.0` in `apps/dev/applications/api/release.yaml` but the cluster is running `v9.9.9` — something changed the cluster outside the GitOps repo. The repo is the source of truth, so the fix is a Flux reconcile (restoring `v1.4.0`), not a PR. Open a PR only if `v9.9.9` is the value that should be declared.\",\"drift\":{\"path\":\"apps/dev/applications/api/release.yaml\",\"valuesKey\":\"spec.values.image.tag\",\"gitValue\":\"v1.4.0\",\"clusterValue\":\"v9.9.9\"}}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"no HelmRelease file for `nginx-ingress/ingress-nginx` found in the repo\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"ambiguous: 2 files define a HelmRelease named `ingress-nginx` (apps/base/systems/ingress-nginx/release.yaml, apps/dev/ingress/release.yaml)\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"open_pr\",\"path\":\"apps/dev/systems/headlamp/release.yaml\",\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0\n    replicaCount: 3",
+    "sha": "blob-HEAD",
+    "branch": "remediation/headlamp-r-base-0",
+    "message": "Remediation: scale `headlamp` to 3 replicas"
+   }
+  ],
+  "branch": "remediation/headlamp-r-base-0",
+  "pr": {
+   "title": "Remediation: scale `headlamp` to 3 replicas",
+   "branch": "remediation/headlamp-r-base-0",
+   "body": "### 🔧 Automated remediation — `headlamp`\n\n**Workload:** Flux HelmRelease `flux-system/headlamp`\n**File:** `apps/dev/systems/headlamp/release.yaml` · **values key:** `replicaCount`\n> ℹ️ This value wasn't overridden in the overlay yet — it was only in **base**. Added it to the overlay to override base **for this environment only**.\n**Why:** scale\n\n| Field | From | To |\n|-------|------|----|\n| `replicas` | `1` | `3` |\n\n<details><summary>Diff</summary>\n\n```diff\n--- a/apps/dev/systems/headlamp/release.yaml\n+++ b/apps/dev/systems/headlamp/release.yaml\n@@ added to spec.values @@\n+    replicaCount: 3\n```\n\n</details>\n\n#### Pre-merge checks\n_Read by the agent when this PR was approved — the state may have moved since._\n\n| | Check | Result |\n|---|---|---|\n| ✅ | c | d |\n\n\n---\n_Proposed by the **DevOps AI agent** after an incident investigation. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"history\",\"commits\":[{\"sha\":\"s1\",\"at\":\"2026-10-08T03:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/s1\",\"paths\":[\"apps/dev/applications/api/release.yaml\"]},{\"sha\":\"s2\",\"at\":\"2026-10-08T01:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/s2\",\"paths\":[\"apps/dev/applications/api/release.yaml\",\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b11\",\"at\":\"2026-10-07T11:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b11\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b10\",\"at\":\"2026-10-07T10:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b10\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b9\",\"at\":\"2026-10-07T09:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b9\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b8\",\"at\":\"2026-10-07T08:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b8\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b7\",\"at\":\"2026-10-07T07:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b7\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b6\",\"at\":\"2026-10-07T06:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b6\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b5\",\"at\":\"2026-10-07T05:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b5\",\"paths\":[\"apps/base/applications/api/release.yaml\"]},{\"sha\":\"b4\",\"at\":\"2026-10-07T04:00:00Z\",\"author\":\"a\",\"message\":\"m\",\"url\":\"u/b4\",\"paths\":[\"apps/base/applications/api/release.yaml\"]}]}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"no HelmRelease file for `x/api` found in the repo\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"ambiguous: 2 files define a HelmRelease named `api` (apps/dev/applications/api/release.yaml, apps/dev/applications/other-api/release.yaml)\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"history\",\"commits\":[]}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"revert_pr\",\"dryRun\":true,\"paths\":[\"apps/dev/applications/api/release.yaml\"],\"diff\":\"--- a/apps/dev/applications/api/release.yaml\\n+++ b/apps/dev/applications/api/release.yaml\\n@@ line 7 @@\\n-    env: loose\\n+    env: strict\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"not a clean revert: apps/dev/applications/api/release.yaml changed after abc1234 (by later99)\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"not a clean revert: apps/dev/applications/api/release.yaml changed after abc1234\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"commit abc1234 has no parent (a root commit) — nothing to revert to\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"commit abc1234 does not touch HelmRelease `api`'s files\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"not a clean revert: apps/dev/applications/api/release.yaml was created by abc1234 (no file deletes)\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"nothing to revert: apps/dev/applications/api/release.yaml already reads as before abc1234\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":false,\"reason\":\"not a clean revert: apps/dev/applications/api/release.yaml no longer exists\"}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"revert_pr\",\"dryRun\":false,\"paths\":[\"apps/dev/applications/api/release.yaml\"],\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n",
+    "sha": "blob-HEAD",
+    "branch": "revert/api-abc1234-req12345",
+    "message": "Revert abc1234: bump env"
+   }
+  ],
+  "branch": "revert/api-abc1234-req12345",
+  "pr": {
+   "title": "Revert abc1234: bump env",
+   "branch": "revert/api-abc1234-req12345",
+   "body": "Reverts abc1234def for HelmRelease `flux-app/api`.\nIncident: env broke it\nThread: https://slack/t/9\n\n#### Pre-merge checks\n_Read by the agent when this PR was approved — the state may have moved since._\n\n| | Check | Result |\n|---|---|---|\n| ✅ | Workload now | 2/2 \\| ready |\n\n_Proposed by the **DevOps AI agent** from the incident's change timeline. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"revert_pr\",\"dryRun\":false,\"paths\":[\"apps/dev/applications/api/release.yaml\"],\"prUrl\":\"https://ghe.example/pr/42\"}",
+  "puts": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    env: strict\n",
+    "sha": "blob-HEAD",
+    "branch": "revert/api-abc1234-req12345",
+    "message": "Revert abc1234: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  ],
+  "branch": "revert/api-abc1234-req12345",
+  "pr": {
+   "title": "Revert abc1234: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "branch": "revert/api-abc1234-req12345",
+   "body": "Reverts abc1234def for HelmRelease `flux-app/api`.\n\n_Proposed by the **DevOps AI agent** from the incident's change timeline. Review & merge to apply — Flux reconciles the cluster after merge._"
+  }
+ },
+ {
+  "reply": "{\"ok\":true,\"op\":\"locate\",\"revision\":\"abc1234def5678abc1234def5678abc1234def56\",\"releases\":[{\"name\":\"orders-api\",\"namespace\":\"flux-app\",\"files\":[{\"path\":\"apps/dev/applications/orders-api/release.yaml\",\"role\":\"overlay\"},{\"path\":\"apps/base/applications/orders-api/release.yaml\",\"role\":\"base\"}],\"keys\":{\"replicas\":{\"path\":\"apps/dev/applications/orders-api/release.yaml\",\"line\":7,\"key\":\"spec.values.replicaCount\",\"gitValue\":\"2\",\"drift\":false}},\"notes\":[]},{\"name\":\"missing\",\"namespace\":\"flux-app\",\"files\":[],\"keys\":{},\"notes\":[\"no HelmRelease file for `flux-app/missing` found in the repo\"]}]}",
+  "puts": [],
+  "branch": null,
+  "pr": null
+ }
+]
