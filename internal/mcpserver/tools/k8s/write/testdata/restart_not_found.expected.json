@@ -1,0 +1,1 @@
+Error: Failed to rollout-restart deployment `apps/web`: no mock for /apis/apps/v1/namespaces/apps/deployments/web

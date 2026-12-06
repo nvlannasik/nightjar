@@ -1,0 +1,16 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "web-abc",
+    "namespace": "apps",
+    "uid": "p1"
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app"
+      }
+    ]
+  }
+}

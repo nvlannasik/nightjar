@@ -1,0 +1,11 @@
+Error: [
+  {
+    "expected": "int",
+    "format": "safeint",
+    "code": "invalid_type",
+    "path": [
+      "to_revision"
+    ],
+    "message": "Invalid input: expected int, received number"
+  }
+]

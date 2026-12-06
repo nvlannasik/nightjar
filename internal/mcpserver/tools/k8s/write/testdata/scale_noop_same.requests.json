@@ -1,0 +1,1 @@
+[{"method":"GET","path":"/apis/apps/v1/namespaces/apps/deployments/web","query":""},{"method":"PATCH","path":"/apis/apps/v1/namespaces/apps/deployments/web","query":"","contentType":"application/strategic-merge-patch+json","body":{"spec":{"replicas":2}}}]

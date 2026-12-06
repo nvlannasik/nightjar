@@ -1,0 +1,1 @@
+{"action":"set_image","workload":"deployment/apps/web","container":"sidecar","previousImage":"proxy:v1","newImage":"proxy:v2","dryRun":false,"result":"image updated — rolling update in progress"}

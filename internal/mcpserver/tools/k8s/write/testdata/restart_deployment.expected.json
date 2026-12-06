@@ -1,0 +1,1 @@
+{"action":"rollout_restart","workload":"deployment/apps/web","dryRun":false,"result":"rolling restart triggered","restartedAt":"2026-12-01T12:00:00.000Z","replicas":2}

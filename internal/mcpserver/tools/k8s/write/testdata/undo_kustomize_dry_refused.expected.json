@@ -1,0 +1,1 @@
+Error: deployment `apps/web` is managed by Flux Kustomization `flux-system/apps` — a direct change would be reverted on the next Flux reconcile. Change it in the GitOps repository instead (rollout_restart is still allowed).

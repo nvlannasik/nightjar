@@ -1,0 +1,1 @@
+{"action":"set_image","workload":"daemonset/apps/web","container":"app","previousImage":"agent:v1","newImage":"agent:v2","dryRun":true,"result":"validated (nothing was changed)"}

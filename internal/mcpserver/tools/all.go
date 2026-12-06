@@ -13,6 +13,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/inspect"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/list"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/logs"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/write"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/loki"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/prometheus"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/tracing"
@@ -41,6 +42,7 @@ func All(cfg mcpserver.Config, d Deps) []mcpserver.Tool {
 	all = append(all, inspect.Tools(d.K8s, cfg)...)
 	all = append(all, logs.Tools(d.K8s, cfg)...)
 	all = append(all, capacity.Tools(d.K8s, cfg, d.HTTP)...)
+	all = append(all, write.Tools(d.K8s, cfg)...)
 	pos := map[string]int{}
 	for i, n := range mcpserver.CatalogNames() {
 		pos[n] = i

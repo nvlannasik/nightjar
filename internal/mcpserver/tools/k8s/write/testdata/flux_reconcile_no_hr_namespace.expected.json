@@ -1,0 +1,1 @@
+Error: deployment `apps/web` carries helm.toolkit.fluxcd.io/name=api but no namespace label — cannot locate the HelmRelease.

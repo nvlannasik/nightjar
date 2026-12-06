@@ -1,0 +1,25 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "web-abc",
+    "namespace": "apps",
+    "uid": "p1",
+    "ownerReferences": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "ReplicaSet",
+        "name": "x",
+        "uid": "r",
+        "controller": false
+      }
+    ]
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app"
+      }
+    ]
+  }
+}

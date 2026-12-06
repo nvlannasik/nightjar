@@ -1,0 +1,1 @@
+{"action":"delete_pod","pod":"apps/web-abc","owner":"StatefulSet/db","dryRun":false,"result":"pod deleted — StatefulSet/db is recreating it"}

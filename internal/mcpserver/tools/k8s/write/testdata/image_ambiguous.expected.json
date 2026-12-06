@@ -1,0 +1,1 @@
+Error: Failed to set image on deployment `apps/web`: deployment `apps/web` has 2 containers (app, sidecar) — specify "container"

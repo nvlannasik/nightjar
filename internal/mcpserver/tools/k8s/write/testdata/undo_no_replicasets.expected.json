@@ -1,0 +1,1 @@
+Error: deployment `apps/web` has no ReplicaSet at revision 2 (kept: none) — it may have been removed by revisionHistoryLimit

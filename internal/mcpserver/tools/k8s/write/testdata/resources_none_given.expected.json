@@ -1,0 +1,7 @@
+Error: [
+  {
+    "code": "custom",
+    "path": [],
+    "message": "at least one of cpu_request/memory_request/cpu_limit/memory_limit is required"
+  }
+]

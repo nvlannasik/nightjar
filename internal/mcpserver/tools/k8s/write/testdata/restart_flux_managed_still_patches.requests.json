@@ -1,0 +1,1 @@
+[{"method":"PATCH","path":"/apis/apps/v1/namespaces/apps/deployments/web","query":"","contentType":"application/strategic-merge-patch+json","body":{"spec":{"template":{"metadata":{"annotations":{"kubectl.kubernetes.io/restartedAt":"2026-12-01T12:00:00.000Z"}}}}}}]

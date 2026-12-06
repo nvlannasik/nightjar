@@ -1,0 +1,1 @@
+Error: statefulset `apps/web` is not managed by a Flux HelmRelease — there is no declared state to reconcile it back to.

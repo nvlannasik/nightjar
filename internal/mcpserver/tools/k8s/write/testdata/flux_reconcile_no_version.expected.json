@@ -1,0 +1,1 @@
+Error: the HelmRelease CRD reports no served version — is Flux's helm-controller installed?

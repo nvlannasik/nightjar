@@ -1,0 +1,118 @@
+{
+  "kind": "ReplicaSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {},
+  "items": [
+    {
+      "metadata": {
+        "name": "other-1",
+        "namespace": "apps",
+        "annotations": {
+          "deployment.kubernetes.io/revision": "1"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "web",
+            "uid": "other",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "creationTimestamp": null,
+            "labels": {
+              "app": "web",
+              "pod-template-hash": "abc123"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "app",
+                "image": "x:1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "web-3",
+        "namespace": "apps",
+        "annotations": {
+          "deployment.kubernetes.io/revision": "3"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "web",
+            "uid": "me",
+            "controller": true
+          }
+        ]
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "creationTimestamp": null,
+            "labels": {
+              "app": "web",
+              "pod-template-hash": "abc123"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "app",
+                "image": "web:v3"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "web-4",
+        "namespace": "apps",
+        "annotations": {
+          "deployment.kubernetes.io/revision": "4"
+        },
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "web",
+            "uid": "me",
+            "controller": false
+          }
+        ]
+      },
+      "spec": {
+        "template": {
+          "metadata": {
+            "creationTimestamp": null,
+            "labels": {
+              "app": "web",
+              "pod-template-hash": "abc123"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "app",
+                "image": "web:v4"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

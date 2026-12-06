@@ -1,0 +1,1 @@
+Error: pod `apps/web-abc` has no recreating controller (ReplicaSet/StatefulSet/DaemonSet) — deleting it would not bring a replacement; that is an outage, not a remediation

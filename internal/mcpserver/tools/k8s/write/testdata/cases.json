@@ -1,0 +1,1210 @@
+[
+ {
+  "name": "restart_deployment",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "restart_deployment_dry",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "restart_flux_managed_still_patches",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "restart_statefulset",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "statefulset",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/statefulsets/web": "sts_db"
+  }
+ },
+ {
+  "name": "restart_daemonset",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "daemonset"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/daemonsets/web": "ds_agent"
+  }
+ },
+ {
+  "name": "restart_protected_namespace",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "kube-system",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "restart_namespace_not_allowed",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "other",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "restart_not_found",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {}
+ },
+ {
+  "name": "restart_forbidden",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "PATCH /apis/apps/v1/namespaces/apps/deployments/web": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"deployments.apps \\\"web\\\" is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot patch resource \\\"deployments\\\" in API group \\\"apps\\\" in the namespace \\\"apps\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "restart_empty_namespace_and_name",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "",
+   "name": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_negative_fraction",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": -1.5
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "undo_zero_from_revision",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "from_revision": 0
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "restart_empty_name",
+  "tool": "k8s_rollout_restart",
+  "args": {
+   "namespace": "apps",
+   "name": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "image_single_container",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "image_named_dry",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "container": "app",
+   "image": "web:v4",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "image_blank_container",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "container": "",
+   "image": "web:v4"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "image_ambiguous",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_multi"
+  }
+ },
+ {
+  "name": "image_sidecar",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "container": "sidecar",
+   "image": "proxy:v2"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_multi"
+  }
+ },
+ {
+  "name": "image_wrong_container",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "container": "nope",
+   "image": "web:v4"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "image_no_current_image",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_bare_container"
+  }
+ },
+ {
+  "name": "image_flux_dry",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "image_flux_component_dry",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux_comp"
+  }
+ },
+ {
+  "name": "image_flux_real",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "image_kustomize_dry",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_ks"
+  }
+ },
+ {
+  "name": "image_helm_real",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": "web:v4"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_helm"
+  }
+ },
+ {
+  "name": "image_statefulset",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "statefulset",
+   "image": "db:v2"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/statefulsets/web": "sts_db"
+  }
+ },
+ {
+  "name": "image_daemonset_dry",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "daemonset",
+   "image": "agent:v2",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/daemonsets/web": "ds_agent"
+  }
+ },
+ {
+  "name": "image_empty_image",
+  "tool": "k8s_set_image",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "image": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "resources_memory_limit",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "memory_limit": "1Gi"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "resources_all_dry",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "cpu_request": "250m",
+   "memory_request": "256Mi",
+   "cpu_limit": "1",
+   "memory_limit": "1Gi",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "resources_none_given",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "resources_container_unset",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "cpu_request": "50m"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_bare_container"
+  }
+ },
+ {
+  "name": "resources_flux_dry",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "cpu_request": "250m",
+   "memory_limit": "1Gi",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "resources_flux_real",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "cpu_request": "250m"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "resources_ambiguous",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "cpu_request": "250m"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_multi"
+  }
+ },
+ {
+  "name": "resources_invalid_quantity",
+  "tool": "k8s_set_resources",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "memory_limit": "lots"
+  },
+  "routes": {
+   "PATCH /apis/apps/v1/namespaces/apps/deployments/web": {
+    "status": 422,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"Deployment.apps \\\"web\\\" is invalid: spec.template.spec.containers[0].resources.limits[memory]: Invalid value: \\\"lots\\\": quantities must match the regular expression\", \"reason\": \"Invalid\", \"code\": 422}"
+   },
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_up",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 4
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_up_dry",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 3,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_down",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 1
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_noop_same",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_delta_exceeded",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 20
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_zero_blocked",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 0
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_zero_quarantine",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 0,
+   "quarantine": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_zero_quarantine_dry",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 0,
+   "quarantine": true,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_zero_already",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 0,
+   "quarantine": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_zero"
+  }
+ },
+ {
+  "name": "scale_from_unset_replicas",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 1
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_noreplicas"
+  }
+ },
+ {
+  "name": "scale_quarantine_delta",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 0,
+   "quarantine": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_flux_dry",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 3,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "scale_flux_real",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 3
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "scale_flux_zero_blocked_before_preview",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 0,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "scale_statefulset",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "statefulset",
+   "replicas": 5
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/statefulsets/web": "sts_db"
+  }
+ },
+ {
+  "name": "scale_negative",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": -1
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_fraction",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 1.5
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "scale_protected_namespace",
+  "tool": "k8s_scale",
+  "args": {
+   "namespace": "flux-system",
+   "name": "web",
+   "kind": "deployment",
+   "replicas": 1
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "delete_pod",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_rs"
+  }
+ },
+ {
+  "name": "delete_pod_dry",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc",
+   "dry_run": true
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_rs"
+  }
+ },
+ {
+  "name": "delete_pod_statefulset_owner",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_sts"
+  }
+ },
+ {
+  "name": "delete_pod_naked",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_naked"
+  }
+ },
+ {
+  "name": "delete_pod_job_owner",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_job"
+  }
+ },
+ {
+  "name": "delete_pod_noncontroller_owner",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc"
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_noncontroller"
+  }
+ },
+ {
+  "name": "delete_pod_not_found",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": "web-abc"
+  },
+  "routes": {}
+ },
+ {
+  "name": "delete_pod_namespace_not_allowed",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "other",
+   "pod": "x"
+  },
+  "routes": {}
+ },
+ {
+  "name": "delete_pod_empty_pod",
+  "tool": "k8s_delete_pod",
+  "args": {
+   "namespace": "apps",
+   "pod": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/apps/pods/web-abc": "pod_rs"
+  }
+ },
+ {
+  "name": "undo_to_2_from_3",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "from_revision": 3
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_to_2_no_from",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_dry",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 1,
+   "from_revision": 3,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_flux_dry_preview",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list_empty"
+  }
+ },
+ {
+  "name": "undo_flux_same_revision_still_preview",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_rev2"
+  }
+ },
+ {
+  "name": "undo_flux_real_refused",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_kustomize_dry_refused",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_ks",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_no_revision_annotation",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 1,
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_norev",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_same_revision",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 3
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list"
+  }
+ },
+ {
+  "name": "undo_revision_gone",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list_gone"
+  }
+ },
+ {
+  "name": "undo_no_replicasets",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list_empty"
+  }
+ },
+ {
+  "name": "undo_test_op_failed",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "from_revision": 3
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list",
+   "PATCH /apis/apps/v1/namespaces/apps/deployments/web": {
+    "status": 422,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server rejected our request due to an error in our request: testing value /metadata/annotations/deployment.kubernetes.io~1revision failed: test failed\", \"reason\": \"Invalid\", \"code\": 422}"
+   }
+  }
+ },
+ {
+  "name": "undo_conflict_test_failed",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "from_revision": 3
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list",
+   "PATCH /apis/apps/v1/namespaces/apps/deployments/web": {
+    "status": 409,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"Operation cannot be fulfilled on deployments.apps \\\"web\\\": test failed\", \"reason\": \"Conflict\", \"code\": 409}"
+   }
+  }
+ },
+ {
+  "name": "undo_patch_error_no_from",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list",
+   "PATCH /apis/apps/v1/namespaces/apps/deployments/web": {
+    "status": 422,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"testing value /x failed: test failed\", \"reason\": \"Invalid\", \"code\": 422}"
+   }
+  }
+ },
+ {
+  "name": "undo_patch_other_error",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 2,
+   "from_revision": 3
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web",
+   "/apis/apps/v1/namespaces/apps/replicasets": "rs_list",
+   "PATCH /apis/apps/v1/namespaces/apps/deployments/web": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"etcd is on fire\", \"reason\": \"InternalError\", \"code\": 500}"
+   }
+  }
+ },
+ {
+  "name": "undo_bad_revision",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 0
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "undo_fraction_revision",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "to_revision": 1.5
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "undo_not_allowed_namespace",
+  "tool": "k8s_rollout_undo",
+  "args": {
+   "namespace": "other",
+   "name": "web",
+   "to_revision": 1
+  },
+  "routes": {}
+ },
+ {
+  "name": "flux_reconcile",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions/helmreleases.helm.toolkit.fluxcd.io": "crd_helm",
+   "/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases/api": "hr_api"
+  }
+ },
+ {
+  "name": "flux_reconcile_dry",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "dry_run": true
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions/helmreleases.helm.toolkit.fluxcd.io": "crd_helm",
+   "/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases/api": "hr_api"
+  }
+ },
+ {
+  "name": "flux_reconcile_served_fallback",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions/helmreleases.helm.toolkit.fluxcd.io": "crd_helm_nostorage",
+   "/apis/helm.toolkit.fluxcd.io/v2beta2/namespaces/flux-app/helmreleases/api": "hr_api"
+  }
+ },
+ {
+  "name": "flux_reconcile_no_version",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions/helmreleases.helm.toolkit.fluxcd.io": "crd_helm_none"
+  }
+ },
+ {
+  "name": "flux_reconcile_no_crd",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux"
+  }
+ },
+ {
+  "name": "flux_reconcile_statefulset",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web",
+   "kind": "statefulset"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/statefulsets/web": "sts_db"
+  }
+ },
+ {
+  "name": "flux_reconcile_unmanaged",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_web"
+  }
+ },
+ {
+  "name": "flux_reconcile_kustomize_refused",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_ks"
+  }
+ },
+ {
+  "name": "flux_reconcile_helm_refused",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_helm"
+  }
+ },
+ {
+  "name": "flux_reconcile_no_hr_namespace",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_nons"
+  }
+ },
+ {
+  "name": "flux_reconcile_hr_not_found",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "apps",
+   "name": "web"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/apps/deployments/web": "deploy_flux",
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions/helmreleases.helm.toolkit.fluxcd.io": "crd_helm"
+  }
+ },
+ {
+  "name": "flux_reconcile_protected_namespace",
+  "tool": "flux_reconcile",
+  "args": {
+   "namespace": "kube-system",
+   "name": "web"
+  },
+  "routes": {}
+ }
+]

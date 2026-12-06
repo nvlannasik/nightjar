@@ -1,0 +1,12 @@
+Error: [
+  {
+    "origin": "number",
+    "code": "too_small",
+    "minimum": 1,
+    "inclusive": true,
+    "path": [
+      "to_revision"
+    ],
+    "message": "Too small: expected number to be >=1"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "kind": "HelmRelease",
+  "apiVersion": "helm.toolkit.fluxcd.io/v2",
+  "metadata": {
+    "name": "api",
+    "namespace": "flux-app"
+  },
+  "spec": {}
+}

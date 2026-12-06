@@ -1,0 +1,1 @@
+{"action":"set_image","workload":"deployment/apps/web","container":"app","previousImage":"web:v3","newImage":"web:v4","dryRun":false,"result":"image updated — rolling update in progress"}

@@ -1,0 +1,1 @@
+Error: deployment `apps/web` is managed by Flux HelmRelease `flux-app/api` — a direct change would be reverted on the next Flux reconcile. It must be applied via a Pull Request to the GitOps repository (rollout_restart is still allowed).

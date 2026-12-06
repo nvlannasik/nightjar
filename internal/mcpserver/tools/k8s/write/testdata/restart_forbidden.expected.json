@@ -1,0 +1,1 @@
+Error: Failed to rollout-restart deployment `apps/web`: deployments.apps "web" is forbidden: User "system:serviceaccount:devops-tools:mcp" cannot patch resource "deployments" in API group "apps" in the namespace "apps"

@@ -1,0 +1,25 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "web-abc",
+    "namespace": "apps",
+    "uid": "p1",
+    "ownerReferences": [
+      {
+        "apiVersion": "batch/v1",
+        "kind": "Job",
+        "name": "backup",
+        "uid": "r",
+        "controller": true
+      }
+    ]
+  },
+  "spec": {
+    "containers": [
+      {
+        "name": "app"
+      }
+    ]
+  }
+}

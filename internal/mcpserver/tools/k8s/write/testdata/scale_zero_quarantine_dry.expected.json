@@ -1,0 +1,1 @@
+{"action":"scale","workload":"deployment/apps/web","previousReplicas":2,"newReplicas":0,"dryRun":true,"result":"validated (nothing was changed)"}

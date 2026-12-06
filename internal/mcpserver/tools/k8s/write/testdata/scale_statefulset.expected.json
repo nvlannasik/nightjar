@@ -1,0 +1,1 @@
+{"action":"scale","workload":"statefulset/apps/web","previousReplicas":3,"newReplicas":5,"dryRun":false,"result":"scaled 3 → 5"}

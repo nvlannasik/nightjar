@@ -1,0 +1,1 @@
+Error: Failed to delete pod `apps/web-abc`: no mock for /api/v1/namespaces/apps/pods/web-abc

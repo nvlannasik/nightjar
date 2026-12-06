@@ -22,7 +22,8 @@ import (
 )
 
 // Case is one tool call and the apiserver answers it gets. A route key is a path, optionally
-// followed by "?k=v&k=v" query parameters that must all be present; the most specific match wins.
+// preceded by a method ("PATCH /apis/...") and followed by "?k=v&k=v" query parameters that must
+// all be present; the most specific match wins.
 // A route value is a fixture name (testdata/<name>.json, 200) or {status, type, body}.
 type Case struct {
 	Name   string                     `json:"name"`
@@ -96,13 +97,16 @@ func Run(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.To
 	t.Helper()
 	for _, c := range Cases(t) {
 		t.Run(c.Name, func(t *testing.T) {
-			got := Call(t, build, c)
+			got, reqs := CallRec(t, build, c)
 			want, err := os.ReadFile(filepath.Join("testdata", c.Name+".expected.json"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			if w := strings.TrimSuffix(string(want), "\n"); got != w {
 				t.Errorf("\n got: %s\nwant: %s", got, w)
+			}
+			if raw, err := os.ReadFile(filepath.Join("testdata", c.Name+".requests.json")); err == nil {
+				CheckRequests(t, reqs, raw)
 			}
 		})
 	}
@@ -111,7 +115,14 @@ func Run(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.To
 // Call runs one case through mcpserver.Invoke and returns the text a transport would send.
 func Call(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.Tool, c Case) string {
 	t.Helper()
-	clients := serve(t, c.Routes)
+	text, _ := CallRec(t, build, c)
+	return text
+}
+
+// CallRec is Call that also returns every request the tool sent the mock apiserver, in order.
+func CallRec(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.Tool, c Case) (string, []Request) {
+	t.Helper()
+	clients, rec := serve(t, c.Routes)
 	for _, tl := range build(clients, withProm(t, c.Prom)) {
 		if tl.Name != c.Tool {
 			continue
@@ -120,17 +131,18 @@ func Call(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.T
 		if err != nil {
 			t.Fatal(err)
 		}
-		return mcpserver.Invoke(context.Background(), tl, raw, 35*time.Second).Text // validation and redaction as served
+		return mcpserver.Invoke(context.Background(), tl, raw, 35*time.Second).Text, rec.all() // validation and redaction as served
 	}
 	t.Fatalf("no tool %s", c.Tool)
-	return ""
+	return "", nil
 }
 
 // CallRaw runs a tool with raw JSON arguments against an apiserver that answers 404 to everything,
 // for calls that must fail before any read.
 func CallRaw(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserver.Tool, tool, args string) string {
 	t.Helper()
-	for _, tl := range build(serve(t, nil), Config()) {
+	clients, _ := serve(t, nil)
+	for _, tl := range build(clients, Config()) {
 		if tl.Name == tool {
 			return mcpserver.Invoke(context.Background(), tl, json.RawMessage(args), 35*time.Second).Text
 		}
@@ -139,9 +151,11 @@ func CallRaw(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserve
 	return ""
 }
 
-func serve(t *testing.T, routes map[string]json.RawMessage) *k8s.Clients {
+func serve(t *testing.T, routes map[string]json.RawMessage) (*k8s.Clients, *recorder) {
 	t.Helper()
+	rec := &recorder{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rec.add(r)
 		rp, err := match(r, routes)
 		if err != nil {
 			t.Errorf("mock apiserver: %v", err)
@@ -160,19 +174,27 @@ func serve(t *testing.T, routes map[string]json.RawMessage) *k8s.Clients {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return c
+	return c, rec
 }
 
 // match picks the route for r; a broken fixture is an error (t.Fatal may not run off the test goroutine).
 func match(r *http.Request, routes map[string]json.RawMessage) (*reply, error) {
 	best, bestN := "", -1
 	for key := range routes {
-		path, query, _ := strings.Cut(key, "?")
+		method, rest := "", key
+		if m, p, ok := strings.Cut(key, " "); ok && !strings.HasPrefix(key, "/") {
+			method, rest = m, p
+		}
+		path, query, _ := strings.Cut(rest, "?")
 		want, _ := url.ParseQuery(query)
-		if path != r.URL.Path || !subset(want, r.URL.Query()) {
+		if (method != "" && method != r.Method) || path != r.URL.Path || !subset(want, r.URL.Query()) {
 			continue
 		}
-		if n := len(want); n > bestN || (n == bestN && key < best) {
+		n := 2 * len(want) // a method-specific route beats the same route without one
+		if method != "" {
+			n++
+		}
+		if n > bestN || (n == bestN && key < best) {
 			best, bestN = key, n
 		}
 	}

@@ -1,0 +1,1 @@
+[{"method":"GET","path":"/apis/apps/v1/namespaces/apps/statefulsets/web","query":""},{"method":"PATCH","path":"/apis/apps/v1/namespaces/apps/statefulsets/web","query":"","contentType":"application/strategic-merge-patch+json","body":{"spec":{"template":{"spec":{"containers":[{"name":"app","image":"db:v2"}]}}}}}]

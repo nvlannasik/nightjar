@@ -1,0 +1,1 @@
+{"action":"delete_pod","pod":"apps/web-abc","owner":"ReplicaSet/web-5ccd7547bb","dryRun":true,"result":"validated — pod exists and ReplicaSet/web-5ccd7547bb will recreate it (nothing was changed)"}

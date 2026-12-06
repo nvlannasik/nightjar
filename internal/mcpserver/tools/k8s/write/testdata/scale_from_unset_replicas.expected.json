@@ -1,0 +1,1 @@
+{"action":"scale","workload":"deployment/apps/web","previousReplicas":0,"newReplicas":1,"dryRun":false,"result":"scaled 0 → 1"}

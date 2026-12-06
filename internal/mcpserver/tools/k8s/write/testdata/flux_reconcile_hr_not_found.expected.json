@@ -1,0 +1,1 @@
+Error: Failed to reconcile deployment `apps/web`: no mock for /apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases/api

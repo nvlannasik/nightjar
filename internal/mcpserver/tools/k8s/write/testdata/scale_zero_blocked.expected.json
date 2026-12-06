@@ -1,0 +1,1 @@
+Error: Scaling to zero is blocked — that is an outage, not a remediation. It is allowed only as a reversible quarantine of a workload measured idle (k8s_recommend_resources -> idleWorkloads), and then only with quarantine=true.

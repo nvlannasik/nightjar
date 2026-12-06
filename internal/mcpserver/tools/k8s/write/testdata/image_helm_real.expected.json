@@ -1,0 +1,1 @@
+Error: deployment `apps/web` is managed by Helm — a direct change would be lost on the next helm upgrade. Change the chart values instead (rollout_restart is still allowed).
