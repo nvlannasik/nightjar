@@ -1,0 +1,27 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-api",
+        "uid": "uid-orders-api",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-12-01T01:02:03.456Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "kind": "ReplicaSet",
+            "name": "orders-api-7c9",
+            "uid": "o",
+            "controller": true
+          }
+        ]
+      }
+    }
+  ]
+}

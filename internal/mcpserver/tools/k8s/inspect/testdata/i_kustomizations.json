@@ -1,0 +1,42 @@
+{
+  "apiVersion": "kustomize.toolkit.fluxcd.io/v1",
+  "kind": "KustomizationList",
+  "metadata": {
+    "resourceVersion": "9"
+  },
+  "items": [
+    {
+      "apiVersion": "kustomize.toolkit.fluxcd.io/v1",
+      "kind": "Kustomization",
+      "metadata": {
+        "name": "apps",
+        "uid": "uid-apps",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "flux-system"
+      },
+      "spec": {
+        "path": "./apps/dev",
+        "interval": "10m"
+      },
+      "status": {
+        "lastAppliedRevision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16"
+      }
+    },
+    {
+      "apiVersion": "kustomize.toolkit.fluxcd.io/v1",
+      "kind": "Kustomization",
+      "metadata": {
+        "name": "systems",
+        "uid": "uid-systems",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "flux-system"
+      },
+      "spec": {
+        "path": "./apps/dev/systems"
+      },
+      "status": {}
+    }
+  ]
+}

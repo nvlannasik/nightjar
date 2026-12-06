@@ -5,17 +5,25 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	appsv1 "k8s.io/api/apps/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
+	"github.com/nvlannasik/nightjar/internal/mcpserver"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/k8stest"
 )
 
 // TestCases runs testdata/cases.json: each .expected.json is what the TypeScript handler printed
 // for the same case (see k8stest).
-func TestCases(t *testing.T) { k8stest.Run(t, Tools) }
+func TestCases(t *testing.T) {
+	fixed := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) // the clock the TypeScript outputs were generated under
+	k8stest.Run(t, func(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
+		return toolsAt(c, cfg, func() time.Time { return fixed })
+	})
+}
 
 func assertMatch(t *testing.T, s, re string) {
 	t.Helper()

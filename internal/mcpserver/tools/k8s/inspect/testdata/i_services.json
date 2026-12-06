@@ -1,0 +1,203 @@
+{
+  "kind": "ServiceList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "orders-api",
+        "uid": "uid-orders-api",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "name": "http",
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": 8080
+          },
+          {
+            "name": "metrics",
+            "port": 9090,
+            "protocol": "TCP",
+            "targetPort": 9090
+          },
+          {
+            "name": "grpc",
+            "port": 50051,
+            "protocol": "TCP",
+            "targetPort": "grpc"
+          }
+        ],
+        "clusterIP": "10.43.0.1",
+        "selector": {
+          "app.kubernetes.io/name": "orders-api"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "storefront",
+        "uid": "uid-storefront",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": 3000
+          },
+          {
+            "port": 53,
+            "protocol": "UDP",
+            "targetPort": 53
+          }
+        ],
+        "clusterIP": "10.43.0.1",
+        "selector": {
+          "app.kubernetes.io/name": "storefront",
+          "tier": "fe"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "legacy",
+        "uid": "uid-legacy",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": 80
+          }
+        ],
+        "clusterIP": "10.43.0.1",
+        "selector": {
+          "app.kubernetes.io/name": "storefront",
+          "tier": "be"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "external-db",
+        "uid": "uid-external-db",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps"
+      },
+      "spec": {
+        "type": "ExternalName",
+        "ports": [],
+        "clusterIP": "10.43.0.1",
+        "externalName": "db.example.com"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "postgresql",
+        "uid": "uid-postgresql",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "postgresql"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 5432,
+            "protocol": "TCP",
+            "targetPort": "tcp-postgresql"
+          }
+        ],
+        "clusterIP": "10.43.0.1",
+        "selector": {
+          "app": "pg"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "redis-master",
+        "uid": "uid-redis-master",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "redis"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 6379,
+            "protocol": "TCP",
+            "targetPort": 6379
+          }
+        ],
+        "clusterIP": "10.43.0.1",
+        "selector": {
+          "app": "redis"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "metadata": {
+        "name": "jaeger",
+        "uid": "uid-jaeger",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 4318,
+            "protocol": "TCP",
+            "targetPort": 4318
+          }
+        ],
+        "clusterIP": "10.43.0.1",
+        "selector": {
+          "app": "jaeger"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Error: Failed to read cluster health: pods is forbidden: User "system:serviceaccount:devops-tools:mcp" cannot list resource "pods" in API group "" at the cluster scope

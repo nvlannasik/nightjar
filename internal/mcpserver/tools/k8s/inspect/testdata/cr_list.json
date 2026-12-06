@@ -1,0 +1,126 @@
+{
+  "apiVersion": "helm.toolkit.fluxcd.io/v2",
+  "kind": "HelmReleaseList",
+  "metadata": {
+    "resourceVersion": "5"
+  },
+  "items": [
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "checkout-gateway",
+        "uid": "uid-checkout-gateway",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "flux-app"
+      },
+      "spec": {
+        "interval": "5m"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Released",
+            "status": "True",
+            "reason": "ok",
+            "lastTransitionTime": "2026-11-01T00:00:00Z"
+          },
+          {
+            "type": "Ready",
+            "status": "False",
+            "reason": "r",
+            "message": "Failed to install after 4 attempt(s): <timeout> & é xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "lastTransitionTime": "2026-11-09T17:09:18Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "loadgen",
+        "uid": "uid-loadgen",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "flux-app"
+      },
+      "spec": {
+        "interval": "5m",
+        "suspend": true
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Released",
+            "status": "True",
+            "reason": "ok",
+            "lastTransitionTime": "2026-11-01T00:00:00Z"
+          },
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "r",
+            "message": "Helm install succeeded",
+            "lastTransitionTime": "2026-11-10T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "fresh",
+        "uid": "uid-fresh",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "flux-app"
+      },
+      "spec": {
+        "interval": "5m",
+        "suspend": false
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Released",
+            "status": "True",
+            "reason": "ok",
+            "lastTransitionTime": "2026-11-01T00:00:00Z"
+          },
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "r",
+            "message": ""
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "nostatus",
+        "uid": "uid-nostatus",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "flux-app"
+      },
+      "spec": {
+        "interval": "5m"
+      },
+      "status": {}
+    },
+    {
+      "apiVersion": "helm.toolkit.fluxcd.io/v2",
+      "kind": "HelmRelease",
+      "metadata": {
+        "name": "nots",
+        "namespace": "flux-app"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "NamespaceList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711",
+    "continue": "nsTok"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "sample-apps",
+        "uid": "uid-sample-apps",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-system",
+        "uid": "uid-kube-system",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "empty",
+        "uid": "uid-empty",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    }
+  ]
+}

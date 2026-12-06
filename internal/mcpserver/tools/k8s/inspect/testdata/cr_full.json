@@ -1,0 +1,81 @@
+{
+  "apiVersion": "helm.toolkit.fluxcd.io/v2",
+  "kind": "HelmRelease",
+  "metadata": {
+    "name": "checkout-gateway",
+    "uid": "uid-checkout-gateway",
+    "resourceVersion": "100",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "flux-app",
+    "labels": {
+      "kustomize.toolkit.fluxcd.io/name": "apps"
+    },
+    "annotations": {
+      "note": "a<b>&c"
+    },
+    "generation": 7,
+    "finalizers": [
+      "finalizers.fluxcd.io"
+    ],
+    "managedFields": [
+      {
+        "manager": "kustomize-controller",
+        "operation": "Apply",
+        "apiVersion": "helm.toolkit.fluxcd.io/v2",
+        "time": "2026-11-09T17:00:00Z",
+        "fieldsType": "FieldsV1",
+        "fieldsV1": {
+          "f:spec": {}
+        }
+      }
+    ]
+  },
+  "spec": {
+    "interval": "5m",
+    "chart": {
+      "spec": {
+        "chart": "checkout-gateway",
+        "version": "1.x",
+        "sourceRef": {
+          "kind": "HelmRepository",
+          "name": "github"
+        }
+      }
+    },
+    "values": {
+      "replicaCount": 2,
+      "resources": {
+        "limits": {
+          "memory": "256Mi"
+        }
+      },
+      "ratio": 0.5,
+      "env": [
+        {
+          "name": "TIMEOUT",
+          "value": "50"
+        }
+      ],
+      "empty": {},
+      "nothing": null,
+      "label": "é"
+    }
+  },
+  "status": {
+    "conditions": [
+      {
+        "type": "Ready",
+        "status": "False",
+        "message": "install retries exhausted",
+        "lastTransitionTime": "2026-11-09T17:09:18Z"
+      }
+    ],
+    "history": [
+      {
+        "version": 4,
+        "chartVersion": "1.1.0"
+      }
+    ],
+    "observedGeneration": 7
+  }
+}

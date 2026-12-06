@@ -1,0 +1,50 @@
+{
+  "kind": "StatefulSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "postgresql",
+        "uid": "uid-postgresql",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "postgresql",
+        "labels": {
+          "kustomize.toolkit.fluxcd.io/name": "apps",
+          "kustomize.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "serviceName": "postgresql",
+        "selector": {
+          "matchLabels": {
+            "app": "pg"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "pg"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "pg",
+                "image": "bitnami/postgresql:16"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "replicas": 1,
+        "readyReplicas": 1
+      }
+    }
+  ]
+}

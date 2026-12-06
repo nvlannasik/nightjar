@@ -1,0 +1,47 @@
+{
+  "kind": "CronJobList",
+  "apiVersion": "batch/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "nightly",
+        "uid": "uid-nightly",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "helm.sh/chart": "jobs-1.0.0"
+        }
+      },
+      "spec": {
+        "schedule": "0 2 * * *",
+        "jobTemplate": {
+          "spec": {
+            "template": {
+              "spec": {
+                "containers": [
+                  {
+                    "name": "j",
+                    "image": "busybox:1.36",
+                    "env": [
+                      {
+                        "name": "TARGET_HOST",
+                        "value": "orders-api"
+                      }
+                    ]
+                  }
+                ],
+                "restartPolicy": "OnFailure"
+              }
+            }
+          }
+        }
+      },
+      "status": {}
+    }
+  ]
+}

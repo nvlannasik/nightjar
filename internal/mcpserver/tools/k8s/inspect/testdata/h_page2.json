@@ -1,0 +1,154 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "flap-1",
+        "uid": "uid-flap-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "master1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 2,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-12-01T11:40:30Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "flap-2",
+        "uid": "uid-flap-2",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "master2-vm"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 1,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-12-01T11:55:10Z"
+              }
+            }
+          },
+          {
+            "name": "sidecar",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "settled-1",
+        "uid": "uid-settled-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "master3-vm"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 3,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-11-30T01:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

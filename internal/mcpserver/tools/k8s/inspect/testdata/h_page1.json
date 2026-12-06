@@ -1,0 +1,91 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711",
+    "continue": "tok1"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "api-1",
+        "uid": "uid-api-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": false,
+            "restartCount": 7,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "waiting": {
+                "reason": "CrashLoopBackOff",
+                "message": "back-off 5m0s restarting failed container=c pod=api-1"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "OOMKilled",
+                "startedAt": "2026-12-01T11:40:00Z",
+                "finishedAt": "2026-12-01T11:50:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "ok-1",
+        "uid": "uid-ok-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

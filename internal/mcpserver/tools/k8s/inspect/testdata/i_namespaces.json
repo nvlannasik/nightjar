@@ -1,0 +1,86 @@
+{
+  "kind": "NamespaceList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "sample-apps",
+        "uid": "uid-sample-apps",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "kube-system",
+        "uid": "uid-kube-system",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "empty",
+        "uid": "uid-empty",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "postgresql",
+        "uid": "uid-postgresql",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "redis",
+        "uid": "uid-redis",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "monitoring",
+        "uid": "uid-monitoring",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    },
+    {
+      "metadata": {
+        "name": "flux-system",
+        "uid": "uid-flux-system",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "status": {
+        "phase": "Active"
+      }
+    }
+  ]
+}

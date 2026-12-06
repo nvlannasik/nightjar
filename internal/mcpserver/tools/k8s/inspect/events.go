@@ -1,5 +1,7 @@
-// Package inspect holds the Kubernetes readers that answer "what is happening to this object":
-// pods, events, rollout progress and a ServiceAccount's permissions.
+// Package inspect holds the Kubernetes readers that answer "what is happening here": pods, events,
+// rollout progress, a ServiceAccount's permissions, cluster health and inventory, what changed
+// and what a name is.
+
 package inspect
 
 import (
@@ -14,8 +16,15 @@ import (
 )
 
 // Tools returns the tools of this package.
-func Tools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{podsTool(c, cfg), eventsTool(c, cfg), rolloutTool(c), saPermissionsTool(c)}
+func Tools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool { return toolsAt(c, cfg, time.Now) }
+
+// toolsAt is Tools with the clock the time-dependent tools (health, timeline) read, so a test
+// can pin it.
+func toolsAt(c *k8s.Clients, cfg mcpserver.Config, now func() time.Time) []mcpserver.Tool {
+	return append([]mcpserver.Tool{
+		podsTool(c, cfg), eventsTool(c, cfg), rolloutTool(c), saPermissionsTool(c),
+		healthTool(c, cfg, now), inventoryTool(c), correlateTool(c), changesTool(c, now), findTool(c, cfg),
+	}, crdTools(c)...)
 }
 
 type eventRow struct {

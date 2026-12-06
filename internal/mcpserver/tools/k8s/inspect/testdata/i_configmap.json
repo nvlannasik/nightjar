@@ -1,0 +1,16 @@
+{
+  "apiVersion": "v1",
+  "kind": "ConfigMap",
+  "metadata": {
+    "name": "orders-config",
+    "uid": "uid-orders-config",
+    "resourceVersion": "100",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "sample-apps"
+  },
+  "data": {
+    "CACHE_ADDR": "redis-master.redis:6379",
+    "LOG_LEVEL": "info",
+    "MODE": "fast"
+  }
+}

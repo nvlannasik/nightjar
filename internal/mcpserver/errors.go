@@ -71,6 +71,9 @@ func conciseCause(err error) string {
 	return strings.TrimSpace(strings.ReplaceAll(msg, "\n", " "))
 }
 
+// ConciseCause is conciseCause for a tool that reports a failure as data (changes' `unread`).
+func ConciseCause(err error) string { return conciseCause(err) }
+
 func statusPrefix(status int) string {
 	if status == 0 {
 		return ""

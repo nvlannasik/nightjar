@@ -1,0 +1,1 @@
+Error: Failed to read the cluster inventory: deployments.apps is forbidden: User "x" cannot list resource "deployments" in API group "apps" at the cluster scope

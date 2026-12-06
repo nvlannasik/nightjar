@@ -1,0 +1,123 @@
+{
+  "kind": "CustomResourceDefinitionList",
+  "apiVersion": "apiextensions.k8s.io/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "helmreleases.helm.toolkit.fluxcd.io",
+        "uid": "uid-helmreleases.helm.toolkit.fluxcd.io",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "helm.toolkit.fluxcd.io",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "helmreleases",
+          "kind": "K"
+        },
+        "versions": [
+          {
+            "name": "v2beta1",
+            "served": true,
+            "storage": false,
+            "schema": {
+              "openAPIV3Schema": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "name": "v2",
+            "served": true,
+            "storage": true
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "NamesAccepted",
+            "status": "True",
+            "reason": "NoConflicts",
+            "lastTransitionTime": "2026-11-07T10:11:12Z"
+          },
+          {
+            "type": "Established",
+            "status": "True",
+            "reason": "InitialNamesAccepted",
+            "lastTransitionTime": "2026-11-07T10:11:12Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "clusterissuers.cert-manager.io",
+        "uid": "uid-clusterissuers.cert-manager.io",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-08T01:02:03Z"
+      },
+      "spec": {
+        "group": "cert-manager.io",
+        "scope": "Cluster",
+        "names": {
+          "plural": "clusterissuers",
+          "kind": "K"
+        },
+        "versions": [
+          {
+            "name": "v1",
+            "served": true,
+            "storage": true
+          }
+        ]
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "NamesAccepted",
+            "status": "True",
+            "reason": "NoConflicts",
+            "lastTransitionTime": "2026-11-08T01:02:03Z"
+          },
+          {
+            "type": "Established",
+            "status": "False",
+            "reason": "InitialNamesAccepted",
+            "lastTransitionTime": "2026-11-08T01:02:03Z"
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "nostatus.example.com",
+        "uid": "uid-nostatus.example.com",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z"
+      },
+      "spec": {
+        "group": "example.com",
+        "scope": "Namespaced",
+        "names": {
+          "plural": "nostatus",
+          "kind": "K"
+        },
+        "versions": [
+          {
+            "name": "v1alpha1",
+            "served": false,
+            "storage": true
+          }
+        ]
+      },
+      "status": {
+        "conditions": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Error: Failed to correlate pods: pods is forbidden: User "x" cannot list resource "pods" in the namespace "bench"

@@ -1,0 +1,50 @@
+{
+  "kind": "DaemonSetList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "node-exporter",
+        "uid": "uid-node-exporter",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "monitoring",
+        "labels": {
+          "helm.toolkit.fluxcd.io/name": "node-exporter",
+          "helm.toolkit.fluxcd.io/namespace": "flux-system"
+        }
+      },
+      "spec": {
+        "selector": {
+          "matchLabels": {
+            "app": "ne"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "ne"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "ne",
+                "image": "prom/node-exporter:v1.8.2"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "currentNumberScheduled": 3,
+        "numberMisscheduled": 0,
+        "desiredNumberScheduled": 3,
+        "numberReady": 3
+      }
+    }
+  ]
+}

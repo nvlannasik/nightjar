@@ -1,0 +1,469 @@
+{
+  "kind": "PodList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "api-1",
+        "uid": "uid-api-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": false,
+            "restartCount": 7,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "waiting": {
+                "reason": "CrashLoopBackOff",
+                "message": "back-off 5m0s restarting failed container=c pod=api-1"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "OOMKilled",
+                "startedAt": "2026-12-01T11:40:00Z",
+                "finishedAt": "2026-12-01T11:50:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "ok-1",
+        "uid": "uid-ok-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "default"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "flap-1",
+        "uid": "uid-flap-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "master1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 2,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-12-01T11:40:30Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "flap-2",
+        "uid": "uid-flap-2",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "master2-vm"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 1,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-12-01T11:55:10Z"
+              }
+            }
+          },
+          {
+            "name": "sidecar",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "settled-1",
+        "uid": "uid-settled-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "kube-system"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "master3-vm"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 3,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            },
+            "lastState": {
+              "terminated": {
+                "exitCode": 1,
+                "reason": "Error",
+                "startedAt": "2026-12-01T09:00:00Z",
+                "finishedAt": "2026-11-30T01:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "job-1",
+        "uid": "uid-job-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "batch"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Succeeded",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": false,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "terminated": {
+                "exitCode": 0,
+                "reason": "Completed",
+                "startedAt": "2026-12-01T08:00:00Z",
+                "finishedAt": "2026-12-01T08:01:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "old-1",
+        "uid": "uid-old-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "web",
+        "deletionTimestamp": "2026-12-01T11:59:00Z",
+        "deletionGracePeriodSeconds": 30
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Running",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": false,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {}
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "pend-1",
+        "uid": "uid-pend-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ]
+      },
+      "status": {
+        "phase": "Pending"
+      }
+    },
+    {
+      "metadata": {
+        "name": "imgpull-1",
+        "uid": "uid-imgpull-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Pending",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": false,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "waiting": {
+                "reason": "PodInitializing"
+              }
+            }
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "name": "init",
+            "ready": false,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "waiting": {
+                "reason": "ImagePullBackOff",
+                "message": "Back-off pulling image \"ghcr.io/x/<tool>&co:1\""
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "failed-1",
+        "uid": "uid-failed-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Failed",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": false,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": false,
+            "state": {
+              "terminated": {
+                "exitCode": 137,
+                "reason": "Evicted"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "unk-1",
+        "uid": "uid-unk-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "app"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "image": "img:1"
+          }
+        ],
+        "nodeName": "worker1-raspi"
+      },
+      "status": {
+        "phase": "Unknown",
+        "containerStatuses": [
+          {
+            "name": "c",
+            "ready": true,
+            "restartCount": 0,
+            "image": "img:1",
+            "imageID": "",
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-01T09:00:00Z"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "metadata": {
+        "name": "nophase-1",
+        "namespace": "app",
+        "uid": "u-np",
+        "creationTimestamp": null
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "status": {}
+    }
+  ]
+}

@@ -402,5 +402,926 @@
     "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
    }
   }
+ },
+ {
+  "name": "health_cluster",
+  "tool": "k8s_cluster_health",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": "h_pods"
+  }
+ },
+ {
+  "name": "health_namespace",
+  "tool": "k8s_cluster_health",
+  "args": {
+   "namespace": "app"
+  },
+  "routes": {
+   "/api/v1/namespaces/app/pods": "h_pods_app"
+  }
+ },
+ {
+  "name": "health_blank_namespace",
+  "tool": "k8s_cluster_health",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/pods": "h_pods"
+  }
+ },
+ {
+  "name": "health_window_fraction",
+  "tool": "k8s_cluster_health",
+  "args": {
+   "restart_window_minutes": 5.4
+  },
+  "routes": {
+   "/api/v1/pods": "h_pods"
+  }
+ },
+ {
+  "name": "health_window_tiny",
+  "tool": "k8s_cluster_health",
+  "args": {
+   "restart_window_minutes": 0.2
+  },
+  "routes": {
+   "/api/v1/pods": "h_pods"
+  }
+ },
+ {
+  "name": "health_window_wide",
+  "tool": "k8s_cluster_health",
+  "args": {
+   "restart_window_minutes": 2880
+  },
+  "routes": {
+   "/api/v1/pods": "h_pods"
+  }
+ },
+ {
+  "name": "health_paged",
+  "tool": "k8s_cluster_health",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": "h_page1",
+   "/api/v1/pods?continue=tok1": "h_page2"
+  }
+ },
+ {
+  "name": "health_forbidden",
+  "tool": "k8s_cluster_health",
+  "args": {},
+  "routes": {
+   "/api/v1/pods": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"pods\\\" in API group \\\"\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "inventory_overview",
+  "tool": "k8s_cluster_inventory",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_detail",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "detail": true
+  },
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_namespace",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/services": "i_services_sa",
+   "/apis/apps/v1/namespaces/sample-apps/deployments": "i_deployments_sa",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets": "i_statefulsets_empty",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets": "i_daemonsets_empty",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs": "i_cronjobs",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses": "i_ingresses",
+   "/api/v1/services": "i_services",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_namespace_no_detail",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "namespace": "sample-apps",
+   "detail": false
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/services": "i_services_sa",
+   "/apis/apps/v1/namespaces/sample-apps/deployments": "i_deployments_sa",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets": "i_statefulsets_empty",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets": "i_daemonsets_empty",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs": "i_cronjobs",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses": "i_ingresses",
+   "/api/v1/services": "i_services",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_blank_namespace",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_namespace_services_refused",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/api/v1/namespaces/sample-apps/services": "i_services_sa",
+   "/apis/apps/v1/namespaces/sample-apps/deployments": "i_deployments_sa",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets": "i_statefulsets_empty",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets": "i_daemonsets_empty",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs": "i_cronjobs",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses": "i_ingresses",
+   "/api/v1/services": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"services is forbidden: User \\\"x\\\" cannot list resource \\\"services\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_flux_refused",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "detail": true
+  },
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"kustomizations.kustomize.toolkit.fluxcd.io is forbidden: User \\\"x\\\" cannot list resource \\\"kustomizations\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "inventory_configmap_refused",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "detail": true
+  },
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"configmaps \\\"orders-config\\\" is forbidden: User \\\"x\\\" cannot get resource \\\"configmaps\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "inventory_configmap_missing",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "detail": true
+  },
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"configmaps \\\"orders-config\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "inventory_paged_namespaces",
+  "tool": "k8s_cluster_inventory",
+  "args": {
+   "detail": true
+  },
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces_p1",
+   "/apis/apps/v1/deployments": "i_deployments",
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap",
+   "/api/v1/namespaces?continue=nsTok": "i_namespaces_p2"
+  }
+ },
+ {
+  "name": "inventory_forbidden",
+  "tool": "k8s_cluster_inventory",
+  "args": {},
+  "routes": {
+   "/api/v1/namespaces": "i_namespaces",
+   "/apis/apps/v1/deployments": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"deployments.apps is forbidden: User \\\"x\\\" cannot list resource \\\"deployments\\\" in API group \\\"apps\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/apps/v1/statefulsets": "i_statefulsets",
+   "/apis/apps/v1/daemonsets": "i_daemonsets",
+   "/apis/batch/v1/cronjobs": "i_cronjobs",
+   "/api/v1/services": "i_services",
+   "/apis/networking.k8s.io/v1/ingresses": "i_ingresses",
+   "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations": "i_kustomizations",
+   "/api/v1/namespaces/sample-apps/configmaps/orders-config": "i_configmap"
+  }
+ },
+ {
+  "name": "correlate_unique",
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "bench"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench/pods": "c_pods"
+  }
+ },
+ {
+  "name": "correlate_named",
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "bench",
+   "pods": [
+    "b-1",
+    "b-2"
+   ],
+   "label_selector": "app=api"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench/pods?labelSelector=app%3Dapi": "c_pods"
+  }
+ },
+ {
+  "name": "correlate_no_healthy",
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "bench"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench/pods": "c_pods_allbroken"
+  }
+ },
+ {
+  "name": "correlate_one_broken",
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "bench"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench/pods": "c_pods_single"
+  }
+ },
+ {
+  "name": "correlate_varying",
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "bench",
+   "label_selector": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/bench/pods": "c_pods_mixed"
+  }
+ },
+ {
+  "name": "correlate_forbidden",
+  "tool": "k8s_correlate_pods",
+  "args": {
+   "namespace": "bench"
+  },
+  "routes": {
+   "/api/v1/namespaces/bench/pods": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"pods is forbidden: User \\\"x\\\" cannot list resource \\\"pods\\\" in the namespace \\\"bench\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "timeline_full",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_default_namespace",
+  "tool": "k8s_change_timeline",
+  "args": {},
+  "routes": {
+   "/apis/apps/v1/namespaces/default/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/default/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/default/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_two_hours",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps",
+   "sinceHours": 2
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_week",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps",
+   "sinceHours": 168
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_helm_forbidden",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"helmreleases.helm.toolkit.fluxcd.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"helmreleases\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_rollout_forbidden",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"replicasets.apps is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"replicasets\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_controllerrevisions_forbidden",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"controllerrevisions.apps is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"controllerrevisions\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_config_forbidden",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": "t_replicasets",
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"configmaps is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"configmaps\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "timeline_all_unread",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"replicasets.apps is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"replicasets\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"helmreleases.helm.toolkit.fluxcd.io is forbidden: User \\\"system:serviceaccount:devops-tools:mcp\\\" cannot list resource \\\"helmreleases\\\" at the cluster scope\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/api/v1/namespaces/sample-apps/configmaps": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"etcdserver: request timed out\", \"reason\": \"InternalError\", \"code\": 500}"
+   }
+  }
+ },
+ {
+  "name": "timeline_rollouts_unread_every_configmap",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/replicasets": {
+    "status": 500,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"boom\", \"reason\": \"InternalError\", \"code\": 500}"
+   },
+   "/apis/apps/v1/namespaces/sample-apps/controllerrevisions": "t_controllerrevisions",
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/sample-apps/configmaps": "t_configmaps"
+  }
+ },
+ {
+  "name": "timeline_empty_namespace",
+  "tool": "k8s_change_timeline",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/replicasets": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/apps/v1/namespaces/controllerrevisions": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "t_helmreleases",
+   "/api/v1/namespaces/configmaps": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"configmaps\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "find_multi_kind",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api",
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_1_10081246",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/namespaces/sample-apps/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_1_4260727",
+   "/api/v1/namespaces/sample-apps/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_1_196954",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/namespaces/sample-apps/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_1_15294909",
+   "/api/v1/namespaces/sample-apps/secrets?fieldSelector=metadata.name%3Dorders-api": "f_SecretList_0_14111089",
+   "/api/v1/namespaces/sample-apps/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/namespaces/sample-apps/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_one_kind",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api",
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/namespaces/sample-apps/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_0_14111089",
+   "/api/v1/namespaces/sample-apps/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_1_196954",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/namespaces/sample-apps/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_0_14111089",
+   "/api/v1/namespaces/sample-apps/secrets?fieldSelector=metadata.name%3Dorders-api": "f_SecretList_0_14111089",
+   "/api/v1/namespaces/sample-apps/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/namespaces/sample-apps/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_absent",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api",
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/namespaces/sample-apps/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_0_14111089",
+   "/api/v1/namespaces/sample-apps/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_0_14111089",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/namespaces/sample-apps/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_0_14111089",
+   "/api/v1/namespaces/sample-apps/secrets?fieldSelector=metadata.name%3Dorders-api": "f_SecretList_0_14111089",
+   "/api/v1/namespaces/sample-apps/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/namespaces/sample-apps/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_secret_unreadable",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api",
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/namespaces/sample-apps/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_0_14111089",
+   "/api/v1/namespaces/sample-apps/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_1_196954",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/namespaces/sample-apps/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_0_14111089",
+   "/api/v1/namespaces/sample-apps/secrets?fieldSelector=metadata.name%3Dorders-api": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"secrets is forbidden: User \\\"x\\\" cannot list resource \\\"secrets\\\" in the namespace \\\"sample-apps\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/api/v1/namespaces/sample-apps/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/namespaces/sample-apps/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_absent_secret_unreadable",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api",
+   "namespace": "sample-apps"
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/sample-apps/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/namespaces/sample-apps/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/namespaces/sample-apps/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/namespaces/sample-apps/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_0_14111089",
+   "/api/v1/namespaces/sample-apps/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_0_14111089",
+   "/apis/networking.k8s.io/v1/namespaces/sample-apps/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/namespaces/sample-apps/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_0_14111089",
+   "/api/v1/namespaces/sample-apps/secrets?fieldSelector=metadata.name%3Dorders-api": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"secrets is forbidden\", \"reason\": \"Forbidden\", \"code\": 403}"
+   },
+   "/api/v1/namespaces/sample-apps/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/namespaces/sample-apps/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_two_namespaces",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_0_14111089",
+   "/api/v1/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_2_14575989",
+   "/apis/networking.k8s.io/v1/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_0_14111089",
+   "/api/v1/secrets?fieldSelector=metadata.name%3Dorders-api": "f_SecretList_0_14111089",
+   "/api/v1/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_blank_namespace",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "orders-api",
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/deployments?fieldSelector=metadata.name%3Dorders-api": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/statefulsets?fieldSelector=metadata.name%3Dorders-api": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/daemonsets?fieldSelector=metadata.name%3Dorders-api": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/cronjobs?fieldSelector=metadata.name%3Dorders-api": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/jobs?fieldSelector=metadata.name%3Dorders-api": "f_JobList_0_14111089",
+   "/api/v1/pods?fieldSelector=metadata.name%3Dorders-api": "f_PodList_0_14111089",
+   "/api/v1/services?fieldSelector=metadata.name%3Dorders-api": "f_ServiceList_1_196954",
+   "/apis/networking.k8s.io/v1/ingresses?fieldSelector=metadata.name%3Dorders-api": "f_IngressList_0_14111089",
+   "/api/v1/configmaps?fieldSelector=metadata.name%3Dorders-api": "f_ConfigMapList_0_14111089",
+   "/api/v1/secrets?fieldSelector=metadata.name%3Dorders-api": "f_SecretList_0_14111089",
+   "/api/v1/serviceaccounts?fieldSelector=metadata.name%3Dorders-api": "f_ServiceAccountList_0_14111089",
+   "/api/v1/persistentvolumeclaims?fieldSelector=metadata.name%3Dorders-api": "f_PersistentVolumeClaimList_0_14111089"
+  }
+ },
+ {
+  "name": "find_is_namespace",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "bench-c05"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments?fieldSelector=metadata.name%3Dbench-c05": "f_DeploymentList_0_14111089",
+   "/apis/apps/v1/statefulsets?fieldSelector=metadata.name%3Dbench-c05": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/daemonsets?fieldSelector=metadata.name%3Dbench-c05": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/cronjobs?fieldSelector=metadata.name%3Dbench-c05": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/jobs?fieldSelector=metadata.name%3Dbench-c05": "f_JobList_0_14111089",
+   "/api/v1/pods?fieldSelector=metadata.name%3Dbench-c05": "f_PodList_0_14111089",
+   "/api/v1/services?fieldSelector=metadata.name%3Dbench-c05": "f_ServiceList_0_14111089",
+   "/apis/networking.k8s.io/v1/ingresses?fieldSelector=metadata.name%3Dbench-c05": "f_IngressList_0_14111089",
+   "/api/v1/configmaps?fieldSelector=metadata.name%3Dbench-c05": "f_ConfigMapList_0_14111089",
+   "/api/v1/secrets?fieldSelector=metadata.name%3Dbench-c05": "f_SecretList_0_14111089",
+   "/api/v1/serviceaccounts?fieldSelector=metadata.name%3Dbench-c05": "f_ServiceAccountList_0_14111089",
+   "/api/v1/persistentvolumeclaims?fieldSelector=metadata.name%3Dbench-c05": "f_PersistentVolumeClaimList_0_14111089",
+   "/api/v1/namespaces/bench-c05": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Namespace\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"bench-c05\", \"uid\": \"uid-bench-c05\", \"resourceVersion\": \"100\", \"creationTimestamp\": \"2026-11-07T10:11:12Z\"}, \"status\": {\"phase\": \"Active\"}}"
+   }
+  }
+ },
+ {
+  "name": "find_is_namespace_and_object",
+  "tool": "k8s_find_by_name",
+  "args": {
+   "name": "bench-c05"
+  },
+  "routes": {
+   "/apis/apps/v1/deployments?fieldSelector=metadata.name%3Dbench-c05": "f_DeploymentList_1_8947469",
+   "/apis/apps/v1/statefulsets?fieldSelector=metadata.name%3Dbench-c05": "f_StatefulSetList_0_14111089",
+   "/apis/apps/v1/daemonsets?fieldSelector=metadata.name%3Dbench-c05": "f_DaemonSetList_0_14111089",
+   "/apis/batch/v1/cronjobs?fieldSelector=metadata.name%3Dbench-c05": "f_CronJobList_0_14111089",
+   "/apis/batch/v1/jobs?fieldSelector=metadata.name%3Dbench-c05": "f_JobList_0_14111089",
+   "/api/v1/pods?fieldSelector=metadata.name%3Dbench-c05": "f_PodList_0_14111089",
+   "/api/v1/services?fieldSelector=metadata.name%3Dbench-c05": "f_ServiceList_0_14111089",
+   "/apis/networking.k8s.io/v1/ingresses?fieldSelector=metadata.name%3Dbench-c05": "f_IngressList_0_14111089",
+   "/api/v1/configmaps?fieldSelector=metadata.name%3Dbench-c05": "f_ConfigMapList_0_14111089",
+   "/api/v1/secrets?fieldSelector=metadata.name%3Dbench-c05": "f_SecretList_0_14111089",
+   "/api/v1/serviceaccounts?fieldSelector=metadata.name%3Dbench-c05": "f_ServiceAccountList_0_14111089",
+   "/api/v1/persistentvolumeclaims?fieldSelector=metadata.name%3Dbench-c05": "f_PersistentVolumeClaimList_0_14111089",
+   "/api/v1/namespaces/bench-c05": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"Namespace\", \"apiVersion\": \"v1\", \"metadata\": {\"name\": \"bench-c05\", \"uid\": \"uid-bench-c05\", \"resourceVersion\": \"100\", \"creationTimestamp\": \"2026-11-07T10:11:12Z\"}, \"status\": {\"phase\": \"Active\"}}"
+   }
+  }
+ },
+ {
+  "name": "crds_list",
+  "tool": "k8s_list_crds",
+  "args": {},
+  "routes": {
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "crds"
+  }
+ },
+ {
+  "name": "crds_empty",
+  "tool": "k8s_list_crds",
+  "args": {},
+  "routes": {
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": "crds_empty"
+  }
+ },
+ {
+  "name": "crds_forbidden",
+  "tool": "k8s_list_crds",
+  "args": {},
+  "routes": {
+   "/apis/apiextensions.k8s.io/v1/customresourcedefinitions": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"customresourcedefinitions.apiextensions.k8s.io is forbidden: User \\\"x\\\" cannot list resource \\\"customresourcedefinitions\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "cr_list_namespaced",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases",
+   "namespace": "flux-app"
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases": "cr_list"
+  }
+ },
+ {
+  "name": "cr_list_cluster",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases"
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "cr_list"
+  }
+ },
+ {
+  "name": "cr_list_blank_namespace_and_name",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases",
+   "namespace": "",
+   "name": ""
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": "cr_list"
+  }
+ },
+ {
+  "name": "cr_list_empty",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases",
+   "namespace": "flux-app"
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases": "cr_empty"
+  }
+ },
+ {
+  "name": "cr_get_named",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases",
+   "namespace": "flux-app",
+   "name": "checkout-gateway"
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases/checkout-gateway": "cr_full"
+  }
+ },
+ {
+  "name": "cr_get_cluster_scoped",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "cert-manager.io",
+   "version": "v1",
+   "plural": "clusterissuers",
+   "name": "letsencrypt"
+  },
+  "routes": {
+   "/apis/cert-manager.io/v1/clusterissuers/letsencrypt": "cr_cluster"
+  }
+ },
+ {
+  "name": "cr_get_notfound",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases",
+   "namespace": "flux-app",
+   "name": "nope"
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/namespaces/flux-app/helmreleases/nope": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"helmreleases.helm.toolkit.fluxcd.io \\\"nope\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "cr_list_forbidden",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "helm.toolkit.fluxcd.io",
+   "version": "v2",
+   "plural": "helmreleases"
+  },
+  "routes": {
+   "/apis/helm.toolkit.fluxcd.io/v2/helmreleases": {
+    "status": 403,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"helmreleases.helm.toolkit.fluxcd.io is forbidden: User \\\"x\\\" cannot list resource \\\"helmreleases\\\"\", \"reason\": \"Forbidden\", \"code\": 403}"
+   }
+  }
+ },
+ {
+  "name": "cr_unknown_crd",
+  "tool": "k8s_get_custom_resources",
+  "args": {
+   "group": "nope.example.com",
+   "version": "v1",
+   "plural": "things"
+  },
+  "routes": {
+   "/apis/nope.example.com/v1/things": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
  }
 ]

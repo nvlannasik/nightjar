@@ -1,0 +1,18 @@
+{
+  "kind": "DeploymentList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "bench-c05",
+        "uid": "uid-bench-c05",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-09-26T19:04:40Z",
+        "namespace": "bench-c05"
+      }
+    }
+  ]
+}

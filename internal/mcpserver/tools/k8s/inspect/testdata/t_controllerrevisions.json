@@ -1,0 +1,382 @@
+{
+  "kind": "ControllerRevisionList",
+  "apiVersion": "apps/v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "db-1",
+        "uid": "uid-db-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-25T10:00:00Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "StatefulSet",
+            "name": "db",
+            "uid": "o",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "data": {
+        "spec": {
+          "template": {
+            "$patch": "replace",
+            "metadata": {
+              "labels": {
+                "app": "db"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "api",
+                  "image": "pg:15",
+                  "env": [
+                    {
+                      "name": "GATEWAY_TIMEOUT_MS",
+                      "value": "2000"
+                    },
+                    {
+                      "name": "ORDER_RESPONSE_VERSION",
+                      "value": "1"
+                    }
+                  ],
+                  "resources": {
+                    "requests": {
+                      "cpu": "100m",
+                      "memory": "128Mi"
+                    }
+                  },
+                  "envFrom": [
+                    {
+                      "configMapRef": {
+                        "name": "cfg"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "v",
+                  "configMap": {
+                    "name": "vol-cfg"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "revision": 1
+    },
+    {
+      "metadata": {
+        "name": "db-2",
+        "uid": "uid-db-2",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-12-01T03:00:00Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "StatefulSet",
+            "name": "db",
+            "uid": "o",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "data": {
+        "spec": {
+          "template": {
+            "$patch": "replace",
+            "metadata": {
+              "labels": {
+                "app": "db"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "api",
+                  "image": "pg:16",
+                  "env": [
+                    {
+                      "name": "GATEWAY_TIMEOUT_MS",
+                      "value": "2000"
+                    },
+                    {
+                      "name": "ORDER_RESPONSE_VERSION",
+                      "value": "1"
+                    }
+                  ],
+                  "resources": {
+                    "requests": {
+                      "cpu": "100m",
+                      "memory": "128Mi"
+                    },
+                    "limits": {
+                      "memory": "1Gi"
+                    }
+                  },
+                  "readinessProbe": {
+                    "httpGet": {
+                      "path": "/ready",
+                      "port": 8081,
+                      "scheme": "HTTP"
+                    },
+                    "periodSeconds": 10,
+                    "timeoutSeconds": 1,
+                    "failureThreshold": 3,
+                    "initialDelaySeconds": 5
+                  },
+                  "envFrom": [
+                    {
+                      "configMapRef": {
+                        "name": "cfg"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "v",
+                  "configMap": {
+                    "name": "vol-cfg"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "revision": 2
+    },
+    {
+      "metadata": {
+        "name": "db-3",
+        "uid": "uid-db-3",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-12-01T04:00:00Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "StatefulSet",
+            "name": "db",
+            "uid": "o",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "data": {
+        "spec": {
+          "template": {
+            "$patch": "replace",
+            "metadata": {
+              "labels": {
+                "app": "db"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "api",
+                  "image": "pg:16",
+                  "env": [
+                    {
+                      "name": "GATEWAY_TIMEOUT_MS",
+                      "value": "2000"
+                    },
+                    {
+                      "name": "ORDER_RESPONSE_VERSION",
+                      "value": "1"
+                    }
+                  ],
+                  "resources": {
+                    "requests": {
+                      "cpu": "100m",
+                      "memory": "128Mi"
+                    },
+                    "limits": {
+                      "memory": "1Gi"
+                    }
+                  },
+                  "readinessProbe": {
+                    "initialDelaySeconds": 5,
+                    "periodSeconds": 5,
+                    "httpGet": {
+                      "scheme": "HTTP",
+                      "port": "http",
+                      "path": "/ready"
+                    },
+                    "terminationGracePeriodSeconds": 30
+                  },
+                  "envFrom": [
+                    {
+                      "configMapRef": {
+                        "name": "cfg"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "v",
+                  "configMap": {
+                    "name": "vol-cfg"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "revision": 3
+    },
+    {
+      "metadata": {
+        "name": "agent-7",
+        "uid": "uid-agent-7",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-12-01T08:00:00Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "DaemonSet",
+            "name": "agent",
+            "uid": "o",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "data": {
+        "spec": {
+          "template": {
+            "$patch": "replace",
+            "metadata": {
+              "labels": {
+                "app": "db"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "api",
+                  "image": "agent:7",
+                  "env": [
+                    {
+                      "name": "GATEWAY_TIMEOUT_MS",
+                      "value": "2000"
+                    },
+                    {
+                      "name": "ORDER_RESPONSE_VERSION",
+                      "value": "1"
+                    }
+                  ],
+                  "resources": {
+                    "requests": {
+                      "cpu": "100m",
+                      "memory": "128Mi"
+                    }
+                  },
+                  "envFrom": [
+                    {
+                      "configMapRef": {
+                        "name": "cfg"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "v",
+                  "configMap": {
+                    "name": "vol-cfg"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "revision": 7
+    },
+    {
+      "metadata": {
+        "name": "other-1",
+        "uid": "uid-other-1",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-12-01T08:00:00Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "kind": "Job",
+            "name": "x",
+            "uid": "o",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "data": {
+        "spec": {
+          "template": {
+            "$patch": "replace",
+            "metadata": {
+              "labels": {
+                "app": "db"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "api",
+                  "image": "app:latest",
+                  "env": [],
+                  "resources": {
+                    "requests": {
+                      "cpu": "100m",
+                      "memory": "128Mi"
+                    }
+                  },
+                  "envFrom": [
+                    {
+                      "configMapRef": {
+                        "name": "cfg"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "v",
+                  "configMap": {
+                    "name": "vol-cfg"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "revision": 1
+    }
+  ]
+}

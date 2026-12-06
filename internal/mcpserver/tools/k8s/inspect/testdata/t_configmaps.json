@@ -1,0 +1,128 @@
+{
+  "kind": "ConfigMapList",
+  "apiVersion": "v1",
+  "metadata": {
+    "resourceVersion": "4711"
+  },
+  "items": [
+    {
+      "metadata": {
+        "name": "cfg",
+        "uid": "uid-cfg",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kubectl",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-11-01T00:00:00Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {}
+            }
+          },
+          {
+            "manager": "kubectl",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-12-01T09:58:00Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {}
+            }
+          }
+        ]
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "vol-cfg",
+        "uid": "uid-vol-cfg",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kubectl",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-12-01T09:00:00Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {}
+            }
+          }
+        ]
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "unrelated",
+        "uid": "uid-unrelated",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kubectl",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-12-01T09:30:00Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {}
+            }
+          }
+        ]
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "old",
+        "uid": "uid-old",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": [
+          {
+            "manager": "kubectl",
+            "operation": "Update",
+            "apiVersion": "v1",
+            "time": "2026-10-01T00:00:00Z",
+            "fieldsType": "FieldsV1",
+            "fieldsV1": {
+              "f:data": {}
+            }
+          }
+        ]
+      },
+      "data": {
+        "k": "v"
+      }
+    },
+    {
+      "metadata": {
+        "name": "nomf",
+        "uid": "uid-nomf",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "managedFields": []
+      },
+      "data": {
+        "k": "v"
+      }
+    }
+  ]
+}

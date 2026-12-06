@@ -87,3 +87,6 @@ func sliceUTF16(s *string, n int) *string {
 	out := string(utf16.Decode(u))
 	return &out
 }
+
+// JSSlice is s.slice(0, n) for a string.
+func JSSlice(s string, n int) string { return *sliceUTF16(&s, n) }
