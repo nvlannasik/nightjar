@@ -23,10 +23,10 @@ func Tools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 }
 
 // jsDateString is a Date in a template literal (Date.prototype.toString) in the process's zone;
-// an absent date prints as "undefined".
+// a zero date is what the wire's null deserialized to, and prints as "null".
 func jsDateString(t metav1.Time) string {
 	if t.IsZero() {
-		return "undefined"
+		return "null"
 	}
 	l := t.In(time.Local)
 	zone := "Coordinated Universal Time" // shortcut: other zones print their abbreviation, not ICU's long name
@@ -142,11 +142,11 @@ func shapePod(pod *corev1.Pod) podDetail {
 }
 
 type eventBrief struct {
-	Type     string            `json:"type,omitempty"`
-	Reason   string            `json:"reason,omitempty"`
-	Message  string            `json:"message,omitempty"`
-	Count    int32             `json:"count,omitempty"`
-	LastTime *mcpserver.JSTime `json:"lastTime,omitempty"`
+	Type     string           `json:"type,omitempty"`
+	Reason   string           `json:"reason,omitempty"`
+	Message  string           `json:"message,omitempty"`
+	Count    int32            `json:"count,omitempty"`
+	LastTime mcpserver.JSTime `json:"lastTime"` // null when the event has none (events.k8s.io events)
 }
 
 func millis(t metav1.Time) int64 {
@@ -165,7 +165,7 @@ func shapeEvents(items []corev1.Event, limit int) []eventBrief {
 		sorted = sorted[:limit]
 	}
 	return k8s.MapItems(sorted, func(e *corev1.Event) eventBrief {
-		return eventBrief{e.Type, e.Reason, e.Message, e.Count, k8s.Age(e.LastTimestamp)}
+		return eventBrief{e.Type, e.Reason, e.Message, e.Count, mcpserver.JSTime{Time: e.LastTimestamp.Time}}
 	})
 }
 
@@ -173,21 +173,22 @@ func podTool(c *k8s.Clients) mcpserver.Tool {
 	label := func(a mcpserver.Args) string {
 		return fmt.Sprintf("Failed to describe pod %s/%s", k8s.Namespace(a), a.Str("pod_name"))
 	}
-	return k8s.DefL(c, "k8s_describe_pod", label, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
-		name, ns := a.Str("pod_name"), k8s.Namespace(a)
-		if name == "" {
-			return nil, &mcpserver.ValidationError{Msg: "pod_name: Too small: expected string to have >=1 characters"}
-		}
-		pod, err := kc.CoreV1().Pods(ns).Get(ctx, name, metav1.GetOptions{})
-		if err != nil {
-			return nil, err
-		}
-		d := shapePod(pod)
-		// the pod's own events: best-effort, so a missing events RBAC never fails the describe
-		events, err := kc.CoreV1().Events(ns).List(ctx, metav1.ListOptions{FieldSelector: "involvedObject.name=" + name + ",involvedObject.kind=Pod"})
-		if err == nil {
-			d.RecentEvents = shapeEvents(events.Items, 10)
-		}
-		return d, nil
-	})
+	return k8s.DefNSL(c, "k8s_describe_pod", label,
+		func(a mcpserver.Args) string { return k8s.Path("/api/v1", "pods/"+a.Str("pod_name"))(a) }, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+			name, ns := a.Str("pod_name"), k8s.Namespace(a)
+			if name == "" {
+				return nil, &mcpserver.ValidationError{Msg: "pod_name: Too small: expected string to have >=1 characters"}
+			}
+			pod, err := kc.CoreV1().Pods(ns).Get(ctx, name, metav1.GetOptions{})
+			if err != nil {
+				return nil, err
+			}
+			d := shapePod(pod)
+			// the pod's own events: best-effort, so a missing events RBAC never fails the describe
+			events, err := kc.CoreV1().Events(ns).List(ctx, metav1.ListOptions{FieldSelector: "involvedObject.name=" + name + ",involvedObject.kind=Pod"})
+			if err == nil {
+				d.RecentEvents = shapeEvents(events.Items, 10)
+			}
+			return d, nil
+		})
 }

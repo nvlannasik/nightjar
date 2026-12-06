@@ -1,0 +1,35 @@
+{
+  "kind": "Pod",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "nullstart-1",
+    "uid": "uid-nullstart-1",
+    "creationTimestamp": "2026-11-07T10:11:12Z",
+    "namespace": "default"
+  },
+  "spec": {
+    "nodeName": "w1",
+    "containers": [
+      {
+        "name": "api"
+      }
+    ]
+  },
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [
+      {
+        "name": "api",
+        "ready": true,
+        "restartCount": 0,
+        "image": "i",
+        "imageID": "",
+        "state": {
+          "running": {
+            "startedAt": null
+          }
+        }
+      }
+    ]
+  }
+}

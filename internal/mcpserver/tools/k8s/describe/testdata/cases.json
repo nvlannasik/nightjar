@@ -90,6 +90,21 @@
   }
  },
  {
+  "name": "pod_running_nullstart",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "nullstart-1"
+  },
+  "routes": {
+   "/api/v1/namespaces/default/pods/nullstart-1": "pod_running_nullstart",
+   "/api/v1/namespaces/default/events?fieldSelector=involvedObject.name%3Dnullstart-1%2CinvolvedObject.kind%3DPod": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"EventList\", \"apiVersion\": \"v1\", \"metadata\": {\"resourceVersion\": \"1\"}, \"items\": [{\"metadata\": {\"name\": \"ev03\", \"uid\": \"uid-ev03\", \"creationTimestamp\": \"2026-11-07T10:11:12Z\", \"namespace\": \"default\"}, \"involvedObject\": {\"kind\": \"Pod\", \"name\": \"crash-1\"}, \"type\": \"Warning\", \"reason\": \"R3\", \"message\": \"m3 <x>\", \"lastTimestamp\": null, \"firstTimestamp\": null}]}"
+   }
+  }
+ },
+ {
   "name": "node_cordoned",
   "tool": "k8s_describe_node",
   "args": {
@@ -130,6 +145,21 @@
     "status": 404,
     "type": "application/json",
     "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"nodes \\\"ghost\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_describe_pod",
+  "tool": "k8s_describe_pod",
+  "args": {
+   "pod_name": "crash-1",
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/pods/crash-1": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
    }
   }
  }

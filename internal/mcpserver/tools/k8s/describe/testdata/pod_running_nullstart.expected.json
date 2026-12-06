@@ -1,0 +1,1 @@
+{"name":"nullstart-1","namespace":"default","phase":"Running","node":"w1","containers":[{"name":"api","ready":true,"restarts":0,"image":"i","state":"Running (since null)"}],"resources":[{"name":"api"}],"recentEvents":[{"type":"Warning","reason":"R3","message":"m3 <x>","lastTime":null}]}

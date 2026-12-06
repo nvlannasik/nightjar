@@ -19,7 +19,7 @@ type serviceAccountRow struct {
 }
 
 func serviceAccountTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{k8s.Def(c, "k8s_list_service_accounts", "Failed to list service accounts",
+	return []mcpserver.Tool{k8s.DefNS(c, "k8s_list_service_accounts", "Failed to list service accounts", k8s.Path("/api/v1", "serviceaccounts"),
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().ServiceAccounts(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {

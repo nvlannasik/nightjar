@@ -23,7 +23,7 @@ type hpaRow struct {
 }
 
 func autoscalingTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{k8s.Def(c, "k8s_list_hpas", "Failed to list HPAs",
+	return []mcpserver.Tool{k8s.DefNS(c, "k8s_list_hpas", "Failed to list HPAs", k8s.Path("/apis/autoscaling/v2", "horizontalpodautoscalers"),
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AutoscalingV2().HorizontalPodAutoscalers(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {

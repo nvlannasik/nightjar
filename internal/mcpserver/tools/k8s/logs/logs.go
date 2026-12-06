@@ -74,34 +74,35 @@ func (l logArgs) read(ctx context.Context, kc kubernetes.Interface, container st
 
 func podLogs(c *k8s.Clients) mcpserver.Tool {
 	label := func(a mcpserver.Args) string { return "Failed to get logs for pod " + a.Str("pod_name") }
-	return k8s.DefL(c, "k8s_get_pod_logs", label, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
-		l, err := parseArgs(a)
-		if err != nil {
-			return nil, err
-		}
-		if l.container != "" {
-			logs, err := l.read(ctx, kc, l.container)
-			return plainLogs{logs}, err
-		}
-		// Try the plain call first: a single-container pod, most of them, pays nothing for this.
-		logs, err := l.read(ctx, kc, "")
-		if err == nil {
-			return plainLogs{logs}, nil
-		}
-		if !mustNameContainer.MatchString(err.Error()) {
-			return nil, err
-		}
-		pod, perr := kc.CoreV1().Pods(l.ns).Get(ctx, l.pod, metav1.GetOptions{})
-		if perr != nil {
-			return nil, perr
-		}
-		p := pickContainer(pod, l.previous)
-		if p == nil {
-			return nil, err
-		}
-		if logs, err = l.read(ctx, kc, p.container); err != nil {
-			return nil, err
-		}
-		return pickedLogs{p.container, p.because, p.otherContainers, p.initContainers, logs}, nil
-	})
+	return k8s.DefNSL(c, "k8s_get_pod_logs", label,
+		func(a mcpserver.Args) string { return k8s.Path("/api/v1", "pods/"+a.Str("pod_name")+"/log")(a) }, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+			l, err := parseArgs(a)
+			if err != nil {
+				return nil, err
+			}
+			if l.container != "" {
+				logs, err := l.read(ctx, kc, l.container)
+				return plainLogs{logs}, err
+			}
+			// Try the plain call first: a single-container pod, most of them, pays nothing for this.
+			logs, err := l.read(ctx, kc, "")
+			if err == nil {
+				return plainLogs{logs}, nil
+			}
+			if !mustNameContainer.MatchString(err.Error()) {
+				return nil, err
+			}
+			pod, perr := kc.CoreV1().Pods(l.ns).Get(ctx, l.pod, metav1.GetOptions{})
+			if perr != nil {
+				return nil, perr
+			}
+			p := pickContainer(pod, l.previous)
+			if p == nil {
+				return nil, err
+			}
+			if logs, err = l.read(ctx, kc, p.container); err != nil {
+				return nil, err
+			}
+			return pickedLogs{p.container, p.because, p.otherContainers, p.initContainers, logs}, nil
+		})
 }

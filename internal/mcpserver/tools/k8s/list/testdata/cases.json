@@ -1,0 +1,321 @@
+[
+ {
+  "name": "emptyns_k8s_list_service_accounts",
+  "tool": "k8s_list_service_accounts",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/serviceaccounts": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"serviceaccounts\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/serviceaccounts": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_pdbs",
+  "tool": "k8s_list_pdbs",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/policy/v1/namespaces/poddisruptionbudgets": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/policy/v1/poddisruptionbudgets": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_hpas",
+  "tool": "k8s_list_hpas",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/autoscaling/v2/namespaces/horizontalpodautoscalers": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/autoscaling/v2/horizontalpodautoscalers": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_jobs",
+  "tool": "k8s_list_jobs",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/batch/v1/namespaces/jobs": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/batch/v1/jobs": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_cronjobs",
+  "tool": "k8s_list_cronjobs",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/batch/v1/namespaces/cronjobs": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/batch/v1/cronjobs": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_deployments",
+  "tool": "k8s_list_deployments",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/deployments": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/apps/v1/deployments": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_statefulsets",
+  "tool": "k8s_list_statefulsets",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/statefulsets": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/apps/v1/statefulsets": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_daemonsets",
+  "tool": "k8s_list_daemonsets",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/daemonsets": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/apps/v1/daemonsets": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_replicasets",
+  "tool": "k8s_list_replicasets",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/replicasets": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/apps/v1/replicasets": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_resource_quotas",
+  "tool": "k8s_list_resource_quotas",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/resourcequotas": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"resourcequotas\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/resourcequotas": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_configmaps",
+  "tool": "k8s_list_configmaps",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/configmaps": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"configmaps\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/configmaps": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_secrets",
+  "tool": "k8s_list_secrets",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/secrets": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"secrets\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/secrets": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_services",
+  "tool": "k8s_list_services",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/services": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"services\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/services": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_network_policies",
+  "tool": "k8s_list_network_policies",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/networking.k8s.io/v1/namespaces/networkpolicies": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/networking.k8s.io/v1/networkpolicies": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_ingresses",
+  "tool": "k8s_list_ingresses",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/networking.k8s.io/v1/namespaces/ingresses": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/networking.k8s.io/v1/ingresses": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_list_pvcs",
+  "tool": "k8s_list_pvcs",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/persistentvolumeclaims": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"persistentvolumeclaims\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/persistentvolumeclaims": {
+    "status": 200,
+    "type": "application/json",
+    "body": "{\"kind\": \"List\", \"apiVersion\": \"v1\", \"metadata\": {}, \"items\": []}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_k8s_get_endpoints",
+  "tool": "k8s_get_endpoints",
+  "args": {
+   "service": "orders-api",
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/endpoints/orders-api": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ }
+]

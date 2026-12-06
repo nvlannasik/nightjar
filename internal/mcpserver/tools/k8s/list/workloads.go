@@ -128,7 +128,7 @@ func deref(p *int32) int32 {
 
 func workloadTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		k8s.Def(c, "k8s_list_deployments", "Failed to list deployments", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_deployments", "Failed to list deployments", k8s.Path("/apis/apps/v1", "deployments"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().Deployments(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
@@ -138,7 +138,7 @@ func workloadTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 					containersOf(d.Spec.Template), k8s.Age(d.CreationTimestamp)}
 			}), nil
 		}),
-		k8s.Def(c, "k8s_list_statefulsets", "Failed to list statefulsets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_statefulsets", "Failed to list statefulsets", k8s.Path("/apis/apps/v1", "statefulsets"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().StatefulSets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
@@ -147,7 +147,7 @@ func workloadTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 				return statefulSetRow{s.Name, s.Namespace, s.Spec.Replicas, s.Status.ReadyReplicas, containersOf(s.Spec.Template), k8s.Age(s.CreationTimestamp)}
 			}), nil
 		}),
-		k8s.Def(c, "k8s_list_daemonsets", "Failed to list daemonsets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_daemonsets", "Failed to list daemonsets", k8s.Path("/apis/apps/v1", "daemonsets"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().DaemonSets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
@@ -157,7 +157,7 @@ func workloadTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 					containersOf(d.Spec.Template), k8s.Age(d.CreationTimestamp)}
 			}), nil
 		}),
-		k8s.Def(c, "k8s_list_replicasets", "Failed to list ReplicaSets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_replicasets", "Failed to list ReplicaSets", k8s.Path("/apis/apps/v1", "replicasets"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.AppsV1().ReplicaSets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err

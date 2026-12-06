@@ -26,7 +26,7 @@ type pdbRow struct {
 }
 
 func policyTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
-	return []mcpserver.Tool{k8s.Def(c, "k8s_list_pdbs", "Failed to list PodDisruptionBudgets",
+	return []mcpserver.Tool{k8s.DefNS(c, "k8s_list_pdbs", "Failed to list PodDisruptionBudgets", k8s.Path("/apis/policy/v1", "poddisruptionbudgets"),
 		func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.PolicyV1().PodDisruptionBudgets(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {

@@ -55,7 +55,7 @@ func saPermissionsTool(c *k8s.Clients) mcpserver.Tool {
 	label := func(a mcpserver.Args) string {
 		return fmt.Sprintf("Failed to get permissions for serviceaccount %s/%s", k8s.Namespace(a), a.Str("serviceaccount"))
 	}
-	return k8s.DefL(c, "k8s_get_sa_permissions", label, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+	return k8s.DefNSL(c, "k8s_get_sa_permissions", label, k8s.Path("/apis/rbac.authorization.k8s.io/v1", "rolebindings"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 		sa, ns := a.Str("serviceaccount"), k8s.Namespace(a)
 		if sa == "" {
 			return nil, &mcpserver.ValidationError{Msg: "serviceaccount: Too small: expected string to have >=1 characters"}

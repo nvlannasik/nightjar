@@ -40,7 +40,7 @@ func sortedKeys[V any](m map[string]V) []string {
 
 func configTools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		k8s.Def(c, "k8s_list_configmaps", "Failed to list configmaps", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_configmaps", "Failed to list configmaps", k8s.Path("/api/v1", "configmaps"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().ConfigMaps(k8s.Namespace(a)).List(ctx, k8s.Limited(cfg))
 			if err != nil {
 				return nil, err
@@ -53,7 +53,7 @@ func configTools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
 				return configMapRow{cm.Name, cm.Namespace, sortedKeys(data), data, k8s.Age(cm.CreationTimestamp)}
 			}), nil
 		}),
-		k8s.Def(c, "k8s_list_secrets", "Failed to list secrets", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_secrets", "Failed to list secrets", k8s.Path("/api/v1", "secrets"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().Secrets(k8s.Namespace(a)).List(ctx, k8s.Limited(cfg))
 			if err != nil {
 				return nil, err

@@ -20,6 +20,7 @@
       "reason": "R0",
       "message": "m0 <x>",
       "lastTimestamp": "2026-11-07T10:00:00Z",
+      "firstTimestamp": null,
       "count": 0
     },
     {
@@ -37,6 +38,7 @@
       "reason": "R1",
       "message": "m1 <x>",
       "lastTimestamp": "2026-11-07T10:01:00Z",
+      "firstTimestamp": null,
       "count": 1
     },
     {
@@ -54,6 +56,7 @@
       "reason": "R2",
       "message": "m2 <x>",
       "lastTimestamp": "2026-11-07T10:02:00Z",
+      "firstTimestamp": null,
       "count": 2
     },
     {
@@ -71,6 +74,7 @@
       "reason": "R3",
       "message": "m3 <x>",
       "lastTimestamp": "2026-11-07T10:03:00Z",
+      "firstTimestamp": null,
       "count": 3
     },
     {
@@ -88,6 +92,7 @@
       "reason": "R4",
       "message": "m4 <x>",
       "lastTimestamp": "2026-11-07T10:04:00Z",
+      "firstTimestamp": null,
       "count": 4
     },
     {
@@ -105,6 +110,7 @@
       "reason": "R5",
       "message": "m5 <x>",
       "lastTimestamp": "2026-11-07T10:05:00Z",
+      "firstTimestamp": null,
       "count": 5
     },
     {
@@ -122,6 +128,7 @@
       "reason": "R6",
       "message": "m6 <x>",
       "lastTimestamp": "2026-11-07T10:06:00Z",
+      "firstTimestamp": null,
       "count": 6
     },
     {
@@ -139,6 +146,7 @@
       "reason": "R7",
       "message": "m7 <x>",
       "lastTimestamp": "2026-11-07T10:07:00Z",
+      "firstTimestamp": null,
       "count": 7
     },
     {
@@ -156,6 +164,7 @@
       "reason": "R8",
       "message": "m8 <x>",
       "lastTimestamp": "2026-11-07T10:08:00Z",
+      "firstTimestamp": null,
       "count": 8
     },
     {
@@ -173,6 +182,7 @@
       "reason": "R9",
       "message": "m9 <x>",
       "lastTimestamp": "2026-11-07T10:09:00Z",
+      "firstTimestamp": null,
       "count": 9
     },
     {
@@ -190,6 +200,7 @@
       "reason": "R10",
       "message": "m10 <x>",
       "lastTimestamp": "2026-11-07T10:10:00Z",
+      "firstTimestamp": null,
       "count": 10
     },
     {
@@ -207,6 +218,7 @@
       "reason": "R11",
       "message": "m11 <x>",
       "lastTimestamp": "2026-11-07T10:11:00Z",
+      "firstTimestamp": null,
       "count": 11
     },
     {
@@ -222,7 +234,9 @@
       },
       "type": "Warning",
       "reason": "NoTime",
-      "message": "m20 <x>"
+      "message": "m20 <x>",
+      "lastTimestamp": null,
+      "firstTimestamp": null
     },
     {
       "metadata": {
@@ -238,7 +252,8 @@
       "type": "Warning",
       "reason": "Same",
       "message": "m21 <x>",
-      "lastTimestamp": "2026-11-07T10:05:00Z"
+      "lastTimestamp": "2026-11-07T10:05:00Z",
+      "firstTimestamp": null
     },
     {
       "metadata": {
@@ -254,7 +269,8 @@
       "type": "Warning",
       "reason": "Same2",
       "message": "m22 <x>",
-      "lastTimestamp": "2026-11-07T10:05:00Z"
+      "lastTimestamp": "2026-11-07T10:05:00Z",
+      "firstTimestamp": null
     }
   ]
 }

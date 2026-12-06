@@ -47,14 +47,14 @@ func shapeCronJob(cj *batchv1.CronJob) cronJobRow {
 
 func batchTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		k8s.Def(c, "k8s_list_jobs", "Failed to list jobs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_jobs", "Failed to list jobs", k8s.Path("/apis/batch/v1", "jobs"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.BatchV1().Jobs(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err
 			}
 			return k8s.MapItems(res.Items, shapeJob), nil
 		}),
-		k8s.Def(c, "k8s_list_cronjobs", "Failed to list cronjobs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_cronjobs", "Failed to list cronjobs", k8s.Path("/apis/batch/v1", "cronjobs"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.BatchV1().CronJobs(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err

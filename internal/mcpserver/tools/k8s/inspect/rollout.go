@@ -83,30 +83,34 @@ func rolloutTool(c *k8s.Clients) mcpserver.Tool {
 	label := func(a mcpserver.Args) string {
 		return fmt.Sprintf("Failed to get rollout status for %s %s/%s", kind(a), k8s.Namespace(a), a.Str("name"))
 	}
-	return k8s.DefL(c, "k8s_get_rollout_status", label, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
-		name, ns := a.Str("name"), k8s.Namespace(a)
-		if name == "" {
-			return nil, &mcpserver.ValidationError{Msg: "name: Too small: expected string to have >=1 characters"}
-		}
-		apps := kc.AppsV1()
-		switch kind(a) {
-		case "statefulset":
-			w, err := apps.StatefulSets(ns).Get(ctx, name, metav1.GetOptions{})
+	return k8s.DefNSL(c, "k8s_get_rollout_status", label,
+		func(a mcpserver.Args) string {
+			plural := map[string]string{"deployment": "deployments", "statefulset": "statefulsets", "daemonset": "daemonsets"}[kind(a)]
+			return k8s.Path("/apis/apps/v1", plural+"/"+a.Str("name"))(a)
+		}, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+			name, ns := a.Str("name"), k8s.Namespace(a)
+			if name == "" {
+				return nil, &mcpserver.ValidationError{Msg: "name: Too small: expected string to have >=1 characters"}
+			}
+			apps := kc.AppsV1()
+			switch kind(a) {
+			case "statefulset":
+				w, err := apps.StatefulSets(ns).Get(ctx, name, metav1.GetOptions{})
+				if err != nil {
+					return nil, err
+				}
+				return rolloutStatefulSet(w), nil
+			case "daemonset":
+				w, err := apps.DaemonSets(ns).Get(ctx, name, metav1.GetOptions{})
+				if err != nil {
+					return nil, err
+				}
+				return rolloutDaemonSet(w), nil
+			}
+			w, err := apps.Deployments(ns).Get(ctx, name, metav1.GetOptions{})
 			if err != nil {
 				return nil, err
 			}
-			return rolloutStatefulSet(w), nil
-		case "daemonset":
-			w, err := apps.DaemonSets(ns).Get(ctx, name, metav1.GetOptions{})
-			if err != nil {
-				return nil, err
-			}
-			return rolloutDaemonSet(w), nil
-		}
-		w, err := apps.Deployments(ns).Get(ctx, name, metav1.GetOptions{})
-		if err != nil {
-			return nil, err
-		}
-		return rolloutDeployment(w), nil
-	})
+			return rolloutDeployment(w), nil
+		})
 }

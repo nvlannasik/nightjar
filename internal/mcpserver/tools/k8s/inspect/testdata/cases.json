@@ -325,5 +325,82 @@
    },
    "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings": "no_bindings"
   }
+ },
+ {
+  "name": "emptyns_list_pods",
+  "tool": "k8s_list_pods",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/pods": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"pods\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/pods": "pods"
+  }
+ },
+ {
+  "name": "emptyns_list_events",
+  "tool": "k8s_list_events",
+  "args": {
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/events": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"namespaces \\\"events\\\" not found\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/api/v1/events": "events"
+  }
+ },
+ {
+  "name": "emptyns_sa_permissions",
+  "tool": "k8s_get_sa_permissions",
+  "args": {
+   "serviceaccount": "x",
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/rbac.authorization.k8s.io/v1/namespaces/rolebindings": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   },
+   "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings": "no_bindings"
+  }
+ },
+ {
+  "name": "emptyns_rollout_deployment",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "api",
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/deployments/api": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
+ },
+ {
+  "name": "emptyns_rollout_daemonset",
+  "tool": "k8s_get_rollout_status",
+  "args": {
+   "name": "ne",
+   "kind": "daemonset",
+   "namespace": ""
+  },
+  "routes": {
+   "/apis/apps/v1/namespaces/daemonsets/ne": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
  }
 ]

@@ -19,17 +19,17 @@ func Tools(c *k8s.Clients, cfg mcpserver.Config) []mcpserver.Tool {
 }
 
 type eventRow struct {
-	Type      string            `json:"type,omitempty"`
-	Reason    string            `json:"reason,omitempty"`
-	Message   string            `json:"message,omitempty"`
-	Object    string            `json:"object"`
-	Count     int32             `json:"count,omitempty"`
-	FirstTime *mcpserver.JSTime `json:"firstTime,omitempty"`
-	LastTime  *mcpserver.JSTime `json:"lastTime,omitempty"`
+	Type      string           `json:"type,omitempty"`
+	Reason    string           `json:"reason,omitempty"`
+	Message   string           `json:"message,omitempty"`
+	Object    string           `json:"object"`
+	Count     int32            `json:"count,omitempty"`
+	FirstTime mcpserver.JSTime `json:"firstTime"`
+	LastTime  mcpserver.JSTime `json:"lastTime"`
 }
 
 func eventsTool(c *k8s.Clients, cfg mcpserver.Config) mcpserver.Tool {
-	return k8s.Def(c, "k8s_list_events", "Failed to list events", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+	return k8s.DefNS(c, "k8s_list_events", "Failed to list events", k8s.Path("/api/v1", "events"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 		since, err := mcpserver.PositiveInt(a, "since_minutes", 0)
 		if err != nil {
 			return nil, err
@@ -48,7 +48,7 @@ func eventsTool(c *k8s.Clients, cfg mcpserver.Config) mcpserver.Tool {
 				continue
 			}
 			rows = append(rows, eventRow{e.Type, e.Reason, e.Message, fmt.Sprintf("%s/%s", e.InvolvedObject.Kind, e.InvolvedObject.Name),
-				e.Count, k8s.Age(e.FirstTimestamp), k8s.Age(e.LastTimestamp)})
+				e.Count, mcpserver.JSTime{Time: e.FirstTimestamp.Time}, mcpserver.JSTime{Time: e.LastTimestamp.Time}})
 		}
 		return rows, nil
 	})

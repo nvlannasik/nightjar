@@ -179,5 +179,20 @@
     "body": "starting\npassword=hunter2hunter2\nAuthorization: Bearer abcdefghijklmnop1234567890\n"
    }
   }
+ },
+ {
+  "name": "emptyns_pod_logs",
+  "tool": "k8s_get_pod_logs",
+  "args": {
+   "pod_name": "crash-1",
+   "namespace": ""
+  },
+  "routes": {
+   "/api/v1/namespaces/pods/crash-1/log": {
+    "status": 404,
+    "type": "application/json",
+    "body": "{\"kind\": \"Status\", \"apiVersion\": \"v1\", \"metadata\": {}, \"status\": \"Failure\", \"message\": \"the server could not find the requested resource\", \"reason\": \"NotFound\", \"code\": 404}"
+   }
+  }
  }
 ]

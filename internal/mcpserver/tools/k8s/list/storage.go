@@ -58,7 +58,7 @@ func storageOf(r corev1.ResourceList) *string {
 
 func storageTools(c *k8s.Clients, _ mcpserver.Config) []mcpserver.Tool {
 	return []mcpserver.Tool{
-		k8s.Def(c, "k8s_list_pvcs", "Failed to list PVCs", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+		k8s.DefNS(c, "k8s_list_pvcs", "Failed to list PVCs", k8s.Path("/api/v1", "persistentvolumeclaims"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 			res, err := kc.CoreV1().PersistentVolumeClaims(k8s.Namespace(a)).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				return nil, err

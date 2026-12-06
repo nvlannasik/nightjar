@@ -166,7 +166,7 @@ type noPodsMatched struct {
 }
 
 func podsTool(c *k8s.Clients, cfg mcpserver.Config) mcpserver.Tool {
-	return k8s.Def(c, "k8s_list_pods", "Failed to list pods", func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+	return k8s.DefNS(c, "k8s_list_pods", "Failed to list pods", k8s.Path("/api/v1", "pods"), func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
 		ns, selector := k8s.Namespace(a), a.Str("label_selector")
 		opts := k8s.Limited(cfg)
 		opts.LabelSelector = selector

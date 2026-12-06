@@ -3,6 +3,7 @@ package k8s
 import (
 	"context"
 	"math"
+	"path"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
@@ -25,8 +26,36 @@ func Def(c *Clients, name, label string, fn KubeFn) mcpserver.Tool {
 
 // DefL is Def with a label that names the arguments.
 func DefL(c *Clients, name string, label func(mcpserver.Args) string, fn KubeFn) mcpserver.Tool {
+	return DefNSL(c, name, label, nil, fn)
+}
+
+// NSPath is the REST path a namespaced tool reads, with the namespace segment still in it.
+type NSPath func(a mcpserver.Args) string
+
+// Path is the path of a namespaced collection: Path("/apis/apps/v1", "deployments") is
+// /apis/apps/v1/namespaces/<ns>/deployments, and tail may carry "/name" or "/name/log".
+func Path(gv, tail string) NSPath {
+	return func(a mcpserver.Args) string { return gv + "/namespaces/" + a.Str("namespace") + "/" + tail }
+}
+
+// DefNS is Def for a tool that reads one namespace; see DefNSL.
+func DefNS(c *Clients, name, label string, p NSPath, fn KubeFn) mcpserver.Tool {
+	return DefNSL(c, name, func(mcpserver.Args) string { return label }, p, fn)
+}
+
+// DefNSL is DefL for a tool that reads one namespace. A model sometimes sends namespace "": zod's
+// default() only fills an absent key, so TypeScript built `/namespaces//pods`, which the apiserver
+// cleans to `/namespaces/pods` and answers with its own error (`namespaces "pods" not found`, or
+// "the server could not find the requested resource" for a group). client-go would silently list
+// the whole cluster instead, a false answer, so the same request is sent and its error returned.
+func DefNSL(c *Clients, name string, label func(mcpserver.Args) string, p NSPath, fn KubeFn) mcpserver.Tool {
 	return mcpserver.Def(name, func(ctx context.Context, a mcpserver.Args) (any, error) {
 		err := c.Ready()
+		if err == nil {
+			if ns, present := a["namespace"]; p != nil && present && ns == "" {
+				err = c.Kube.CoreV1().RESTClient().Get().AbsPath(path.Clean(p(a))).Do(ctx).Error() // Error, not Raw: only it reads the API's own message
+			}
+		}
 		if err == nil {
 			var out any
 			if out, err = fn(ctx, c.Kube, a); err == nil {

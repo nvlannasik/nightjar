@@ -19,7 +19,8 @@
       "type": "Warning",
       "reason": "R1",
       "message": "m1 <x>",
-      "lastTimestamp": "2026-11-07T10:01:00Z"
+      "lastTimestamp": "2026-11-07T10:01:00Z",
+      "firstTimestamp": null
     },
     {
       "metadata": {
@@ -35,7 +36,8 @@
       "type": "Warning",
       "reason": "R2",
       "message": "m2 <x>",
-      "lastTimestamp": "2026-11-07T10:02:00Z"
+      "lastTimestamp": "2026-11-07T10:02:00Z",
+      "firstTimestamp": null
     }
   ]
 }

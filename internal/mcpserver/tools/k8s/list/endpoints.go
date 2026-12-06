@@ -68,14 +68,15 @@ func endpointsTool(c *k8s.Clients) mcpserver.Tool {
 	label := func(a mcpserver.Args) string {
 		return fmt.Sprintf("Failed to get endpoints for service %s/%s", k8s.Namespace(a), a.Str("service"))
 	}
-	return k8s.DefL(c, "k8s_get_endpoints", label, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
-		if a.Str("service") == "" {
-			return nil, &mcpserver.ValidationError{Msg: "service: Too small: expected string to have >=1 characters"}
-		}
-		ep, err := kc.CoreV1().Endpoints(k8s.Namespace(a)).Get(ctx, a.Str("service"), metav1.GetOptions{})
-		if err != nil {
-			return nil, err
-		}
-		return shapeEndpoints(ep), nil
-	})
+	return k8s.DefNSL(c, "k8s_get_endpoints", label,
+		func(a mcpserver.Args) string { return k8s.Path("/api/v1", "endpoints/"+a.Str("service"))(a) }, func(ctx context.Context, kc kubernetes.Interface, a mcpserver.Args) (any, error) {
+			if a.Str("service") == "" {
+				return nil, &mcpserver.ValidationError{Msg: "service: Too small: expected string to have >=1 characters"}
+			}
+			ep, err := kc.CoreV1().Endpoints(k8s.Namespace(a)).Get(ctx, a.Str("service"), metav1.GetOptions{})
+			if err != nil {
+				return nil, err
+			}
+			return shapeEndpoints(ep), nil
+		})
 }

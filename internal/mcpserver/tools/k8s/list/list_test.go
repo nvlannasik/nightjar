@@ -19,6 +19,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/k8s/k8stest"
 	"github.com/nvlannasik/nightjar/pkg/response"
 )
 
@@ -255,3 +256,8 @@ func TestDiscoveryAndGenericRead(t *testing.T) {
 		})
 	}
 }
+
+// TestEmptyNamespaceLikeTS: a model sends namespace "" and TypeScript asked the apiserver for
+// /namespaces//<kind>, which answers with its own error; listing the whole cluster instead would
+// be a false answer. Expected files are TypeScript's (see k8stest).
+func TestEmptyNamespaceLikeTS(t *testing.T) { k8stest.Run(t, Tools) }

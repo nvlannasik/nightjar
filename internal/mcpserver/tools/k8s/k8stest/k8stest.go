@@ -101,7 +101,12 @@ func CallRaw(t *testing.T, build func(*k8s.Clients, mcpserver.Config) []mcpserve
 func serve(t *testing.T, routes map[string]json.RawMessage) *k8s.Clients {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		rp := match(t, routes, r)
+		rp, err := match(r, routes)
+		if err != nil {
+			t.Errorf("mock apiserver: %v", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		if rp == nil {
 			rp = &reply{404, "application/json", `{"kind":"Status","apiVersion":"v1","status":"Failure","message":"no mock for ` + r.URL.Path + `","reason":"NotFound","code":404}`}
 		}
@@ -117,8 +122,8 @@ func serve(t *testing.T, routes map[string]json.RawMessage) *k8s.Clients {
 	return c
 }
 
-func match(t *testing.T, routes map[string]json.RawMessage, r *http.Request) *reply {
-	t.Helper()
+// match picks the route for r; a broken fixture is an error (t.Fatal may not run off the test goroutine).
+func match(r *http.Request, routes map[string]json.RawMessage) (*reply, error) {
 	best, bestN := "", -1
 	for key := range routes {
 		path, query, _ := strings.Cut(key, "?")
@@ -131,22 +136,16 @@ func match(t *testing.T, routes map[string]json.RawMessage, r *http.Request) *re
 		}
 	}
 	if bestN < 0 {
-		return nil
+		return nil, nil
 	}
 	rv := routes[best]
 	var fixture string
 	if json.Unmarshal(rv, &fixture) == nil {
 		b, err := os.ReadFile(filepath.Join("testdata", fixture+".json"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return &reply{200, "application/json", string(b)}
+		return &reply{200, "application/json", string(b)}, err
 	}
 	rp := reply{Status: 200, Type: "application/json"}
-	if err := json.Unmarshal(rv, &rp); err != nil {
-		t.Fatal(err)
-	}
-	return &rp
+	return &rp, json.Unmarshal(rv, &rp)
 }
 
 func subset(want, got url.Values) bool {
