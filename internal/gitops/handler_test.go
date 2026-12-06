@@ -8,6 +8,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -26,7 +27,7 @@ type fakeRepo struct {
 	branch, title, body string
 	pushed              map[string]FileEdit
 	prs                 int
-	commitCalls         int
+	commitCalls         atomic.Int32
 }
 
 func (f *fakeRepo) ReadFile(_ context.Context, path, ref string) (string, string, error) {
@@ -48,7 +49,7 @@ func (f *fakeRepo) CommitInfo(context.Context, string) (CommitInfo, error) { ret
 
 // CommitsForPaths merges by sha like GitHub.CommitsForPaths does, newest first.
 func (f *fakeRepo) CommitsForPaths(_ context.Context, paths []string, _ time.Time) ([]sqsgitops.Commit, error) {
-	f.commitCalls++
+	f.commitCalls.Add(1)
 	var out []sqsgitops.Commit
 	idx := map[string]int{}
 	for _, p := range paths {
@@ -139,8 +140,8 @@ func TestTSOpsGoldens(t *testing.T) {
 				t.Fatalf("reply\n got %s\nwant %s", got, *want.Reply)
 			}
 			checkWrites(t, f, wants[i])
-			if strings.HasPrefix(c.Name, "history ambiguous") && f.commitCalls != 0 {
-				t.Fatalf("an ambiguous history read %d commit lists", f.commitCalls)
+			if strings.HasPrefix(c.Name, "history ambiguous") && f.commitCalls.Load() != 0 {
+				t.Fatalf("an ambiguous history read %d commit lists", f.commitCalls.Load())
 			}
 		})
 	}
