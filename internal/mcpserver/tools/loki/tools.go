@@ -251,5 +251,13 @@ func (c *Client) getStats(ctx context.Context, a mcpserver.Args) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return c.passData(ctx, "Failed to get Loki stats", "/loki/api/v1/index/stats", window(url.Values{"query": {q}}, a))
+	// Unlike the other tools, /index/stats answers a flat body with no `data` wrapper.
+	body, err := c.http.Get(ctx, "/loki/api/v1/index/stats", window(url.Values{"query": {q}}, a))
+	if err == nil && !json.Valid(body) {
+		err = errors.New("unexpected response: not JSON")
+	}
+	if err != nil {
+		return nil, mcpserver.WithUpstream(service, "Failed to get Loki stats", err)
+	}
+	return json.RawMessage(body), nil
 }

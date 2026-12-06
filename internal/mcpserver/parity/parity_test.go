@@ -127,14 +127,7 @@ func shape(dec *json.Decoder) (string, error) {
 	return "null", nil
 }
 
-// textOnlyDeviations: both servers fail (isError), but TS fails with a bare TypeError because it
-// returns res.data.data of Loki's flat /index/stats body (undefined), Go with a clear message.
-var textOnlyDeviations = map[string]bool{"loki_get_stats": true}
-
-func compare(tool string, a, b result) string {
-	if textOnlyDeviations[tool] && a.IsError && b.IsError {
-		return ""
-	}
+func compare(a, b result) string {
 	if a.IsError && b.IsError {
 		// a read tool failing on both servers means the arguments are wrong, not that parity holds
 		return fmt.Sprintf("both servers error (bad arguments?): ts=%.150q go=%.150q", a.Text, b.Text)
@@ -240,7 +233,7 @@ func TestLiveParity(t *testing.T) {
 					diff = fmt.Sprintf("transport ts=%v go=%v", ea, eg)
 					continue
 				}
-				if diff = compare(c.Tool, a, g); diff == "" {
+				if diff = compare(a, g); diff == "" {
 					return
 				}
 			}

@@ -122,7 +122,6 @@ func TestMetadataToolsPassUpstreamDataThrough(t *testing.T) {
 		"/loki/api/v1/labels":           `{"status":"success","data":["app","namespace"]}`,
 		"/loki/api/v1/label/app/values": `{"data":["a & b"]}`,
 		"/loki/api/v1/series":           `{"data":[{"z":"1","a":"2"}]}`,
-		"/loki/api/v1/index/stats":      `{"data":{"streams":1,"chunks":2,"bytes":3,"entries":4}}`,
 	})
 	for _, c := range []struct {
 		name string
@@ -133,7 +132,6 @@ func TestMetadataToolsPassUpstreamDataThrough(t *testing.T) {
 		{"loki_get_labels", mcpserver.Args{"start": "1"}, `["app","namespace"]`, "start=1"},
 		{"loki_get_label_values", mcpserver.Args{"label": "app"}, `["a & b"]`, "/label/app/values"},
 		{"loki_get_streams", mcpserver.Args{"query": `{a="b"}`, "limit": float64(5)}, `[{"z":"1","a":"2"}]`, "limit=5"},
-		{"loki_get_stats", mcpserver.Args{"query": `{a="b"}`, "end": "3"}, `{"streams":1,"chunks":2,"bytes":3,"entries":4}`, "end=3"},
 	} {
 		if got := call(t, srv.URL, c.name, c.args); got != c.want {
 			t.Errorf("%s: got %s", c.name, got)
@@ -230,5 +228,21 @@ func TestHugeTimestampIsInvalidTimeNotItsLiteral(t *testing.T) {
 	_, err := run(t, srv.URL, "loki_query", mcpserver.Args{"query": "x"})
 	if err == nil || !strings.HasSuffix(err.Error(), "Invalid time value") || len(err.Error()) > 200 {
 		t.Errorf("%v", err)
+	}
+}
+
+// Loki's /index/stats body is flat (no data wrapper); TS read res.data.data and always failed.
+func TestStatsReturnsFlatBody(t *testing.T) {
+	srv, seen := serve(t, map[string]string{"/loki/api/v1/index/stats": `{"streams":2,"chunks":5,"entries":40,"bytes":1234}`})
+	got := call(t, srv.URL, "loki_get_stats", mcpserver.Args{"query": `{a="b"}`, "end": "3"})
+	if got != `{"streams":2,"chunks":5,"entries":40,"bytes":1234}` {
+		t.Errorf("got %s", got)
+	}
+	if last := (*seen)[len(*seen)-1]; !strings.Contains(last, "end=3") {
+		t.Errorf("request %s lacks end=3", last)
+	}
+	bad, _ := serve(t, map[string]string{"/loki/api/v1/index/stats": `not json`})
+	if _, err := run(t, bad.URL, "loki_get_stats", mcpserver.Args{"query": `{a="b"}`}); err == nil || !strings.Contains(err.Error(), "Failed to get Loki stats") {
+		t.Errorf("unparseable body: %v", err)
 	}
 }
