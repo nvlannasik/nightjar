@@ -1,0 +1,2459 @@
+{
+ "toOpenAI": [
+  {
+   "name": "roundtrip",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": "checking pods",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "arguments": "{\"namespace\":\"sarang-tani\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "no pods"
+    }
+   ]
+  },
+  {
+   "name": "resultsFirst",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "the label is app.kubernetes.io/name"
+      },
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "no pods"
+    },
+    {
+     "role": "user",
+     "content": "the label is app.kubernetes.io/name"
+    }
+   ]
+  },
+  {
+   "name": "multi",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "a"
+      },
+      {
+       "type": "text",
+       "text": "b"
+      },
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "t1",
+       "input": {
+        "q": "rate(x[5m]) > 0 && y < 1"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "c2",
+       "name": "t2",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "c1",
+       "content": "r1"
+      },
+      {
+       "type": "tool_result",
+       "tool_use_id": "c2",
+       "content": ""
+      },
+      {
+       "type": "text",
+       "text": "go on"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "assistant",
+     "content": "a\nb",
+     "tool_calls": [
+      {
+       "id": "c1",
+       "type": "function",
+       "function": {
+        "name": "t1",
+        "arguments": "{\"q\":\"rate(x[5m]) > 0 && y < 1\"}"
+       }
+      },
+      {
+       "id": "c2",
+       "type": "function",
+       "function": {
+        "name": "t2",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c1",
+     "content": "r1"
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c2",
+     "content": ""
+    },
+    {
+     "role": "user",
+     "content": "go on"
+    }
+   ]
+  },
+  {
+   "name": "onlyToolUse",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "t1",
+       "input": {
+        "a": 1,
+        "nested": {
+         "b": null,
+         "z": [
+          1,
+          2
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "c1",
+       "type": "function",
+       "function": {
+        "name": "t1",
+        "arguments": "{\"a\":1,\"nested\":{\"b\":null,\"z\":[1,2]}}"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emptyText",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": []
+    }
+   ],
+   "expected": [
+    {
+     "role": "assistant",
+     "content": ""
+    }
+   ]
+  },
+  {
+   "name": "noInput",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "c9",
+       "name": "t"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "c9",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "anthropicContent": [
+  {
+   "name": "text+tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "checking pods"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_1",
+     "name": "k8s_list_pods",
+     "input": {
+      "namespace": "sarang-tani"
+     }
+    }
+   ],
+   "expected": [
+    {
+     "type": "text",
+     "text": "checking pods"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_1",
+     "name": "k8s_list_pods",
+     "input": {
+      "namespace": "sarang-tani"
+     }
+    }
+   ]
+  },
+  {
+   "name": "tool_result",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_1",
+     "content": "no pods"
+    }
+   ],
+   "expected": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_1",
+     "content": "no pods"
+    }
+   ]
+  },
+  {
+   "name": "empty-tool-result",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_1",
+     "content": ""
+    }
+   ],
+   "expected": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_1",
+     "content": ""
+    }
+   ]
+  },
+  {
+   "name": "string",
+   "content": "investigate",
+   "expected": "investigate"
+  },
+  {
+   "name": "foreign-keys",
+   "content": [
+    {
+     "type": "text",
+     "text": "hi",
+     "id": "x",
+     "name": "y",
+     "input": {}
+    }
+   ],
+   "expected": [
+    {
+     "type": "text",
+     "text": "hi"
+    }
+   ]
+  },
+  {
+   "name": "drops-empty-text",
+   "content": [
+    {
+     "type": "text",
+     "text": ""
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_1",
+     "name": "t",
+     "input": {}
+    }
+   ],
+   "expected": [
+    {
+     "type": "tool_use",
+     "id": "toolu_1",
+     "name": "t",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "name": "no-input",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "c9",
+     "name": "t"
+    }
+   ],
+   "expected": [
+    {
+     "type": "tool_use",
+     "id": "c9",
+     "name": "t",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "name": "empty-array",
+   "content": [],
+   "expected": []
+  }
+ ],
+ "anthropicResponse": [
+  {
+   "name": "text+tool_use+cache",
+   "data": {
+    "content": [
+     {
+      "type": "text",
+      "text": "found <it> & done"
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_2",
+      "name": "loki_query",
+      "input": {
+       "q": "err"
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 100,
+     "output_tokens": 20,
+     "cache_read_input_tokens": 5,
+     "cache_creation_input_tokens": 3
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"found <it> & done\"},{\"type\":\"tool_use\",\"id\":\"toolu_2\",\"name\":\"loki_query\",\"input\":{\"q\":\"err\"}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":100,\"outputTokens\":20,\"cacheReadTokens\":5,\"cacheCreationTokens\":3}}"
+  },
+  {
+   "name": "thinking-dropped",
+   "data": {
+    "content": [
+     {
+      "type": "thinking",
+      "text": "hmm"
+     },
+     {
+      "type": "text",
+      "text": "answer"
+     }
+    ],
+    "stop_reason": "end_turn"
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"answer\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "max_tokens",
+   "data": {
+    "stop_reason": "max_tokens"
+   },
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"max_tokens\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "stop_sequence",
+   "data": {
+    "stop_reason": "stop_sequence"
+   },
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "refusal",
+   "data": {
+    "stop_reason": "refusal"
+   },
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "empty-object",
+   "data": {},
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "empty-max_tokens",
+   "data": {
+    "content": [],
+    "stop_reason": "max_tokens"
+   },
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"max_tokens\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "empty-text-dropped",
+   "data": {
+    "content": [
+     {
+      "type": "text",
+      "text": ""
+     }
+    ],
+    "stop_reason": "end_turn"
+   },
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "tool_use-no-input",
+   "data": {
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "t1",
+      "name": "x"
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"x\",\"input\":{}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  }
+ ],
+ "endpoint": [
+  {
+   "in": "https://api.anthropic.com",
+   "out": "https://api.anthropic.com/v1/messages"
+  },
+  {
+   "in": "https://api.anthropic.com/",
+   "out": "https://api.anthropic.com/v1/messages"
+  },
+  {
+   "in": "http://gw.internal:8000/v1",
+   "out": "http://gw.internal:8000/v1/messages"
+  },
+  {
+   "in": "http://gw.internal:8000/v1/",
+   "out": "http://gw.internal:8000/v1/messages"
+  },
+  {
+   "in": "http://gw:8000//",
+   "out": "http://gw:8000/v1/messages"
+  }
+ ],
+ "openaiRequest": [
+  {
+   "name": "default",
+   "env": {},
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1000,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "seed-temp-topp",
+   "env": {
+    "LLM_SEED": "42",
+    "LLM_TEMPERATURE": "0.2",
+    "LLM_TOP_P": "0.9"
+   },
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1000,
+     "temperature": 0.2,
+     "top_p": 0.9,
+     "seed": 42,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "zeros-present",
+   "env": {
+    "LLM_SEED": "0",
+    "LLM_TEMPERATURE": "0",
+    "LLM_TOP_P": "0"
+   },
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1000,
+     "temperature": 0,
+     "top_p": 0,
+     "seed": 0,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "reasoning-effort",
+   "env": {
+    "LLM_REASONING_EFFORT": "low"
+   },
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1000,
+     "reasoning_effort": "low",
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "max-completion-tokens",
+   "env": {
+    "LLM_USE_MAX_COMPLETION_TOKENS": "true"
+   },
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_completion_tokens": 1000,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "max-completion-tokens-false",
+   "env": {
+    "LLM_USE_MAX_COMPLETION_TOKENS": "false"
+   },
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1000,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "all",
+   "env": {
+    "LLM_SEED": "7",
+    "LLM_TEMPERATURE": "1",
+    "LLM_TOP_P": "0.5",
+    "LLM_REASONING_EFFORT": "high",
+    "LLM_USE_MAX_COMPLETION_TOKENS": "true"
+   },
+   "maxTokens": 1000,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "user",
+     "content": "investigate"
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "checking pods"
+      },
+      {
+       "type": "tool_use",
+       "id": "call_1",
+       "name": "k8s_list_pods",
+       "input": {
+        "namespace": "sarang-tani"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_completion_tokens": 1000,
+     "reasoning_effort": "high",
+     "temperature": 1,
+     "top_p": 0.5,
+     "seed": 7,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "you are a devops agent"
+      },
+      {
+       "role": "user",
+       "content": "investigate"
+      },
+      {
+       "role": "assistant",
+       "content": "checking pods",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_1",
+       "content": "no pods"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "k8s_list_pods",
+        "description": "list pods",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "namespace": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "loki_query",
+        "description": "query <logs> & more",
+        "parameters": {
+         "type": "object",
+         "properties": {}
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "no-tools-multi",
+   "env": {},
+   "maxTokens": 1000,
+   "system": "sys",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "a"
+      },
+      {
+       "type": "text",
+       "text": "b"
+      },
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "t1",
+       "input": {
+        "q": "rate(x[5m]) > 0 && y < 1"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "c2",
+       "name": "t2",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "c1",
+       "content": "r1"
+      },
+      {
+       "type": "tool_result",
+       "tool_use_id": "c2",
+       "content": ""
+      },
+      {
+       "type": "text",
+       "text": "go on"
+      }
+     ]
+    }
+   ],
+   "tools": [],
+   "seen": {
+    "path": "/v1/chat/completions",
+    "auth": "Bearer sk-test",
+    "xkey": null,
+    "ver": null,
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1000,
+     "stream": false,
+     "messages": [
+      {
+       "role": "system",
+       "content": "sys"
+      },
+      {
+       "role": "assistant",
+       "content": "a\nb",
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "function",
+         "function": {
+          "name": "t1",
+          "arguments": "{\"q\":\"rate(x[5m]) > 0 && y < 1\"}"
+         }
+        },
+        {
+         "id": "c2",
+         "type": "function",
+         "function": {
+          "name": "t2",
+          "arguments": "{}"
+         }
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "c1",
+       "content": "r1"
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "c2",
+       "content": ""
+      },
+      {
+       "role": "user",
+       "content": "go on"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "openaiResponse": [
+  {
+   "name": "text-stop",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+       "role": "assistant",
+       "content": "hello <b> & co"
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 10,
+     "completion_tokens": 4
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"hello <b> & co\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":10,\"outputTokens\":4,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "tool-calls",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "tool_calls",
+      "message": {
+       "role": "assistant",
+       "content": "checking",
+       "tool_calls": [
+        {
+         "id": "call_1",
+         "type": "function",
+         "function": {
+          "name": "k8s_list_pods",
+          "arguments": "{\"limit\":5,\"namespace\":\"sarang-tani\"}"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 100,
+     "completion_tokens": 20,
+     "prompt_tokens_details": {
+      "cached_tokens": 64
+     }
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"checking\"},{\"type\":\"tool_use\",\"id\":\"call_1\",\"name\":\"k8s_list_pods\",\"input\":{\"limit\":5,\"namespace\":\"sarang-tani\"}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":100,\"outputTokens\":20,\"cacheReadTokens\":64,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "tool-calls-null-content",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "tool_calls",
+      "message": {
+       "role": "assistant",
+       "content": null,
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "function",
+         "function": {
+          "name": "a",
+          "arguments": "{}"
+         }
+        },
+        {
+         "id": "c2",
+         "type": "function",
+         "function": {
+          "name": "b",
+          "arguments": "{\"x\":[1,2,{\"y\":null}]}"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1,
+     "completion_tokens": 2
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"tool_use\",\"id\":\"c1\",\"name\":\"a\",\"input\":{}},{\"type\":\"tool_use\",\"id\":\"c2\",\"name\":\"b\",\"input\":{\"x\":[1,2,{\"y\":null}]}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":1,\"outputTokens\":2,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "malformed-args",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "tool_calls",
+      "message": {
+       "role": "assistant",
+       "content": "",
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "function",
+         "function": {
+          "name": "a",
+          "arguments": "{not json"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1,
+     "completion_tokens": 2
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"tool_use\",\"id\":\"c1\",\"name\":\"a\",\"input\":{}}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":1,\"outputTokens\":2,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "non-function-tool-call-skipped",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "tool_calls",
+      "message": {
+       "role": "assistant",
+       "content": "x",
+       "tool_calls": [
+        {
+         "id": "c1",
+         "type": "custom",
+         "custom": {
+          "name": "a",
+          "input": "i"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 1,
+     "completion_tokens": 2
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"x\"}],\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":1,\"outputTokens\":2,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "length-partial",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "length",
+      "message": {
+       "role": "assistant",
+       "content": "partial..."
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 5,
+     "completion_tokens": 8096
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"partial...\"}],\"stopReason\":\"max_tokens\",\"usage\":{\"inputTokens\":5,\"outputTokens\":8096,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "length-empty",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "length",
+      "message": {
+       "role": "assistant",
+       "content": ""
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 5,
+     "completion_tokens": 8096
+    }
+   },
+   "expectedJSON": "{\"content\":[],\"stopReason\":\"max_tokens\",\"usage\":{\"inputTokens\":5,\"outputTokens\":8096,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "content-filter",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "content_filter",
+      "message": {
+       "role": "assistant",
+       "content": "x"
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 5,
+     "completion_tokens": 1
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"x\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":5,\"outputTokens\":1,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "no-usage",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+       "role": "assistant",
+       "content": "x"
+      }
+     }
+    ]
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"x\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "usage-no-details",
+   "reply": {
+    "id": "x",
+    "object": "chat.completion",
+    "choices": [
+     {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+       "role": "assistant",
+       "content": "x"
+      }
+     }
+    ],
+    "usage": {
+     "prompt_tokens": 3,
+     "completion_tokens": 1,
+     "prompt_tokens_details": null
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"x\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":3,\"outputTokens\":1,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  }
+ ],
+ "anthropicRequest": [
+  {
+   "name": "default",
+   "env": {},
+   "maxTokens": 4096,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "a"
+      },
+      {
+       "type": "text",
+       "text": "b"
+      },
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "t1",
+       "input": {
+        "q": "rate(x[5m]) > 0 && y < 1"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "c2",
+       "name": "t2",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "c1",
+       "content": "r1"
+      },
+      {
+       "type": "tool_result",
+       "tool_use_id": "c2",
+       "content": ""
+      },
+      {
+       "type": "text",
+       "text": "go on"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/messages",
+    "auth": null,
+    "xkey": "sk-test",
+    "ver": "2023-06-01",
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 4096,
+     "system": "you are a devops agent",
+     "messages": [
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "a"
+        },
+        {
+         "type": "text",
+         "text": "b"
+        },
+        {
+         "type": "tool_use",
+         "id": "c1",
+         "name": "t1",
+         "input": {
+          "q": "rate(x[5m]) > 0 && y < 1"
+         }
+        },
+        {
+         "type": "tool_use",
+         "id": "c2",
+         "name": "t2",
+         "input": {}
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "c1",
+         "content": "r1"
+        },
+        {
+         "type": "tool_result",
+         "tool_use_id": "c2",
+         "content": ""
+        },
+        {
+         "type": "text",
+         "text": "go on"
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "call_1",
+         "content": "no pods"
+        }
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_list_pods",
+       "description": "list pods",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "namespace": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      {
+       "name": "loki_query",
+       "description": "query <logs> & more",
+       "input_schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     ]
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "temp-topp-seed-reasoning-not-forwarded",
+   "env": {
+    "LLM_TEMPERATURE": "0.3",
+    "LLM_TOP_P": "0.8",
+    "LLM_SEED": "9",
+    "LLM_REASONING_EFFORT": "medium"
+   },
+   "maxTokens": 4096,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "a"
+      },
+      {
+       "type": "text",
+       "text": "b"
+      },
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "t1",
+       "input": {
+        "q": "rate(x[5m]) > 0 && y < 1"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "c2",
+       "name": "t2",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "c1",
+       "content": "r1"
+      },
+      {
+       "type": "tool_result",
+       "tool_use_id": "c2",
+       "content": ""
+      },
+      {
+       "type": "text",
+       "text": "go on"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/messages",
+    "auth": null,
+    "xkey": "sk-test",
+    "ver": "2023-06-01",
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 4096,
+     "system": "you are a devops agent",
+     "messages": [
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "a"
+        },
+        {
+         "type": "text",
+         "text": "b"
+        },
+        {
+         "type": "tool_use",
+         "id": "c1",
+         "name": "t1",
+         "input": {
+          "q": "rate(x[5m]) > 0 && y < 1"
+         }
+        },
+        {
+         "type": "tool_use",
+         "id": "c2",
+         "name": "t2",
+         "input": {}
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "c1",
+         "content": "r1"
+        },
+        {
+         "type": "tool_result",
+         "tool_use_id": "c2",
+         "content": ""
+        },
+        {
+         "type": "text",
+         "text": "go on"
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "call_1",
+         "content": "no pods"
+        }
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_list_pods",
+       "description": "list pods",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "namespace": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      {
+       "name": "loki_query",
+       "description": "query <logs> & more",
+       "input_schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     ],
+     "temperature": 0.3,
+     "top_p": 0.8
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "zeros",
+   "env": {
+    "LLM_TEMPERATURE": "0",
+    "LLM_TOP_P": "0"
+   },
+   "maxTokens": 4096,
+   "system": "you are a devops agent",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "a"
+      },
+      {
+       "type": "text",
+       "text": "b"
+      },
+      {
+       "type": "tool_use",
+       "id": "c1",
+       "name": "t1",
+       "input": {
+        "q": "rate(x[5m]) > 0 && y < 1"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "c2",
+       "name": "t2",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "c1",
+       "content": "r1"
+      },
+      {
+       "type": "tool_result",
+       "tool_use_id": "c2",
+       "content": ""
+      },
+      {
+       "type": "text",
+       "text": "go on"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "call_1",
+       "content": "no pods"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "k8s_list_pods",
+     "description": "list pods",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "namespace": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "loki_query",
+     "description": "query <logs> & more",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "seen": {
+    "path": "/v1/messages",
+    "auth": null,
+    "xkey": "sk-test",
+    "ver": "2023-06-01",
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 4096,
+     "system": "you are a devops agent",
+     "messages": [
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "type": "text",
+         "text": "a"
+        },
+        {
+         "type": "text",
+         "text": "b"
+        },
+        {
+         "type": "tool_use",
+         "id": "c1",
+         "name": "t1",
+         "input": {
+          "q": "rate(x[5m]) > 0 && y < 1"
+         }
+        },
+        {
+         "type": "tool_use",
+         "id": "c2",
+         "name": "t2",
+         "input": {}
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "c1",
+         "content": "r1"
+        },
+        {
+         "type": "tool_result",
+         "tool_use_id": "c2",
+         "content": ""
+        },
+        {
+         "type": "text",
+         "text": "go on"
+        }
+       ]
+      },
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "tool_result",
+         "tool_use_id": "call_1",
+         "content": "no pods"
+        }
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "name": "k8s_list_pods",
+       "description": "list pods",
+       "input_schema": {
+        "type": "object",
+        "properties": {
+         "namespace": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      {
+       "name": "loki_query",
+       "description": "query <logs> & more",
+       "input_schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     ],
+     "temperature": 0,
+     "top_p": 0
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  },
+  {
+   "name": "no-tools",
+   "env": {},
+   "maxTokens": 1024,
+   "system": "sys",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "tools": [],
+   "seen": {
+    "path": "/v1/messages",
+    "auth": null,
+    "xkey": "sk-test",
+    "ver": "2023-06-01",
+    "ctype": "application/json",
+    "body": {
+     "model": "private-model",
+     "max_tokens": 1024,
+     "system": "sys",
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   "expectedJSON": "{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":0,\"cacheCreationTokens\":0}}"
+  }
+ ]
+}
