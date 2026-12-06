@@ -117,7 +117,9 @@ var referenceable = map[string]bool{"ConfigMap": true, "Secret": true, "Persiste
 
 func newFinding(kind string, m meta, reason string) finding {
 	f := finding{Kind: kind, Namespace: m.Namespace, Name: m.Name, Reason: reason, ManagedBy: m.ManagedBy, CreatedAt: m.CreatedAt}
-	if m.Owner != "" {
+	// Only the referenceable kinds carry an owner in TypeScript: a Service with no endpoints or a
+	// workload at 0 is a claim about state, which an owner does not falsify.
+	if m.Owner != "" && referenceable[kind] {
 		f.ownerSuppressed = "owned by " + m.Owner
 	}
 	return f

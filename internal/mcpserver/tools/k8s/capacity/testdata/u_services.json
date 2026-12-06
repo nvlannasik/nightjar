@@ -206,6 +206,41 @@
       "status": {
         "loadBalancer": {}
       }
+    },
+    {
+      "metadata": {
+        "name": "postgresql-ro",
+        "uid": "uid-postgresql-ro",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "cert-manager.io/v1",
+            "kind": "Cluster",
+            "name": "postgresql",
+            "uid": "owner-postgresql",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": 8080
+          }
+        ],
+        "selector": {
+          "app": "postgresql-ro"
+        }
+      },
+      "status": {
+        "loadBalancer": {}
+      }
     }
   ]
 }

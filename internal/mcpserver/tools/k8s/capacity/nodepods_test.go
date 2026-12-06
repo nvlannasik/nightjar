@@ -1,8 +1,17 @@
 package capacity
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"sort"
 	"strings"
+	"sync"
 	"testing"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/mcpserver"
+	"github.com/nvlannasik/nightjar/internal/mcpserver/tools/prometheus"
 
 	"github.com/nvlannasik/nightjar/pkg/response"
 )
@@ -161,5 +170,29 @@ func TestNodePodsKeyOrder(t *testing.T) {
 			t.Fatalf("%s out of order in %s", k, s)
 		}
 		at = i
+	}
+}
+
+func TestNodeQueriesAreTheTypeScriptOnes(t *testing.T) {
+	var mu sync.Mutex
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		got = append(got, r.URL.Query().Get("query"))
+		mu.Unlock()
+		_, _ = w.Write([]byte(`{"status":"success","data":{"resultType":"vector","result":[]}}`))
+	}))
+	defer srv.Close()
+	readNodeUsage(context.Background(), prometheus.NewClient(mcpserver.Config{Prometheus: mcpserver.Upstream{URL: srv.URL}, UpstreamTimeout: time.Second}, nil), "worker1-raspi")
+	sort.Strings(got)
+	want := []string{
+		`max(node_filesystem_avail_bytes{mountpoint="/"} * on(instance) group_left(nodename) node_uname_info{nodename="worker1-raspi"})`,
+		`max(node_filesystem_size_bytes{mountpoint="/"} * on(instance) group_left(nodename) node_uname_info{nodename="worker1-raspi"})`,
+		`max(node_memory_MemAvailable_bytes * on(instance) group_left(nodename) node_uname_info{nodename="worker1-raspi"})`,
+		`max(node_memory_MemTotal_bytes * on(instance) group_left(nodename) node_uname_info{nodename="worker1-raspi"})`,
+		`sum by (namespace, pod) (max by (namespace, pod, container) (container_memory_working_set_bytes{node="worker1-raspi",container!="",container!="POD"}))`,
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("got:\n%s", strings.Join(got, "\n"))
 	}
 }

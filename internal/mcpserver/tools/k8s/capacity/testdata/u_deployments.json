@@ -100,6 +100,40 @@
         }
       },
       "status": {}
+    },
+    {
+      "metadata": {
+        "name": "owned-deploy",
+        "uid": "uid-owned-deploy",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "cert-manager.io/v1",
+            "kind": "Cluster",
+            "name": "pg",
+            "uid": "owner-pg",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 0,
+        "template": {
+          "metadata": {},
+          "spec": {
+            "containers": [
+              {
+                "name": "w",
+                "image": "x:1"
+              }
+            ]
+          }
+        }
+      },
+      "status": {}
     }
   ]
 }

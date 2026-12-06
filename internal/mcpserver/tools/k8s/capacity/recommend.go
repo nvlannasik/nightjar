@@ -118,6 +118,7 @@ func judge(c workloadContainer, u usage, flags []string, killed *float64, note s
 	if len(flags) == 0 {
 		flags = []string{"ok"}
 	}
+	// float64() blocks arm64 FMA fusion: see quantity.go.
 	cpuReq, memReq := float64(cpu*cpuHeadroom), float64(mem*memHeadroom)
 	memLim := mem * memLimitHeadroom
 	if killed != nil {
@@ -129,6 +130,7 @@ func judge(c workloadContainer, u usage, flags []string, killed *float64, note s
 	if c.CPULimit != nil {
 		rec.CPULimit = fmtCPU(max(*c.CPULimit, cpu*2))
 	}
+	// float64() blocks arm64 FMA fusion: see quantity.go.
 	pctThrottle := jsRound(float64(throttle*1000)) / 10
 	return tools.Recommendation{
 		Kind: c.Kind, Namespace: c.Namespace, Workload: c.Workload, Container: c.Container, Replicas: c.Replicas,

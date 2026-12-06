@@ -374,3 +374,17 @@ func TestEmptyRightsizingSlicesAreArraysNotNull(t *testing.T) {
 		}
 	}
 }
+
+// The mock Prometheus matches by substring, so these pin the full PromQL (derived from the TS
+// handlers with tsx): a changed window or a dropped `> 0` must fail here.
+func TestUsageQueriesAreTheTypeScriptOnes(t *testing.T) {
+	q := usageQueries(`container!="",container!="POD",namespace="sample-apps"`, "24h")
+	want := queries{
+		cpu:      `quantile_over_time(0.95, max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!="",container!="POD",namespace="sample-apps"}[5m]))[24h:5m])`,
+		mem:      `max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{container!="",container!="POD",namespace="sample-apps"}[24h]))`,
+		throttle: `sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD",namespace="sample-apps"}[24h])) / sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD",namespace="sample-apps"}[24h]) > 0)`,
+	}
+	if q != want {
+		t.Errorf("got %+v", q)
+	}
+}

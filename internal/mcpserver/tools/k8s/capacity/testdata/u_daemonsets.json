@@ -59,6 +59,40 @@
       "status": {
         "desiredNumberScheduled": 0
       }
+    },
+    {
+      "metadata": {
+        "name": "owned-ds",
+        "uid": "uid-owned-ds",
+        "resourceVersion": "100",
+        "creationTimestamp": "2026-11-07T10:11:12Z",
+        "namespace": "sample-apps",
+        "ownerReferences": [
+          {
+            "apiVersion": "cert-manager.io/v1",
+            "kind": "Cluster",
+            "name": "pg",
+            "uid": "owner-pg",
+            "controller": true,
+            "blockOwnerDeletion": true
+          }
+        ]
+      },
+      "spec": {
+        "template": {
+          "spec": {
+            "containers": [
+              {
+                "name": "g",
+                "image": "x:1"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "desiredNumberScheduled": 0
+      }
     }
   ]
 }
