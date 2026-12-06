@@ -232,26 +232,33 @@ func insertPath(content, name string, path []string, value string) (out, existin
 	default:
 		return "", "", false, "the block it belongs to is not a block mapping"
 	}
+	return insertLines(content, lines, at, indent, step, path[depth:], len(path)-depth-1, value), "", false, ""
+}
+
+// insertLines puts the new nested keys (the last one carrying value) after line at, following
+// the file's line ending. After an unterminated last line, that line is terminated and the last
+// new line is left unterminated, so the file ends as it did.
+func insertLines(content string, lines []string, at, indent, step int, keys []string, last int, value string) string {
 	cr := ""
 	if strings.Contains(content, "\r\n") {
 		cr = "\r"
 	}
-	eof := at == len(lines) // appending after an unterminated last line
+	eof := at == len(lines)
 	if eof && cr != "" && !strings.HasSuffix(lines[at-1], "\r") {
 		lines[at-1] += cr
 	}
-	add := make([]string, 0, len(path)-depth)
-	for i, k := range path[depth:] {
+	add := make([]string, 0, len(keys))
+	for i, k := range keys {
 		line := strings.Repeat(" ", indent+step*i) + k + ":"
-		if depth+i == len(path)-1 {
+		if i == last {
 			line += " " + value
-		}
-		if eof && depth+i == len(path)-1 {
-			cr = ""
+			if eof {
+				cr = ""
+			}
 		}
 		add = append(add, line+cr)
 	}
-	return strings.Join(slices.Insert(lines, at, add...), "\n"), "", false, ""
+	return strings.Join(slices.Insert(lines, at, add...), "\n")
 }
 
 // blockEnd is the 1-based last line of the block whose first line is first and whose keys sit at
