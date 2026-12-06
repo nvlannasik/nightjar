@@ -7,11 +7,18 @@ import (
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
 )
 
-// Task 17 tightens this to "All == all 67 names in order".
 func TestAllMatchesCatalog(t *testing.T) {
 	catalog := mcpserver.CatalogNames()
 	last := -1
-	for _, tool := range All(mcpserver.Config{EnableWriteTools: true}, Deps{}) {
+	all := All(mcpserver.Config{EnableWriteTools: true}, Deps{})
+	var names []string
+	for _, tool := range all {
+		names = append(names, tool.Name)
+	}
+	if !slices.Equal(names, catalog) {
+		t.Fatalf("registry is not exactly the %d catalog names in catalog order: got %d", len(catalog), len(names))
+	}
+	for _, tool := range all {
 		i := slices.Index(catalog, tool.Name)
 		if i < 0 {
 			t.Fatalf("%s is not in the catalog", tool.Name)
