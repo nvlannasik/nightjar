@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"regexp"
 	"sort"
 	"strings"
@@ -125,6 +126,10 @@ func wrap(op string, resp *github.Response, err error) error {
 	if err == nil {
 		return nil
 	}
+	var rl *github.RateLimitError
+	if errors.As(err, &rl) {
+		return fmt.Errorf("github %s failed: %d (rate limit exhausted, resets at %s)", op, resp.StatusCode, rl.Rate.Reset.UTC().Format(time.RFC3339))
+	}
 	if resp != nil && resp.StatusCode == http.StatusNotFound {
 		return fmt.Errorf("github %s: %w: %w", op, ErrNotFound, err)
 	}
@@ -136,7 +141,7 @@ func (g *GitHub) List(ctx context.Context, prefix string) ([]string, error) {
 	if prefix == "" {
 		prefix = g.prefix
 	}
-	tree, resp, err := g.c.Git.GetTree(ctx, g.owner, g.repo, g.branch, true)
+	tree, resp, err := g.c.Git.GetTree(ctx, g.owner, g.repo, url.PathEscape(g.branch), true)
 	if err := wrap("get tree", resp, err); err != nil {
 		return nil, err
 	}
@@ -270,10 +275,14 @@ func (g *GitHub) CommitInfo(ctx context.Context, sha string) (CommitInfo, error)
 	return info, nil
 }
 
-// OpenPR creates `branch` at the base head, commits each file (path → new content, sorted by
-// path, commit message = title; the blob sha is read on the new branch, absent for a new file)
-// and opens a PR into the base branch. It returns the PR's html_url.
-func (g *GitHub) OpenPR(ctx context.Context, branch, title, body string, files map[string]string) (string, error) {
+// FileEdit is one file of a PR: its new content and the blob sha the caller read it at. An empty
+// SHA creates the file. The sha is sent as-is, so GitHub answers 409 if the file changed since.
+type FileEdit struct{ Content, SHA string }
+
+// OpenPR creates `branch` at the base head, commits each file (sorted by path, commit message =
+// title) with the caller's blob sha, never re-read, and opens a PR into the base branch. It
+// returns the PR's html_url.
+func (g *GitHub) OpenPR(ctx context.Context, branch, title, body string, files map[string]FileEdit) (string, error) {
 	head, err := g.Head(ctx)
 	if err != nil {
 		return "", err
@@ -288,7 +297,13 @@ func (g *GitHub) OpenPR(ctx context.Context, branch, title, body string, files m
 	}
 	sort.Strings(paths)
 	for _, p := range paths {
-		if err := g.putFile(ctx, branch, p, files[p], title); err != nil {
+		e := files[p]
+		opts := &github.RepositoryContentFileOptions{Message: &title, Content: []byte(e.Content), Branch: &branch}
+		if e.SHA != "" {
+			opts.SHA = &e.SHA
+		}
+		_, resp, err := g.c.Repositories.CreateFile(ctx, g.owner, g.repo, p, opts)
+		if err := wrap("commit "+p, resp, err); err != nil {
 			return "", err
 		}
 	}
@@ -299,17 +314,4 @@ func (g *GitHub) OpenPR(ctx context.Context, branch, title, body string, files m
 		return "", err
 	}
 	return pr.GetHTMLURL(), nil
-}
-
-func (g *GitHub) putFile(ctx context.Context, branch, path, content, message string) error {
-	opts := &github.RepositoryContentFileOptions{Message: &message, Content: []byte(content), Branch: &branch}
-	_, sha, err := g.ReadFile(ctx, path, branch)
-	switch {
-	case err == nil:
-		opts.SHA = &sha
-	case !errors.Is(err, ErrNotFound):
-		return err
-	}
-	_, resp, err := g.c.Repositories.CreateFile(ctx, g.owner, g.repo, path, opts)
-	return wrap("commit "+path, resp, err)
 }

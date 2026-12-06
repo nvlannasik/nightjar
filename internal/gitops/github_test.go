@@ -224,7 +224,7 @@ func TestOpenPR(t *testing.T) {
 			_, _ = w.Write([]byte(`{"html_url":"https://gh/o/r/pull/7"}`))
 		},
 	})
-	url, err := newPAT(t, apiURL(srv)).OpenPR(context.Background(), "remediation/x-1234", "Scale x", "body", map[string]string{"new/b.yaml": "B", "a.yaml": "A"})
+	url, err := newPAT(t, apiURL(srv)).OpenPR(context.Background(), "remediation/x-1234", "Scale x", "body", map[string]FileEdit{"new/b.yaml": {Content: "B"}, "a.yaml": {Content: "A", SHA: "blobA"}})
 	if err != nil || url != "https://gh/o/r/pull/7" {
 		t.Fatalf("%q %v", url, err)
 	}
@@ -232,16 +232,16 @@ func TestOpenPR(t *testing.T) {
 	for _, r := range *reqs {
 		seq = append(seq, r.Method+" "+r.Path)
 	}
-	want := []string{"GET /repos/o/r/git/ref/heads/main", "POST /repos/o/r/git/refs", "GET /repos/o/r/contents/a.yaml", "PUT /repos/o/r/contents/a.yaml",
-		"GET /repos/o/r/contents/new/b.yaml", "PUT /repos/o/r/contents/new/b.yaml", "POST /repos/o/r/pulls"}
+	want := []string{"GET /repos/o/r/git/ref/heads/main", "POST /repos/o/r/git/refs", "PUT /repos/o/r/contents/a.yaml",
+		"PUT /repos/o/r/contents/new/b.yaml", "POST /repos/o/r/pulls"}
 	if strings.Join(seq, "|") != strings.Join(want, "|") {
 		t.Fatalf("sequence\n%v\nwant\n%v", seq, want)
 	}
 	var ref, put, newFile, pr map[string]any
 	_ = json.Unmarshal([]byte((*reqs)[1].Body), &ref)
-	_ = json.Unmarshal([]byte((*reqs)[3].Body), &put)
-	_ = json.Unmarshal([]byte((*reqs)[5].Body), &newFile)
-	_ = json.Unmarshal([]byte((*reqs)[6].Body), &pr)
+	_ = json.Unmarshal([]byte((*reqs)[2].Body), &put)
+	_ = json.Unmarshal([]byte((*reqs)[3].Body), &newFile)
+	_ = json.Unmarshal([]byte((*reqs)[4].Body), &pr)
 	if ref["ref"] != "refs/heads/remediation/x-1234" || ref["sha"] != "head1" {
 		t.Fatalf("ref %v", ref)
 	}
@@ -344,5 +344,59 @@ func TestTokenNeverInErrorText(t *testing.T) {
 		if !strings.Contains(errPAT.Error(), "Bad credentials") {
 			t.Fatalf("GitHub's message should survive: %v", errPAT)
 		}
+	}
+}
+
+func TestOpenPRStaleShaIs409AndNoPR(t *testing.T) {
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/ref/heads/main": jsonOK(`{"object":{"sha":"head1"}}`),
+		"POST /repos/o/r/git/refs":          jsonOK(`{}`),
+		"PUT /repos/o/r/contents/a.yaml": func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(`{"message":"a.yaml does not match stale"}`))
+		},
+	})
+	_, err := newPAT(t, apiURL(srv)).OpenPR(context.Background(), "b", "t", "x", map[string]FileEdit{"a.yaml": {Content: "A", SHA: "stale"}})
+	if err == nil || !strings.Contains(err.Error(), "409") {
+		t.Fatalf("err = %v", err)
+	}
+	for _, r := range *reqs {
+		if r.Path == "/repos/o/r/pulls" {
+			t.Fatal("a PR was opened")
+		}
+		if r.Method == "GET" && strings.Contains(r.Path, "/contents/") {
+			t.Fatal("the sha was re-read")
+		}
+		if r.Method == "PUT" && !strings.Contains(r.Body, `"sha":"stale"`) {
+			t.Fatalf("PUT body %s", r.Body)
+		}
+	}
+}
+
+func TestSlashBranchEscapedInTreePath(t *testing.T) {
+	srv, reqs := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/trees/release/1": jsonOK(`{"tree":[]}`),
+	})
+	gh, _ := NewGitHub(GitHubConfig{APIURL: apiURL(srv), Token: "t", Repo: "o/r", Branch: "release/1"}, nil)
+	if _, err := gh.List(context.Background(), ""); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains((*reqs)[0].Raw, "release%2F1") {
+		t.Fatalf("raw %q", (*reqs)[0].Raw)
+	}
+}
+
+func TestRateLimitNamed(t *testing.T) {
+	srv, _ := fakeAPI(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /repos/o/r/git/ref/heads/main": func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("X-RateLimit-Remaining", "0")
+			w.Header().Set("X-RateLimit-Reset", "1900000000")
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"message":"API rate limit exceeded"}`))
+		},
+	})
+	_, err := newPAT(t, apiURL(srv)).Head(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "rate limit exhausted, resets at") {
+		t.Fatalf("err = %v", err)
 	}
 }
