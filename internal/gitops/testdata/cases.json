@@ -1,0 +1,877 @@
+[
+ {
+  "kind": "edit",
+  "name": "set_image tag line",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      image:\n        tag: v1.15.1"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_image",
+   "container": "controller",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.k8s.io/ingress-nginx/controller:v1.15.1",
+     "to": "registry.k8s.io/ingress-nginx/controller:latest"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "set_image combined ref keeps comment",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      image: registry.k8s.io/ingress-nginx/controller:v1.15.1  # pinned"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_image",
+   "container": "controller",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.k8s.io/ingress-nginx/controller:v1.15.1",
+     "to": "registry.k8s.io/ingress-nginx/controller:latest"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "scale replicaCount",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "missing HelmRelease file",
+  "files": [
+   {
+    "path": "x.yaml",
+    "content": "kind: ConfigMap\nmetadata:\n  name: other"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_image",
+   "container": "controller",
+   "changes": [
+    {
+     "field": "image",
+     "from": "repo/a:1",
+     "to": "repo/a:2"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "two files same name",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1"
+   },
+   {
+    "path": "apps/dev/ingress/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "value not set inline",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      service:\n        type: LoadBalancer"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_image",
+   "container": "controller",
+   "changes": [
+    {
+     "field": "image",
+     "from": "repo/a:1.0",
+     "to": "repo/a:2.0"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "multiple lines match",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 2\n    proxy:\n      replicaCount: 2"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 2,
+     "to": 4
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "set_resources limits.memory",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          memory: 256Mi\n          cpu: 250m\n        limits:\n          memory: 512Mi\n          cpu: 500m"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_resources",
+   "changes": [
+    {
+     "field": "limits.memory",
+     "from": "512Mi",
+     "to": "1Gi"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "set_resources multiple",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          cpu: 250m\n        limits:\n          memory: 512Mi"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_resources",
+   "changes": [
+    {
+     "field": "requests.cpu",
+     "from": "250m",
+     "to": "500m"
+    },
+    {
+     "field": "limits.memory",
+     "from": "512Mi",
+     "to": "1Gi"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "set_resources not inline",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      service:\n        type: LoadBalancer"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "set_resources",
+   "changes": [
+    {
+     "field": "limits.memory",
+     "from": "512Mi",
+     "to": "1Gi"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "drift image tag",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: v1.4.0"
+   }
+  ],
+  "hr": {
+   "name": "api",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "set_image",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.local/api:v9.9.9",
+     "to": "registry.local/api:v1.4.0"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "drift replicas",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\nspec:\n  values:\n    replicaCount: 2"
+   }
+  ],
+  "hr": {
+   "name": "api",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 7,
+     "to": 4
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "absent key is tryBase",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0"
+   }
+  ],
+  "hr": {
+   "name": "headlamp",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "base-add scale",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    replicaCount: 1\n    resources:\n      limits:\n        memory: 512Mi"
+   }
+  ],
+  "hr": {
+   "name": "headlamp",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "overlay other value is drift",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    replicaCount: 5"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    replicaCount: 1\n    resources:\n      limits:\n        memory: 512Mi"
+   }
+  ],
+  "hr": {
+   "name": "headlamp",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "base-add resources",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    replicaCount: 1\n    resources:\n      limits:\n        memory: 512Mi"
+   }
+  ],
+  "hr": {
+   "name": "headlamp",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "set_resources",
+   "changes": [
+    {
+     "field": "limits.memory",
+     "from": "512Mi",
+     "to": "1Gi"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "neither overlay nor base",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\nspec:\n  values: {}"
+   }
+  ],
+  "hr": {
+   "name": "headlamp",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "base-add ambiguous in base",
+  "files": [
+   {
+    "path": "apps/dev/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/systems/headlamp/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: headlamp\nspec:\n  values:\n    controller:\n      replicaCount: 1\n    proxy:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "headlamp",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "component none ambiguous",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1\n    proxy:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "component controller",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1\n    proxy:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "component": "controller"
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "component proxy",
+  "files": [
+   {
+    "path": "apps/base/systems/ingress-nginx/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1\n    proxy:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "ingress-nginx",
+   "namespace": "nginx-ingress"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 3
+    }
+   ],
+   "component": "proxy"
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "multi base-add ambiguous",
+  "files": [
+   {
+    "path": "apps/dev/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    image:\n      tag: v1"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    controller:\n      replicaCount: 1\n    worker:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "multi",
+   "namespace": "x"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 2
+    }
+   ]
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "multi base-add worker",
+  "files": [
+   {
+    "path": "apps/dev/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    image:\n      tag: v1"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    controller:\n      replicaCount: 1\n    worker:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "multi",
+   "namespace": "x"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "component": "worker"
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "multi base-add unknown component",
+  "files": [
+   {
+    "path": "apps/dev/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    image:\n      tag: v1"
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/x/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    controller:\n      replicaCount: 1\n    worker:\n      replicaCount: 1"
+   }
+  ],
+  "hr": {
+   "name": "multi",
+   "namespace": "x"
+  },
+  "spec": {
+   "action": "scale",
+   "changes": [
+    {
+     "field": "replicas",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "component": "sidecar"
+  }
+ },
+ {
+  "kind": "edit",
+  "name": "quoted tag keeps quotes",
+  "files": [
+   {
+    "path": "apps/dev/applications/api/release.yaml",
+    "content": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: \"v1.4.0\""
+   }
+  ],
+  "hr": {
+   "name": "api",
+   "namespace": "flux-system"
+  },
+  "spec": {
+   "action": "set_image",
+   "changes": [
+    {
+     "field": "image",
+     "from": "registry.local/api:v1.4.0",
+     "to": "registry.local/api:v1.5.0"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate overlay replicas and image",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}"
+   }
+  ],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "image": "ghcr.io/x/orders-api:1.4.0",
+    "replicas": 2
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate drift",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}"
+   }
+  ],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 5
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate base only and absent",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}\n    replicaCount: 3"
+   }
+  ],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 3
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate absent everywhere",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}"
+   }
+  ],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 3
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate twin overlays",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   },
+   {
+    "path": "apps/dev/applications/orders-api-copy/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 2
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate no file",
+  "overlay": [],
+  "base": [],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 2
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate ambiguous lines",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\"\n    proxy:\n      replicaCount: 2"
+   }
+  ],
+  "base": [],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 2
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate component narrows",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    controller:\n      replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\"\n    proxy:\n      replicaCount: 2"
+   }
+  ],
+  "base": [],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 2
+   },
+   "component": "proxy"
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate twin base",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 2\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}"
+   },
+   {
+    "path": "apps/base/applications/copy/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    resources: {}"
+   }
+  ],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 2
+   }
+  }
+ },
+ {
+  "kind": "locate",
+  "name": "locate replicas zero",
+  "overlay": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "content": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: orders-api\nspec:\n  values:\n    replicaCount: 0\n    image:\n      repository: ghcr.io/x/orders-api\n      tag: \"1.4.0\""
+   }
+  ],
+  "base": [],
+  "target": {
+   "name": "orders-api",
+   "namespace": "flux-app",
+   "current": {
+    "replicas": 0
+   }
+  }
+ }
+]

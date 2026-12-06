@@ -1,0 +1,372 @@
+[
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "tag",
+  "before": "        tag: v1.15.1",
+  "after": "        tag: latest",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      image:\n        tag: latest",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 13 @@\n-        tag: v1.15.1\n+        tag: latest"
+ },
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "image",
+  "before": "      image: registry.k8s.io/ingress-nginx/controller:v1.15.1  # pinned",
+  "after": "      image: registry.k8s.io/ingress-nginx/controller:latest # pinned",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      image: registry.k8s.io/ingress-nginx/controller:latest # pinned",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 12 @@\n-      image: registry.k8s.io/ingress-nginx/controller:v1.15.1  # pinned\n+      image: registry.k8s.io/ingress-nginx/controller:latest # pinned"
+ },
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "replicaCount",
+  "before": "      replicaCount: 1",
+  "after": "      replicaCount: 3",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 3",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 12 @@\n-      replicaCount: 1\n+      replicaCount: 3"
+ },
+ {
+  "ok": false,
+  "reason": "no HelmRelease file for `nginx-ingress/ingress-nginx` found in the repo"
+ },
+ {
+  "ok": false,
+  "reason": "ambiguous: 2 files define a HelmRelease named `ingress-nginx` (apps/base/systems/ingress-nginx/release.yaml, apps/dev/ingress/release.yaml)"
+ },
+ {
+  "ok": false,
+  "reason": "the value is not set in the overlay `apps/base/systems/ingress-nginx/release.yaml`",
+  "tryBase": true
+ },
+ {
+  "ok": false,
+  "reason": "ambiguous: 2 lines in `apps/base/systems/ingress-nginx/release.yaml` match the current value — refusing to guess"
+ },
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "limits.memory",
+  "before": "memory: 512Mi",
+  "after": "memory: 1Gi",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          memory: 256Mi\n          cpu: 250m\n        limits:\n          memory: 1Gi\n          cpu: 500m",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 17 @@\n-          memory: 512Mi\n+          memory: 1Gi"
+ },
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "requests.cpu, limits.memory",
+  "before": "cpu: 250m",
+  "after": "cpu: 500m",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      resources:\n        requests:\n          cpu: 500m\n        limits:\n          memory: 1Gi",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 14 @@\n-          cpu: 250m\n+          cpu: 500m\n@@ line 16 @@\n-          memory: 512Mi\n+          memory: 1Gi"
+ },
+ {
+  "ok": false,
+  "reason": "`resources.limits.memory` is not set in the overlay `apps/base/systems/ingress-nginx/release.yaml`",
+  "tryBase": true
+ },
+ {
+  "ok": false,
+  "reason": "cluster/GitOps drift: `spec.values.image.tag` is `v1.4.0` in `apps/dev/applications/api/release.yaml` but the cluster is running `v9.9.9` — something changed the cluster outside the GitOps repo. The repo is the source of truth, so the fix is a Flux reconcile (restoring `v1.4.0`), not a PR. Open a PR only if `v9.9.9` is the value that should be declared.",
+  "drift": {
+   "path": "apps/dev/applications/api/release.yaml",
+   "valuesKey": "spec.values.image.tag",
+   "gitValue": "v1.4.0",
+   "clusterValue": "v9.9.9"
+  }
+ },
+ {
+  "ok": false,
+  "reason": "cluster/GitOps drift: `spec.values.replicaCount` is `2` in `apps/dev/applications/api/release.yaml` but the cluster is running `7` — something changed the cluster outside the GitOps repo. The repo is the source of truth, so the fix is a Flux reconcile (restoring `2`), not a PR. Open a PR only if `7` is the value that should be declared.",
+  "drift": {
+   "path": "apps/dev/applications/api/release.yaml",
+   "valuesKey": "spec.values.replicaCount",
+   "gitValue": "2",
+   "clusterValue": "7"
+  }
+ },
+ {
+  "ok": false,
+  "reason": "the value is not set in the overlay `apps/dev/systems/headlamp/release.yaml`",
+  "tryBase": true
+ },
+ {
+  "ok": true,
+  "path": "apps/dev/systems/headlamp/release.yaml",
+  "valuesKey": "replicaCount",
+  "before": "(not in overlay — added from base)",
+  "after": "replicaCount = 3",
+  "newContent": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0\n    replicaCount: 3\n",
+  "diff": "--- a/apps/dev/systems/headlamp/release.yaml\n+++ b/apps/dev/systems/headlamp/release.yaml\n@@ added to spec.values @@\n+    replicaCount: 3\n+",
+  "addedFromBase": true
+ },
+ {
+  "ok": false,
+  "reason": "cluster/GitOps drift: `spec.values.replicaCount` is `5` in `apps/dev/systems/headlamp/release.yaml` but the cluster is running `1` — something changed the cluster outside the GitOps repo. The repo is the source of truth, so the fix is a Flux reconcile (restoring `5`), not a PR. Open a PR only if `1` is the value that should be declared.",
+  "drift": {
+   "path": "apps/dev/systems/headlamp/release.yaml",
+   "valuesKey": "spec.values.replicaCount",
+   "gitValue": "5",
+   "clusterValue": "1"
+  }
+ },
+ {
+  "ok": true,
+  "path": "apps/dev/systems/headlamp/release.yaml",
+  "valuesKey": "resources.limits.memory",
+  "before": "(not in overlay — added from base)",
+  "after": "resources.limits.memory = 1Gi",
+  "newContent": "kind: HelmRelease\nmetadata:\n  name: headlamp\n  namespace: flux-system\nspec:\n  values:\n    image:\n      tag: v0.43.0\n    resources:\n      limits:\n        memory: 1Gi\n",
+  "diff": "--- a/apps/dev/systems/headlamp/release.yaml\n+++ b/apps/dev/systems/headlamp/release.yaml\n@@ added to spec.values @@\n+    resources:\n+      limits:\n+        memory: 1Gi\n+",
+  "addedFromBase": true
+ },
+ {
+  "ok": false,
+  "reason": "`replicaCount` isn't set in base either — it's a chart default; set it explicitly in the overlay"
+ },
+ {
+  "ok": false,
+  "reason": "ambiguous: `replicaCount` appears 2× in base — refusing to guess where to override"
+ },
+ {
+  "ok": false,
+  "reason": "ambiguous: 2 lines in `apps/base/systems/ingress-nginx/release.yaml` match the current value — refusing to guess"
+ },
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "replicaCount",
+  "before": "      replicaCount: 1",
+  "after": "      replicaCount: 3",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 3\n    proxy:\n      replicaCount: 1",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 12 @@\n-      replicaCount: 1\n+      replicaCount: 3"
+ },
+ {
+  "ok": true,
+  "path": "apps/base/systems/ingress-nginx/release.yaml",
+  "valuesKey": "replicaCount",
+  "before": "      replicaCount: 1",
+  "after": "      replicaCount: 3",
+  "newContent": "apiVersion: helm.toolkit.fluxcd.io/v2\nkind: HelmRelease\nmetadata:\n  name: ingress-nginx\n  namespace: nginx-ingress\nspec:\n  chart:\n    spec:\n      chart: ingress-nginx\n  values:\n    controller:\n      replicaCount: 1\n    proxy:\n      replicaCount: 3",
+  "diff": "--- a/apps/base/systems/ingress-nginx/release.yaml\n+++ b/apps/base/systems/ingress-nginx/release.yaml\n@@ line 14 @@\n-      replicaCount: 1\n+      replicaCount: 3"
+ },
+ {
+  "ok": false,
+  "reason": "ambiguous: `replicaCount` appears 2× in base — refusing to guess where to override"
+ },
+ {
+  "ok": true,
+  "path": "apps/dev/x/release.yaml",
+  "valuesKey": "worker.replicaCount",
+  "before": "(not in overlay — added from base)",
+  "after": "worker.replicaCount = 2",
+  "newContent": "kind: HelmRelease\nmetadata:\n  name: multi\nspec:\n  values:\n    image:\n      tag: v1\n    worker:\n      replicaCount: 2\n",
+  "diff": "--- a/apps/dev/x/release.yaml\n+++ b/apps/dev/x/release.yaml\n@@ added to spec.values @@\n+    worker:\n+      replicaCount: 2\n+",
+  "addedFromBase": true
+ },
+ {
+  "ok": false,
+  "reason": "ambiguous: `replicaCount` appears 2× in base even within component `sidecar` — refusing to guess where to override"
+ },
+ {
+  "ok": true,
+  "path": "apps/dev/applications/api/release.yaml",
+  "valuesKey": "tag",
+  "before": "      tag: \"v1.4.0\"",
+  "after": "      tag: \"v1.5.0\"",
+  "newContent": "kind: HelmRelease\nmetadata:\n  name: api\n  namespace: flux-system\nspec:\n  values:\n    image:\n      repository: registry.local/api\n      tag: \"v1.5.0\"",
+  "diff": "--- a/apps/dev/applications/api/release.yaml\n+++ b/apps/dev/applications/api/release.yaml\n@@ line 9 @@\n-      tag: \"v1.4.0\"\n+      tag: \"v1.5.0\""
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   },
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "role": "base"
+   }
+  ],
+  "keys": {
+   "image": {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "line": 10,
+    "key": "spec.values.image.tag",
+    "gitValue": "1.4.0",
+    "drift": false
+   },
+   "replicas": {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "line": 7,
+    "key": "spec.values.replicaCount",
+    "gitValue": "2",
+    "drift": false
+   }
+  },
+  "notes": []
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   },
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "role": "base"
+   }
+  ],
+  "keys": {
+   "replicas": {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "line": 7,
+    "key": "spec.values.replicaCount",
+    "gitValue": "2",
+    "drift": true
+   }
+  },
+  "notes": []
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   },
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "role": "base"
+   }
+  ],
+  "keys": {
+   "replicas": {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "line": 8,
+    "key": "spec.values.replicaCount",
+    "gitValue": "3",
+    "drift": false
+   }
+  },
+  "notes": []
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   },
+   {
+    "path": "apps/base/applications/orders-api/release.yaml",
+    "role": "base"
+   }
+  ],
+  "keys": {},
+  "notes": [
+   "replicas of `flux-app/orders-api` is not declared in the overlay or base — the chart default applies"
+  ]
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [],
+  "keys": {},
+  "notes": [
+   "ambiguous: 2 files define a HelmRelease named `orders-api` in overlay (apps/dev/applications/orders-api/release.yaml, apps/dev/applications/orders-api-copy/release.yaml) — not guessing"
+  ]
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [],
+  "keys": {},
+  "notes": [
+   "no HelmRelease file for `flux-app/orders-api` found in the repo"
+  ]
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   }
+  ],
+  "keys": {},
+  "notes": [
+   "ambiguous: several lines in `flux-app/orders-api`'s files could hold its replicas — not guessing"
+  ]
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   }
+  ],
+  "keys": {
+   "replicas": {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "line": 13,
+    "key": "spec.values.proxy.replicaCount",
+    "gitValue": "2",
+    "drift": false
+   }
+  },
+  "notes": []
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   }
+  ],
+  "keys": {
+   "replicas": {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "line": 7,
+    "key": "spec.values.replicaCount",
+    "gitValue": "2",
+    "drift": false
+   }
+  },
+  "notes": [
+   "ambiguous: 2 files define a HelmRelease named `orders-api` in base (apps/base/applications/orders-api/release.yaml, apps/base/applications/copy/release.yaml) — not guessing"
+  ]
+ },
+ {
+  "name": "orders-api",
+  "namespace": "flux-app",
+  "files": [
+   {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "role": "overlay"
+   }
+  ],
+  "keys": {
+   "replicas": {
+    "path": "apps/dev/applications/orders-api/release.yaml",
+    "line": 7,
+    "key": "spec.values.replicaCount",
+    "gitValue": "0",
+    "drift": false
+   }
+  },
+  "notes": []
+ }
+]

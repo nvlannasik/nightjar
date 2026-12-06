@@ -35,6 +35,24 @@ linters:
               desc: internal/mcpserver never imports internal/agent
             - pkg: github.com/nvlannasik/nightjar/internal/worker
               desc: internal/mcpserver never imports internal/worker
+        gitops-isolated:
+          files:
+            - "**/internal/gitops/**"
+          deny:
+            - pkg: github.com/nvlannasik/nightjar/internal/agent
+              desc: internal/gitops never imports internal/agent
+            - pkg: github.com/nvlannasik/nightjar/internal/worker
+              desc: internal/gitops never imports internal/worker
+            - pkg: github.com/nvlannasik/nightjar/internal/mcpserver
+              desc: internal/gitops never imports internal/mcpserver
+        worker-isolated:
+          files:
+            - "**/internal/worker/**"
+          deny:
+            - pkg: github.com/nvlannasik/nightjar/internal/agent
+              desc: internal/worker never imports internal/agent
+            - pkg: github.com/nvlannasik/nightjar/internal/mcpserver
+              desc: internal/worker never imports internal/mcpserver
   exclusions:
     generated: strict
     rules:
