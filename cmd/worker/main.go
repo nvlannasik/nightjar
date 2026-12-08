@@ -31,13 +31,7 @@ const (
 )
 
 func main() {
-	level := os.Getenv("LOG_LEVEL")
-	if level == "" {
-		level = "info"
-		if os.Getenv("NODE_ENV") == "" || os.Getenv("NODE_ENV") == "dev" {
-			level = "debug"
-		}
-	}
+	level := logLevel(os.Getenv)
 	logger.New(level)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
@@ -45,6 +39,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Worker fatal error:", err)
 		os.Exit(1)
 	}
+}
+
+// logLevel is logger.ts: LOG_LEVEL, else info only for NODE_ENV=prod, debug for anything else.
+func logLevel(env func(string) string) string {
+	if l := env("LOG_LEVEL"); l != "" {
+		return l
+	}
+	if env("NODE_ENV") == "prod" {
+		return "info"
+	}
+	return "debug"
 }
 
 func or(env func(string) string, k, d string) string {

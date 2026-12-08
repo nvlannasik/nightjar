@@ -49,3 +49,17 @@ func TestBootFailsBeforeSQS(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLogLevelLikeTS(t *testing.T) {
+	for _, c := range []struct {
+		m    map[string]string
+		want string
+	}{
+		{nil, "debug"}, {map[string]string{"NODE_ENV": "prod"}, "info"}, {map[string]string{"NODE_ENV": "production"}, "debug"},
+		{map[string]string{"NODE_ENV": "prod", "LOG_LEVEL": "warn"}, "warn"},
+	} {
+		if got := logLevel(envOf(c.m)); got != c.want {
+			t.Errorf("%v: %s", c.m, got)
+		}
+	}
+}

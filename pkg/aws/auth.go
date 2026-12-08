@@ -66,7 +66,7 @@ func rolesAnywhere(o SQSOptions) (aws.CredentialsProvider, error) {
 		cmd.Stderr = os.Stderr
 		return cmd, nil
 	})
-	return aws.NewCredentialsCache(processcreds.NewProviderCommand(b)), nil
+	return cached(processcreds.NewProviderCommand(b)), nil
 }
 
 // NewSQSClient builds an SQS client bounded like the TS worker's: 5 s connect, pollWait+15 s per
@@ -96,4 +96,10 @@ func NewSQSClient(ctx context.Context, region string, o SQSOptions) (*sqs.Client
 		return nil, fmt.Errorf("load aws config: %w", err)
 	}
 	return sqs.NewFromConfig(cfg), nil
+}
+
+// cached refreshes 5 minutes before expiry, so a request signed late in a credential's life
+// never carries a token that dies in flight.
+func cached(p aws.CredentialsProvider) aws.CredentialsProvider {
+	return aws.NewCredentialsCache(p, func(o *aws.CredentialsCacheOptions) { o.ExpiryWindow = 5 * time.Minute })
 }
