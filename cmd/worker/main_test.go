@@ -63,3 +63,9 @@ func TestLogLevelLikeTS(t *testing.T) {
 		}
 	}
 }
+
+func TestJaegerServiceNameStaysLLMWorker(t *testing.T) {
+	if serviceName != "llm-worker" {
+		t.Fatal(serviceName)
+	}
+}

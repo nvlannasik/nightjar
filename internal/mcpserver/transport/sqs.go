@@ -100,17 +100,19 @@ func (d PollDeps) handle(ctx context.Context, m types.Message) {
 	}
 }
 
+const bridgeCreateLog = "Bridge: queue %q not found — creating"
+
 // RunBridge is TRANSPORT=sqs: it returns when ctx ends and the in-flight requests have drained.
 func RunBridge(ctx context.Context, cfg mcpserver.Config, client nj.SQSAPI, reg *mcpserver.Registry) error {
 	c := cfg.SQS
 	if c.RequestQueue == "" {
 		return errors.New("TRANSPORT=sqs needs MCP_SQS_REQUEST_QUEUE")
 	}
-	reqURL, err := nj.ResolveQueueURL(ctx, client, c.RequestQueue)
+	reqURL, err := nj.ResolveQueueURL(ctx, client, c.RequestQueue, bridgeCreateLog)
 	if err != nil {
 		return err
 	}
-	respURL, err := nj.ResolveQueueURL(ctx, client, c.ResponseQueue)
+	respURL, err := nj.ResolveQueueURL(ctx, client, c.ResponseQueue, bridgeCreateLog)
 	if err != nil {
 		return err
 	}

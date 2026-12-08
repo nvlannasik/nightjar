@@ -432,3 +432,49 @@ func TestCommitsForPathsTiesKeepPathThenAPIOrder(t *testing.T) {
 		}
 	}
 }
+
+type rtFunc func(*http.Request) (*http.Response, error)
+
+func (f rtFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// The GitHub Enterprise host must stay out of error text (it goes to the agent and on to Slack).
+func TestErrorTextHasNoHost(t *testing.T) {
+	const host = "ghe.internal.example"
+	_, pemStr := testKey(t)
+	reply := func(status int) rtFunc {
+		return func(r *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: status, Request: r, Header: http.Header{},
+				Body: io.NopCloser(strings.NewReader(`{"message":"gone"}`))}, nil
+		}
+	}
+	refused := rtFunc(func(r *http.Request) (*http.Response, error) {
+		return nil, errors.New("dial tcp 10.1.2.3:443: connect: connection refused")
+	})
+	cases := map[string]rtFunc{"404": reply(404), "500": reply(500), "refused": refused}
+	for name, rt := range cases {
+		hc := &http.Client{Transport: rt}
+		pat, _ := NewGitHub(GitHubConfig{APIURL: "https://" + host + "/api/v3", Token: "t", Repo: "o/r"}, hc)
+		app, _ := NewGitHub(GitHubConfig{APIURL: "https://" + host + "/api/v3", AppID: "7", InstallationID: "42", PrivateKey: pemStr, Repo: "o/r"}, hc)
+		_, errPAT := pat.Head(context.Background())
+		_, errApp := app.Head(context.Background())
+		for _, err := range []error{errPAT, errApp} {
+			if err == nil {
+				t.Fatalf("%s: want error", name)
+			}
+			for _, bad := range []string{host, "https://", "http://", "10.1.2.3"} {
+				if strings.Contains(err.Error(), bad) {
+					t.Fatalf("%s: %q in %v", name, bad, err)
+				}
+			}
+		}
+		if name == "404" && !errors.Is(errPAT, ErrNotFound) {
+			t.Fatalf("404 must match ErrNotFound: %v", errPAT)
+		}
+		if name == "refused" && !strings.Contains(errPAT.Error(), "connection error") {
+			t.Fatalf("refused: %v", errPAT)
+		}
+		if name == "500" && !strings.Contains(errPAT.Error(), "500 gone") {
+			t.Fatalf("500: %v", errPAT)
+		}
+	}
+}

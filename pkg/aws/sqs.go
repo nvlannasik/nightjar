@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
@@ -48,8 +49,10 @@ func isQueueMissing(err error) bool {
 	return false
 }
 
-// ResolveQueueURL returns the queue's URL, creating it as a FIFO queue when it does not exist.
-func ResolveQueueURL(ctx context.Context, c SQSAPI, name string) (string, error) {
+// ResolveQueueURL returns the queue's URL, creating it when it does not exist (FIFO only for a
+// ".fifo" name). createLog is a Warn format with one %q for the name, logged before creating;
+// "" logs nothing.
+func ResolveQueueURL(ctx context.Context, c SQSAPI, name, createLog string) (string, error) {
 	out, err := c.GetQueueUrl(ctx, &sqs.GetQueueUrlInput{QueueName: &name})
 	if err == nil {
 		return *out.QueueUrl, nil
@@ -57,11 +60,14 @@ func ResolveQueueURL(ctx context.Context, c SQSAPI, name string) (string, error)
 	if !isQueueMissing(err) {
 		return "", fmt.Errorf("get queue url %q: %w", name, err)
 	}
-	logger.FromContext(ctx).Warn(fmt.Sprintf("Bridge: queue %q not found — creating", name))
-	res, err := c.CreateQueue(ctx, &sqs.CreateQueueInput{
-		QueueName:  &name,
-		Attributes: map[string]string{"FifoQueue": "true", "ContentBasedDeduplication": "false"},
-	})
+	if createLog != "" {
+		logger.FromContext(ctx).Warn(fmt.Sprintf(createLog, name))
+	}
+	in := &sqs.CreateQueueInput{QueueName: &name}
+	if strings.HasSuffix(name, ".fifo") {
+		in.Attributes = map[string]string{"FifoQueue": "true", "ContentBasedDeduplication": "false"}
+	}
+	res, err := c.CreateQueue(ctx, in)
 	if err != nil {
 		return "", fmt.Errorf("create queue %q: %w", name, err)
 	}

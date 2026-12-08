@@ -30,6 +30,9 @@ const (
 	githubTimeout = 30 * time.Second
 )
 
+// serviceName is the Jaeger service; the TS image baked OTEL_SERVICE_NAME=llm-worker (an env value still wins).
+const serviceName = "llm-worker"
+
 func main() {
 	level := logLevel(os.Getenv)
 	logger.New(level)
@@ -149,7 +152,7 @@ func run(ctx context.Context, env func(string) string) error {
 	if err != nil {
 		return err
 	}
-	shutdown, err := telemetry.Init(ctx, "devops-llm-worker")
+	shutdown, err := telemetry.Init(ctx, serviceName)
 	if err != nil {
 		return err
 	}

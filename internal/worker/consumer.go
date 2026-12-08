@@ -93,7 +93,7 @@ func (c *consumer) run(ctx context.Context) error {
 
 // queue resolves one queue and, when visibility is given, sets it on the queue like resolveQueueUrl.
 func (c *consumer) queue(ctx context.Context, name string, visibility bool) (string, error) {
-	url, err := nj.ResolveQueueURL(ctx, c.sqs, name)
+	url, err := nj.ResolveQueueURL(ctx, c.sqs, name, "")
 	if err != nil || !visibility || c.cfg.VisibilityTimeoutSeconds <= 0 {
 		return url, err
 	}

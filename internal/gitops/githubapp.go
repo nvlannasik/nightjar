@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
@@ -88,7 +89,7 @@ func (a *appAuth) bearer(ctx context.Context) (string, error) {
 	}
 	tok, exp, err := a.exchange(ctx)
 	if err != nil {
-		return "", err
+		return "", tokenError(err.Error())
 	}
 	a.token, a.exp = tok, exp
 	return tok, nil
@@ -109,7 +110,8 @@ func (a *appAuth) exchange(ctx context.Context) (string, time.Time, error) {
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	res, err := a.hc.Do(req)
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("GitHub App token exchange: %w", err)
+		slog.Debug("github app token exchange transport error", "error", err.Error())
+		return "", time.Time{}, errors.New("GitHub App token exchange: connection error")
 	}
 	defer func() { _ = res.Body.Close() }()
 	body, _ := io.ReadAll(io.LimitReader(res.Body, 64<<10))

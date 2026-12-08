@@ -122,7 +122,14 @@ func NewGitHub(cfg GitHubConfig, hc *http.Client) (*GitHub, error) {
 	return g, nil
 }
 
-// wrap names the operation; a 404 also matches ErrNotFound.
+// tokenError is an already-sanitised App token-exchange failure; wrap passes its text through.
+type tokenError string
+
+func (e tokenError) Error() string { return string(e) }
+
+// wrap names the operation; a 404 also matches ErrNotFound. The text is built from method, path,
+// status and GitHub's own message: go-github's and net/http's errors print the full URL (the
+// GitHub Enterprise host), and this text travels to the agent and on to Slack.
 func wrap(op string, resp *github.Response, err error) error {
 	if err == nil {
 		return nil
@@ -131,10 +138,30 @@ func wrap(op string, resp *github.Response, err error) error {
 	if errors.As(err, &rl) {
 		return fmt.Errorf("github %s failed: %d (rate limit exhausted, resets at %s)", op, resp.StatusCode, rl.Rate.Reset.UTC().Format(time.RFC3339))
 	}
-	if resp != nil && resp.StatusCode == http.StatusNotFound {
-		return fmt.Errorf("github %s: %w: %w", op, ErrNotFound, err)
+	var er *github.ErrorResponse
+	if errors.As(err, &er) && er.Response != nil {
+		msg := fmt.Sprintf("github %s failed: %s %s: %d %s", op, er.Response.Request.Method, er.Response.Request.URL.Path, er.Response.StatusCode, er.Message)
+		if er.Response.StatusCode == http.StatusNotFound {
+			return fmt.Errorf("%s: %w", msg, ErrNotFound)
+		}
+		return errors.New(msg)
 	}
-	return fmt.Errorf("github %s: %w", op, err)
+	var te tokenError
+	switch {
+	case errors.As(err, &te):
+		return fmt.Errorf("github %s: %w", op, te)
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		return fmt.Errorf("github %s: %w", op, ctxErr(err))
+	}
+	slog.Debug("github transport error", "op", op, "error", err.Error())
+	return fmt.Errorf("github %s: connection error", op)
+}
+
+func ctxErr(err error) error {
+	if errors.Is(err, context.DeadlineExceeded) {
+		return context.DeadlineExceeded
+	}
+	return context.Canceled
 }
 
 // List returns the YAML files under prefix ("" = the configured prefix) on the branch.
