@@ -51,6 +51,7 @@ jobs:
         with:
           context: .
           file: build/Dockerfile
+          target: mcp-server
           platforms: linux/amd64,linux/arm64
           push: ${{ env.DOCKERHUB_USERNAME != '' }}
           build-args: |
@@ -59,5 +60,20 @@ jobs:
           tags: |
             ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-mcp:latest
             ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-mcp:sha-${{ env.SHORT_SHA }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=mcp
+          cache-to: type=gha,mode=max,scope=mcp
+      - uses: docker/build-push-action@v7.3.0
+        with:
+          context: .
+          file: build/Dockerfile
+          target: worker
+          platforms: linux/amd64,linux/arm64
+          push: ${{ env.DOCKERHUB_USERNAME != '' }}
+          build-args: |
+            TARGET=worker
+            VERSION=sha-${{ env.SHORT_SHA }}
+          tags: |
+            ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-worker:latest
+            ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-worker:sha-${{ env.SHORT_SHA }}
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker

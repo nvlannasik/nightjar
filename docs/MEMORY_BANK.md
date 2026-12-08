@@ -70,3 +70,9 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
   disassembly of the arm64 binary at 73a1d00 found 4 fused ops, all exact.
 - Expected tool outputs come from the TS handlers run through mock upstreams (a scratch generator,
   never committed). After TS is retired, the committed `*.expected.json` files are the contract.
+
+## llm-worker (phase 2) — `cmd/worker`, image `nvlannasik/nightjar-worker`
+- Replaces `devops-ai-agent-worker`; same env vars (chart unchanged). `LLM_SOCKS_PROXY` is no longer read. NOT deployed yet: Task 11 is owner-gated.
+- Runs in the private network, outbound-only: SQS LLM queue -> private LLM (`internal/worker/llm`), and the GitOps queue -> GitHub (`internal/gitops`). GitOps is on only with (`GITHUB_TOKEN` or `GITHUB_APP_ID`) and `GITOPS_REPO`; the same `internal/gitops` can also run in the agent.
+- AWS credentials (`pkg/aws.NewSQSClient`): `AWS_AUTH_MODE=iam-anywhere` (default) execs `/usr/local/bin/aws_signing_helper credential-process ...` directly via processcreds' command builder. No credential_process file: the SDK would run it through `sh -c` and the image has no shell. `irsa|env|instance-profile` use the SDK default chain. SQS calls are bounded like the TS client (5 s connect, pollWait+15 s, 3 attempts).
+- Image: worker target is `distroless/base-debian12` (the signing helper is glibc; static has no libc); mcp-server stays on static. LLM http timeout 600 s, GitHub 30 s.
