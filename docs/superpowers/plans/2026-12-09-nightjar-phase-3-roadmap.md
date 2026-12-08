@@ -38,9 +38,8 @@ passes; Slack, Alertmanager, vm-agent and digest work in the cluster".
   phase 3, so a database written by either implementation is readable by the other.
 - **Before cutover:** every replay case passes; the TS bench's last results are the reference for
   the one bench run after phase 4 (spec §10, owner 2026-12-05).
-- **Open for the owner before 3f:** the dashboard. The Go agent serves no HTML. Either accept no
-  dashboard between the agent cutover and phase 4 (dev cluster, downtime accepted), or build phase 4
-  against the 3f API before cutting over.
+- **Dashboard gap accepted (owner, 2026-12-09):** the Go agent serves no HTML; there is no dashboard
+  between the agent cutover and phase 4.
 
 ## Rules every sub-plan inherits
 
