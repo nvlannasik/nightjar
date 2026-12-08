@@ -3,6 +3,7 @@ module github.com/nvlannasik/nightjar
 go 1.27
 
 require (
+	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/aws/aws-sdk-go-v2 v1.49.0
 	github.com/aws/aws-sdk-go-v2/config v1.33.26
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.7
@@ -11,6 +12,7 @@ require (
 	github.com/google/go-github/v90 v90.0.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/valkey-io/valkey-go v1.0.80
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.48.0
@@ -72,6 +74,7 @@ require (
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
+	github.com/yuin/gopher-lua v1.1.1 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.48.0 // indirect
 	go.opentelemetry.io/otel/log v1.48.0 // indirect
