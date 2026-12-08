@@ -109,3 +109,28 @@ func TestScan(t *testing.T) {
 		t.Fatalf("scan = %v", got)
 	}
 }
+
+func TestMGetKeepsOrderAndMisses(t *testing.T) {
+	ctx := context.Background()
+	c, _ := newTest(t)
+	_ = c.Set(ctx, "a", "1", 0)
+	_ = c.Set(ctx, "c", "3", 0)
+	vals, found, err := c.MGet(ctx, "a", "b", "c")
+	if err != nil || vals[0] != "1" || found[1] || vals[2] != "3" || !found[0] || !found[2] {
+		t.Fatalf("mget = %v %v %v", vals, found, err)
+	}
+}
+
+func TestSubSecondTTL(t *testing.T) {
+	ctx := context.Background()
+	c, mr := newTest(t)
+	if err := c.Set(ctx, "k", "v", 200*time.Millisecond); err != nil {
+		t.Fatal(err) // would be "EX 0" without the round-up
+	}
+	if mr.TTL("k") != time.Second {
+		t.Fatalf("ttl = %v", mr.TTL("k"))
+	}
+	if _, err := c.SetNX(ctx, "l", "v", 0); err == nil {
+		t.Fatal("SetNX with no ttl must be rejected")
+	}
+}

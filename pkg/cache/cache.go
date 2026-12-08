@@ -1,7 +1,7 @@
 // Package cache is the agent's Valkey/Redis client: a small command surface (what conversation
 // memory, the thread lease, in-flight and resume records use) over valkey-go. New returns a nil
-// Client when no host is configured, and callers then fall back to in-process state (the TS
-// initRedis returning null).
+// Client when Config.Host is empty; the agent's config (Config.Cache) leaves it empty unless
+// MEMORY_BACKEND=redis, as the TS initRedis did, and callers then fall back to in-process state.
 package cache
 
 import (
@@ -16,7 +16,8 @@ import (
 	"github.com/valkey-io/valkey-go"
 )
 
-// Config mirrors the REDIS_* env of the TS agent. An empty Host means "no cache".
+// Config mirrors the REDIS_* env of the TS agent. An empty Host means "no cache" (the caller
+// decides whether Valkey is enabled at all; this package only sees the result).
 type Config struct {
 	Host     string
 	Port     int
@@ -30,8 +31,9 @@ type Config struct {
 // error. TTLs are whole seconds (SET EX) except SetNX, which leases in milliseconds (PX).
 type Client interface {
 	Get(ctx context.Context, key string) (string, bool, error)
-	Set(ctx context.Context, key, value string, ttl time.Duration) error // ttl 0 = no expiry
-	SetKeepTTL(ctx context.Context, key, value string) error             // SET ... KEEPTTL
+	MGet(ctx context.Context, keys ...string) (vals []string, found []bool, err error) // same order as keys
+	Set(ctx context.Context, key, value string, ttl time.Duration) error               // ttl 0 = no expiry
+	SetKeepTTL(ctx context.Context, key, value string) error                           // SET ... KEEPTTL
 	SetNX(ctx context.Context, key, value string, ttl time.Duration) (bool, error)
 	Del(ctx context.Context, keys ...string) (int64, error)
 	Exists(ctx context.Context, key string) (bool, error)
@@ -43,6 +45,9 @@ type Client interface {
 }
 
 type client struct{ c valkey.Client }
+
+// ttlSeconds rounds a sub-second positive TTL up to 1 s: EX 0 is a Redis error.
+func ttlSeconds(ttl time.Duration) int64 { return int64((ttl + time.Second - 1) / time.Second) }
 
 // New connects and pings, so an unreachable Valkey surfaces at boot. It returns (nil, nil) when
 // cfg.Host is empty.
@@ -80,10 +85,22 @@ func (c *client) Get(ctx context.Context, key string) (string, bool, error) {
 	return v, err == nil, err
 }
 
+func (c *client) MGet(ctx context.Context, keys ...string) ([]string, []bool, error) {
+	vals, found := make([]string, len(keys)), make([]bool, len(keys))
+	for i, k := range keys { // per key: valkey-go refuses a multi-slot MGET, same as DEL
+		v, ok, err := c.Get(ctx, k)
+		if err != nil {
+			return nil, nil, err
+		}
+		vals[i], found[i] = v, ok
+	}
+	return vals, found, nil
+}
+
 func (c *client) Set(ctx context.Context, key, value string, ttl time.Duration) error {
 	cmd := c.c.B().Set().Key(key).Value(value)
 	if ttl > 0 {
-		return c.c.Do(ctx, cmd.ExSeconds(int64(ttl/time.Second)).Build()).Error()
+		return c.c.Do(ctx, cmd.ExSeconds(ttlSeconds(ttl)).Build()).Error()
 	}
 	return c.c.Do(ctx, cmd.Build()).Error()
 }
@@ -93,6 +110,9 @@ func (c *client) SetKeepTTL(ctx context.Context, key, value string) error {
 }
 
 func (c *client) SetNX(ctx context.Context, key, value string, ttl time.Duration) (bool, error) {
+	if ttl < time.Millisecond {
+		return false, errors.New("SetNX needs a ttl of at least 1ms")
+	}
 	cmd := c.c.B().Set().Key(key).Value(value).Nx().PxMilliseconds(ttl.Milliseconds()).Build()
 	err := c.c.Do(ctx, cmd).Error()
 	if valkey.IsValkeyNil(err) { // key already held

@@ -50,7 +50,8 @@ type ThreadMemory struct {
 	Skills     []string      `json:"skills"`
 }
 
-// Conversation stores per-thread state. A nil cache means in-process maps.
+// Conversation stores per-thread state. A nil cache means in-process maps, which (as in TS) are
+// unbounded across threads: single-pod fallback only.
 type Conversation struct {
 	c cache.Client
 

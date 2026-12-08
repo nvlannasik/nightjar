@@ -214,3 +214,28 @@ func TestListAndInspectValkeyReportTTL(t *testing.T) {
 		t.Fatalf("list %+v", list)
 	}
 }
+
+// reasoning is echoed back to DeepSeek; a Valkey round trip that drops it 400s the next round.
+func TestReasoningSurvivesValkeyRoundTrip(t *testing.T) {
+	m, mr := redisMemory(t)
+	msg := llm.Message{Role: "assistant", Content: llm.Content{Blocks: []llm.ContentBlock{
+		{Type: "text", Reasoning: "think first", Text: "answer"},
+	}}}
+	mustAppend(t, m, "t1", msg)
+	got, _ := m.Get(ctx, "t1")
+	if got[0].Content.Blocks[0].Reasoning != "think first" {
+		t.Fatalf("reasoning lost: %+v", got)
+	}
+	raw, _ := mr.Get("conv:t1")
+	if want := `[{"role":"assistant","content":[{"type":"text","reasoning":"think first","text":"answer"}]}]`; raw != want {
+		t.Fatalf("stored %s", raw)
+	}
+	var back []llm.Message
+	if err := json.Unmarshal([]byte(raw), &back); err != nil {
+		t.Fatal(err)
+	}
+	b2, _ := json.Marshal(back)
+	if string(b2) != raw {
+		t.Fatalf("json round trip changed %s", b2)
+	}
+}

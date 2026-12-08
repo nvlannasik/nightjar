@@ -20,6 +20,7 @@ type ToolDefinition struct {
 // ContentBlock is a text, tool_use or tool_result block; unused fields are absent on the wire.
 type ContentBlock struct {
 	Type      string         `json:"type"`
+	Reasoning string         `json:"reasoning,omitempty"` // a thinking model's reasoning, echoed back verbatim (DeepSeek 400s without it)
 	Text      string         `json:"text,omitempty"`
 	ID        string         `json:"id,omitempty"`
 	Name      string         `json:"name,omitempty"`
@@ -33,13 +34,14 @@ type ContentBlock struct {
 func (b ContentBlock) MarshalJSON() ([]byte, error) {
 	w := struct {
 		Type      string          `json:"type"`
+		Reasoning string          `json:"reasoning,omitempty"`
 		Text      string          `json:"text,omitempty"`
 		ID        string          `json:"id,omitempty"`
 		Name      string          `json:"name,omitempty"`
 		Input     *map[string]any `json:"input,omitempty"` // pointer: a non-nil pointer to {} is still written
 		ToolUseID string          `json:"tool_use_id,omitempty"`
 		Content   string          `json:"content,omitempty"`
-	}{b.Type, b.Text, b.ID, b.Name, nil, b.ToolUseID, b.Content}
+	}{b.Type, b.Reasoning, b.Text, b.ID, b.Name, nil, b.ToolUseID, b.Content}
 	switch {
 	case b.Type == "tool_use" && b.Input == nil:
 		w.Input = &map[string]any{}

@@ -209,3 +209,15 @@ func TestPostmortemSeveritiesEmptyMeansOff(t *testing.T) {
 		t.Fatalf("got %v err %v, want empty list", got.Postmortem.AutoSeverities, err)
 	}
 }
+
+func TestCacheGatedOnMemoryBackend(t *testing.T) {
+	c := Config{Memory: Memory{Backend: "inmemory", RedisHost: "localhost", RedisPort: 6379}}
+	if got := c.Cache(); got.Host != "" {
+		t.Fatalf("inmemory backend must give an empty Host, got %+v", got)
+	}
+	c.Memory = Memory{Backend: "redis", RedisHost: "rh", RedisPort: 6380, RedisDB: 2, RedisUsername: "u", RedisPassword: "p", RedisTLS: true}
+	got := c.Cache()
+	if got.Host != "rh" || got.Port != 6380 || got.DB != 2 || got.Username != "u" || got.Password != "p" || !got.TLS {
+		t.Fatalf("redis backend: %+v", got)
+	}
+}

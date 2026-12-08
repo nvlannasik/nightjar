@@ -3,7 +3,11 @@
 // The LLM_BACKEND_N_* registry is not here (sub-plan 3b); the legacy single-backend variables are.
 package config
 
-import "time"
+import (
+	"time"
+
+	"github.com/nvlannasik/nightjar/pkg/cache"
+)
 
 // Config mirrors the TS `config` object, group for group. Unset optional strings are "".
 type Config struct {
@@ -174,4 +178,16 @@ type Subagents struct {
 // Strict reports whether any cluster variable is set: alerts then need a cluster label.
 func (c Config) Strict() bool {
 	return c.MCP.LocalCluster != "" || len(c.MCP.HTTPClusters) > 0 || len(c.MCP.SQSClusters) > 0
+}
+
+// Cache is the Valkey config for pkg/cache. Host is empty unless MEMORY_BACKEND=redis (the TS
+// initRedis gate), so cache.New returns a nil client exactly when TS had no Redis, even though
+// REDIS_HOST defaults to "localhost".
+func (c Config) Cache() cache.Config {
+	m := c.Memory
+	if m.Backend != "redis" {
+		return cache.Config{}
+	}
+	return cache.Config{Host: m.RedisHost, Port: m.RedisPort, DB: m.RedisDB, Username: m.RedisUsername,
+		Password: m.RedisPassword, TLS: m.RedisTLS}
 }
