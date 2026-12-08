@@ -57,9 +57,6 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
   `RunBridge` wiring (receipt handle + request-queue URL on delete, FIFO send params, visibility),
   cap `requestId` length (`FitResponse` loops forever when the envelope alone exceeds 240 KiB),
   reject `MCP_SQS_CONCURRENCY < 1`, add a per-call SQS deadline.
-- **No OpenTelemetry spans in HTTP mode.** TS produced server/client spans for every MCP call; Go
-  only traces the SQS consumer. Jaeger investigation traces lose the MCP child spans until this is
-  added (`SERVICE_VERSION`/`DEPLOYMENT_ENV` defaults also differ from TS's "dev").
 - **`k8s_find_unused_resources` lists operator-owned Services** (e.g. CNPG `postgresql-ro`) as orphan
   candidates, as TS did; the delete tool's live ownership check refuses them.
 
@@ -76,3 +73,12 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 - Runs in the private network, outbound-only: SQS LLM queue -> private LLM (`internal/worker/llm`), and the GitOps queue -> GitHub (`internal/gitops`). GitOps is on only with (`GITHUB_TOKEN` or `GITHUB_APP_ID`) and `GITOPS_REPO`; the same `internal/gitops` can also run in the agent.
 - AWS credentials (`pkg/aws.NewSQSClient`): `AWS_AUTH_MODE=iam-anywhere` (default) execs `/usr/local/bin/aws_signing_helper credential-process ...` directly via processcreds' command builder. No credential_process file: the SDK would run it through `sh -c` and the image has no shell. `irsa|env|instance-profile` use the SDK default chain. SQS calls are bounded like the TS client (5 s connect, pollWait+15 s, 3 attempts).
 - Image: worker target is `distroless/base-debian12` (the signing helper is glibc; static has no libc); mcp-server stays on static. LLM http timeout 600 s, GitHub 30 s.
+
+### Enabling the Go llm-worker (built, image only; not deployed)
+- **GitOps values** (`gitops-devops-ai-manifest`, `devops-llm-worker` block): `image.repository: nvlannasik/nightjar-worker`; pin `image.tag` to a `sha-<short>`, not latest. `requestQueue` = a NEW `.fifo` name, never `private-llm-request.fifo` (agus's queue; the chart refuses it via `externalWorker: true`). Set `llm.apiFormat`/`llm.baseUrl`/`llm.model` (the base has `llm: {}`), `llm.maxTokens`, optional `existingSecret`. Leave `llm.socksProxy` empty (ignored). `gitops.enabled: false` unless GitOps is wanted (the base's `github-token-secret` secretKeyRef must then exist). Optional `env.OTEL_SERVICE_NAME` (default service name is `llm-worker`).
+- **Check the rendered `LLM_*` numbers before rollout:** Go fails boot on a bad number, and Helm renders large ints like `1e+06`.
+- **Agent side:** a `private-llm` backend on the new queue without `externalWorker`, `maxTokens` >= the worker's, routed so something exercises it.
+- **AWS:** the Roles Anywhere role needs GetQueueUrl, CreateQueue, SetQueueAttributes, ReceiveMessage, DeleteMessage, ChangeMessageVisibility on the new queue; GetQueueAttributes on the DLQ; SendMessage on the response queue and the DLQ (or pre-create the queue).
+- **First-start proof:** `AWS auth mode: iam-anywhere, cert expires: ...`, then the Request/Response/DLQ and RedrivePolicy lines (the first proof that the glibc `aws_signing_helper` runs on distroless/base-debian12); then one round trip in the agent log. Rollback: `enabled: false`.
+- **Before GitOps against a GitHub Enterprise:** error text no longer carries the GitHub host (done). Still open: a malformed GitOps message gets no reply; replies > 256 KiB; no GitOps-only mode in `cmd/worker` (`worker.Run` supports a nil bridge, `cmd` always builds it).
+- **mcp-server dev pin:** bumping it to the current sha is safe (final review). After a bump, check one investigation's `/mcp` calls and a Jaeger trace with `devops-mcp-server` child spans and no `?query=`.
