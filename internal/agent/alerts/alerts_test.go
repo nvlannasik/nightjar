@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -108,7 +109,7 @@ type brokenCache struct{ cache.Client }
 var errBoom = errors.New("ECONNREFUSED")
 
 func (brokenCache) Set(context.Context, string, string, time.Duration) error { return errBoom }
-func (brokenCache) SetKeepTTL(context.Context, string, string) error         { return errBoom }
+func (brokenCache) SetKeepTTL(context.Context, string, string) (bool, error) { return false, errBoom }
 func (brokenCache) Get(context.Context, string) (string, bool, error)        { return "", false, errBoom }
 func (brokenCache) Del(context.Context, ...string) (int64, error)            { return 0, errBoom }
 func (brokenCache) Scan(context.Context, uint64, string, int64) (uint64, []string, error) {
@@ -172,5 +173,43 @@ func TestClaimDropsUnreadableJob(t *testing.T) {
 	_ = mr.Set("resume:9.9", "not json")
 	if len(NewResumeQueue(c).Claim(ctx)) != 0 || mr.Exists("resume:9.9") {
 		t.Fatal("unreadable job should be deleted and not returned")
+	}
+}
+
+func TestMarkResolvedKeyGoneBetweenScanAndSet(t *testing.T) {
+	c, mr := setup(t)
+	f := NewInFlight(c)
+	f.Publish(ctx, "111.1", entry)
+	g := &goneCache{Client: c, mr: mr}
+	if ts := NewInFlight(g).MarkResolved(ctx, entry.Key, json.RawMessage(`[]`)); ts != "" {
+		t.Fatalf("handed off a vanished entry to %q", ts)
+	}
+	if mr.Exists("inflight:111.1") || mr.TTL("inflight:111.1") == -1 {
+		t.Fatal("a vanished entry must not be recreated")
+	}
+}
+
+// goneCache deletes the key right after the first MGet, as an expiry would.
+type goneCache struct {
+	cache.Client
+	mr *miniredis.Miniredis
+}
+
+func (g *goneCache) MGet(ctx context.Context, keys ...string) ([]string, []bool, error) {
+	v, f, err := g.Client.MGet(ctx, keys...)
+	for _, k := range keys {
+		g.mr.Del(k)
+	}
+	return v, f, err
+}
+
+func TestResumeNilLabelsStoredAsObject(t *testing.T) {
+	c, mr := setup(t)
+	j := job()
+	j.Labels = nil
+	NewResumeQueue(c).Save(ctx, j)
+	got, _ := mr.Get("resume:333.3")
+	if !strings.Contains(got, `"labels":{}`) || !strings.Contains(got, `"subjects":[]`) {
+		t.Fatalf("stored JSON = %s", got)
 	}
 }

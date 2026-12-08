@@ -49,11 +49,14 @@ func TestCommands(t *testing.T) {
 	if ttl, _ := c.TTL(ctx, "k"); ttl != 90 {
 		t.Fatalf("ttl = %d", ttl)
 	}
-	if err := c.SetKeepTTL(ctx, "k", "v2"); err != nil {
-		t.Fatal(err)
+	if ok, err := c.SetKeepTTL(ctx, "k", "v2"); err != nil || !ok {
+		t.Fatal(ok, err)
 	}
 	if mr.TTL("k") != 90*time.Second {
 		t.Fatalf("KEEPTTL lost the ttl: %v", mr.TTL("k"))
+	}
+	if ok, err := c.SetKeepTTL(ctx, "gone", "v"); err != nil || ok || mr.Exists("gone") {
+		t.Fatalf("SetKeepTTL on a missing key: ok=%v err=%v exists=%v", ok, err, mr.Exists("gone"))
 	}
 	if ttl, _ := c.TTL(ctx, "nope"); ttl != -2 {
 		t.Fatalf("ttl of a missing key = %d", ttl)

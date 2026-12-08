@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -54,19 +55,27 @@ func (f *fakeClock) opts(o Options) Options {
 
 func TestSecondPodWaitsForFirstTurn(t *testing.T) {
 	c, _, clk := newEnv(t)
-	a, b := NewLock(c, clk.opts(Options{})), NewLock(c, clk.opts(Options{}))
+	long := Options{Lease: time.Hour} // B can only get in by A's release, never by expiry
+	a, b := NewLock(c, clk.opts(long)), NewLock(c, clk.opts(long))
+	var aDone atomic.Bool
 	release, aIn, bRan := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	var wg sync.WaitGroup
 	defer wg.Wait() // releases land before miniredis closes
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		_ = a.Run(ctx, "T1", func(context.Context) error { close(aIn); <-release; return nil })
+		_ = a.Run(ctx, "T1", func(context.Context) error { close(aIn); <-release; aDone.Store(true); return nil })
 	}()
 	<-aIn
 	go func() {
 		defer wg.Done()
-		_ = b.Run(ctx, "T1", func(context.Context) error { close(bRan); return nil })
+		_ = b.Run(ctx, "T1", func(context.Context) error {
+			if !aDone.Load() {
+				t.Error("B started before A's turn returned")
+			}
+			close(bRan)
+			return nil
+		})
 	}()
 	<-clk.sleeps // B polled and is waiting
 	select {
@@ -215,5 +224,25 @@ func TestCancelWhileWaiting(t *testing.T) {
 	err := NewLock(c, clk.opts(Options{})).Run(cctx, "T1", func(context.Context) error { ran = true; return nil })
 	if ran || !errors.Is(err, context.Canceled) {
 		t.Fatalf("ran=%v err=%v", ran, err)
+	}
+}
+
+func TestRenewSurvivesCancelledCtx(t *testing.T) {
+	c, mr, clk := newEnv(t)
+	l := NewLock(c, clk.opts(Options{Lease: 300 * time.Millisecond}))
+	cctx, cancel := context.WithCancel(ctx)
+	err := l.Run(cctx, "T1", func(context.Context) error {
+		cancel() // shutdown signal; the turn keeps running
+		mr.FastForward(200 * time.Millisecond)
+		clk.tick <- time.Time{}
+		waitTTL(t, mr, "threadlock:T1", 300*time.Millisecond)
+		mr.FastForward(200 * time.Millisecond) // past the original lease: only the renewal holds it
+		if v, _ := mr.Get("threadlock:T1"); v == "" {
+			t.Error("lease lapsed after ctx cancel")
+		}
+		return nil
+	})
+	if err != nil || mr.Exists("threadlock:T1") {
+		t.Fatal("release after Run", err)
 	}
 }

@@ -119,6 +119,7 @@ func (l *Lock) acquire(ctx context.Context, thread string) (func(), error) {
 func (l *Lock) hold(ctx context.Context, thread, key, token string) func() {
 	tick, stopTick := l.o.Ticker(l.o.Renew)
 	quit, done := make(chan struct{}), make(chan struct{})
+	rctx := context.WithoutCancel(ctx) // a cancelled caller ctx must not lapse the lease under a running turn
 	go func() {
 		defer close(done)
 		for {
@@ -126,7 +127,7 @@ func (l *Lock) hold(ctx context.Context, thread, key, token string) func() {
 			case <-quit:
 				return
 			case <-tick:
-				if _, err := l.c.Eval(ctx, renew, []string{key}, token, durMs(l.o.Lease)); err != nil {
+				if _, err := l.c.Eval(rctx, renew, []string{key}, token, durMs(l.o.Lease)); err != nil {
 					slog.Warn("[threadlock] lease renewal failed", "thread", thread, "error", err)
 				}
 			}
@@ -136,7 +137,7 @@ func (l *Lock) hold(ctx context.Context, thread, key, token string) func() {
 		close(quit)
 		<-done
 		stopTick()
-		rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		rctx, cancel := context.WithTimeout(rctx, 5*time.Second)
 		defer cancel()
 		if _, err := l.c.Eval(rctx, release, []string{key}, token); err != nil {
 			slog.Warn("[threadlock] release failed — its lease expires on its own", "thread", thread, "error", err)

@@ -108,11 +108,14 @@ func (f *InFlight) MarkResolved(ctx context.Context, key string, resolved json.R
 		}
 		e.Resolved = resolved
 		s, err := marshal(e)
+		ok := false
 		if err == nil {
-			err = f.c.SetKeepTTL(ctx, inflightKey(ts), s)
+			ok, err = f.c.SetKeepTTL(ctx, inflightKey(ts), s)
 		}
 		if err != nil {
 			f.warn("markResolved", err)
+		}
+		if !ok { // gone since Remote(): nobody is investigating it any more
 			return ""
 		}
 		return ts

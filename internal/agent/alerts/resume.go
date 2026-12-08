@@ -49,7 +49,10 @@ func (q *ResumeQueue) Save(ctx context.Context, j ResumeJob) bool {
 	if q.c == nil {
 		return false
 	}
-	// [] not null: the TS reader iterates these
+	// [] / {} not null: the TS reader iterates and indexes these
+	if j.Labels == nil {
+		j.Labels = map[string]string{}
+	}
 	if j.ChangeScope.Subjects == nil {
 		j.ChangeScope.Subjects = []string{}
 	}

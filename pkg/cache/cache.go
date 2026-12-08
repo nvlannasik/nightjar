@@ -33,7 +33,7 @@ type Client interface {
 	Get(ctx context.Context, key string) (string, bool, error)
 	MGet(ctx context.Context, keys ...string) (vals []string, found []bool, err error) // same order as keys
 	Set(ctx context.Context, key, value string, ttl time.Duration) error               // ttl 0 = no expiry
-	SetKeepTTL(ctx context.Context, key, value string) error                           // SET ... KEEPTTL
+	SetKeepTTL(ctx context.Context, key, value string) (bool, error)                   // SET ... XX KEEPTTL; false = key gone, nothing written
 	SetNX(ctx context.Context, key, value string, ttl time.Duration) (bool, error)
 	Del(ctx context.Context, keys ...string) (int64, error)
 	Exists(ctx context.Context, key string) (bool, error)
@@ -105,8 +105,14 @@ func (c *client) Set(ctx context.Context, key, value string, ttl time.Duration) 
 	return c.c.Do(ctx, cmd.Build()).Error()
 }
 
-func (c *client) SetKeepTTL(ctx context.Context, key, value string) error {
-	return c.c.Do(ctx, c.c.B().Set().Key(key).Value(value).Keepttl().Build()).Error()
+// SetKeepTTL only overwrites a live key (XX): KEEPTTL on a missing key would create it with no
+// expiry, a record nothing ever removes.
+func (c *client) SetKeepTTL(ctx context.Context, key, value string) (bool, error) {
+	err := c.c.Do(ctx, c.c.B().Set().Key(key).Value(value).Xx().Keepttl().Build()).Error()
+	if valkey.IsValkeyNil(err) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 func (c *client) SetNX(ctx context.Context, key, value string, ttl time.Duration) (bool, error) {
