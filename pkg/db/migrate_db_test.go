@@ -53,7 +53,7 @@ func schemaDump(t *testing.T, pool *pgxpool.Pool) []string {
 	t.Helper()
 	q := `SELECT 'col '||table_name||'.'||column_name||' '||data_type||' '||is_nullable||' '||coalesce(column_default,'') FROM information_schema.columns WHERE table_schema='public' AND table_name<>'schema_migrations'
 UNION ALL SELECT 'idx '||indexdef FROM pg_indexes WHERE schemaname='public' AND tablename<>'schema_migrations'
-UNION ALL SELECT 'con '||conrelid::regclass||' '||pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace='public'::regnamespace AND conrelid<>'schema_migrations'::regclass
+UNION ALL SELECT 'con '||conrelid::regclass||' '||pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace='public'::regnamespace AND conrelid::regclass::text<>'schema_migrations'
 ORDER BY 1`
 	rows, err := pool.Query(context.Background(), q)
 	if err != nil {
