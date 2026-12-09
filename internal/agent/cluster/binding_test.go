@@ -99,3 +99,21 @@ func TestRepliesFollowLanguage(t *testing.T) {
 		t.Fatal(id[1])
 	}
 }
+
+// Expected values from the TS parseClusterMention: JS \s is Unicode (NBSP, em space, ideographic
+// space, VT) but not NEL.
+func TestMentionUnicodeSpaces(t *testing.T) {
+	for _, c := range []struct {
+		text, want string
+		sw         bool
+	}{
+		{"pindah ke stg", "stg", true}, {"switch to dev", "dev", true},
+		{"ganti ke　cluster stg", "stg", true}, {"switch to\u000bdev", "dev", true},
+		{"move to\u0085stg", "stg", false},
+	} {
+		got, sw, _ := ParseMention(c.text, names)
+		if got != c.want || sw != c.sw {
+			t.Errorf("%q: %q %v", c.text, got, sw)
+		}
+	}
+}

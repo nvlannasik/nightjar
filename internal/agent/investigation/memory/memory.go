@@ -91,7 +91,9 @@ func (m *Conversation) Get(ctx context.Context, thread string) ([]llm.Message, e
 	return out, nil
 }
 
-// Append adds a message and stores the trimmed window (issue pinned, pairs intact).
+// Append adds a message and stores the trimmed window (issue pinned, pairs intact). It reads and
+// writes in two steps with no lock across them, so callers must serialise appends per thread (as
+// TS does; the thread lock / queue does it here): two concurrent appends to one thread lose one.
 func (m *Conversation) Append(ctx context.Context, thread string, msg llm.Message) error {
 	h, err := m.Get(ctx, thread)
 	if err != nil {

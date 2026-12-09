@@ -41,7 +41,7 @@ func namedAsWord(lower, name string) bool {
 }
 
 func switchRe(name string) *regexp.Regexp {
-	return regexp.MustCompile(`(?i)\b(?:pindah|ganti|beralih|switch|move)\b[^.\n]{0,20}?\b(?:ke|to)\s+(?:cluster\s+)?` + regexp.QuoteMeta(name) + `(?:[^a-z0-9.-]|$)`)
+	return regexp.MustCompile(`(?i)\b(?:pindah|ganti|beralih|switch|move)\b[^.\n]{0,20}?\b(?:ke|to)` + ws + `+(?:cluster` + ws + `+)?` + regexp.QuoteMeta(name) + `(?:[^a-z0-9.-]|$)`)
 }
 
 // ParseMention is the cluster a message names. Two different clusters named ("bandingkan dev dan

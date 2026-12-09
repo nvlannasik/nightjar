@@ -23,7 +23,8 @@ var (
 	aggModifier  = regexp.MustCompile(`(?i)^` + ws + `*(?:by|without)` + ws + `*\(`)
 )
 
-func isJSSpace(r rune) bool { return unicode.IsSpace(r) || r == 0xfeff }
+// isJSSpace is JS trim()'s whitespace: Go's unicode.IsSpace also takes U+0085 (NEL), JS does not.
+func isJSSpace(r rune) bool { return r != 0x85 && (unicode.IsSpace(r) || r == 0xfeff) }
 
 func set(w ...string) map[string]bool {
 	m := map[string]bool{}

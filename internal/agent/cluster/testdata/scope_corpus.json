@@ -2326,5 +2326,41 @@
   "cluster": "dev-2",
   "lang": "logql",
   "want": "up{cluster=\"dev-2\", job=\"x\"}"
+ },
+ {
+  "query": "up{}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", }"
+ },
+ {
+  "query": "up{}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", }"
+ },
+ {
+  "query": "up{job=\"a\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", job=\"a\"}"
+ },
+ {
+  "query": "up{job=\"a\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", job=\"a\"}"
+ },
+ {
+  "query": "up{  }",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\",  }"
+ },
+ {
+  "query": "up{  }",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\",  }"
  }
 ]
