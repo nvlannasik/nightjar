@@ -1,0 +1,2330 @@
+[
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\",status=~\"5..\"}[5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"stg\", namespace=\"X\",status=~\"5..\"}[5m]))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\",status=~\"5..\"}[5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"stg\", namespace=\"X\",status=~\"5..\"}[5m]))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\",status=~\"5..\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"dev-2\", namespace=\"X\",status=~\"5..\"}[5m]))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\",status=~\"5..\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"dev-2\", namespace=\"X\",status=~\"5..\"}[5m]))"
+ },
+ {
+  "query": "sum by (service,peer,status) (rate(http_client_requests_total{namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (service,peer,status) (rate(http_client_requests_total{cluster=\"stg\", namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))"
+ },
+ {
+  "query": "sum by (service,peer,status) (rate(http_client_requests_total{namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (service,peer,status) (rate(http_client_requests_total{cluster=\"stg\", namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))"
+ },
+ {
+  "query": "sum by (service,peer,status) (rate(http_client_requests_total{namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (service,peer,status) (rate(http_client_requests_total{cluster=\"dev-2\", namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))"
+ },
+ {
+  "query": "sum by (service,peer,status) (rate(http_client_requests_total{namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (service,peer,status) (rate(http_client_requests_total{cluster=\"dev-2\", namespace=\"X\",status=~\"5..|timeout|error\"}[5m]))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{cluster=\"stg\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{cluster=\"stg\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{cluster=\"dev-2\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "histogram_quantile(0.99, sum by (service,le) (rate(http_server_request_duration_seconds_bucket{cluster=\"dev-2\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\"}[5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"stg\", namespace=\"X\"}[5m]))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\"}[5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"stg\", namespace=\"X\"}[5m]))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"dev-2\", namespace=\"X\"}[5m]))"
+ },
+ {
+  "query": "sum by (service) (rate(http_server_requests_total{namespace=\"X\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (service) (rate(http_server_requests_total{cluster=\"dev-2\", namespace=\"X\"}[5m]))"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\"} / container_spec_memory_limit_bytes{namespace=\"X\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "container_memory_working_set_bytes{cluster=\"stg\", namespace=\"X\"} / container_spec_memory_limit_bytes{cluster=\"stg\", namespace=\"X\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\"} / container_spec_memory_limit_bytes{namespace=\"X\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "container_memory_working_set_bytes{cluster=\"stg\", namespace=\"X\"} / container_spec_memory_limit_bytes{cluster=\"stg\", namespace=\"X\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\"} / container_spec_memory_limit_bytes{namespace=\"X\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "container_memory_working_set_bytes{cluster=\"dev-2\", namespace=\"X\"} / container_spec_memory_limit_bytes{cluster=\"dev-2\", namespace=\"X\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\"} / container_spec_memory_limit_bytes{namespace=\"X\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "container_memory_working_set_bytes{cluster=\"dev-2\", namespace=\"X\"} / container_spec_memory_limit_bytes{cluster=\"dev-2\", namespace=\"X\"}"
+ },
+ {
+  "query": "rate(container_cpu_usage_seconds_total{namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{namespace=\"X\"} / container_spec_cpu_period{namespace=\"X\"}) * 100",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "rate(container_cpu_usage_seconds_total{cluster=\"stg\", namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{cluster=\"stg\", namespace=\"X\"} / container_spec_cpu_period{cluster=\"stg\", namespace=\"X\"}) * 100"
+ },
+ {
+  "query": "rate(container_cpu_usage_seconds_total{namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{namespace=\"X\"} / container_spec_cpu_period{namespace=\"X\"}) * 100",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "rate(container_cpu_usage_seconds_total{cluster=\"stg\", namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{cluster=\"stg\", namespace=\"X\"} / container_spec_cpu_period{cluster=\"stg\", namespace=\"X\"}) * 100"
+ },
+ {
+  "query": "rate(container_cpu_usage_seconds_total{namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{namespace=\"X\"} / container_spec_cpu_period{namespace=\"X\"}) * 100",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "rate(container_cpu_usage_seconds_total{cluster=\"dev-2\", namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{cluster=\"dev-2\", namespace=\"X\"} / container_spec_cpu_period{cluster=\"dev-2\", namespace=\"X\"}) * 100"
+ },
+ {
+  "query": "rate(container_cpu_usage_seconds_total{namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{namespace=\"X\"} / container_spec_cpu_period{namespace=\"X\"}) * 100",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "rate(container_cpu_usage_seconds_total{cluster=\"dev-2\", namespace=\"X\"}[5m]) / on(pod) (container_spec_cpu_quota{cluster=\"dev-2\", namespace=\"X\"} / container_spec_cpu_period{cluster=\"dev-2\", namespace=\"X\"}) * 100"
+ },
+ {
+  "query": "increase(kube_pod_container_status_restarts_total{namespace=\"X\"}[1h])",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "increase(kube_pod_container_status_restarts_total{cluster=\"stg\", namespace=\"X\"}[1h])"
+ },
+ {
+  "query": "increase(kube_pod_container_status_restarts_total{namespace=\"X\"}[1h])",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "increase(kube_pod_container_status_restarts_total{cluster=\"stg\", namespace=\"X\"}[1h])"
+ },
+ {
+  "query": "increase(kube_pod_container_status_restarts_total{namespace=\"X\"}[1h])",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "increase(kube_pod_container_status_restarts_total{cluster=\"dev-2\", namespace=\"X\"}[1h])"
+ },
+ {
+  "query": "increase(kube_pod_container_status_restarts_total{namespace=\"X\"}[1h])",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "increase(kube_pod_container_status_restarts_total{cluster=\"dev-2\", namespace=\"X\"}[1h])"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\", app=\"Y\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\", app=\"Y\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", app=\"Y\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", app=\"Y\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", pod=\"Y\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\", pod=\"Y\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", pod=\"Y\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\", pod=\"Y\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", pod=\"Y\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", pod=\"Y\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\", pod=\"Y\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", pod=\"Y\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | service = \"Y\" | level = \"error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} | json{cluster=\"stg\"} | service{cluster=\"stg\"} = \"Y\" | level{cluster=\"stg\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | service = \"Y\" | level = \"error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} | json | service = \"Y\" | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | service = \"Y\" | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} | json{cluster=\"dev-2\"} | service{cluster=\"dev-2\"} = \"Y\" | level{cluster=\"dev-2\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | service = \"Y\" | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} | json | service = \"Y\" | level = \"error\""
+ },
+ {
+  "query": "sum by (msg) (count_over_time({namespace=\"X\"} | json | level = \"error\" [5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (msg) (count_over_time({cluster=\"stg\", namespace=\"X\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"} = \"error\" [5m]))"
+ },
+ {
+  "query": "sum by (msg) (count_over_time({namespace=\"X\"} | json | level = \"error\" [5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (msg) (count_over_time({cluster=\"stg\", namespace=\"X\"} | json | level = \"error\" [5m]))"
+ },
+ {
+  "query": "sum by (msg) (count_over_time({namespace=\"X\"} | json | level = \"error\" [5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (msg) (count_over_time({cluster=\"dev-2\", namespace=\"X\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"} = \"error\" [5m]))"
+ },
+ {
+  "query": "sum by (msg) (count_over_time({namespace=\"X\"} | json | level = \"error\" [5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (msg) (count_over_time({cluster=\"dev-2\", namespace=\"X\"} | json | level = \"error\" [5m]))"
+ },
+ {
+  "query": "sum by (namespace, service, pod) (rate({namespace=\"X\"} | json | msg = \"unhandled route error\" [5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (namespace, service, pod) (rate({cluster=\"stg\", namespace=\"X\"} | json{cluster=\"stg\"} | msg{cluster=\"stg\"} = \"unhandled route error\" [5m]))"
+ },
+ {
+  "query": "sum by (namespace, service, pod) (rate({namespace=\"X\"} | json | msg = \"unhandled route error\" [5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (namespace, service, pod) (rate({cluster=\"stg\", namespace=\"X\"} | json | msg = \"unhandled route error\" [5m]))"
+ },
+ {
+  "query": "sum by (namespace, service, pod) (rate({namespace=\"X\"} | json | msg = \"unhandled route error\" [5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (namespace, service, pod) (rate({cluster=\"dev-2\", namespace=\"X\"} | json{cluster=\"dev-2\"} | msg{cluster=\"dev-2\"} = \"unhandled route error\" [5m]))"
+ },
+ {
+  "query": "sum by (namespace, service, pod) (rate({namespace=\"X\"} | json | msg = \"unhandled route error\" [5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (namespace, service, pod) (rate({cluster=\"dev-2\", namespace=\"X\"} | json | msg = \"unhandled route error\" [5m]))"
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} |~ \"(?i)exception|panic|fatal|traceback\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\""
+ },
+ {
+  "query": "{namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} |~ \"(?i)timeout|connection refused|ECONNREFUSED\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\" | line_format \"{{.msg}}\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"} = \"error\" | line_format{cluster=\"stg\"} \"{{.msg}}\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\" | line_format \"{{.msg}}\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\"} | json | level = \"error\" | line_format \"{{.msg}}\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\" | line_format \"{{.msg}}\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"} = \"error\" | line_format{cluster=\"dev-2\"} \"{{.msg}}\""
+ },
+ {
+  "query": "{namespace=\"X\"} | json | level = \"error\" | line_format \"{{.msg}}\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\"} | json | level = \"error\" | line_format \"{{.msg}}\""
+ },
+ {
+  "query": "ALERTS{}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "ALERTS{cluster=\"stg\"}"
+ },
+ {
+  "query": "ALERTS{}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "ALERTS{cluster=\"stg\"}"
+ },
+ {
+  "query": "ALERTS{}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "ALERTS{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "ALERTS{}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "ALERTS{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "[text](url)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "[text](url{cluster=\"stg\"})"
+ },
+ {
+  "query": "[text](url)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "[text](url)"
+ },
+ {
+  "query": "[text](url)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "[text](url{cluster=\"dev-2\"})"
+ },
+ {
+  "query": "[text](url)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "[text](url)"
+ },
+ {
+  "query": "since_seconds",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "since_seconds{cluster=\"stg\"}"
+ },
+ {
+  "query": "since_seconds",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "since_seconds"
+ },
+ {
+  "query": "since_seconds",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "since_seconds{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "since_seconds",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "since_seconds"
+ },
+ {
+  "query": "http_requests_total",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "http_requests_total{cluster=\"stg\"}"
+ },
+ {
+  "query": "http_requests_total",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "http_requests_total"
+ },
+ {
+  "query": "http_requests_total",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "http_requests_total{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "http_requests_total",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "http_requests_total"
+ },
+ {
+  "query": "http_server_requests_total{service,method,route,status}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "http_server_requests_total{cluster=\"stg\", service,method,route,status}"
+ },
+ {
+  "query": "http_server_requests_total{service,method,route,status}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "http_server_requests_total{cluster=\"stg\", service,method,route,status}"
+ },
+ {
+  "query": "http_server_requests_total{service,method,route,status}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "http_server_requests_total{cluster=\"dev-2\", service,method,route,status}"
+ },
+ {
+  "query": "http_server_requests_total{service,method,route,status}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "http_server_requests_total{cluster=\"dev-2\", service,method,route,status}"
+ },
+ {
+  "query": "http_server_request_duration_seconds_bucket{service,method,route}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "http_server_request_duration_seconds_bucket{cluster=\"stg\", service,method,route}"
+ },
+ {
+  "query": "http_server_request_duration_seconds_bucket{service,method,route}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "http_server_request_duration_seconds_bucket{cluster=\"stg\", service,method,route}"
+ },
+ {
+  "query": "http_server_request_duration_seconds_bucket{service,method,route}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "http_server_request_duration_seconds_bucket{cluster=\"dev-2\", service,method,route}"
+ },
+ {
+  "query": "http_server_request_duration_seconds_bucket{service,method,route}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "http_server_request_duration_seconds_bucket{cluster=\"dev-2\", service,method,route}"
+ },
+ {
+  "query": "http_client_requests_total{service,peer,status}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "http_client_requests_total{cluster=\"stg\", service,peer,status}"
+ },
+ {
+  "query": "http_client_requests_total{service,peer,status}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "http_client_requests_total{cluster=\"stg\", service,peer,status}"
+ },
+ {
+  "query": "http_client_requests_total{service,peer,status}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "http_client_requests_total{cluster=\"dev-2\", service,peer,status}"
+ },
+ {
+  "query": "http_client_requests_total{service,peer,status}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "http_client_requests_total{cluster=\"dev-2\", service,peer,status}"
+ },
+ {
+  "query": "http_client_request_duration_seconds_bucket{service,peer}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "http_client_request_duration_seconds_bucket{cluster=\"stg\", service,peer}"
+ },
+ {
+  "query": "http_client_request_duration_seconds_bucket{service,peer}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "http_client_request_duration_seconds_bucket{cluster=\"stg\", service,peer}"
+ },
+ {
+  "query": "http_client_request_duration_seconds_bucket{service,peer}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "http_client_request_duration_seconds_bucket{cluster=\"dev-2\", service,peer}"
+ },
+ {
+  "query": "http_client_request_duration_seconds_bucket{service,peer}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "http_client_request_duration_seconds_bucket{cluster=\"dev-2\", service,peer}"
+ },
+ {
+  "query": "db_query_duration_seconds_bucket{service,operation}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "db_query_duration_seconds_bucket{cluster=\"stg\", service,operation}"
+ },
+ {
+  "query": "db_query_duration_seconds_bucket{service,operation}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "db_query_duration_seconds_bucket{cluster=\"stg\", service,operation}"
+ },
+ {
+  "query": "db_query_duration_seconds_bucket{service,operation}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "db_query_duration_seconds_bucket{cluster=\"dev-2\", service,operation}"
+ },
+ {
+  "query": "db_query_duration_seconds_bucket{service,operation}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "db_query_duration_seconds_bucket{cluster=\"dev-2\", service,operation}"
+ },
+ {
+  "query": "db_pool_connections{service,state}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "db_pool_connections{cluster=\"stg\", service,state}"
+ },
+ {
+  "query": "db_pool_connections{service,state}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "db_pool_connections{cluster=\"stg\", service,state}"
+ },
+ {
+  "query": "db_pool_connections{service,state}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "db_pool_connections{cluster=\"dev-2\", service,state}"
+ },
+ {
+  "query": "db_pool_connections{service,state}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "db_pool_connections{cluster=\"dev-2\", service,state}"
+ },
+ {
+  "query": "cache_requests_total{service,result}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "cache_requests_total{cluster=\"stg\", service,result}"
+ },
+ {
+  "query": "cache_requests_total{service,result}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "cache_requests_total{cluster=\"stg\", service,result}"
+ },
+ {
+  "query": "cache_requests_total{service,result}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "cache_requests_total{cluster=\"dev-2\", service,result}"
+ },
+ {
+  "query": "cache_requests_total{service,result}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "cache_requests_total{cluster=\"dev-2\", service,result}"
+ },
+ {
+  "query": "queue_depth{queue}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "queue_depth{cluster=\"stg\", queue}"
+ },
+ {
+  "query": "queue_depth{queue}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "queue_depth{cluster=\"stg\", queue}"
+ },
+ {
+  "query": "queue_depth{queue}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "queue_depth{cluster=\"dev-2\", queue}"
+ },
+ {
+  "query": "queue_depth{queue}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "queue_depth{cluster=\"dev-2\", queue}"
+ },
+ {
+  "query": "queue_oldest_job_age_seconds{queue}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "queue_oldest_job_age_seconds{cluster=\"stg\", queue}"
+ },
+ {
+  "query": "queue_oldest_job_age_seconds{queue}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "queue_oldest_job_age_seconds{cluster=\"stg\", queue}"
+ },
+ {
+  "query": "queue_oldest_job_age_seconds{queue}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "queue_oldest_job_age_seconds{cluster=\"dev-2\", queue}"
+ },
+ {
+  "query": "queue_oldest_job_age_seconds{queue}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "queue_oldest_job_age_seconds{cluster=\"dev-2\", queue}"
+ },
+ {
+  "query": "settlement_jobs_total{result}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "settlement_jobs_total{cluster=\"stg\", result}"
+ },
+ {
+  "query": "settlement_jobs_total{result}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "settlement_jobs_total{cluster=\"stg\", result}"
+ },
+ {
+  "query": "settlement_jobs_total{result}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "settlement_jobs_total{cluster=\"dev-2\", result}"
+ },
+ {
+  "query": "settlement_jobs_total{result}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "settlement_jobs_total{cluster=\"dev-2\", result}"
+ },
+ {
+  "query": "build_info{service,version,commit}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "build_info{cluster=\"stg\", service,version,commit}"
+ },
+ {
+  "query": "build_info{service,version,commit}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "build_info{cluster=\"stg\", service,version,commit}"
+ },
+ {
+  "query": "build_info{service,version,commit}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "build_info{cluster=\"dev-2\", service,version,commit}"
+ },
+ {
+  "query": "build_info{service,version,commit}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "build_info{cluster=\"dev-2\", service,version,commit}"
+ },
+ {
+  "query": "{...}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", ...}"
+ },
+ {
+  "query": "{...}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", ...}"
+ },
+ {
+  "query": "{...}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", ...}"
+ },
+ {
+  "query": "{...}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", ...}"
+ },
+ {
+  "query": "{namespace=\"X\", service=\"Y\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\", service=\"Y\"}"
+ },
+ {
+  "query": "{namespace=\"X\", service=\"Y\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\", service=\"Y\"}"
+ },
+ {
+  "query": "{namespace=\"X\", service=\"Y\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", service=\"Y\"}"
+ },
+ {
+  "query": "{namespace=\"X\", service=\"Y\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", service=\"Y\"}"
+ },
+ {
+  "query": "{pod=\"api-7d9f-x1\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", pod=\"api-7d9f-x1\"}"
+ },
+ {
+  "query": "{pod=\"api-7d9f-x1\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", pod=\"api-7d9f-x1\"}"
+ },
+ {
+  "query": "{pod=\"api-7d9f-x1\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", pod=\"api-7d9f-x1\"}"
+ },
+ {
+  "query": "{pod=\"api-7d9f-x1\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", pod=\"api-7d9f-x1\"}"
+ },
+ {
+  "query": "(?i)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "(?i{cluster=\"stg\"})"
+ },
+ {
+  "query": "(?i)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "(?i)"
+ },
+ {
+  "query": "(?i)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "(?i{cluster=\"dev-2\"})"
+ },
+ {
+  "query": "(?i)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "(?i)"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\", app=\"Y\"}"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\", app=\"Y\"}"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", app=\"Y\"}"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", app=\"Y\"}"
+ },
+ {
+  "query": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (pod) (increase(kube_pod_container_status_restarts_total{cluster=\"stg\", namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))"
+ },
+ {
+  "query": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (pod) (increase(kube_pod_container_status_restarts_total{cluster=\"stg\", namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))"
+ },
+ {
+  "query": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (pod) (increase(kube_pod_container_status_restarts_total{cluster=\"dev-2\", namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))"
+ },
+ {
+  "query": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (pod) (increase(kube_pod_container_status_restarts_total{cluster=\"dev-2\", namespace=\"kube-system\", pod=~\"kube-(apiserver|controller-manager|scheduler|vip)-.*\"}[6h]))"
+ },
+ {
+  "query": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{cluster=\"stg\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{cluster=\"stg\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info{cluster=\"stg\"}"
+ },
+ {
+  "query": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{cluster=\"stg\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{cluster=\"stg\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info"
+ },
+ {
+  "query": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{cluster=\"dev-2\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{cluster=\"dev-2\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "(max by (instance, device) (rate(node_disk_write_time_seconds_total{cluster=\"dev-2\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]) / clamp_min(rate(node_disk_writes_completed_total{cluster=\"dev-2\", device=~\"sd[a-z]|vd[a-z]|nvme[0-9]n[0-9]|mmcblk[0-9]\"}[10m]), 0.001))) * on (instance) group_left (nodename) node_uname_info"
+ },
+ {
+  "query": "rate(node_pressure_io_waiting_seconds_total[10m]) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "rate(node_pressure_io_waiting_seconds_total{cluster=\"stg\"}[10m]) * on (instance) group_left (nodename) node_uname_info{cluster=\"stg\"}"
+ },
+ {
+  "query": "rate(node_pressure_io_waiting_seconds_total[10m]) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "rate(node_pressure_io_waiting_seconds_total[10m]) * on (instance) group_left (nodename) node_uname_info"
+ },
+ {
+  "query": "rate(node_pressure_io_waiting_seconds_total[10m]) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "rate(node_pressure_io_waiting_seconds_total{cluster=\"dev-2\"}[10m]) * on (instance) group_left (nodename) node_uname_info{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "rate(node_pressure_io_waiting_seconds_total[10m]) * on (instance) group_left (nodename) node_uname_info",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "rate(node_pressure_io_waiting_seconds_total[10m]) * on (instance) group_left (nodename) node_uname_info"
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<workload>\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"<ns>\", app=\"<workload>\"}"
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<workload>\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"<ns>\", app=\"<workload>\"}"
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<workload>\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"<ns>\", app=\"<workload>\"}"
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<workload>\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"<ns>\", app=\"<workload>\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{pod=\"X\"} / container_spec_memory_limit_bytes{pod=\"X\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "container_memory_working_set_bytes{cluster=\"stg\", pod=\"X\"} / container_spec_memory_limit_bytes{cluster=\"stg\", pod=\"X\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{pod=\"X\"} / container_spec_memory_limit_bytes{pod=\"X\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "container_memory_working_set_bytes{cluster=\"stg\", pod=\"X\"} / container_spec_memory_limit_bytes{cluster=\"stg\", pod=\"X\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{pod=\"X\"} / container_spec_memory_limit_bytes{pod=\"X\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "container_memory_working_set_bytes{cluster=\"dev-2\", pod=\"X\"} / container_spec_memory_limit_bytes{cluster=\"dev-2\", pod=\"X\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{pod=\"X\"} / container_spec_memory_limit_bytes{pod=\"X\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "container_memory_working_set_bytes{cluster=\"dev-2\", pod=\"X\"} / container_spec_memory_limit_bytes{cluster=\"dev-2\", pod=\"X\"}"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json{cluster=\"stg\"}"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "{namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"X\", app=\"Y\"} |~ \"(?i)error\" | json"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{cluster=\"stg\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{cluster=\"stg\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{cluster=\"dev-2\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{namespace=\"X\"}[5m])))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "histogram_quantile(0.99, sum by (peer,le) (rate(http_client_request_duration_seconds_bucket{cluster=\"dev-2\", namespace=\"X\"}[5m])))"
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"<ns>\", app=\"<service>\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | level = \"error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"<ns>\", app=\"<service>\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"<ns>\", app=\"<service>\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"} = \"error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | level = \"error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"<ns>\", app=\"<service>\"} | json | level = \"error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | msg = \"unhandled route error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", namespace=\"<ns>\", app=\"<service>\"} | json{cluster=\"stg\"} | msg{cluster=\"stg\"} = \"unhandled route error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | msg = \"unhandled route error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", namespace=\"<ns>\", app=\"<service>\"} | json | msg = \"unhandled route error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | msg = \"unhandled route error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", namespace=\"<ns>\", app=\"<service>\"} | json{cluster=\"dev-2\"} | msg{cluster=\"dev-2\"} = \"unhandled route error\""
+ },
+ {
+  "query": "{namespace=\"<ns>\", app=\"<service>\"} | json | msg = \"unhandled route error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", namespace=\"<ns>\", app=\"<service>\"} | json | msg = \"unhandled route error\""
+ },
+ {
+  "query": "{pod=\"...\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", pod=\"...\"}"
+ },
+ {
+  "query": "{pod=\"...\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", pod=\"...\"}"
+ },
+ {
+  "query": "{pod=\"...\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", pod=\"...\"}"
+ },
+ {
+  "query": "{pod=\"...\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", pod=\"...\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\",pod=~\"service.*\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "container_memory_working_set_bytes{cluster=\"stg\", namespace=\"X\",pod=~\"service.*\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\",pod=~\"service.*\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "container_memory_working_set_bytes{cluster=\"stg\", namespace=\"X\",pod=~\"service.*\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\",pod=~\"service.*\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "container_memory_working_set_bytes{cluster=\"dev-2\", namespace=\"X\",pod=~\"service.*\"}"
+ },
+ {
+  "query": "container_memory_working_set_bytes{namespace=\"X\",pod=~\"service.*\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "container_memory_working_set_bytes{cluster=\"dev-2\", namespace=\"X\",pod=~\"service.*\"}"
+ },
+ {
+  "query": "_(draft — needs an owner)_",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "_(draft{cluster=\"stg\"} — needs{cluster=\"stg\"} an{cluster=\"stg\"} owner{cluster=\"stg\"})_{cluster=\"stg\"}"
+ },
+ {
+  "query": "_(draft — needs an owner)_",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "_(draft — needs an owner)_"
+ },
+ {
+  "query": "_(draft — needs an owner)_",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "_(draft{cluster=\"dev-2\"} — needs{cluster=\"dev-2\"} an{cluster=\"dev-2\"} owner{cluster=\"dev-2\"})_{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "_(draft — needs an owner)_",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "_(draft — needs an owner)_"
+ },
+ {
+  "query": " (default)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": " (default{cluster=\"stg\"})"
+ },
+ {
+  "query": " (default)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": " (default)"
+ },
+ {
+  "query": " (default)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": " (default{cluster=\"dev-2\"})"
+ },
+ {
+  "query": " (default)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": " (default)"
+ },
+ {
+  "query": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are not commands a human can type — write",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are{cluster=\"stg\"} not{cluster=\"stg\"} commands{cluster=\"stg\"} a{cluster=\"stg\"} human{cluster=\"stg\"} can{cluster=\"stg\"} type{cluster=\"stg\"} — write{cluster=\"stg\"}"
+ },
+ {
+  "query": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are not commands a human can type — write",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are not commands a human can type — write"
+ },
+ {
+  "query": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are not commands a human can type — write",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are{cluster=\"dev-2\"} not{cluster=\"dev-2\"} commands{cluster=\"dev-2\"} a{cluster=\"dev-2\"} human{cluster=\"dev-2\"} can{cluster=\"dev-2\"} type{cluster=\"dev-2\"} — write{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are not commands a human can type — write",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "(`k8s_get_endpoints namespace=…`, `prometheus_query`) are not commands a human can type — write"
+ },
+ {
+  "query": "the kubectl equivalent (`kubectl get endpoints <svc> -n <namespace>`); a tool call is removed too.",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "the{cluster=\"stg\"} kubectl{cluster=\"stg\"} equivalent (`kubectl get endpoints <svc> -n <namespace>`); a{cluster=\"stg\"} tool{cluster=\"stg\"} call{cluster=\"stg\"} is{cluster=\"stg\"} removed{cluster=\"stg\"} too{cluster=\"stg\"}."
+ },
+ {
+  "query": "the kubectl equivalent (`kubectl get endpoints <svc> -n <namespace>`); a tool call is removed too.",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "the kubectl equivalent (`kubectl get endpoints <svc> -n <namespace>`); a tool call is removed too."
+ },
+ {
+  "query": "the kubectl equivalent (`kubectl get endpoints <svc> -n <namespace>`); a tool call is removed too.",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "the{cluster=\"dev-2\"} kubectl{cluster=\"dev-2\"} equivalent (`kubectl get endpoints <svc> -n <namespace>`); a{cluster=\"dev-2\"} tool{cluster=\"dev-2\"} call{cluster=\"dev-2\"} is{cluster=\"dev-2\"} removed{cluster=\"dev-2\"} too{cluster=\"dev-2\"}."
+ },
+ {
+  "query": "the kubectl equivalent (`kubectl get endpoints <svc> -n <namespace>`); a tool call is removed too.",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "the kubectl equivalent (`kubectl get endpoints <svc> -n <namespace>`); a tool call is removed too."
+ },
+ {
+  "query": "$(...)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "$(...)"
+ },
+ {
+  "query": "$(...)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "$(...)"
+ },
+ {
+  "query": "$(...)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "$(...)"
+ },
+ {
+  "query": "$(...)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "$(...)"
+ },
+ {
+  "query": "9.1Gi of 10Gi (91%)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "9.1Gi of{cluster=\"stg\"} 10Gi (91%)"
+ },
+ {
+  "query": "9.1Gi of 10Gi (91%)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "9.1Gi of 10Gi (91%)"
+ },
+ {
+  "query": "9.1Gi of 10Gi (91%)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "9.1Gi of{cluster=\"dev-2\"} 10Gi (91%)"
+ },
+ {
+  "query": "9.1Gi of 10Gi (91%)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "9.1Gi of 10Gi (91%)"
+ },
+ {
+  "query": "kubelet_volume_stats_available_bytes",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "kubelet_volume_stats_available_bytes{cluster=\"stg\"}"
+ },
+ {
+  "query": "kubelet_volume_stats_available_bytes",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "kubelet_volume_stats_available_bytes"
+ },
+ {
+  "query": "kubelet_volume_stats_available_bytes",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "kubelet_volume_stats_available_bytes{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "kubelet_volume_stats_available_bytes",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "kubelet_volume_stats_available_bytes"
+ },
+ {
+  "query": "predict_linear(...[6h], 24*3600) < 0",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "predict_linear(...[6h], 24*3600) < 0"
+ },
+ {
+  "query": "predict_linear(...[6h], 24*3600) < 0",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "predict_linear(...[6h], 24*3600) < 0"
+ },
+ {
+  "query": "predict_linear(...[6h], 24*3600) < 0",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "predict_linear(...[6h], 24*3600) < 0"
+ },
+ {
+  "query": "predict_linear(...[6h], 24*3600) < 0",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "predict_linear(...[6h], 24*3600) < 0"
+ },
+ {
+  "query": "up",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\"}"
+ },
+ {
+  "query": "up",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up"
+ },
+ {
+  "query": "up",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "up",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up"
+ },
+ {
+  "query": "up{job=\"x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", job=\"x\"}"
+ },
+ {
+  "query": "up{job=\"x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", job=\"x\"}"
+ },
+ {
+  "query": "up{job=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", job=\"x\"}"
+ },
+ {
+  "query": "up{job=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", job=\"x\"}"
+ },
+ {
+  "query": "{__name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", __name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}"
+ },
+ {
+  "query": "{__name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", __name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}"
+ },
+ {
+  "query": "{__name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", __name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}"
+ },
+ {
+  "query": "{__name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", __name__=~\"fluentbit_.*\", pod=~\"fluentbit-.*\"}"
+ },
+ {
+  "query": "count(up) or count(up == 1)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "count(up{cluster=\"stg\"}) or count(up{cluster=\"stg\"} == 1)"
+ },
+ {
+  "query": "count(up) or count(up == 1)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "count(up) or count(up == 1)"
+ },
+ {
+  "query": "count(up) or count(up == 1)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "count(up{cluster=\"dev-2\"}) or count(up{cluster=\"dev-2\"} == 1)"
+ },
+ {
+  "query": "count(up) or count(up == 1)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "count(up) or count(up == 1)"
+ },
+ {
+  "query": "sum by (pod) (rate(fluentbit_output_proc_records_total{pod=~\"fluentbit-.*\"}[5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (pod) (rate(fluentbit_output_proc_records_total{cluster=\"stg\", pod=~\"fluentbit-.*\"}[5m]))"
+ },
+ {
+  "query": "sum by (pod) (rate(fluentbit_output_proc_records_total{pod=~\"fluentbit-.*\"}[5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (pod) (rate(fluentbit_output_proc_records_total{cluster=\"stg\", pod=~\"fluentbit-.*\"}[5m]))"
+ },
+ {
+  "query": "sum by (pod) (rate(fluentbit_output_proc_records_total{pod=~\"fluentbit-.*\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (pod) (rate(fluentbit_output_proc_records_total{cluster=\"dev-2\", pod=~\"fluentbit-.*\"}[5m]))"
+ },
+ {
+  "query": "sum by (pod) (rate(fluentbit_output_proc_records_total{pod=~\"fluentbit-.*\"}[5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (pod) (rate(fluentbit_output_proc_records_total{cluster=\"dev-2\", pod=~\"fluentbit-.*\"}[5m]))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum(rate(http_bucket[5m])) by (le, route))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "histogram_quantile(0.99, sum(rate(http_bucket{cluster=\"stg\"}[5m])) by (le, route))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum(rate(http_bucket[5m])) by (le, route))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "histogram_quantile(0.99, sum(rate(http_bucket[5m])) by (le, route))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum(rate(http_bucket[5m])) by (le, route))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "histogram_quantile(0.99, sum(rate(http_bucket{cluster=\"dev-2\"}[5m])) by (le, route))"
+ },
+ {
+  "query": "histogram_quantile(0.99, sum(rate(http_bucket[5m])) by (le, route))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "histogram_quantile(0.99, sum(rate(http_bucket[5m])) by (le, route))"
+ },
+ {
+  "query": "a / on(pod) group_left(node) b",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "a{cluster=\"stg\"} / on(pod) group_left(node) b{cluster=\"stg\"}"
+ },
+ {
+  "query": "a / on(pod) group_left(node) b",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "a / on(pod) group_left(node) b"
+ },
+ {
+  "query": "a / on(pod) group_left(node) b",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "a{cluster=\"dev-2\"} / on(pod) group_left(node) b{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "a / on(pod) group_left(node) b",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "a / on(pod) group_left(node) b"
+ },
+ {
+  "query": "a * on(pod) group_left b",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "a{cluster=\"stg\"} * on(pod) group_left b{cluster=\"stg\"}"
+ },
+ {
+  "query": "a * on(pod) group_left b",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "a * on(pod) group_left b"
+ },
+ {
+  "query": "a * on(pod) group_left b",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "a{cluster=\"dev-2\"} * on(pod) group_left b{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "a * on(pod) group_left b",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "a * on(pod) group_left b"
+ },
+ {
+  "query": "rate(x[5m] offset 1h) > bool 1e3",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "rate(x{cluster=\"stg\"}[5m] offset 1h) > bool 1e3"
+ },
+ {
+  "query": "rate(x[5m] offset 1h) > bool 1e3",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "rate(x[5m] offset 1h) > bool 1e3"
+ },
+ {
+  "query": "rate(x[5m] offset 1h) > bool 1e3",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "rate(x{cluster=\"dev-2\"}[5m] offset 1h) > bool 1e3"
+ },
+ {
+  "query": "rate(x[5m] offset 1h) > bool 1e3",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "rate(x[5m] offset 1h) > bool 1e3"
+ },
+ {
+  "query": "max_over_time(rate(x[1m])[1h:5m])",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "max_over_time(rate(x{cluster=\"stg\"}[1m])[1h:5m])"
+ },
+ {
+  "query": "max_over_time(rate(x[1m])[1h:5m])",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "max_over_time(rate(x[1m])[1h:5m])"
+ },
+ {
+  "query": "max_over_time(rate(x[1m])[1h:5m])",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "max_over_time(rate(x{cluster=\"dev-2\"}[1m])[1h:5m])"
+ },
+ {
+  "query": "max_over_time(rate(x[1m])[1h:5m])",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "max_over_time(rate(x[1m])[1h:5m])"
+ },
+ {
+  "query": "ns:requests:rate5m",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "ns:requests:rate5m{cluster=\"stg\"}"
+ },
+ {
+  "query": "ns:requests:rate5m",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "ns:requests:rate5m"
+ },
+ {
+  "query": "ns:requests:rate5m",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "ns:requests:rate5m{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "ns:requests:rate5m",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "ns:requests:rate5m"
+ },
+ {
+  "query": "label_replace(up, \"dst\", \"$1\", \"src\", \"(.*){2}\")",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "label_replace(up{cluster=\"stg\"}, \"dst\", \"$1\", \"src\", \"(.*){2}\")"
+ },
+ {
+  "query": "label_replace(up, \"dst\", \"$1\", \"src\", \"(.*){2}\")",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "label_replace(up, \"dst\", \"$1\", \"src\", \"(.*){2}\")"
+ },
+ {
+  "query": "label_replace(up, \"dst\", \"$1\", \"src\", \"(.*){2}\")",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "label_replace(up{cluster=\"dev-2\"}, \"dst\", \"$1\", \"src\", \"(.*){2}\")"
+ },
+ {
+  "query": "label_replace(up, \"dst\", \"$1\", \"src\", \"(.*){2}\")",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "label_replace(up, \"dst\", \"$1\", \"src\", \"(.*){2}\")"
+ },
+ {
+  "query": "up{pod=~\"a{2}\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", pod=~\"a{2}\"}"
+ },
+ {
+  "query": "up{pod=~\"a{2}\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", pod=~\"a{2}\"}"
+ },
+ {
+  "query": "up{pod=~\"a{2}\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", pod=~\"a{2}\"}"
+ },
+ {
+  "query": "up{pod=~\"a{2}\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", pod=~\"a{2}\"}"
+ },
+ {
+  "query": "up{cluster=\"dev\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"dev\"}"
+ },
+ {
+  "query": "up{cluster=\"dev\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"dev\"}"
+ },
+ {
+  "query": "up{cluster=\"dev\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev\"}"
+ },
+ {
+  "query": "up{cluster=\"dev\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev\"}"
+ },
+ {
+  "query": "up{job=\"x\", cluster=~\"dev|stg\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{job=\"x\", cluster=~\"dev|stg\"}"
+ },
+ {
+  "query": "up{job=\"x\", cluster=~\"dev|stg\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{job=\"x\", cluster=~\"dev|stg\"}"
+ },
+ {
+  "query": "up{job=\"x\", cluster=~\"dev|stg\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{job=\"x\", cluster=~\"dev|stg\"}"
+ },
+ {
+  "query": "up{job=\"x\", cluster=~\"dev|stg\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{job=\"x\", cluster=~\"dev|stg\"}"
+ },
+ {
+  "query": "up{job=\"cluster=x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", job=\"cluster=x\"}"
+ },
+ {
+  "query": "up{job=\"cluster=x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", job=\"cluster=x\"}"
+ },
+ {
+  "query": "up{job=\"cluster=x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", job=\"cluster=x\"}"
+ },
+ {
+  "query": "up{job=\"cluster=x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", job=\"cluster=x\"}"
+ },
+ {
+  "query": "time() - 5",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "time() - 5"
+ },
+ {
+  "query": "time() - 5",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "time() - 5"
+ },
+ {
+  "query": "time() - 5",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "time() - 5"
+ },
+ {
+  "query": "time() - 5",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "time() - 5"
+ },
+ {
+  "query": "{app=\"nginx\"} |= \"error\"",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", app=\"nginx\"} |= \"error\""
+ },
+ {
+  "query": "{app=\"nginx\"} |= \"error\"",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", app=\"nginx\"} |= \"error\""
+ },
+ {
+  "query": "{app=\"nginx\"} |= \"error\"",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", app=\"nginx\"} |= \"error\""
+ },
+ {
+  "query": "{app=\"nginx\"} |= \"error\"",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", app=\"nginx\"} |= \"error\""
+ },
+ {
+  "query": "sum by (level) (count_over_time({namespace=\"default\"} | json | level=\"error\" [5m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (level) (count_over_time({cluster=\"stg\", namespace=\"default\"} | json{cluster=\"stg\"} | level{cluster=\"stg\"}=\"error\" [5m]))"
+ },
+ {
+  "query": "sum by (level) (count_over_time({namespace=\"default\"} | json | level=\"error\" [5m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (level) (count_over_time({cluster=\"stg\", namespace=\"default\"} | json | level=\"error\" [5m]))"
+ },
+ {
+  "query": "sum by (level) (count_over_time({namespace=\"default\"} | json | level=\"error\" [5m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (level) (count_over_time({cluster=\"dev-2\", namespace=\"default\"} | json{cluster=\"dev-2\"} | level{cluster=\"dev-2\"}=\"error\" [5m]))"
+ },
+ {
+  "query": "sum by (level) (count_over_time({namespace=\"default\"} | json | level=\"error\" [5m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (level) (count_over_time({cluster=\"dev-2\", namespace=\"default\"} | json | level=\"error\" [5m]))"
+ },
+ {
+  "query": "{app=\"x\"} | line_format \"{{.msg}}\" | label_format a=`{{.b}}`",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", app=\"x\"} | line_format{cluster=\"stg\"} \"{{.msg}}\" | label_format{cluster=\"stg\"} a{cluster=\"stg\"}=`{{.b}}`"
+ },
+ {
+  "query": "{app=\"x\"} | line_format \"{{.msg}}\" | label_format a=`{{.b}}`",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", app=\"x\"} | line_format \"{{.msg}}\" | label_format a=`{{.b}}`"
+ },
+ {
+  "query": "{app=\"x\"} | line_format \"{{.msg}}\" | label_format a=`{{.b}}`",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\", app=\"x\"} | line_format{cluster=\"dev-2\"} \"{{.msg}}\" | label_format{cluster=\"dev-2\"} a{cluster=\"dev-2\"}=`{{.b}}`"
+ },
+ {
+  "query": "{app=\"x\"} | line_format \"{{.msg}}\" | label_format a=`{{.b}}`",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\", app=\"x\"} | line_format \"{{.msg}}\" | label_format a=`{{.b}}`"
+ },
+ {
+  "query": "{cluster=\"stg\", app=\"x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", app=\"x\"}"
+ },
+ {
+  "query": "{cluster=\"stg\", app=\"x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", app=\"x\"}"
+ },
+ {
+  "query": "{cluster=\"stg\", app=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"stg\", app=\"x\"}"
+ },
+ {
+  "query": "{cluster=\"stg\", app=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"stg\", app=\"x\"}"
+ },
+ {
+  "query": "up{job=\"é\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", job=\"é\"}"
+ },
+ {
+  "query": "up{job=\"é\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", job=\"é\"}"
+ },
+ {
+  "query": "up{job=\"é\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", job=\"é\"}"
+ },
+ {
+  "query": "up{job=\"é\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", job=\"é\"}"
+ },
+ {
+  "query": "rate(héllo[5m])",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "rate(h{cluster=\"stg\"}éllo{cluster=\"stg\"}[5m])"
+ },
+ {
+  "query": "rate(héllo[5m])",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "rate(héllo[5m])"
+ },
+ {
+  "query": "rate(héllo[5m])",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "rate(h{cluster=\"dev-2\"}éllo{cluster=\"dev-2\"}[5m])"
+ },
+ {
+  "query": "rate(héllo[5m])",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "rate(héllo[5m])"
+ },
+ {
+  "query": "up{a=\"x\\\"}\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", a=\"x\\\"}\"}"
+ },
+ {
+  "query": "up{a=\"x\\\"}\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", a=\"x\\\"}\"}"
+ },
+ {
+  "query": "up{a=\"x\\\"}\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", a=\"x\\\"}\"}"
+ },
+ {
+  "query": "up{a=\"x\\\"}\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", a=\"x\\\"}\"}"
+ },
+ {
+  "query": "up{a=\"unterminated",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{a=\"unterminated"
+ },
+ {
+  "query": "up{a=\"unterminated",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{a=\"unterminated"
+ },
+ {
+  "query": "up{a=\"unterminated",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{a=\"unterminated"
+ },
+ {
+  "query": "up{a=\"unterminated",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{a=\"unterminated"
+ },
+ {
+  "query": "",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": ""
+ },
+ {
+  "query": "",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": ""
+ },
+ {
+  "query": "",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": ""
+ },
+ {
+  "query": "",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": ""
+ },
+ {
+  "query": "   ",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "   "
+ },
+ {
+  "query": "   ",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "   "
+ },
+ {
+  "query": "   ",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "   "
+ },
+ {
+  "query": "   ",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "   "
+ },
+ {
+  "query": "up {job=\"x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up {cluster=\"stg\", job=\"x\"}"
+ },
+ {
+  "query": "up {job=\"x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up {cluster=\"stg\", job=\"x\"}"
+ },
+ {
+  "query": "up {job=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up {cluster=\"dev-2\", job=\"x\"}"
+ },
+ {
+  "query": "up {job=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up {cluster=\"dev-2\", job=\"x\"}"
+ },
+ {
+  "query": "sum by (pod) (up)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum by (pod) (up{cluster=\"stg\"})"
+ },
+ {
+  "query": "sum by (pod) (up)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum by (pod) (up)"
+ },
+ {
+  "query": "sum by (pod) (up)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum by (pod) (up{cluster=\"dev-2\"})"
+ },
+ {
+  "query": "sum by (pod) (up)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum by (pod) (up)"
+ },
+ {
+  "query": "{ }",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\"}"
+ },
+ {
+  "query": "{ }",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\"}"
+ },
+ {
+  "query": "{ }",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "{ }",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "{}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "{cluster=\"stg\"}"
+ },
+ {
+  "query": "{}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "{cluster=\"stg\"}"
+ },
+ {
+  "query": "{}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "{}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "up{ cluster = \"x\" }",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{ cluster = \"x\" }"
+ },
+ {
+  "query": "up{ cluster = \"x\" }",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{ cluster = \"x\" }"
+ },
+ {
+  "query": "up{ cluster = \"x\" }",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{ cluster = \"x\" }"
+ },
+ {
+  "query": "up{ cluster = \"x\" }",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{ cluster = \"x\" }"
+ },
+ {
+  "query": "up{cluster!=\"x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster!=\"x\"}"
+ },
+ {
+  "query": "up{cluster!=\"x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster!=\"x\"}"
+ },
+ {
+  "query": "up{cluster!=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster!=\"x\"}"
+ },
+ {
+  "query": "up{cluster!=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster!=\"x\"}"
+ },
+ {
+  "query": "up{mycluster=\"x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", mycluster=\"x\"}"
+ },
+ {
+  "query": "up{mycluster=\"x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", mycluster=\"x\"}"
+ },
+ {
+  "query": "up{mycluster=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", mycluster=\"x\"}"
+ },
+ {
+  "query": "up{mycluster=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", mycluster=\"x\"}"
+ },
+ {
+  "query": "a offset 5m",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "a{cluster=\"stg\"} offset 5m"
+ },
+ {
+  "query": "a offset 5m",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "a offset 5m"
+ },
+ {
+  "query": "a offset 5m",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "a{cluster=\"dev-2\"} offset 5m"
+ },
+ {
+  "query": "a offset 5m",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "a offset 5m"
+ },
+ {
+  "query": "1e3 + x",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "1e3 + x{cluster=\"stg\"}"
+ },
+ {
+  "query": "1e3 + x",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "1e3 + x"
+ },
+ {
+  "query": "1e3 + x",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "1e3 + x{cluster=\"dev-2\"}"
+ },
+ {
+  "query": "1e3 + x",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "1e3 + x"
+ },
+ {
+  "query": "x[5m",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "x{cluster=\"stg\"}[5m"
+ },
+ {
+  "query": "x[5m",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "x[5m"
+ },
+ {
+  "query": "x[5m",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "x{cluster=\"dev-2\"}[5m"
+ },
+ {
+  "query": "x[5m",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "x[5m"
+ },
+ {
+  "query": "sum without(pod)(rate(x[1m]))",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "sum without(pod)(rate(x{cluster=\"stg\"}[1m]))"
+ },
+ {
+  "query": "sum without(pod)(rate(x[1m]))",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "sum without(pod)(rate(x[1m]))"
+ },
+ {
+  "query": "sum without(pod)(rate(x[1m]))",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "sum without(pod)(rate(x{cluster=\"dev-2\"}[1m]))"
+ },
+ {
+  "query": "sum without(pod)(rate(x[1m]))",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "sum without(pod)(rate(x[1m]))"
+ },
+ {
+  "query": "SUM BY (a) (b)",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "SUM BY (a) (b{cluster=\"stg\"})"
+ },
+ {
+  "query": "SUM BY (a) (b)",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "SUM BY (a) (b)"
+ },
+ {
+  "query": "SUM BY (a) (b)",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "SUM BY (a) (b{cluster=\"dev-2\"})"
+ },
+ {
+  "query": "SUM BY (a) (b)",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "SUM BY (a) (b)"
+ },
+ {
+  "query": "up # comment {x}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\"} # comment {cluster=\"stg\", x}"
+ },
+ {
+  "query": "up # comment {x}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up # comment {cluster=\"stg\", x}"
+ },
+ {
+  "query": "up # comment {x}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\"} # comment {cluster=\"dev-2\", x}"
+ },
+ {
+  "query": "up # comment {x}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up # comment {cluster=\"dev-2\", x}"
+ },
+ {
+  "query": "up{a='\\''}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", a='\\''}"
+ },
+ {
+  "query": "up{a='\\''}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", a='\\''}"
+ },
+ {
+  "query": "up{a='\\''}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", a='\\''}"
+ },
+ {
+  "query": "up{a='\\''}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", a='\\''}"
+ },
+ {
+  "query": "up{ job=\"x\"}",
+  "cluster": "stg",
+  "lang": "promql",
+  "want": "up{cluster=\"stg\", job=\"x\"}"
+ },
+ {
+  "query": "up{ job=\"x\"}",
+  "cluster": "stg",
+  "lang": "logql",
+  "want": "up{cluster=\"stg\", job=\"x\"}"
+ },
+ {
+  "query": "up{ job=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "promql",
+  "want": "up{cluster=\"dev-2\", job=\"x\"}"
+ },
+ {
+  "query": "up{ job=\"x\"}",
+  "cluster": "dev-2",
+  "lang": "logql",
+  "want": "up{cluster=\"dev-2\", job=\"x\"}"
+ }
+]
