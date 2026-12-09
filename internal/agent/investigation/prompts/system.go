@@ -4,10 +4,9 @@ package prompts
 
 import (
 	"fmt"
-	"strings"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"sync"
 	"time"
-	"unicode"
 
 	shipped "github.com/nvlannasik/nightjar/prompts"
 )
@@ -36,12 +35,7 @@ func Compose(core string, subagents bool) string {
 	return core
 }
 
-// jsTrim is String.prototype.trim: Unicode space plus BOM, but not U+0085.
-func jsTrim(s string) string {
-	return strings.TrimFunc(s, func(r rune) bool { return r != 0x85 && (unicode.IsSpace(r) || r == 0xfeff) })
-}
-
-var coreText = sync.OnceValue(func() string { return jsTrim(shipped.System()) })
+var coreText = sync.OnceValue(func() string { return jsstr.Trim(shipped.System()) })
 
 // Static is the system prompt: system.md trimmed, plus the delegation section when enabled. It is
 // identical for every skill set — skills ride in the first user message, never here.

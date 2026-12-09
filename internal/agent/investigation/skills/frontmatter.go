@@ -5,8 +5,8 @@ package skills
 
 import (
 	"fmt"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"strings"
-	"unicode"
 )
 
 // Frontmatter is a flat `key: value` block plus the body after it.
@@ -16,16 +16,11 @@ type Frontmatter struct {
 	Body  string
 }
 
-// jsTrim is String.prototype.trim: Unicode space plus BOM, but not U+0085.
-func jsTrim(s string) string { return strings.TrimFunc(s, jsSpace) }
-
-func jsSpace(r rune) bool { return r != 0x85 && (unicode.IsSpace(r) || r == 0xfeff) }
-
 // ParseFrontmatter hand-parses the block, deliberately unforgiving: every rejection is a file that
 // would otherwise load as a silently different skill. file only names the offender.
 func ParseFrontmatter(text, file string) (Frontmatter, error) {
 	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
-	if jsTrim(lines[0]) != "---" {
+	if jsstr.Trim(lines[0]) != "---" {
 		return Frontmatter{}, fmt.Errorf(`%s: expected "---" on the first line`, file)
 	}
 	end := -1
@@ -41,21 +36,21 @@ func ParseFrontmatter(text, file string) (Frontmatter, error) {
 	fm := Frontmatter{Keys: map[string]string{}}
 	for i := 1; i < end; i++ {
 		line := lines[i]
-		if jsTrim(line) == "" {
+		if jsstr.Trim(line) == "" {
 			continue
 		}
 		colon := strings.Index(line, ":") // first colon: a `when` pattern may contain one
 		if colon == -1 {
 			return Frontmatter{}, fmt.Errorf(`%s: line %d is not "key: value" — %s`, file, i+1, jsQuote(line))
 		}
-		key := jsTrim(line[:colon])
+		key := jsstr.Trim(line[:colon])
 		if _, dup := fm.Keys[key]; dup {
 			return Frontmatter{}, fmt.Errorf(`%s: duplicate key "%s"`, file, key)
 		}
-		fm.Keys[key] = jsTrim(line[colon+1:])
+		fm.Keys[key] = jsstr.Trim(line[colon+1:])
 		fm.Order = append(fm.Order, key)
 	}
-	fm.Body = jsTrim(strings.Join(lines[end+1:], "\n")) // only the first closing delimiter counts
+	fm.Body = jsstr.Trim(strings.Join(lines[end+1:], "\n")) // only the first closing delimiter counts
 	return fm, nil
 }
 

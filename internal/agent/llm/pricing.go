@@ -1,6 +1,7 @@
 package llm
 
 import (
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"math"
 	"strconv"
 )
@@ -16,7 +17,7 @@ type Price struct {
 }
 
 func usd(raw string) (float64, bool) {
-	if jsTrim(raw) == "" {
+	if jsstr.Trim(raw) == "" {
 		return 0, false
 	}
 	n, ok := jsNumber(raw)
@@ -32,7 +33,7 @@ func BackendPrices(getenv func(string) string) map[string]Price {
 	out := map[string]Price{}
 	for i := 1; i <= maxBackends; i++ {
 		key := func(f string) string { return "LLM_BACKEND_" + strconv.Itoa(i) + "_" + f }
-		name := jsTrim(getenv(key("NAME")))
+		name := jsstr.Trim(getenv(key("NAME")))
 		if name == "" {
 			continue
 		}
@@ -41,7 +42,7 @@ func BackendPrices(getenv func(string) string) map[string]Price {
 		if !ok1 || !ok2 {
 			continue
 		}
-		p := Price{Input: in, Output: o, InputIncludesCache: jsTrim(getenv(key("KIND"))) != "claude"}
+		p := Price{Input: in, Output: o, InputIncludesCache: jsstr.Trim(getenv(key("KIND"))) != "claude"}
 		if c, ok := usd(getenv(key("PRICE_CACHE_READ"))); ok {
 			p.CacheRead = &c
 		}

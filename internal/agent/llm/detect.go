@@ -1,6 +1,7 @@
 package llm
 
 import (
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"regexp"
 	"strings"
 
@@ -48,7 +49,7 @@ func textOf(blocks []wire.ContentBlock) string {
 			sb.WriteString(b.Text)
 		}
 	}
-	return jsTrim(sb.String())
+	return jsstr.Trim(sb.String())
 }
 
 // failureOf finds only deterministically detectable failures; a weak-but-valid answer is not one.

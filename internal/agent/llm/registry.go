@@ -2,6 +2,7 @@ package llm
 
 import (
 	"fmt"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"math"
 	"net/http"
 	"slices"
@@ -51,7 +52,7 @@ func RouterRegistry(provider string, getenv func(string) string) (*Registry, err
 func splitNames(v string) []string {
 	var out []string
 	for _, s := range strings.Split(v, ",") {
-		if s = jsTrim(s); s != "" {
+		if s = jsstr.Trim(s); s != "" {
 			out = append(out, s)
 		}
 	}
@@ -61,7 +62,7 @@ func splitNames(v string) []string {
 // positiveInt: unset is 0; anything but a positive safe integer is an error, never a silent default.
 func positiveInt(getenv func(string) string, i int, field string) (int, error) {
 	k := "LLM_BACKEND_" + strconv.Itoa(i) + "_" + field
-	raw := jsTrim(getenv(k))
+	raw := jsstr.Trim(getenv(k))
 	if raw == "" {
 		return 0, nil
 	}
@@ -124,7 +125,7 @@ func ParseRegistry(getenv func(string) string) (Registry, error) {
 
 func parseSpec(getenv func(string) string, i, last int, have []Spec) (Spec, bool, error) {
 	n := strconv.Itoa(i)
-	get := func(f string) string { return jsTrim(getenv("LLM_BACKEND_" + n + "_" + f)) }
+	get := func(f string) string { return jsstr.Trim(getenv("LLM_BACKEND_" + n + "_" + f)) }
 	name := get("NAME")
 	if name == "" {
 		return Spec{}, false, nil

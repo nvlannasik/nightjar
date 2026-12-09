@@ -1,6 +1,9 @@
 package jsstr
 
-import "testing"
+import (
+	"regexp"
+	"testing"
+)
 
 func TestLen16(t *testing.T) {
 	for _, c := range []struct {
@@ -46,6 +49,31 @@ func TestTail16(t *testing.T) {
 	} {
 		if got := Tail16(c.s, c.n); got != c.want {
 			t.Errorf("Tail16(%q,%d) = %q, want %q", c.s, c.n, got, c.want)
+		}
+	}
+}
+
+func TestIsSpaceIsTheJSSet(t *testing.T) {
+	for _, r := range []rune{'\t', '\n', '\v', '\f', '\r', ' ', 0xa0, 0x1680, 0x2000, 0x200a, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff} {
+		if !IsSpace(r) {
+			t.Errorf("U+%04X should be space", r)
+		}
+	}
+	for _, r := range []rune{0x85, 0x200b, 'a', 0} {
+		if IsSpace(r) {
+			t.Errorf("U+%04X should not be space", r)
+		}
+	}
+	if got := Trim("\ufeff \u00a0x y\u3000\n"); got != "x y" {
+		t.Errorf("Trim = %q", got)
+	}
+	if got := Trim("\u0085x\u0085"); got != "\u0085x\u0085" {
+		t.Errorf("NEL must survive Trim, got %q", got)
+	}
+	re := regexp.MustCompile(`^[` + SpaceClass + `]$`)
+	for r := rune(0); r < 0x10000; r++ {
+		if re.MatchString(string(r)) != IsSpace(r) {
+			t.Fatalf("SpaceClass and IsSpace disagree at U+%04X", r)
 		}
 	}
 }

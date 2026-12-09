@@ -1,9 +1,9 @@
 package cluster
 
 import (
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"regexp"
 	"strings"
-	"unicode"
 )
 
 // In a run bound to a cluster, every PromQL/LogQL selector reads that cluster only. Not a parser: a
@@ -11,7 +11,7 @@ import (
 // verbatim; a `{…}` outside a string is a selector in both languages; PromQL also has bare metric
 // names. A selector that already names `cluster` is left alone: that is a deliberate read.
 
-const ws = `[\s\x0b\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]` // JS \s
+const ws = `[` + jsstr.SpaceClass + `]` // JS \s
 
 var (
 	keywords     = set("by", "without", "on", "ignoring", "group_left", "group_right", "bool", "offset", "and", "or", "unless", "atan2", "inf", "nan", "start", "end")
@@ -22,9 +22,6 @@ var (
 	leadWS       = regexp.MustCompile(`^` + ws + `*`)
 	aggModifier  = regexp.MustCompile(`(?i)^` + ws + `*(?:by|without)` + ws + `*\(`)
 )
-
-// isJSSpace is JS trim()'s whitespace: Go's unicode.IsSpace also takes U+0085 (NEL), JS does not.
-func isJSSpace(r rune) bool { return r != 0x85 && (unicode.IsSpace(r) || r == 0xfeff) }
 
 func set(w ...string) map[string]bool {
 	m := map[string]bool{}
@@ -67,8 +64,8 @@ func withMatcher(inner, matcher string) string {
 	if hasCluster.MatchString("{" + inner) {
 		return inner
 	}
-	if strings.TrimFunc(inner, isJSSpace) != "" {
-		return matcher + ", " + strings.TrimLeftFunc(inner, isJSSpace)
+	if strings.TrimFunc(inner, jsstr.IsSpace) != "" {
+		return matcher + ", " + strings.TrimLeftFunc(inner, jsstr.IsSpace)
 	}
 	return matcher
 }

@@ -3,24 +3,12 @@ package llm
 import (
 	"bytes"
 	"encoding/json"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"math"
 	"regexp"
 	"strconv"
 	"strings"
 )
-
-// jsSpace is what JS String.prototype.trim strips: not Go's unicode.IsSpace (that adds U+0085 and
-// misses U+FEFF).
-func jsSpace(r rune) bool {
-	switch {
-	case r >= 0x09 && r <= 0x0d, r == ' ', r == 0xa0, r == 0x1680, r >= 0x2000 && r <= 0x200a,
-		r == 0x2028, r == 0x2029, r == 0x202f, r == 0x205f, r == 0x3000, r == 0xfeff:
-		return true
-	}
-	return false
-}
-
-func jsTrim(s string) string { return strings.TrimFunc(s, jsSpace) }
 
 var jsDecimal = regexp.MustCompile(`^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`)
 
@@ -28,7 +16,7 @@ var jsDecimal = regexp.MustCompile(`^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`)
 // ±Infinity, which ParseFloat rejects or reads differently, and refuses the "1_000" / "NaN" /
 // hex-float forms it would take. An empty string is 0, as in JS.
 func jsNumber(s string) (float64, bool) {
-	s = jsTrim(s)
+	s = jsstr.Trim(s)
 	switch s {
 	case "":
 		return 0, true

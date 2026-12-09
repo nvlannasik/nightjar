@@ -2,6 +2,7 @@ package llm
 
 import (
 	"errors"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"regexp"
 	"strings"
 )
@@ -29,8 +30,7 @@ type BackendFailure struct {
 	Summary string
 }
 
-// ws is what a JS `\s` matches (as jsSpace), for use inside a character class.
-const ws = `\x09-\x0d \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+const ws = jsstr.SpaceClass
 
 var atLine = regexp.MustCompile(`^[` + ws + `]*at[` + ws + `]`)
 
@@ -43,12 +43,12 @@ func OneLine(err error, max int) string {
 	}
 	first := raw
 	for _, l := range strings.Split(raw, "\n") {
-		if jsTrim(l) != "" && !atLine.MatchString(l) {
+		if jsstr.Trim(l) != "" && !atLine.MatchString(l) {
 			first = l
 			break
 		}
 	}
-	s := strings.Join(strings.FieldsFunc(first, jsSpace), " ")
+	s := strings.Join(strings.FieldsFunc(first, jsstr.IsSpace), " ")
 	if r := []rune(s); len(r) > max {
 		return string(r[:max-1]) + "…"
 	}
