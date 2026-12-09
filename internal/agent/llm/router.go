@@ -37,11 +37,11 @@ func NewRouter(backends map[string]backend.Backend, heavy, light []string, model
 	}
 	for _, n := range slices.Concat(heavy, light) {
 		if backends[n] == nil {
-			return nil, fmt.Errorf("router route references unknown backend %q", n)
+			return nil, fmt.Errorf(`router route references unknown backend "%s"`, n)
 		}
 	}
 	if descend != "" && descend != "credit" && descend != "never" {
-		return nil, fmt.Errorf("router descend must be credit or never, got %q", descend)
+		return nil, fmt.Errorf(`router descend must be credit or never, got "%s"`, descend)
 	}
 	if h == nil {
 		h = NewHealth(2, 120*time.Second, time.Now)

@@ -242,3 +242,40 @@ func (*queueSpy) ReceiveMessage(c context.Context, _ *sqs.ReceiveMessageInput, _
 	}
 	return &sqs.ReceiveMessageOutput{}, nil
 }
+
+func TestNewClientPrivateWithoutDispatcherIsABootError(t *testing.T) {
+	cfg := baseCfg("private-llm", true)
+	cfg.LLM.SQS = config.LLMSQS{RequestQueue: "q.fifo", Timeout: time.Second}
+	if _, err := NewClient(cfg, BuildDeps{}); err == nil || !strings.Contains(err.Error(), "Dispatcher is nil") {
+		t.Fatalf("single: %v", err)
+	}
+	env := map[string]string{"LLM_BACKEND_1_NAME": "p", "LLM_BACKEND_1_KIND": "private-llm", "LLM_BACKEND_1_MODEL": "m", "LLM_ROUTE_HEAVY": "p"}
+	_, err := NewClient(baseCfg("router", true), BuildDeps{Getenv: func(k string) string { return env[k] }})
+	if err == nil || !strings.Contains(err.Error(), `backend "p"`) || !strings.Contains(err.Error(), "Dispatcher is nil") {
+		t.Fatalf("router: %v", err)
+	}
+}
+
+func TestNewClientSettingsComeFromCfgNotDeps(t *testing.T) {
+	q := &queueSpy{}
+	cfg := baseCfg("private-llm", false)
+	cfg.LLM.SQS = config.LLMSQS{RequestQueue: "cfg.fifo", Timeout: time.Second}
+	d := sqsrpc.NewDispatcher(q, "llm-response.fifo", sqsrpc.Options{PollWaitSeconds: 1})
+	defer d.Shutdown()
+	// a partly filled deps.SQS (Timeout 0) must not win over cfg
+	c, err := NewClient(cfg, BuildDeps{Dispatcher: d, SQS: config.LLMSQS{RequestQueue: "deps.fifo"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = c.Chat(context.Background(), nil, nil, "")
+	if q.name != "cfg.fifo" {
+		t.Fatalf("queue %q, want cfg.fifo", q.name)
+	}
+}
+
+func TestNewClientUnknownProviderInterpolatesRaw(t *testing.T) { // TS: `LLM_PROVIDER="${unknown}"`, no escaping
+	_, err := NewClient(baseCfg(`bed\rock`, true), BuildDeps{})
+	if err == nil || !strings.HasPrefix(err.Error(), `LLM_PROVIDER="bed\rock" is not`) {
+		t.Fatalf("got %v", err)
+	}
+}

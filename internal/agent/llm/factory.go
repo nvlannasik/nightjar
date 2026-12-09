@@ -11,6 +11,8 @@ import (
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 )
 
+var errNoDispatcher = fmt.Errorf("a private-llm backend needs the SQS dispatcher (BuildDeps.Dispatcher is nil)")
+
 // single adapts one backend to Client: a single provider leaves the attribution empty.
 type single struct{ b backend.Backend }
 
@@ -36,15 +38,9 @@ func NewClient(cfg config.Config, deps BuildDeps) (Client, error) {
 
 func newUnmasked(cfg config.Config, deps BuildDeps) (Client, error) {
 	l := cfg.LLM
-	if deps.DefaultMaxTokens == 0 {
-		deps.DefaultMaxTokens = l.MaxTokens
-	}
-	if deps.Effort == "" {
-		deps.Effort = l.Effort
-	}
-	if deps.SQS == (config.LLMSQS{}) {
-		deps.SQS = l.SQS
-	}
+	// deps carries only HTTP, Dispatcher and Getenv: every other setting comes from cfg, so the
+	// single-provider and router paths cannot read different ones.
+	deps.DefaultMaxTokens, deps.Effort, deps.SQS = l.MaxTokens, l.Effort, l.SQS
 	switch l.Provider {
 	case "router":
 		return newRouter(cfg, deps)
@@ -53,9 +49,12 @@ func newUnmasked(cfg config.Config, deps BuildDeps) (Client, error) {
 	case "openai-compatible":
 		return single{scrub(backend.NewOpenAI(backend.OpenAIOptions{BaseURL: l.OpenAIBaseURL, APIKey: l.OpenAIAPIKey, Model: l.OpenAIModel, MaxTokens: l.MaxTokens, HTTP: deps.HTTP}), l.OpenAIAPIKey, l.OpenAIBaseURL, "")}, nil
 	case "private-llm":
+		if deps.Dispatcher == nil {
+			return nil, errNoDispatcher
+		}
 		return single{scrub(backend.NewPrivate(deps.Dispatcher, l.SQS.RequestQueue, l.SQS.Timeout, l.MaxTokens), "", "", l.SQS.RequestQueue)}, nil
 	}
-	return nil, fmt.Errorf("LLM_PROVIDER=%q is not a known provider (claude, openai-compatible, private-llm, router)", l.Provider)
+	return nil, fmt.Errorf(`LLM_PROVIDER="%s" is not a known provider (claude, openai-compatible, private-llm, router)`, l.Provider)
 }
 
 func newRouter(cfg config.Config, deps BuildDeps) (Client, error) {
@@ -66,6 +65,11 @@ func newRouter(cfg config.Config, deps BuildDeps) (Client, error) {
 	reg, err := RouterRegistry(cfg.LLM.Provider, getenv)
 	if err != nil {
 		return nil, err
+	}
+	for _, b := range reg.Backends {
+		if b.Kind == KindPrivate && deps.Dispatcher == nil {
+			return nil, fmt.Errorf("backend %q: %w", b.Name, errNoDispatcher)
+		}
 	}
 	// name -> configured model, so each response is attributed to the model that answered
 	models := make(map[string]string, len(reg.Backends))
