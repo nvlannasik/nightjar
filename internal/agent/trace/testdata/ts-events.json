@@ -1,0 +1,166 @@
+[
+ {
+  "thread_ts": "1790962747.342369",
+  "seq": 0,
+  "kind": "start",
+  "name": null,
+  "outcome": null,
+  "payload": {
+   "run": "0317dbcc-d1bf-4395-9cbe-d6d9b85f14aa",
+   "sha": "ceb7639c3de4ae9bfdfa8d1a554ae1285d7f78a3",
+   "opts": {
+    "mode": "alert",
+    "depth": 0,
+    "trigger": ":alert: *CertificateExpiringSoon*\n*Severity:* \ud83d\udfe1 `warning`\n*Summary:* Certificate",
+    "namespace": "devops-tools",
+    "maxIterations": null,
+    "maxToolRounds": null
+   },
+   "issue": "[SOURCE: Alertmanager webhook \u2014 automated incident investigation]\n\n## Possibly r",
+   "phase": "investigate",
+   "tools": [
+    {
+     "name": "k8s_cluster_health",
+     "description": "Pod health across the WHOLE cluster in one call: scans every namespace and retur",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "properties": {
+       "namespace": {
+        "type": "string",
+        "description": "Optional \u2014 omit to scan the entire cluster (no default namespace)"
+       },
+       "restart_window_minutes": {
+        "type": "number",
+        "description": "How recent a restart still counts as flapping for a now-ready pod (default: 60)"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "k8s_correlate_pods",
+     "description": "Do several broken pods share ONE cause? Diffs the failing pods against the HEALT",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "required": [
+       "namespace"
+      ],
+      "properties": {
+       "pods": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Pod names to treat as broken (default: every not-ready pod in the namespace)"
+       },
+       "namespace": {
+        "type": "string",
+        "description": "Namespace holding the pods"
+       },
+       "label_selector": {
+        "type": "string",
+        "description": "Optional label selector to narrow which pods are considered at all"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   ],
+   "source": "prod"
+  },
+  "created_at": "2026-10-02T17:43:10.554Z"
+ },
+ {
+  "thread_ts": "1790962747.342369",
+  "seq": 1,
+  "kind": "llm",
+  "name": "private-llm-chatgpt",
+  "outcome": null,
+  "payload": {
+   "run": "0317dbcc-d1bf-4395-9cbe-d6d9b85f14aa",
+   "model": "gpt-5-nano-2025-08-07",
+   "route": "heavy",
+   "usage": {
+    "inputTokens": 19575,
+    "outputTokens": 4496,
+    "cacheReadTokens": 0,
+    "cacheCreationTokens": 0
+   },
+   "skills": [
+    "cert-expiry",
+    "rca-format"
+   ],
+   "content": [
+    {
+     "text": "I know this certificate expiry issue in namespace `devops-tools`. Checking the c",
+     "type": "text"
+    },
+    {
+     "id": "call_AAwXqe5NLNf1MjIU8GBGedCd",
+     "name": "k8s_get_custom_resources",
+     "type": "tool_use",
+     "input": {
+      "name": "workload-cert",
+      "group": "cert-manager.io",
+      "plural": "certificates",
+      "version": "v1",
+      "namespace": "devops-tools"
+     }
+    }
+   ],
+   "stopReason": "tool_use"
+  },
+  "created_at": "2026-10-02T17:43:10.554Z"
+ },
+ {
+  "thread_ts": "1790962747.342369",
+  "seq": 2,
+  "kind": "tool",
+  "name": "k8s_get_custom_resources",
+  "outcome": null,
+  "payload": {
+   "ms": 1006,
+   "run": "0317dbcc-d1bf-4395-9cbe-d6d9b85f14aa",
+   "input": {
+    "name": "workload-cert",
+    "group": "cert-manager.io",
+    "plural": "certificates",
+    "version": "v1",
+    "namespace": "devops-tools"
+   },
+   "result": "{\"apiVersion\":\"cert-manager.io/v1\",\"kind\":\"Certificate\",\"metadata\":{\"annotations",
+   "truncated": false
+  },
+  "created_at": "2026-10-02T17:43:10.554Z"
+ },
+ {
+  "thread_ts": "1790962747.342369",
+  "seq": 7,
+  "kind": "gate",
+  "name": "log-gap",
+  "outcome": "nudge",
+  "payload": {
+   "run": "0317dbcc-d1bf-4395-9cbe-d6d9b85f14aa",
+   "detail": "after 1 tool round(s)",
+   "source": "prod"
+  },
+  "created_at": "2026-10-02T17:43:10.554Z"
+ },
+ {
+  "thread_ts": "1790962747.342369",
+  "seq": 19,
+  "kind": "end",
+  "name": null,
+  "outcome": null,
+  "payload": {
+   "ms": 240468,
+   "run": "0317dbcc-d1bf-4395-9cbe-d6d9b85f14aa",
+   "answer": "*\ud83d\udfe1 Severity:* `Medium`\n\n*\u26a1 TL;DR*\nCertificate `devops-tools/workload-cert` notAf",
+   "llmCalls": 7,
+   "toolCalls": 8
+  },
+  "created_at": "2026-10-02T17:43:10.554Z"
+ }
+]
