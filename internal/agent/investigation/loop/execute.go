@@ -51,6 +51,26 @@ func (i *Investigator) guard(ctx context.Context, run *runEnv, raw, name string)
 	return framed
 }
 
+// refusal answers a call that must not run: a write tool (the second layer of the exclusion, the first
+// being the filtered tools list) or one carrying a prompt placeholder as its value.
+func (i *Investigator) refusal(ctx context.Context, run *runEnv, call wire.ContentBlock) (wire.ContentBlock, bool) {
+	log := logger.FromContext(ctx)
+	name := call.Name
+	for _, d := range run.all {
+		if d.Name == name && strings.HasPrefix(d.Description, "[WRITE]") {
+			log.Warn("blocked direct write-tool call: " + name)
+			run.gate(ctx, i.d.Recorder, "write-blocked", "refused", name, nil)
+			return toolResult(call.ID, "Error: write tools require the human approval flow and cannot be called during an investigation."), true
+		}
+	}
+	if ph, ok := PlaceholderIn(call.Input); ok {
+		log.Warn(fmt.Sprintf("refused %s: placeholder %s in its input", name, ph))
+		run.gate(ctx, i.d.Recorder, "placeholder", "refused", name+": "+ph, nil)
+		return toolResult(call.ID, PlaceholderRefusal(ph, run.rc.Opts.Namespace)), true
+	}
+	return wire.ContentBlock{}, false
+}
+
 func (i *Investigator) executeOne(ctx context.Context, run *runEnv, call wire.ContentBlock) (res wire.ContentBlock) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -63,18 +83,8 @@ func (i *Investigator) executeOne(ctx context.Context, run *runEnv, call wire.Co
 	th := run.rc.ThreadID
 	name, input := call.Name, call.Input
 
-	// Second layer of the write-tool exclusion (the first: filtered from the tools list).
-	for _, d := range run.all {
-		if d.Name == name && strings.HasPrefix(d.Description, "[WRITE]") {
-			log.Warn("blocked direct write-tool call: " + name)
-			run.gate(ctx, rec, "write-blocked", "refused", name, nil)
-			return toolResult(call.ID, "Error: write tools require the human approval flow and cannot be called during an investigation.")
-		}
-	}
-	if ph, ok := PlaceholderIn(input); ok {
-		log.Warn(fmt.Sprintf("refused %s: placeholder %s in its input", name, ph))
-		run.gate(ctx, rec, "placeholder", "refused", name+": "+ph, nil)
-		return toolResult(call.ID, PlaceholderRefusal(ph, run.rc.Opts.Namespace))
+	if refused, ok := i.refusal(ctx, run, call); ok {
+		return refused
 	}
 
 	// Repeat suppression. The memo holds the in-flight entry, not only the settled value, so two
@@ -82,24 +92,29 @@ func (i *Investigator) executeOne(ctx context.Context, run *runEnv, call wire.Co
 	// memoised: a failure that is retried may genuinely succeed.
 	key := ToolCallKey(name, input)
 	asked := WindowOf(input)
-	if e := i.memos.covered(th, key, asked); e != nil {
-		if text, err := e.wait(ctx); err == nil {
+	var entry *memoEntry
+	for {
+		e, owner := i.memos.claim(th, key, asked)
+		if owner {
+			entry = e
+			break
+		}
+		text, err := e.wait(ctx)
+		if err == nil {
 			log.Info(fmt.Sprintf("⟲ tool: %s repeat call — served from this investigation's memo (%d chars), not re-run", name, jsstr.Len16(text)))
 			run.gate(ctx, rec, "repeat-call", "memo", name, nil)
 			return toolResult(call.ID, i.guard(ctx, run, RepeatNotice+text, name))
 		}
-		i.memos.del(th, key) // it failed; let this call have its own attempt
+		i.memos.delIf(th, key, e) // it failed; let this call have its own attempt
 	}
 
 	start := i.d.Now()
 	log.Info(fmt.Sprintf("→ tool: %s input: %s", name, truncate(inputJSON(input), 500)))
-	entry := newMemoEntry(asked)
-	i.memos.put(th, key, entry)
 	text, err := i.d.MCP.CallTool(ctx, name, input)
 	entry.settle(text, err)
 	ms := i.d.Now().Sub(start).Milliseconds()
 	if err != nil {
-		i.memos.del(th, key)
+		i.memos.delIf(th, key, entry)
 		log.Error(fmt.Sprintf("← tool: %s failed (%dms): %s", name, ms, err.Error()))
 		// Guarded too: an upstream error quotes what it choked on.
 		return toolResult(call.ID, i.guard(ctx, run, "Error: "+err.Error(), name))

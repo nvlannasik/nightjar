@@ -73,30 +73,33 @@ func (t *memoTable) removeOrder(thread string) {
 	}
 }
 
-// covered is the thread's entry for key when it already holds what `asked` wants.
-func (t *memoTable) covered(thread, key string, asked []float64) *memoEntry {
+// claim is the lookup and the install as ONE step. It returns the thread's entry for key when that
+// already holds what `asked` wants (owner false: wait for it), else a new entry installed in its place
+// (owner true: run the call and settle it). TS got the atomicity from one event-loop turn; two
+// identical calls in the same parallel round collapse onto one request only if the second cannot look
+// before the first has installed. With no memo for the thread (evicted) nothing is installed.
+func (t *memoTable) claim(thread, key string, asked []float64) (e *memoEntry, owner bool) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if e := t.m[thread][key]; e != nil && MemoCovers(e.window, asked) {
-		return e
+	m := t.m[thread]
+	if cur := m[key]; cur != nil && MemoCovers(cur.window, asked) {
+		return cur, false
 	}
-	return nil
-}
-
-// put installs e as the entry for key; with no memo for the thread (evicted) it is a no-op.
-func (t *memoTable) put(thread, key string, e *memoEntry) {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	if m := t.m[thread]; m != nil {
+	e = newMemoEntry(asked)
+	if m != nil {
 		m[key] = e
 	}
+	return e, true
 }
 
-// del drops key: a failed call must not pin a transient error for the rest of the investigation.
-func (t *memoTable) del(thread, key string) {
+// delIf drops key if e is still its entry: a failed call must not pin a transient error for the rest
+// of the investigation, and must not drop a newer call's entry either.
+func (t *memoTable) delIf(thread, key string, e *memoEntry) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	delete(t.m[thread], key)
+	if t.m[thread][key] == e {
+		delete(t.m[thread], key)
+	}
 }
 
 // drop forgets the thread's memo (a delegate's, once its findings are back).

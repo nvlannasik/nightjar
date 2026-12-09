@@ -3,6 +3,7 @@ package loop
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
@@ -68,6 +69,12 @@ func New(d Deps) (*Investigator, error) {
 	system := prompts.Static(d.Config.Subagents.Enabled)
 	if err := d.Budget.Validate(budget.EstimateTokens(system)); err != nil {
 		return nil, err
+	}
+	// The deadline is checked between iterations, so a run overruns it by one in-flight call: that call
+	// must be able to finish, i.e. the backend's own timeout has to be the shorter.
+	if t := d.Config.LLM.SQS.Timeout; t > 0 && d.Config.InvestigationTimeout > 0 && d.Config.InvestigationTimeout <= t {
+		slog.Warn("INVESTIGATION_TIMEOUT_SECONDS does not exceed SQS_LLM_TIMEOUT_SECONDS: a run can be cut inside one LLM call",
+			"investigation", d.Config.InvestigationTimeout, "llm", t)
 	}
 	d.LLM = trace.InstrumentLLM(d.LLM, d.Recorder)
 	d.MCP = trace.InstrumentMCP(d.MCP, d.Recorder)

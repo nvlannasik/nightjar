@@ -156,7 +156,7 @@ func newRig(t *testing.T, steps ...stepFn) *rig {
 		def("k8s_get_pod_logs", "logs"), def("k8s_list_pods", "pods"), def("prometheus_query", "promql"),
 		def("k8s_scale", "[WRITE] scale"),
 	}}, Mem: memory.New(nil), Sink: &memSink{}, Now: &atomic.Int64{}, Reg: reg}
-	r.Now.Store(time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC).UnixMilli())
+	r.Now.Store(time.Now().UnixMilli())
 	cfg := config.Config{InvestigationTimeout: 300 * time.Second}
 	inv, err := New(Deps{LLM: r.LLM, MCP: r.MCP, Memory: r.Mem, Skills: reg, Recorder: trace.New(r.Sink, "test", "sha"),
 		Budget: budget.Budget{ContextTokens: 200_000, ReserveTokens: 8_000, Smallest: "t", Loudest: "t"}, Config: cfg,
