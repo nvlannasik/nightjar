@@ -160,7 +160,7 @@ func TestGoldenHistoryContent(t *testing.T) {
 func TestGoldenScope(t *testing.T) {
 	for i, c := range loadGolden2(t).ScopeCases {
 		scope := NamespacesOf(jsBlocks(t, c.First))
-		if got := keys(scope); !reflect.DeepEqual(got, sortedCopy(c.Scope)) {
+		if got := scope; !reflect.DeepEqual(got, c.Scope) {
 			t.Errorf("case %d scope %v want %v", i, got, c.Scope)
 		}
 		ids := []string{}
@@ -171,18 +171,6 @@ func TestGoldenScope(t *testing.T) {
 			t.Errorf("case %d out %v want %v", i, ids, c.Out)
 		}
 	}
-}
-
-func sortedCopy(s []string) []string {
-	out := append([]string{}, s...)
-	for i := range out {
-		for j := i + 1; j < len(out); j++ {
-			if out[j] < out[i] {
-				out[i], out[j] = out[j], out[i]
-			}
-		}
-	}
-	return out
 }
 
 func TestGoldenGapNotices(t *testing.T) {

@@ -2,7 +2,6 @@ package guards
 
 import (
 	"reflect"
-	"sort"
 	"testing"
 
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
@@ -12,24 +11,15 @@ func call(name string, input map[string]any) wire.ContentBlock {
 	return wire.ContentBlock{Type: "tool_use", ID: "id-" + name, Name: name, Input: input}
 }
 
-func keys(m map[string]struct{}) []string {
-	out := []string{}
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
 func TestFirstRoundDefinesTheNamespaceScope(t *testing.T) {
 	scope := NamespacesOf([]wire.ContentBlock{call("k8s_list_pods", map[string]any{"namespace": "nginx-ingress"}), call("alertmanager_get_alerts", map[string]any{})})
-	if got := keys(scope); !reflect.DeepEqual(got, []string{"nginx-ingress"}) {
+	if got := scope; !reflect.DeepEqual(got, []string{"nginx-ingress"}) {
 		t.Errorf("%v", got)
 	}
 }
 
 func TestDriftingIntoAnotherNamespaceIsFlagged(t *testing.T) {
-	scope := map[string]struct{}{"nginx-ingress": {}}
+	scope := []string{"nginx-ingress"}
 	drift := call("k8s_list_pods", map[string]any{"namespace": "monitoring"})
 	in := call("k8s_get_pod_logs", map[string]any{"namespace": "nginx-ingress", "pod_name": "x"})
 	nsLess := call("alertmanager_get_alerts", nil)
@@ -39,7 +29,7 @@ func TestDriftingIntoAnotherNamespaceIsFlagged(t *testing.T) {
 }
 
 func TestAnEmptyScopeDisablesTheLock(t *testing.T) {
-	if got := OutOfScope([]wire.ContentBlock{call("k8s_list_pods", map[string]any{"namespace": "anything"})}, map[string]struct{}{}); len(got) != 0 {
+	if got := OutOfScope([]wire.ContentBlock{call("k8s_list_pods", map[string]any{"namespace": "anything"})}, []string{}); len(got) != 0 {
 		t.Errorf("%v", got)
 	}
 }
@@ -50,9 +40,18 @@ func TestEmptyAndNonStringNamespaces(t *testing.T) {
 	if got := NamespacesOf([]wire.ContentBlock{call("a", map[string]any{"namespace": ""}), call("b", map[string]any{"namespace": 5.0})}); len(got) != 0 {
 		t.Errorf("%v", got)
 	}
-	scope := map[string]struct{}{"x": {}}
+	scope := []string{"x"}
 	empty, num := call("a", map[string]any{"namespace": ""}), call("b", map[string]any{"namespace": 5.0})
 	if got := OutOfScope([]wire.ContentBlock{empty, num}, scope); !reflect.DeepEqual(got, []wire.ContentBlock{empty}) {
 		t.Errorf("%v", got)
+	}
+}
+
+// TS: namespacesOf returns a Set, so the scope lists in first-seen order (expectation from TS).
+func TestScopeKeepsFirstSeenOrder(t *testing.T) {
+	tu := func(ns string) wire.ContentBlock { return call("n", map[string]any{"namespace": ns}) }
+	got := NamespacesOf([]wire.ContentBlock{tu("zeta"), tu("alpha"), tu("zeta"), tu(""), tu("mid"), tu("beta")})
+	if want := []string{"zeta", "alpha", "mid", "beta"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("%v, want %v", got, want)
 	}
 }

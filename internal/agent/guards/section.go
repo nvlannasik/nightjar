@@ -6,9 +6,9 @@ import (
 
 // sectionBoundary is where the next RCA section heading starts: `\n *<emoji>…*`. The TS class is
 // written as emoji in a regex WITHOUT the u flag, so JS reads it as UTF-16 units: ⚡ ⚠ and U+FE0F,
-// plus the high surrogates D83D–D83F, which stand for every character in U+1F400–U+1FFFF. A heading
+// plus the high surrogates D83D and D83E, which stand for every character in U+1F400–U+1FBFF (D83F, U+1FC00 up, is not in the class). A heading
 // led by any of those (🚀 as much as 📍) ends the section above it, so the class here is that range.
-var sectionBoundary = regexp.MustCompile(`\n[ \t]*\*[\x{1F400}-\x{1FFFF}\x{26A1}\x{26A0}\x{FE0F}][^*]*\*`)
+var sectionBoundary = regexp.MustCompile(`\n[ \t]*\*[\x{1F400}-\x{1FBFF}\x{26A1}\x{26A0}\x{FE0F}][^*]*\*`)
 
 // TODO(3d): 3d exports one shared extractSection (and parseSeverity); this copy and the test-only one in
 // internal/agent/investigation/skills/real_test.go are then deleted.

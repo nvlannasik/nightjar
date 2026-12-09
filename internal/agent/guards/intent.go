@@ -23,7 +23,8 @@ func WantsTour(text string) bool {
 type Rounds struct{ Mention, Tour int }
 
 // MentionBudget is the tool budget for one mention: (0, false) for an investigation (no cap), else
-// (cap, true), the tour cap for a tour and the mention cap for the rest.
+// (cap, true), the tour cap for a tour and the mention cap for the rest. Callers must test the
+// bool, never `n == 0`: a configured cap of 0 is (0, true).
 func MentionBudget(text string, r Rounds) (maxToolRounds int, capped bool) {
 	if WantsInvestigation(text) {
 		return 0, false
