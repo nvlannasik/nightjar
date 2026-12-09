@@ -7,9 +7,7 @@ package sqsrpc
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"strconv"
 	"sync"
 	"time"
 
@@ -104,7 +102,7 @@ func (d *Dispatcher) Request(ctx context.Context, requestQueue string, body func
 	if err != nil {
 		// The send may have landed anyway: keep the id so its reply is dropped, not released forever.
 		d.abandon(id, w)
-		return nil, fmt.Errorf("bridge %s: send: %w", label, err)
+		return nil, &Error{Kind: ErrSend, Label: label, RequestID: id, Cause: err}
 	}
 	logger.FromContext(ctx).Debug("[sqsrpc] sent", "label", label, "requestId", id)
 	return d.wait(ctx, id, w, timer, timeout)
@@ -114,7 +112,7 @@ func (d *Dispatcher) register(id string, w *waiter, timeout time.Duration) error
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.closed {
-		return errors.New("sqs dispatcher shutting down")
+		return &Error{Kind: ErrShutdown, Msg: "sqs dispatcher shutting down"}
 	}
 	d.longestTimeout = max(d.longestTimeout, timeout)
 	d.pending[id] = w
@@ -130,7 +128,7 @@ func (d *Dispatcher) wait(ctx context.Context, id string, w *waiter, timer *time
 			r := <-w.ch // answered as the timer fired: the reply was already deleted, so use it
 			return r.raw, r.err
 		}
-		return nil, fmt.Errorf("bridge %s did not answer within %ss", w.label, strconv.FormatFloat(timeout.Seconds(), 'f', -1, 64))
+		return nil, &Error{Kind: ErrTimeout, Label: w.label, RequestID: id, Timeout: timeout}
 	case <-ctx.Done():
 		if !d.abandon(id, w) {
 			r := <-w.ch
@@ -175,7 +173,7 @@ func (d *Dispatcher) Shutdown() {
 	d.mu.Lock()
 	d.closed = true
 	for id, w := range d.pending {
-		w.ch <- reply{err: errors.New("MCP SQS dispatcher shutting down")}
+		w.ch <- reply{err: &Error{Kind: ErrShutdown, RequestID: id, Msg: "MCP SQS dispatcher shutting down"}}
 		delete(d.pending, id)
 	}
 	clear(d.issued)

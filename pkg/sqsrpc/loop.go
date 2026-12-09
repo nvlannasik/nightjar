@@ -3,7 +3,6 @@ package sqsrpc
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 
@@ -49,7 +48,7 @@ func (d *Dispatcher) ensureStarted(ctx context.Context) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.closed {
-		return errors.New("sqs dispatcher shutting down")
+		return &Error{Kind: ErrShutdown, Msg: "sqs dispatcher shutting down"}
 	}
 	if d.stop != nil {
 		return nil
@@ -133,9 +132,9 @@ func (d *Dispatcher) deliver(e *envelope, w *waiter) {
 	// Under the lock, so "not pending" always means the reply is already in w.ch (buffered 1).
 	switch {
 	case e.Error != "":
-		w.ch <- reply{err: fmt.Errorf("bridge %s: %s", w.label, e.Error)}
+		w.ch <- reply{err: &Error{Kind: ErrRemote, Label: w.label, RequestID: e.RequestID, Msg: e.Error}}
 	case len(e.Response) == 0 || string(e.Response) == "null":
-		w.ch <- reply{err: fmt.Errorf("bridge %s returned an empty envelope", w.label)}
+		w.ch <- reply{err: &Error{Kind: ErrEmptyEnvelope, Label: w.label, RequestID: e.RequestID}}
 	default:
 		w.ch <- reply{raw: e.Response}
 	}
