@@ -44,12 +44,7 @@ func (i *Investigator) executeToolCalls(ctx context.Context, run *runEnv, calls 
 	th := run.rc.ThreadID
 	slots := make([]slot, len(calls))
 	for n, c := range calls {
-		if b, ok := i.refusal(ctx, run, c); ok {
-			slots[n] = slot{block: b, refuse: true}
-			continue
-		}
-		e, owner := i.memos.claim(th, ToolCallKey(c.Name, c.Input), WindowOf(c.Input))
-		slots[n] = slot{entry: e, owner: owner}
+		slots[n] = i.plan(ctx, run, c, th)
 	}
 	var wg sync.WaitGroup
 	for n := range slots {
@@ -72,22 +67,50 @@ func (i *Investigator) executeToolCalls(ctx context.Context, run *runEnv, calls 
 
 	out := make([]wire.ContentBlock, len(calls))
 	for n, c := range calls {
-		s := &slots[n]
-		switch {
-		case s.refuse:
-			out[n] = s.block
-		case s.served:
-			logger.FromContext(ctx).Info(fmt.Sprintf("⟲ tool: %s repeat call — served from this investigation's memo (%d chars), not re-run", c.Name, jsstr.Len16(s.text)))
-			run.gate(ctx, i.d.Recorder, "repeat-call", "memo", c.Name, nil)
-			out[n] = toolResult(c.ID, i.guard(ctx, run, RepeatNotice+s.text, c.Name))
-		case s.err != nil:
-			// Guarded too: an upstream error quotes what it choked on.
-			out[n] = toolResult(c.ID, i.guard(ctx, run, "Error: "+s.err.Error(), c.Name))
-		default:
-			out[n] = toolResult(c.ID, i.guard(ctx, run, s.text, c.Name))
-		}
+		out[n] = i.result(ctx, run, c, &slots[n])
 	}
 	return out
+}
+
+// panicResult is the error answer of a call whose handling panicked: the tool_use must still be answered.
+func panicResult(ctx context.Context, c wire.ContentBlock, r any) wire.ContentBlock {
+	logger.FromContext(ctx).Error(fmt.Sprintf("tool %s panicked: %v", c.Name, r))
+	return toolResult(c.ID, fmt.Sprintf("Error: the tool call failed unexpectedly (%v)", r))
+}
+
+// plan is a call's synchronous part: refusal, else the memo claim. A panic becomes its error result.
+func (i *Investigator) plan(ctx context.Context, run *runEnv, c wire.ContentBlock, th string) (s slot) {
+	defer func() {
+		if r := recover(); r != nil {
+			s = slot{block: panicResult(ctx, c, r), refuse: true}
+		}
+	}()
+	if b, ok := i.refusal(ctx, run, c); ok {
+		return slot{block: b, refuse: true}
+	}
+	e, owner := i.memos.claim(th, ToolCallKey(c.Name, c.Input), WindowOf(c.Input))
+	return slot{entry: e, owner: owner}
+}
+
+// result is a call's final answer, applied in call order (the repeat-call gate, the injection frame).
+func (i *Investigator) result(ctx context.Context, run *runEnv, c wire.ContentBlock, s *slot) (out wire.ContentBlock) {
+	defer func() {
+		if r := recover(); r != nil {
+			out = panicResult(ctx, c, r)
+		}
+	}()
+	switch {
+	case s.refuse:
+		return s.block
+	case s.served:
+		logger.FromContext(ctx).Info(fmt.Sprintf("⟲ tool: %s repeat call — served from this investigation's memo (%d chars), not re-run", c.Name, jsstr.Len16(s.text)))
+		run.gate(ctx, i.d.Recorder, "repeat-call", "memo", c.Name, nil)
+		return toolResult(c.ID, i.guard(ctx, run, RepeatNotice+s.text, c.Name))
+	case s.err != nil:
+		// Guarded too: an upstream error quotes what it choked on.
+		return toolResult(c.ID, i.guard(ctx, run, "Error: "+s.err.Error(), c.Name))
+	}
+	return toolResult(c.ID, i.guard(ctx, run, s.text, c.Name))
 }
 
 // await waits for the call another entry already runs. A failed one is dropped and this call takes its
@@ -119,7 +142,6 @@ func (i *Investigator) callOwned(ctx context.Context, run *runEnv, c wire.Conten
 	log := logger.FromContext(ctx)
 	th, key := run.rc.ThreadID, ToolCallKey(c.Name, c.Input)
 	start := i.d.Now()
-	log.Info(fmt.Sprintf("→ tool: %s input: %s", c.Name, truncate(inputJSON(c.Input), 500)))
 	defer func() {
 		if r := recover(); r != nil {
 			log.Error(fmt.Sprintf("tool %s panicked: %v", c.Name, r))
@@ -134,6 +156,7 @@ func (i *Investigator) callOwned(ctx context.Context, run *runEnv, c wire.Conten
 		}
 		log.Info(fmt.Sprintf("← tool: %s ok (%dms, %d chars)", c.Name, s.ms, jsstr.Len16(s.text)))
 	}()
+	log.Info(fmt.Sprintf("→ tool: %s input: %s", c.Name, truncate(inputJSON(c.Input), 500)))
 	s.text, s.err = i.d.MCP.CallTool(ctx, c.Name, c.Input)
 }
 
@@ -141,6 +164,9 @@ func (i *Investigator) callOwned(ctx context.Context, run *runEnv, c wire.Conten
 // not by the operator. It is the ONLY place raw tool output enters the conversation (a delegate's
 // results come back through its own call here), so the injection frame goes on here and nowhere else.
 func (i *Investigator) guard(ctx context.Context, run *runEnv, raw, name string) string {
+	if i.testGuard != nil {
+		i.testGuard(raw)
+	}
 	framed, hits := guards.FlagInjection(raw, run.toolNames)
 	if len(hits) > 0 {
 		logger.FromContext(ctx).Warn(fmt.Sprintf("possible prompt injection in %s result [%s] — framed as data, not blocked", name, strings.Join(hits, ", ")))

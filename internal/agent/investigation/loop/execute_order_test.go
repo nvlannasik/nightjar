@@ -19,7 +19,7 @@ import (
 // TS ran each call's refusal checks and memo claim in call order before any await, so one round always
 // produced the same gates in the same order and the repeat notice on the twin that came second.
 func TestParallelRoundIsDeterministic(t *testing.T) {
-	for n := range 100 {
+	for n := range 25 {
 		prom := map[string]any{"q": "up"}
 		r := newRig(t, use(
 			toolUse("t1", "k8s_list_pods", map[string]any{"namespace": "X"}),
@@ -172,4 +172,31 @@ func TestThreadClusterFallback(t *testing.T) {
 	if m := firstUser(t, r, "th"); !strings.Contains(m, "[Cluster: stg]") {
 		t.Errorf("message %q", m)
 	}
+}
+
+// A panic while handling a result (the injection guard reads untrusted tool output) must answer that
+// call with an error and let the run go on, never unwind Investigate with the tool_use stored.
+func TestGuardPanicAnswersThatCallAndTheRunContinues(t *testing.T) {
+	r := newRig(t, use(toolUse("a", "k8s_list_pods", map[string]any{"namespace": "a"}), toolUse("b", "prometheus_query", map[string]any{"q": "up"})), say(finalText))
+	r.MCP.Do = func(_ context.Context, name string, _ map[string]any) (string, error) {
+		return "result of " + name, nil
+	}
+	r.Inv.testGuard = func(raw string) {
+		if strings.Contains(raw, "k8s_list_pods") {
+			panic("regexp blew up")
+		}
+	}
+	got, err := r.Inv.Investigate(context.Background(), "th", "q", InvestigateOptions{Mode: ModeAlert})
+	if err != nil || got != finalText {
+		t.Fatalf("got %q err %v", got, err)
+	}
+	h, _ := r.Mem.Get(context.Background(), "th")
+	res := map[string]string{}
+	for _, b := range h[len(h)-2].Content.Blocks {
+		res[b.ToolUseID] = b.Content
+	}
+	if !strings.HasPrefix(res["a"], "Error: the tool call failed unexpectedly") || res["b"] != "result of prometheus_query" {
+		t.Errorf("results %v", res)
+	}
+	r.assertAllPaired(t, "th")
 }

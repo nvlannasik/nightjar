@@ -57,6 +57,7 @@ type Investigator struct {
 	memos     *memoTable
 	system    string
 	delegates DelegateRunner
+	testGuard func(raw string) // test seam: runs inside guard
 }
 
 // New wires the loop. It validates the context budget against the system prompt alone (the only
@@ -166,7 +167,7 @@ func (i *Investigator) pastDeadline(ctx context.Context, run *runEnv) (text stri
 		MaxIterations: rc.MaxIterations, Depth: rc.Depth, OutOfTime: true})
 	if notice != "" && !s.ToolsDisabled && s.ToolRounds > 0 {
 		s.ToolsDisabled = true
-		if err := i.appendClosing(ctx, rc.ThreadID, []wire.ContentBlock{{Type: "text", Text: notice}}); err != nil {
+		if err := i.appendBlocks(ctx, rc.ThreadID, "user", []wire.ContentBlock{{Type: "text", Text: notice}}); err != nil {
 			return "", false, err
 		}
 		log.Warn(fmt.Sprintf("Investigation exceeded its %dms budget after %d LLM calls and %d tool rounds — forcing a final answer from the evidence gathered", overBy, s.Iterations, s.ToolRounds))
