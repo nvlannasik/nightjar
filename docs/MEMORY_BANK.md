@@ -150,6 +150,7 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 - **mcp-server dev pin:** bumping it to the current sha is safe (final review). After a bump, check one investigation's `/mcp` calls and a Jaeger trace with `devops-mcp-server` child spans and no `?query=`.
 
 ## Agent LLM layer (phase 3b)
+- Router parity quirk (TS, kept): with `descend=credit`, when every heavy backend is cooling off for a non-credit reason and a light lane exists, a heavy call asks no backend (`Usable` counts the descent lane, so heavy ones are skipped and the descent rule is blocked).
 - TS `sanitizeForWire` (lone UTF-16 surrogates -> U+FFFD) is deliberately not ported: a Go string cannot hold one. The JSON decoder turns `\ud83d` into U+FFFD and the encoder repairs invalid UTF-8 (a byte-cut emoji); pinned by `TestNoLoneSurrogateReachesTheWire`.
 - The worker's Anthropic request body key order is now system, tools, messages (values unchanged; TS worker had messages before tools).
 - Under `KeepThinking` the agent normalises Claude's stop_reason to end_turn/tool_use/max_tokens where TS passed the raw value. Nothing in TS reads pause_turn/refusal/stop_sequence; on `refusal` TS kept calling until the iteration ceiling, Go settles.

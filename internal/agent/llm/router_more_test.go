@@ -266,4 +266,58 @@ func TestRouterConcurrentRuns(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+
+	// Phase 2: threshold 1 and failing backends, so benching, skipped() and the failure map run under -race.
+	h2 := NewHealth(1, time.Minute, time.Now)
+	dead := throws(sink, "x", "backend down")
+	r2 := router(t, map[string]backend.Backend{"light1": dead, "heavy1": says(sink, "x", answer("H")), "heavy2": dead}, []string{"heavy1", "heavy2"}, []string{"light1"}, nil, h2, "")
+	for i := 0; i < 40; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range 5 {
+				_, _ = r2.Chat(lightCtx(), nil, nil, "sys")
+				_, _ = r2.Chat(context.Background(), nil, nil, "sys")
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+func TestCancelledCallDoesNotOverwriteCreditRecord(t *testing.T) {
+	c := &calls{}
+	ctx, cancel := context.WithCancel(context.Background())
+	n := 0
+	deep := &fake{name: "deepseek", log: c, fn: func(int, []wire.Message) (wire.Response, error) {
+		n++
+		if n != 2 {
+			return wire.Response{}, errors.New(noMoney)
+		}
+		cancel()
+		return wire.Response{}, context.Canceled
+	}}
+	h := NewHealth(2, time.Minute, time.Now)
+	r := lanes(t, c, deep, throws(c, "chatgpt", noCredits), says(c, "agus", answer("ok")), "credit")
+	r.health = h
+	chat(t, r, context.Background()) // both heavy out of credit: descends, both benched, records are credit
+	h.Succeeded("deepseek")          // re-open it, so the next call asks it and the caller cancels mid-flight
+	_, _ = r.Chat(ctx, nil, nil, "sys")
+	r.mu.Lock()
+	got := r.lastFailure["deepseek"].Kind
+	r.mu.Unlock()
+	if got != KindCredit {
+		t.Fatalf("last failure kind %s, want credit", got)
+	}
+	res := chat(t, r, context.Background())
+	if res.Descended != "heavy out of credit" {
+		t.Fatalf("descent blocked: %+v", res)
+	}
+}
+
+func TestUnknownRouteFailsSafeToHeavy(t *testing.T) {
+	for _, route := range []string{"", "Heavy", "LIGHT", "x"} {
+		c := &calls{}
+		chat(t, build(t, says(c, "light1", answer("L")), says(c, "heavy1", answer("H")), nil), WithRoute(context.Background(), route))
+		wantCalls(t, c, "heavy1")
+	}
 }

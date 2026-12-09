@@ -52,7 +52,7 @@ func NewRouter(backends map[string]backend.Backend, heavy, light []string, model
 
 // chain: no route context means heavy.
 func (r *Router) chain(rc *RouteContext) ([]string, string) {
-	if rc == nil || rc.Route == RouteHeavy || rc.Escalated() {
+	if rc == nil || rc.Route != RouteLight || rc.Escalated() { // anything but "light" fails safe to heavy
 		return r.heavy, RouteHeavy
 	}
 	names := slices.Clone(r.light)
@@ -170,7 +170,7 @@ func (r *Router) Chat(ctx context.Context, msgs []wire.Message, tools []wire.Too
 			return r.answer(res, name, route, descended), nil
 		}
 		var f BackendFailure
-		f, last = r.fail(name, err, af, u.log)
+		f, last = r.fail(ctx, name, err, af, u.log)
 		failures = append(failures, f)
 		if ctx.Err() != nil { // the caller gave up: the rest of the chain would be asked for nothing
 			break
@@ -197,7 +197,7 @@ func (r *Router) answer(res wire.Response, name, route, descended string) Respon
 }
 
 // fail logs and records one failed attempt (thrown error or malformed answer).
-func (r *Router) fail(name string, err error, af *answerFailure, log *slog.Logger) (BackendFailure, error) {
+func (r *Router) fail(ctx context.Context, name string, err error, af *answerFailure, log *slog.Logger) (BackendFailure, error) {
 	var f BackendFailure
 	var cause error
 	switch {
@@ -211,9 +211,11 @@ func (r *Router) fail(name string, err error, af *answerFailure, log *slog.Logge
 		log.Warn(fmt.Sprintf("[llm-router] backend=%s failed: %s", name, af.reason))
 		f, cause = BackendFailure{name, ClassifyFailure(af.reason), OneLine(fmt.Errorf("%s", af.reason), defaultOneLine)}, fmt.Errorf("%s: %s", name, af.reason)
 	}
-	r.mu.Lock()
-	r.lastFailure[name] = f
-	r.mu.Unlock()
+	if ctx.Err() == nil { // a caller's cancel says nothing about the backend: keep its real last failure
+		r.mu.Lock()
+		r.lastFailure[name] = f
+		r.mu.Unlock()
+	}
 	return f, cause
 }
 
