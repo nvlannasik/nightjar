@@ -76,9 +76,24 @@ type anthropicMessage struct {
 }
 
 type anthropicTool struct {
-	Name        string          `json:"name"`
-	Description string          `json:"description"`
-	InputSchema json.RawMessage `json:"input_schema,omitempty"`
+	Name         string          `json:"name"`
+	Description  string          `json:"description"`
+	InputSchema  json.RawMessage `json:"input_schema,omitempty"`
+	CacheControl *cacheControl   `json:"cache_control,omitempty"`
+}
+
+type cacheControl struct {
+	Type string `json:"type"`
+}
+
+type systemBlock struct {
+	Type         string       `json:"type"`
+	Text         string       `json:"text"`
+	CacheControl cacheControl `json:"cache_control"`
+}
+
+type outputConfig struct {
+	Effort string `json:"effort"`
 }
 
 // anthropicBody omits seed and reasoning_effort on purpose: neither exists in this API and an
@@ -86,9 +101,10 @@ type anthropicTool struct {
 type anthropicBody struct {
 	Model       string             `json:"model"`
 	MaxTokens   int                `json:"max_tokens"`
-	System      string             `json:"system"`
-	Messages    []anthropicMessage `json:"messages"`
+	Output      *outputConfig      `json:"output_config,omitempty"`
+	System      any                `json:"system"` // a string, or one cached block under PromptCache
 	Tools       []anthropicTool    `json:"tools,omitempty"`
+	Messages    []anthropicMessage `json:"messages"`
 	Temperature *float64           `json:"temperature,omitempty"`
 	TopP        *float64           `json:"top_p,omitempty"`
 }
@@ -113,15 +129,24 @@ type anthropicResponse struct {
 // AnthropicMessages calls the Messages API (LLM_API_FORMAT=anthropic) with the agent's blocks
 // untranslated: system is a top-level field, tools use input_schema, auth is x-api-key.
 func AnthropicMessages(ctx context.Context, hc *http.Client, baseURL, apiKey string, o Options, system string, msgs []Message, tools []ToolDefinition) (Response, error) {
-	body := anthropicBody{Model: o.Model, MaxTokens: o.MaxTokens, System: system, Temperature: o.Temperature, TopP: o.TopP, Messages: []anthropicMessage{}}
+	body := anthropicBody{Model: o.Model, MaxTokens: o.MaxTokens, System: any(system), Temperature: o.Temperature, TopP: o.TopP, Messages: []anthropicMessage{}}
 	for _, m := range msgs {
 		body.Messages = append(body.Messages, anthropicMessage{m.Role, toAnthropicContent(m.Content)})
 	}
 	for _, t := range tools {
-		body.Tools = append(body.Tools, anthropicTool{t.Name, t.Description, t.InputSchema})
+		body.Tools = append(body.Tools, anthropicTool{Name: t.Name, Description: t.Description, InputSchema: t.InputSchema})
+	}
+	if o.Effort != "" {
+		body.Output = &outputConfig{Effort: o.Effort}
+	}
+	if o.PromptCache {
+		body.System = []systemBlock{{"text", system, cacheControl{"ephemeral"}}}
+		if n := len(body.Tools); n > 0 {
+			body.Tools[n-1].CacheControl = &cacheControl{"ephemeral"}
+		}
 	}
 	headers := map[string]string{"x-api-key": apiKey, "anthropic-version": anthropicVersion}
-	data, err := postJSON(ctx, hc, "Anthropic API", MessagesEndpoint(baseURL), headers, body, 0)
+	data, err := postJSON(ctx, hc, "Anthropic API", MessagesEndpoint(baseURL), headers, body, o.AnthropicRetries)
 	if err != nil {
 		return Response{}, err
 	}
@@ -129,7 +154,27 @@ func AnthropicMessages(ctx context.Context, hc *http.Client, baseURL, apiKey str
 	if err := json.Unmarshal(data, &ar); err != nil {
 		return Response{}, errors.New("Anthropic API: response is not JSON: " + err.Error())
 	}
+	if o.KeepThinking {
+		return fromAnthropicWhole(data, ar)
+	}
 	return fromAnthropic(ar), nil
+}
+
+// fromAnthropicWhole keeps response.content as it came: thinking and redacted_thinking blocks
+// (the next request must replay them byte-identical), empty text blocks, and order.
+func fromAnthropicWhole(data []byte, ar anthropicResponse) (Response, error) {
+	var w struct {
+		Content []ContentBlock `json:"content"`
+	}
+	if err := json.Unmarshal(data, &w); err != nil {
+		return Response{}, errors.New("Anthropic API: response is not JSON: " + err.Error())
+	}
+	r := fromAnthropic(ar)
+	r.Content = w.Content
+	if r.Content == nil {
+		r.Content = []ContentBlock{}
+	}
+	return r, nil
 }
 
 func fromAnthropic(ar anthropicResponse) Response {

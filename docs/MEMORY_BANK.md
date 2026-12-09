@@ -148,3 +148,6 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 - **First-start proof:** `AWS auth mode: iam-anywhere, cert expires: ...`, then the Request/Response/DLQ and RedrivePolicy lines (the first proof that the glibc `aws_signing_helper` runs on distroless/base-debian12); then one round trip in the agent log. Rollback: `enabled: false`.
 - **Before GitOps against a GitHub Enterprise:** error text no longer carries the GitHub host (done). Still open: a malformed GitOps message gets no reply; replies > 256 KiB; no GitOps-only mode in `cmd/worker` (`worker.Run` supports a nil bridge, `cmd` always builds it).
 - **mcp-server dev pin:** bumping it to the current sha is safe (final review). After a bump, check one investigation's `/mcp` calls and a Jaeger trace with `devops-mcp-server` child spans and no `?query=`.
+
+## Agent LLM layer (phase 3b)
+- TS `sanitizeForWire` (lone UTF-16 surrogates -> U+FFFD) is deliberately not ported: a Go string cannot hold one. The JSON decoder turns `\ud83d` into U+FFFD and the encoder repairs invalid UTF-8 (a byte-cut emoji); pinned by `TestNoLoneSurrogateReachesTheWire`.

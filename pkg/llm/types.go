@@ -41,14 +41,17 @@ func (b ContentBlock) MarshalJSON() ([]byte, error) {
 		Thinking  *string         `json:"thinking,omitempty"` // pointer: a non-nil "" is still written
 		Signature *string         `json:"signature,omitempty"`
 		Data      string          `json:"data,omitempty"`
-		Text      string          `json:"text,omitempty"`
+		Text      *string         `json:"text,omitempty"` // pointer: a text block keeps "text":"" (TS does)
 		Reasoning string          `json:"reasoning,omitempty"`
 		ID        string          `json:"id,omitempty"`
 		Name      string          `json:"name,omitempty"`
 		Input     *map[string]any `json:"input,omitempty"` // pointer: a non-nil pointer to {} is still written
 		ToolUseID string          `json:"tool_use_id,omitempty"`
 		Content   string          `json:"content,omitempty"`
-	}{Type: b.Type, Data: b.Data, Text: b.Text, Reasoning: b.Reasoning, ID: b.ID, Name: b.Name, ToolUseID: b.ToolUseID, Content: b.Content}
+	}{Type: b.Type, Data: b.Data, Reasoning: b.Reasoning, ID: b.ID, Name: b.Name, ToolUseID: b.ToolUseID, Content: b.Content}
+	if b.Type == "text" || b.Text != "" {
+		w.Text = &b.Text
+	}
 	if b.Type == "thinking" || b.Thinking != "" || b.Signature != "" {
 		w.Thinking, w.Signature = &b.Thinking, &b.Signature
 	}

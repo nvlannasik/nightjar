@@ -24,7 +24,26 @@ type Options struct {
 	Seed                   *int
 	ReasoningEffort        string
 	UseMaxCompletionTokens bool
+
+	// Agent-only (the worker leaves them zero). PromptCache sends the system prompt as one
+	// cache_control block and marks the last tool; Effort (non-empty) sends output_config;
+	// KeepThinking returns the Anthropic response content whole, thinking blocks included;
+	// AnthropicRetries is the SDK's retry count (its default is 2; the worker's bare fetch is 0).
+	PromptCache      bool
+	Effort           string
+	KeepThinking     bool
+	AnthropicRetries int
 }
+
+// HTTPError is a non-2xx answer. Error() is `label status: body` (body cut to errBodyLimit), the
+// text callers and the failure classifier have always seen; the fields let them branch on Status.
+type HTTPError struct {
+	Label  string
+	Status int
+	Body   string
+}
+
+func (e *HTTPError) Error() string { return fmt.Sprintf("%s %d: %s", e.Label, e.Status, e.Body) }
 
 // requestTimeout matches the OpenAI SDK's own default so both formats behave the same; the SQS
 // visibility extender covers long calls, this only stops a hung socket holding a slot for ever.
@@ -80,7 +99,7 @@ func postJSON(ctx context.Context, hc *http.Client, label, url string, headers m
 		retryable := (err != nil && ctx.Err() == nil && status == 0) || status == 408 || status == 409 || status == 429 || status >= 500
 		if (err == nil && status < 300) || !retryable || attempt >= retries {
 			if err == nil && status >= 300 {
-				err = fmt.Errorf("%s %d: %s", label, status, truncateRunes(string(data), errBodyLimit))
+				err = &HTTPError{Label: label, Status: status, Body: truncateRunes(string(data), errBodyLimit)}
 			}
 			return data, err
 		}

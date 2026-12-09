@@ -19,6 +19,9 @@ type OpenAIMessage struct {
 	Content    string
 	ToolCalls  []OpenAIToolCall
 	ToolCallID string // role "tool" only
+	// Reasoning is a thinking model's chain of thought, echoed back as reasoning_content
+	// (DeepSeek's thinking mode 400s on a follow-up that drops it). Assistant turns only.
+	Reasoning string
 }
 
 // OpenAIToolCall is one assistant tool call; Arguments is the input as a JSON string.
@@ -46,8 +49,9 @@ func (m OpenAIMessage) MarshalJSON() ([]byte, error) {
 	return response.Marshal(struct {
 		Role      string           `json:"role"`
 		Content   string           `json:"content"`
+		Reasoning string           `json:"reasoning_content,omitempty"`
 		ToolCalls []OpenAIToolCall `json:"tool_calls,omitempty"`
-	}{m.Role, m.Content, m.ToolCalls})
+	}{m.Role, m.Content, m.Reasoning, m.ToolCalls})
 }
 
 // ToOpenAIMessages translates the agent's Anthropic-shaped turns for an OpenAI-compatible
@@ -61,7 +65,7 @@ func ToOpenAIMessages(system string, msgs []Message) []OpenAIMessage {
 		}
 		text := joinText(m.Content.Blocks)
 		if m.Role == "assistant" {
-			out = append(out, OpenAIMessage{Role: "assistant", Content: text, ToolCalls: toolCalls(m.Content.Blocks)})
+			out = append(out, OpenAIMessage{Role: "assistant", Content: text, ToolCalls: toolCalls(m.Content.Blocks), Reasoning: firstReasoning(m.Content.Blocks)})
 			continue
 		}
 		// user turn: tool results come FIRST — OpenAI requires every tool message to follow the
@@ -76,6 +80,15 @@ func ToOpenAIMessages(system string, msgs []Message) []OpenAIMessage {
 		}
 	}
 	return out
+}
+
+func firstReasoning(blocks []ContentBlock) string {
+	for _, b := range blocks {
+		if b.Reasoning != "" {
+			return b.Reasoning
+		}
+	}
+	return ""
 }
 
 func joinText(blocks []ContentBlock) string {
@@ -153,8 +166,9 @@ type chatResponse struct {
 	Choices []struct {
 		FinishReason string `json:"finish_reason"`
 		Message      struct {
-			Content   string `json:"content"`
-			ToolCalls []struct {
+			Content          string `json:"content"`
+			ReasoningContent any    `json:"reasoning_content"` // not in the OpenAI spec; a string from thinking models
+			ToolCalls        []struct {
 				ID       string `json:"id"`
 				Type     string `json:"type"`
 				Function struct {
@@ -199,8 +213,11 @@ func OpenAIChat(ctx context.Context, hc *http.Client, baseURL, apiKey string, o 
 func fromChat(cr chatResponse) Response {
 	choice := cr.Choices[0]
 	content := []ContentBlock{}
-	if choice.Message.Content != "" {
-		content = append(content, ContentBlock{Type: "text", Text: choice.Message.Content})
+	// kept on the text block so it travels with the assistant turn it belongs to; a turn with only
+	// reasoning (the budget ran out mid-thought) still gets its block
+	reasoning, _ := choice.Message.ReasoningContent.(string)
+	if choice.Message.Content != "" || reasoning != "" {
+		content = append(content, ContentBlock{Type: "text", Text: choice.Message.Content, Reasoning: reasoning})
 	}
 	for _, tc := range choice.Message.ToolCalls {
 		if tc.Type != "function" {
