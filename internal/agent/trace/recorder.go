@@ -46,6 +46,7 @@ type Recorder struct {
 	sink        Sink
 	source, sha string
 	mu          sync.Mutex
+	wg          sync.WaitGroup
 	runs        map[string]*run
 	order       []string // open runs, oldest first
 }
@@ -69,22 +70,12 @@ func ptr(s string) *string {
 }
 
 // Start opens the run for thread with `start` as its first event's payload (plus source and sha).
-// A previous run still open on the thread is flushed first: two runs under one id would replay as one.
+// A previous run still open on the thread is flushed rather than merged (two runs under one id would
+// replay as one), and the oldest runs go when MaxOpenRuns is reached. Check and install happen under
+// one lock; the evicted runs are written in the background, so Start never waits on the database.
 func (r *Recorder) Start(thread string, start map[string]any) {
 	if !r.Enabled() {
 		return
-	}
-	var flush []string
-	r.mu.Lock()
-	if _, open := r.runs[thread]; open {
-		flush = append(flush, thread)
-	}
-	for len(r.order)-len(flush) >= MaxOpenRuns {
-		flush = append(flush, r.order[len(flush)])
-	}
-	r.mu.Unlock()
-	for _, th := range flush {
-		r.Finish(context.Background(), th)
 	}
 	p := map[string]any{"source": r.source, "sha": r.sha}
 	for k, v := range start {
@@ -92,16 +83,55 @@ func (r *Recorder) Start(thread string, start map[string]any) {
 			p[k] = v
 		}
 	}
-	rn := &run{id: uuid.NewString()}
+	type evicted struct {
+		thread string
+		rows   []Row
+	}
+	var out []evicted
 	r.mu.Lock()
+	if old := r.runs[thread]; old != nil {
+		out = append(out, evicted{thread, r.closeLocked(thread, old)})
+	}
+	for len(r.order) >= MaxOpenRuns {
+		th := r.order[0]
+		out = append(out, evicted{th, r.closeLocked(th, r.runs[th])})
+	}
+	rn := &run{id: uuid.NewString()}
 	r.runs[thread] = rn
 	r.order = append(r.order, thread)
+	r.pushLocked(thread, rn, "start", nil, nil, p)
 	r.mu.Unlock()
-	r.push(thread, "start", nil, nil, p)
+	for _, e := range out {
+		r.wg.Add(1)
+		go func() {
+			defer r.wg.Done()
+			r.write(context.Background(), e.thread, e.rows)
+		}()
+	}
+}
+
+// Drain waits for background flushes started by Start (shutdown, tests).
+func (r *Recorder) Drain() {
+	if r != nil {
+		r.wg.Wait()
+	}
+}
+
+// closeLocked removes the run and returns its events, an outstanding nudge resolved as accepted.
+func (r *Recorder) closeLocked(thread string, rn *run) []Row {
+	delete(r.runs, thread)
+	r.order = slices.DeleteFunc(r.order, func(s string) bool { return s == thread })
+	if pn := rn.pendingNudge; pn != "" {
+		r.pushLocked(thread, rn, "gate", &pn, ptrS(string(NudgeAccepted)), map[string]any{"detail": "", "source": r.source})
+	}
+	return rn.events
 }
 
 // Skills sets the playbooks the NEXT LLM event carries; the loop calls it right before Chat.
 func (r *Recorder) Skills(thread string, names []string) {
+	if !r.Enabled() {
+		return
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if rn := r.runs[thread]; rn != nil {
@@ -162,32 +192,33 @@ func (r *Recorder) Gate(ctx context.Context, thread, name, outcome, detail strin
 	}
 	p["detail"] = jsstr.Cut16(detail, detailMax)
 	p["source"] = r.source
+	// Lookup and push under one lock: a Finish in between would leave the row on a dead run.
 	r.mu.Lock()
-	rn := r.runs[thread]
-	r.mu.Unlock()
-	if rn == nil {
-		// After the run was flushed (the app posts the RCA later): a row of its own, no run id.
-		p["run"] = nil
-		row := Row{ThreadTs: thread, Kind: "gate", Name: &name, Outcome: &outcome, Payload: normalize(p)}
-		r.write(ctx, thread, []Row{row})
+	if rn := r.runs[thread]; rn != nil {
+		if outcome == "nudge" {
+			// The retry of the first nudge is the answer the second one interrupted: it was used.
+			if pn := rn.pendingNudge; pn != "" {
+				r.pushLocked(thread, rn, "gate", &pn, ptrS(string(NudgeAccepted)), map[string]any{"detail": "", "source": r.source})
+			}
+			rn.pendingNudge = name
+		}
+		r.pushLocked(thread, rn, "gate", &name, &outcome, p)
+		r.mu.Unlock()
 		return
 	}
-	r.mu.Lock()
-	if outcome == "nudge" {
-		// The retry of the first nudge is the answer the second one interrupted: it was used.
-		if pn := rn.pendingNudge; pn != "" {
-			r.pushLocked(thread, rn, "gate", &pn, ptrS(string(NudgeAccepted)), map[string]any{"detail": "", "source": r.source})
-		}
-		rn.pendingNudge = name
-	}
-	r.pushLocked(thread, rn, "gate", &name, &outcome, p)
 	r.mu.Unlock()
+	// After the run was flushed (the app posts the RCA later): a row of its own, no run id.
+	p["run"] = nil
+	r.write(ctx, thread, []Row{{ThreadTs: thread, Kind: "gate", Name: &name, Outcome: &outcome, Payload: normalize(p)}})
 }
 
 func ptrS(s string) *string { return &s }
 
 // ResolveNudge closes the outstanding nudge, if any, with the retry's fate.
 func (r *Recorder) ResolveNudge(thread string, res NudgeResolution) {
+	if !r.Enabled() {
+		return
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	rn := r.runs[thread]
@@ -218,12 +249,7 @@ func (r *Recorder) Finish(ctx context.Context, thread string) {
 		r.mu.Unlock()
 		return
 	}
-	delete(r.runs, thread)
-	r.order = slices.DeleteFunc(r.order, func(s string) bool { return s == thread })
-	if pn := rn.pendingNudge; pn != "" {
-		r.pushLocked(thread, rn, "gate", &pn, ptrS(string(NudgeAccepted)), map[string]any{"detail": "", "source": r.source})
-	}
-	events := rn.events
+	events := r.closeLocked(thread, rn)
 	r.mu.Unlock()
 	r.write(ctx, thread, events)
 }

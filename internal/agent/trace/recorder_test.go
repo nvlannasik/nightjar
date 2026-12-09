@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
@@ -196,6 +197,7 @@ func TestStartFlushesAnUnfinishedRun(t *testing.T) {
 	r.Start("1.1", nil)
 	r.Start("1.1", nil)
 	r.Finish(context.Background(), "1.1")
+	r.Drain()
 	if len(s.rows) != 2 || s.rows[0].Payload["run"] == s.rows[1].Payload["run"] {
 		t.Fatalf("two runs, two ids: %+v", s.rows)
 	}
@@ -206,6 +208,7 @@ func TestOpenRunsAreBounded(t *testing.T) {
 	for i := 0; i < MaxOpenRuns+1; i++ {
 		r.Start(fmt.Sprint(i), nil)
 	}
+	r.Drain()
 	if len(s.rows) != 1 || s.rows[0].ThreadTs != "0" {
 		t.Fatalf("oldest not flushed: %+v", s.rows)
 	}
@@ -243,4 +246,93 @@ func TestRecorderConcurrentThreads(t *testing.T) {
 	if len(seen) != 20 || len(s.rows) != 20*(1+4*25*2) {
 		t.Fatalf("threads %d rows %d", len(seen), len(s.rows))
 	}
+}
+
+type blockSink struct {
+	memSink
+	gate chan struct{}
+}
+
+func (b *blockSink) Insert(ctx context.Context, rows []Row) error {
+	<-b.gate
+	return b.memSink.Insert(ctx, rows)
+}
+
+func TestStartDoesNotWaitOnTheDatabase(t *testing.T) {
+	b := &blockSink{gate: make(chan struct{})}
+	r := New(b, "prod", "x")
+	r.Start("1.1", nil)
+	done := make(chan struct{})
+	go func() { r.Start("1.1", nil); close(done) }() // flushes the first run
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Start blocked on the sink")
+	}
+	close(b.gate)
+	r.Drain()
+	if len(b.rows) != 1 {
+		t.Fatalf("flushed rows %d", len(b.rows))
+	}
+}
+
+func TestConcurrentStartsLoseNoRun(t *testing.T) {
+	s, r := rec()
+	var wg sync.WaitGroup
+	for i := 0; i < 50; i++ {
+		wg.Add(1)
+		go func() { defer wg.Done(); r.Start("1.1", nil) }()
+	}
+	wg.Wait()
+	r.Finish(context.Background(), "1.1")
+	r.Drain()
+	ids := map[any]bool{}
+	for _, row := range s.rows {
+		ids[row.Payload["run"]] = true
+	}
+	if len(s.rows) != 50 || len(ids) != 50 {
+		t.Fatalf("rows %d runs %d, want 50", len(s.rows), len(ids))
+	}
+}
+
+func TestGateRacingFinishIsNeverLost(t *testing.T) {
+	ctx := context.Background()
+	for i := 0; i < 200; i++ {
+		s, r := rec()
+		r.Start("1.1", nil)
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() { defer wg.Done(); r.Gate(ctx, "1.1", "log-gap", "refused", "", nil) }()
+		go func() { defer wg.Done(); r.Finish(ctx, "1.1") }()
+		wg.Wait()
+		if got := gates(s.rows); len(got) != 1 {
+			t.Fatalf("iteration %d: gate rows %v", i, got)
+		}
+	}
+}
+
+func TestEvictionTakesTheOldestRun(t *testing.T) {
+	s, r := rec()
+	for i := 0; i < MaxOpenRuns; i++ {
+		r.Start(fmt.Sprint(i), nil)
+	}
+	r.Start("5", nil) // restart a middle run: it flushes itself, not the oldest
+	r.Drain()
+	if len(s.rows) != 1 || s.rows[0].ThreadTs != "5" {
+		t.Fatalf("%+v", s.rows)
+	}
+	r.Start("new", nil) // now full again: the oldest open run ("0") goes
+	r.Drain()
+	if len(s.rows) != 2 || s.rows[1].ThreadTs != "0" {
+		t.Fatalf("%+v", s.rows)
+	}
+}
+
+func TestNilRecorderIsNoOp(t *testing.T) {
+	var r *Recorder
+	r.Start("1", nil)
+	r.Skills("1", nil)
+	r.ResolveNudge("1", NudgeAccepted)
+	r.Finish(context.Background(), "1")
+	r.Drain()
 }
