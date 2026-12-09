@@ -141,7 +141,7 @@ func parseSpec(getenv func(string) string, i, last int, have []Spec) (Spec, bool
 		return Spec{}, false, fmt.Errorf("LLM_BACKEND_%d_KIND must be one of %s (got %s)", i, strings.Join(kinds, ", "), kind)
 	}
 	if slices.ContainsFunc(have, func(b Spec) bool { return b.Name == name }) {
-		return Spec{}, false, fmt.Errorf("duplicate LLM backend name %s at index %d", jsQuote(name), i)
+		return Spec{}, false, fmt.Errorf("duplicate LLM backend name \"%s\" at index %d", name, i)
 	}
 	s := Spec{Name: name, Kind: kind, Model: get("MODEL"), BaseURL: get("BASE_URL"), APIKey: get("KEY"), RequestQueue: get("REQUEST_QUEUE")}
 	var err error
@@ -163,15 +163,15 @@ func checkRoutes(backends []Spec, heavy, light []string) error {
 	}
 	for _, n := range slices.Concat(heavy, light) {
 		if !slices.ContainsFunc(backends, func(b Spec) bool { return b.Name == n }) {
-			return fmt.Errorf("LLM_ROUTE_* references unknown backend %s", jsQuote(n))
+			return fmt.Errorf("LLM_ROUTE_* references unknown backend \"%s\"", n)
 		}
 	}
 	// A backend may serve both lanes (the router dedupes the chain); a repeat inside one lane is a mistake.
 	if n, ok := firstRepeat(heavy); ok {
-		return fmt.Errorf("backend %s is repeated in LLM_ROUTE_HEAVY", jsQuote(n))
+		return fmt.Errorf("backend \"%s\" is repeated in LLM_ROUTE_HEAVY", n)
 	}
 	if n, ok := firstRepeat(light); ok {
-		return fmt.Errorf("backend %s is repeated in LLM_ROUTE_LIGHT", jsQuote(n))
+		return fmt.Errorf("backend \"%s\" is repeated in LLM_ROUTE_LIGHT", n)
 	}
 	return nil
 }
@@ -211,7 +211,7 @@ func checkPrivateQueues(backends []Spec) error {
 			return fmt.Errorf("LLM_BACKEND_%d_REQUEST_QUEUE must be a FIFO queue name ending in \".fifo\", got %s", i, jsQuote(b.RequestQueue))
 		}
 		if taken, ok := owner[b.RequestQueue]; ok {
-			return fmt.Errorf("LLM backends %s and %s both read SQS request queue %s — one queue per model, or the router cannot choose between them", jsQuote(taken), jsQuote(b.Name), jsQuote(b.RequestQueue))
+			return fmt.Errorf("LLM backends \"%s\" and \"%s\" both read SQS request queue \"%s\" — one queue per model, or the router cannot choose between them", taken, b.Name, b.RequestQueue)
 		}
 		owner[b.RequestQueue] = b.Name
 	}

@@ -44,3 +44,24 @@ func TestBuildBackendsKindsAndFallbacks(t *testing.T) {
 		t.Errorf("qwen = %T", m["qwen"])
 	}
 }
+
+// TestBuildBackendsWiring pins what reaches each client: a private-llm's own queue beats the global
+// one, the SQS timeout is shared, and the global LLM_EFFORT reaches Claude.
+func TestBuildBackendsWiring(t *testing.T) {
+	specs := []Spec{
+		{Name: "own", Kind: KindPrivate, RequestQueue: "own.fifo"},
+		{Name: "inherit", Kind: KindPrivate},
+		{Name: "opus", Kind: KindClaude, Model: "m", APIKey: "k"},
+	}
+	m := BuildBackends(specs, BuildDeps{Effort: "high", SQS: config.LLMSQS{RequestQueue: "g.fifo", Timeout: 7 * time.Second}})
+	own, inherit := m["own"].(*backend.Private), m["inherit"].(*backend.Private)
+	if own.Queue() != "own.fifo" || inherit.Queue() != "g.fifo" {
+		t.Errorf("queues = %q, %q", own.Queue(), inherit.Queue())
+	}
+	if own.Timeout() != 7*time.Second || inherit.Timeout() != 7*time.Second {
+		t.Errorf("timeouts = %v, %v", own.Timeout(), inherit.Timeout())
+	}
+	if e := m["opus"].(*backend.Claude).Effort(); e != "high" {
+		t.Errorf("effort = %q", e)
+	}
+}

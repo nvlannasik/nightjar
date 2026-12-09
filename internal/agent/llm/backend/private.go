@@ -87,3 +87,7 @@ func (p *Private) wordError(log *slog.Logger, err error) error {
 func (*Private) timeoutText(e *sqsrpc.Error) string {
 	return fmt.Sprintf("SQS LLM timeout after %dms for requestId=%s", e.Timeout.Milliseconds(), e.RequestID)
 }
+
+// Queue and Timeout expose the wiring so the registry's tests can pin it.
+func (p *Private) Queue() string          { return p.queue }
+func (p *Private) Timeout() time.Duration { return p.timeout }

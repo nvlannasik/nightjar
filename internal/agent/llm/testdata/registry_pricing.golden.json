@@ -1643,6 +1643,59 @@
      "qwen"
     ]
    }
+  },
+  {
+   "name": "q-dup-name",
+   "env": {
+    "LLM_BACKEND_1_NAME": "a\"b\\c",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_2_NAME": "a\"b\\c",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "a\"b\\c"
+   },
+   "err": "duplicate LLM backend name \"a\"b\\c\" at index 2"
+  },
+  {
+   "name": "q-unknown",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "g\"h\\i"
+   },
+   "err": "LLM_ROUTE_* references unknown backend \"g\"h\\i\""
+  },
+  {
+   "name": "q-rep-heavy",
+   "env": {
+    "LLM_BACKEND_1_NAME": "a\"b\\c",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "a\"b\\c,a\"b\\c"
+   },
+   "err": "backend \"a\"b\\c\" is repeated in LLM_ROUTE_HEAVY"
+  },
+  {
+   "name": "q-rep-light",
+   "env": {
+    "LLM_BACKEND_1_NAME": "a\"b\\c",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "a\"b\\c",
+    "LLM_ROUTE_LIGHT": "a\"b\\c,a\"b\\c"
+   },
+   "err": "backend \"a\"b\\c\" is repeated in LLM_ROUTE_LIGHT"
+  },
+  {
+   "name": "q-shared-queue",
+   "env": {
+    "LLM_BACKEND_1_NAME": "n\"1",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "q\"\\x.fifo",
+    "LLM_BACKEND_2_NAME": "n\\2",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "q\"\\x.fifo",
+    "LLM_ROUTE_HEAVY": "n\"1"
+   },
+   "err": "LLM backends \"n\"1\" and \"n\\2\" both read SQS request queue \"q\"\\x.fifo\" — one queue per model, or the router cannot choose between them"
   }
  ],
  "prices": {

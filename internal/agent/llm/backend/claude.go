@@ -40,3 +40,6 @@ func (c *Claude) Chat(ctx context.Context, msgs []wire.Message, tools []wire.Too
 	o := wire.Options{Model: c.o.Model, MaxTokens: c.o.MaxTokens, PromptCache: true, KeepThinking: true, Effort: c.o.Effort, AnthropicRetries: anthropicSDKRetries}
 	return wire.AnthropicMessages(ctx, c.o.HTTP, c.baseURL, c.o.APIKey, o, system, msgs, tools)
 }
+
+// Effort is the configured effort ("" sends none).
+func (c *Claude) Effort() string { return c.o.Effort }
