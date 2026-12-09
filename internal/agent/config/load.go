@@ -53,7 +53,8 @@ func Load() (Config, error) {
 			ToolRounds: env.Int("SUBAGENT_TOOL_ROUNDS", 3), MaxIterations: env.Int("SUBAGENT_MAX_ITERATIONS", 5),
 		},
 	}
-	return c, c.loadValidated()
+	err := c.loadValidated()
+	return c, err
 }
 
 // autoSeverities defaults to critical; a variable set to "" means an empty list = feature off.

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os/exec"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -158,6 +159,9 @@ func (c *HTTPClient) connectN(ctx context.Context, attempts int) error {
 		if err = c.dial(ctx); err == nil {
 			return nil
 		}
+		if errors.Is(err, errClosed) { // terminal: backing off would only stall the drain
+			return err
+		}
 		if i+1 == attempts {
 			break
 		}
@@ -171,6 +175,8 @@ func (c *HTTPClient) connectN(ctx context.Context, attempts int) error {
 	}
 	return fmt.Errorf("MCP connection failed after %d attempts: %w", attempts, err)
 }
+
+var errClosed = errors.New("mcp client closed")
 
 func (c *HTTPClient) dial(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, c.o.DialTimeout) // the session outlives it (see test)
@@ -189,15 +195,17 @@ func (c *HTTPClient) dial(ctx context.Context) error {
 		tools = append(tools, llm.ToolDefinition{Name: t.Name, Description: t.Description, InputSchema: schema})
 	}
 	c.mu.Lock()
-	defer c.mu.Unlock()
 	if c.closed {
+		c.mu.Unlock()
 		_ = cs.Close()
-		return errors.New("mcp client closed")
+		return errClosed
 	}
-	if c.session != nil {
-		_ = c.session.Close()
-	}
+	old := c.session
 	c.session, c.tools, c.connected = cs, tools, true
+	c.mu.Unlock()
+	if old != nil {
+		_ = old.Close() // outside the lock: a streamable DELETE can take seconds
+	}
 	slog.Info("mcp connected", "target", c.target, "tools", len(tools))
 	return nil
 }
@@ -236,7 +244,7 @@ func (c *HTTPClient) isConnected() bool {
 func (c *HTTPClient) ListTools(context.Context) ([]llm.ToolDefinition, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.tools, nil
+	return slices.Clip(c.tools), nil // a caller's append must copy, never write into our array
 }
 
 func (c *HTTPClient) Ping(ctx context.Context) error {
@@ -244,6 +252,11 @@ func (c *HTTPClient) Ping(ctx context.Context) error {
 	if cs == nil {
 		return errors.New("mcp not connected")
 	}
+	return c.pingSession(ctx, cs)
+}
+
+// pingSession pings cs and marks the client disconnected only if cs is still the current session.
+func (c *HTTPClient) pingSession(ctx context.Context, cs *mcp.ClientSession) error {
 	ctx, cancel := context.WithTimeout(ctx, pingTimeout)
 	defer cancel()
 	if err := cs.Ping(ctx, nil); err != nil {

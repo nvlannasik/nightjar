@@ -280,16 +280,34 @@ func TestPingOnOldSessionKeepsNewConnected(t *testing.T) {
 	if c.current() == old {
 		t.Fatal("expected a new session")
 	}
-	// a late failure observed on the old session must not flip the new one
-	c.mu.Lock()
-	c.session, old = old, c.session
-	c.mu.Unlock()
-	_ = c.Ping(context.Background()) // old session is dead: fails, and it is the current one here
-	c.mu.Lock()
-	c.session, c.connected = old, true
-	c.mu.Unlock()
-	if err := c.Ping(context.Background()); err != nil || !c.isConnected() {
-		t.Fatalf("new session must stay connected: %v", err)
+	// a late failure observed on the replaced (closed) session must not flip the new one
+	if err := c.pingSession(context.Background(), old); err == nil {
+		t.Fatal("ping on the replaced session should fail")
+	}
+	if !c.isConnected() {
+		t.Fatal("old session's failure marked the new session disconnected")
+	}
+}
+
+func TestListToolsHasNoSpareCapacity(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", fast)
+	a, _ := c.ListTools(context.Background())
+	if cap(a) != len(a) { // spare capacity lets a caller's append write into our array
+		t.Fatalf("len=%d cap=%d", len(a), cap(a))
+	}
+}
+
+func TestCallToolAfterCloseFailsAtOnce(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", HTTPOptions{BaseBackoff: 300 * time.Millisecond})
+	_ = c.Close()
+	start := time.Now()
+	if _, err := c.CallTool(context.Background(), "echo", nil); err == nil {
+		t.Fatal("CallTool after Close succeeded")
+	}
+	if d := time.Since(start); d > 200*time.Millisecond {
+		t.Fatalf("closed client backed off for %v", d)
 	}
 }
 

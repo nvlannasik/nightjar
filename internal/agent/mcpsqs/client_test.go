@@ -216,6 +216,9 @@ func TestOtherReplicaReleasedLateReplyDeleted(t *testing.T) {
 
 func TestConnectCachesToolsUnreachableDoesNotFail(t *testing.T) {
 	tools := []any{map[string]any{"name": "k8s_list_pods", "description": "list", "inputSchema": map[string]any{}}}
+	for i := 0; i < 4; i++ {
+		tools = append(tools, map[string]any{"name": fmt.Sprintf("t%d", i), "description": "x", "inputSchema": map[string]any{}})
+	}
 	up := &fakeSQS{answer: func(b map[string]any) any {
 		if b["op"] != "list_tools" {
 			return nil
@@ -227,8 +230,11 @@ func TestConnectCachesToolsUnreachableDoesNotFail(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, _ := c.ListTools(context.Background())
-	if len(got) != 1 || got[0].Name != "k8s_list_pods" {
+	if len(got) != 5 || got[0].Name != "k8s_list_pods" {
 		t.Fatalf("tools=%v", got)
+	}
+	if cap(got) != len(got) { // spare capacity lets a caller's append write into our array
+		t.Fatalf("len=%d cap=%d", len(got), cap(got))
 	}
 	_ = c.Close()
 	d.Shutdown()

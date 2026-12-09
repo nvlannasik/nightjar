@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -123,7 +124,7 @@ func (c *Client) request(ctx context.Context, op, tool string, args map[string]a
 func (c *Client) ListTools(context.Context) ([]llm.ToolDefinition, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.tools, nil
+	return slices.Clip(c.tools), nil // a caller's append must copy, never write into our array
 }
 
 // CallTool NEVER retries: over SQS a retry is a second requestId, so a write whose reply was
