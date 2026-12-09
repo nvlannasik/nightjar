@@ -12,18 +12,18 @@ import (
 // the agent's final-answer check uses the same detector.
 var SerializedBlocks = regexp.MustCompile(`^[` + ws + `]*\[[` + ws + `]*\{[` + ws + `]*"type"[` + ws + `]*:[` + ws + `]*"(text|tool_use)"`)
 
-// textToolCalls: the calls the model meant to make, written as an OpenAI-style `{"tool_calls":[…]}`
+// TextToolCalls (exported for the answer gates): the calls the model meant to make, written as an OpenAI-style `{"tool_calls":[…]}`
 // object in its text, optionally fenced. Anchored, so prose that mentions tool_calls is left alone.
-var textToolCalls = regexp.MustCompile("^[" + ws + "]*(?:```(?:json)?[" + ws + "]*)?\\{[" + ws + "]*\"tool_calls\"[" + ws + "]*:[" + ws + "]*\\[")
+var TextToolCalls = regexp.MustCompile("^[" + ws + "]*(?:```(?:json)?[" + ws + "]*)?\\{[" + ws + "]*\"tool_calls\"[" + ws + "]*:[" + ws + "]*\\[")
 
 // echoedStamp: our `[EVIDENCE READ AT] <iso> (unix N)` stamp copied back as the whole answer.
 var echoedStamp = regexp.MustCompile(`^[` + ws + `]*\[EVIDENCE READ AT\][^\n]*[` + ws + `]*$`)
 
 var decoration = regexp.MustCompile("^[" + ws + "`'\"*_(\\[]+|[" + ws + "`'\"*_.,:;!?)\\]]+$")
 
-// namesToolOnly: the whole text, minus decoration, is a registered tool name. No answer to any
+// NamesToolOnly (exported for the answer gates): the whole text, minus decoration, is a registered tool name. No answer to any
 // question is that string; a sentence that merely mentions a tool is left alone.
-func namesToolOnly(text string, tools []wire.ToolDefinition) bool {
+func NamesToolOnly(text string, tools []wire.ToolDefinition) bool {
 	bare := strings.ToLower(decoration.ReplaceAllString(text, ""))
 	if bare == "" {
 		return false
@@ -63,11 +63,11 @@ func failureOf(res wire.Response, tools []wire.ToolDefinition) *answerFailure {
 		return &answerFailure{reason: "empty response (stop=" + res.StopReason + ")"}
 	case SerializedBlocks.MatchString(text):
 		return &answerFailure{"serialized content blocks", true}
-	case textToolCalls.MatchString(text):
+	case TextToolCalls.MatchString(text):
 		return &answerFailure{"tool calls written out as text", true}
 	case echoedStamp.MatchString(text):
 		return &answerFailure{reason: "answered with the evidence stamp instead of an answer"}
-	case namesToolOnly(text, tools):
+	case NamesToolOnly(text, tools):
 		return &answerFailure{"answered with a tool name instead of calling it (" + text + ")", true}
 	}
 	return nil
