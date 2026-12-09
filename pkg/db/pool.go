@@ -5,7 +5,6 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
-	"net"
 	"strconv"
 	"time"
 
@@ -34,27 +33,43 @@ func (c Config) TLS() *tls.Config {
 	return nil
 }
 
-// NewPool connects lazily-validated: it pings once so a bad config fails at startup.
-func NewPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
-	pc, err := pgxpool.ParseConfig("")
-	if err != nil {
-		return nil, err
-	}
+// poolConfig builds the pgx config from cfg alone: ParseConfig("") also reads the PG* env vars, so
+// every field the env could steer is overwritten and Fallbacks (which carries a PGHOST-derived,
+// possibly TLS-off, retry target) is dropped, never a silent plaintext retry with the password.
+func poolConfig(cfg Config) (*pgxpool.Config, error) {
 	port := cfg.Port
 	if port == 0 {
 		port = 5432
 	}
+	if port < 1 || port > 65535 {
+		return nil, fmt.Errorf("db pool: port %d out of range 1..65535", port)
+	}
+	pc, err := pgxpool.ParseConfig("")
+	if err != nil {
+		return nil, err
+	}
 	cc := pc.ConnConfig
-	cc.Host, cc.Port, cc.User, cc.Password, cc.Database = cfg.Host, uint16(port), cfg.User, cfg.Password, cfg.Name //nolint:gosec // port range-checked by dial
+	cc.Host, cc.Port, cc.User, cc.Password, cc.Database = cfg.Host, uint16(port), cfg.User, cfg.Password, cfg.Name
+	cc.Fallbacks = nil
 	cc.TLSConfig = cfg.TLS()
 	cc.ConnectTimeout = cfg.ConnectTimeout
-	cc.DialFunc = (&net.Dialer{Timeout: cfg.ConnectTimeout}).DialContext
 	if cfg.StatementTimeout > 0 {
 		cc.RuntimeParams["statement_timeout"] = strconv.FormatInt(cfg.StatementTimeout.Milliseconds(), 10)
 	}
 	pc.MaxConns = cfg.Max
 	if pc.MaxConns <= 0 {
 		pc.MaxConns = 5
+	}
+	return pc, nil
+}
+
+// NewPool opens the pool and pings once, so a bad config fails at startup. ConnectTimeout bounds
+// the dial of each connection only, not the wait for a free pool slot (the TS
+// connectionTimeoutMillis bounded both); callers bound acquire with their own context.
+func NewPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
+	pc, err := poolConfig(cfg)
+	if err != nil {
+		return nil, err
 	}
 	pool, err := pgxpool.NewWithConfig(ctx, pc)
 	if err != nil {
