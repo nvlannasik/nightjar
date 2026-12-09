@@ -31,16 +31,16 @@ func TestBuildBackendsKindsAndFallbacks(t *testing.T) {
 	if len(m) != 3 {
 		t.Fatalf("got %d backends", len(m))
 	}
-	if _, ok := m["opus"].(*backend.Claude); !ok || m["opus"].Model() != "claude-opus-5" {
+	if _, ok := inner(m["opus"]).(*backend.Claude); !ok || m["opus"].Model() != "claude-opus-5" {
 		t.Errorf("opus = %T %q", m["opus"], m["opus"].Model())
 	}
-	if _, ok := m["or"].(*backend.OpenAI); !ok || m["or"].MaxTokens() != 32000 || m["or"].Model() != "qwen" {
+	if _, ok := inner(m["or"]).(*backend.OpenAI); !ok || m["or"].MaxTokens() != 32000 || m["or"].Model() != "qwen" {
 		t.Errorf("or = %T max %d", m["or"], m["or"].MaxTokens())
 	}
 	if m["opus"].MaxTokens() != 8096 || m["qwen"].MaxTokens() != 8096 {
 		t.Errorf("unset MAX_TOKENS must fall back to the global: %d %d", m["opus"].MaxTokens(), m["qwen"].MaxTokens())
 	}
-	if _, ok := m["qwen"].(*backend.Private); !ok {
+	if _, ok := inner(m["qwen"]).(*backend.Private); !ok {
 		t.Errorf("qwen = %T", m["qwen"])
 	}
 }
@@ -54,14 +54,22 @@ func TestBuildBackendsWiring(t *testing.T) {
 		{Name: "opus", Kind: KindClaude, Model: "m", APIKey: "k"},
 	}
 	m := BuildBackends(specs, BuildDeps{Effort: "high", SQS: config.LLMSQS{RequestQueue: "g.fifo", Timeout: 7 * time.Second}})
-	own, inherit := m["own"].(*backend.Private), m["inherit"].(*backend.Private)
+	own, inherit := inner(m["own"]).(*backend.Private), inner(m["inherit"]).(*backend.Private)
 	if own.Queue() != "own.fifo" || inherit.Queue() != "g.fifo" {
 		t.Errorf("queues = %q, %q", own.Queue(), inherit.Queue())
 	}
 	if own.Timeout() != 7*time.Second || inherit.Timeout() != 7*time.Second {
 		t.Errorf("timeouts = %v, %v", own.Timeout(), inherit.Timeout())
 	}
-	if e := m["opus"].(*backend.Claude).Effort(); e != "high" {
+	if e := inner(m["opus"]).(*backend.Claude).Effort(); e != "high" {
 		t.Errorf("effort = %q", e)
 	}
+}
+
+// inner unwraps the secret-scrubbing wrapper BuildBackends puts on every client.
+func inner(b backend.Backend) backend.Backend {
+	if s, ok := b.(scrubbed); ok {
+		return s.Unwrap()
+	}
+	return b
 }

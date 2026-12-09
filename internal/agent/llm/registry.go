@@ -223,8 +223,9 @@ type BuildDeps struct {
 	HTTP             *http.Client
 	Dispatcher       *sqsrpc.Dispatcher
 	SQS              config.LLMSQS
-	DefaultMaxTokens int    // MAX_TOKENS, for a backend with none of its own
-	Effort           string // LLM_EFFORT, Claude only
+	DefaultMaxTokens int                 // MAX_TOKENS, for a backend with none of its own
+	Effort           string              // LLM_EFFORT, Claude only
+	Getenv           func(string) string // reads the router's LLM_BACKEND_* registry; nil is os.Getenv
 }
 
 // BuildBackends builds one client per spec, keyed by name.
@@ -237,15 +238,15 @@ func BuildBackends(specs []Spec, d BuildDeps) map[string]backend.Backend {
 		}
 		switch s.Kind {
 		case KindClaude:
-			out[s.Name] = backend.NewClaude(backend.ClaudeOptions{APIKey: s.APIKey, Model: s.Model, MaxTokens: max, Effort: d.Effort, HTTP: d.HTTP})
+			out[s.Name] = scrub(backend.NewClaude(backend.ClaudeOptions{APIKey: s.APIKey, Model: s.Model, MaxTokens: max, Effort: d.Effort, HTTP: d.HTTP}), s.APIKey, "", "")
 		case KindOpenAI:
-			out[s.Name] = backend.NewOpenAI(backend.OpenAIOptions{BaseURL: s.BaseURL, APIKey: s.APIKey, Model: s.Model, MaxTokens: max, HTTP: d.HTTP})
+			out[s.Name] = scrub(backend.NewOpenAI(backend.OpenAIOptions{BaseURL: s.BaseURL, APIKey: s.APIKey, Model: s.Model, MaxTokens: max, HTTP: d.HTTP}), s.APIKey, s.BaseURL, "")
 		default:
 			q := s.RequestQueue
 			if q == "" {
 				q = d.SQS.RequestQueue
 			}
-			out[s.Name] = backend.NewPrivate(d.Dispatcher, q, d.SQS.Timeout, max)
+			out[s.Name] = scrub(backend.NewPrivate(d.Dispatcher, q, d.SQS.Timeout, max), "", "", q)
 		}
 	}
 	return out
