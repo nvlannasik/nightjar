@@ -1,0 +1,7282 @@
+{
+ "numbers": [
+  {
+   "raw": "0x10",
+   "price": 16,
+   "int": 16,
+   "intErr": null
+  },
+  {
+   "raw": "0X1F",
+   "price": 31,
+   "int": 31,
+   "intErr": null
+  },
+  {
+   "raw": "0b11",
+   "price": 3,
+   "int": 3,
+   "intErr": null
+  },
+  {
+   "raw": "0o17",
+   "price": 15,
+   "int": 15,
+   "intErr": null
+  },
+  {
+   "raw": "1e3",
+   "price": 1000,
+   "int": 1000,
+   "intErr": null
+  },
+  {
+   "raw": "1e",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1e\""
+  },
+  {
+   "raw": "1E3",
+   "price": 1000,
+   "int": 1000,
+   "intErr": null
+  },
+  {
+   "raw": " 2 ",
+   "price": 2,
+   "int": 2,
+   "intErr": null
+  },
+  {
+   "raw": "\t7\n",
+   "price": 7,
+   "int": 7,
+   "intErr": null
+  },
+  {
+   "raw": "Infinity",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"Infinity\""
+  },
+  {
+   "raw": "+Infinity",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"+Infinity\""
+  },
+  {
+   "raw": "-Infinity",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"-Infinity\""
+  },
+  {
+   "raw": "infinity",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"infinity\""
+  },
+  {
+   "raw": "-0",
+   "price": 0,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"-0\""
+  },
+  {
+   "raw": "+5",
+   "price": 5,
+   "int": 5,
+   "intErr": null
+  },
+  {
+   "raw": ".5",
+   "price": 0.5,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \".5\""
+  },
+  {
+   "raw": "5.",
+   "price": 5,
+   "int": 5,
+   "intErr": null
+  },
+  {
+   "raw": "1_000",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1_000\""
+  },
+  {
+   "raw": "1,5",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1,5\""
+  },
+  {
+   "raw": "0x",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"0x\""
+  },
+  {
+   "raw": "-0x10",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"-0x10\""
+  },
+  {
+   "raw": "1e400",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1e400\""
+  },
+  {
+   "raw": "NaN",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"NaN\""
+  },
+  {
+   "raw": "12abc",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"12abc\""
+  },
+  {
+   "raw": "12 3",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"12 3\""
+  },
+  {
+   "raw": "1.5e1",
+   "price": 15,
+   "int": 15,
+   "intErr": null
+  },
+  {
+   "raw": "9007199254740993",
+   "price": 9007199254740992,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"9007199254740993\""
+  },
+  {
+   "raw": "9007199254740992",
+   "price": 9007199254740992,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"9007199254740992\""
+  },
+  {
+   "raw": "9007199254740991",
+   "price": 9007199254740991,
+   "int": 9007199254740991,
+   "intErr": null
+  },
+  {
+   "raw": "1e21",
+   "price": 1e+21,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1e21\""
+  },
+  {
+   "raw": "0.0000001",
+   "price": 1e-7,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"0.0000001\""
+  },
+  {
+   "raw": "+.5e-2",
+   "price": 0.005,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"+.5e-2\""
+  },
+  {
+   "raw": "0x1p3",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"0x1p3\""
+  },
+  {
+   "raw": "0.05",
+   "price": 0.05,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"0.05\""
+  },
+  {
+   "raw": "3",
+   "price": 3,
+   "int": 3,
+   "intErr": null
+  },
+  {
+   "raw": "-1",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"-1\""
+  },
+  {
+   "raw": "1.5",
+   "price": 1.5,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1.5\""
+  },
+  {
+   "raw": "00012",
+   "price": 12,
+   "int": 12,
+   "intErr": null
+  },
+  {
+   "raw": "0b2",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"0b2\""
+  },
+  {
+   "raw": "٣",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"٣\""
+  },
+  {
+   "raw": " 7 ",
+   "price": 7,
+   "int": 7,
+   "intErr": null
+  },
+  {
+   "raw": "﻿9﻿",
+   "price": 9,
+   "int": 9,
+   "intErr": null
+  },
+  {
+   "raw": "7",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"7\""
+  },
+  {
+   "raw": "1e-400",
+   "price": 0,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"1e-400\""
+  },
+  {
+   "raw": ".",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \".\""
+  },
+  {
+   "raw": "+",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"+\""
+  },
+  {
+   "raw": "e5",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"e5\""
+  },
+  {
+   "raw": "0x1G",
+   "price": null,
+   "int": null,
+   "intErr": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"0x1G\""
+  },
+  {
+   "raw": "0.1e1",
+   "price": 1,
+   "int": 1,
+   "intErr": null
+  }
+ ],
+ "registry": [
+  {
+   "name": "valid",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen"
+    ]
+   }
+  },
+  {
+   "name": "gap",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,qwen",
+    "LLM_ROUTE_LIGHT": ""
+   },
+   "err": "LLM_BACKEND_3_NAME is set but LLM_BACKEND_2_NAME is missing — backend indices must be contiguous starting at 1"
+  },
+  {
+   "name": "gap-first",
+   "env": {
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM_BACKEND_2_NAME is set but LLM_BACKEND_1_NAME is missing — backend indices must be contiguous starting at 1"
+  },
+  {
+   "name": "no-light",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": []
+   }
+  },
+  {
+   "name": "private-only",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "qwen"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "qwen"
+    ],
+    "light": []
+   }
+  },
+  {
+   "name": "kind-router",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "router",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM_BACKEND_1_KIND must be one of claude, openai-compatible, private-llm (got router)"
+  },
+  {
+   "name": "kind-unset",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM_BACKEND_1_KIND must be one of claude, openai-compatible, private-llm (got unset)"
+  },
+  {
+   "name": "kind-case",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": " Claude ",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM_BACKEND_1_KIND must be one of claude, openai-compatible, private-llm (got Claude)"
+  },
+  {
+   "name": "duplicate",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "opus",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "duplicate LLM backend name \"opus\" at index 3"
+  },
+  {
+   "name": "no-baseurl",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM backend 2 (kind=openai-compatible) is missing LLM_BACKEND_2_BASE_URL"
+  },
+  {
+   "name": "no-key",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM backend 1 (kind=claude) is missing LLM_BACKEND_1_KEY"
+  },
+  {
+   "name": "no-model-no-key",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM backend 2 (kind=openai-compatible) is missing LLM_BACKEND_2_MODEL, LLM_BACKEND_2_KEY, LLM_BACKEND_2_BASE_URL"
+  },
+  {
+   "name": "no-heavy",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM_ROUTE_HEAVY is required when LLM_PROVIDER=router"
+  },
+  {
+   "name": "heavy-blank-commas",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": " , ,",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM_ROUTE_HEAVY is required when LLM_PROVIDER=router"
+  },
+  {
+   "name": "unknown-route",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "ghost"
+   },
+   "err": "LLM_ROUTE_* references unknown backend \"ghost\""
+  },
+  {
+   "name": "empty",
+   "env": {
+    "LLM_ROUTE_HEAVY": "opus"
+   },
+   "err": "LLM_PROVIDER=router requires at least LLM_BACKEND_1_NAME"
+  },
+  {
+   "name": "ws-key",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "  \n  ",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "LLM backend 1 (kind=claude) is missing LLM_BACKEND_1_KEY"
+  },
+  {
+   "name": "twenty",
+   "env": {
+    "LLM_ROUTE_HEAVY": "backend1",
+    "LLM_BACKEND_1_NAME": "backend1",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "q1.fifo",
+    "LLM_BACKEND_2_NAME": "backend2",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "q2.fifo",
+    "LLM_BACKEND_3_NAME": "backend3",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_BACKEND_3_REQUEST_QUEUE": "q3.fifo",
+    "LLM_BACKEND_4_NAME": "backend4",
+    "LLM_BACKEND_4_KIND": "private-llm",
+    "LLM_BACKEND_4_REQUEST_QUEUE": "q4.fifo",
+    "LLM_BACKEND_5_NAME": "backend5",
+    "LLM_BACKEND_5_KIND": "private-llm",
+    "LLM_BACKEND_5_REQUEST_QUEUE": "q5.fifo",
+    "LLM_BACKEND_6_NAME": "backend6",
+    "LLM_BACKEND_6_KIND": "private-llm",
+    "LLM_BACKEND_6_REQUEST_QUEUE": "q6.fifo",
+    "LLM_BACKEND_7_NAME": "backend7",
+    "LLM_BACKEND_7_KIND": "private-llm",
+    "LLM_BACKEND_7_REQUEST_QUEUE": "q7.fifo",
+    "LLM_BACKEND_8_NAME": "backend8",
+    "LLM_BACKEND_8_KIND": "private-llm",
+    "LLM_BACKEND_8_REQUEST_QUEUE": "q8.fifo",
+    "LLM_BACKEND_9_NAME": "backend9",
+    "LLM_BACKEND_9_KIND": "private-llm",
+    "LLM_BACKEND_9_REQUEST_QUEUE": "q9.fifo",
+    "LLM_BACKEND_10_NAME": "backend10",
+    "LLM_BACKEND_10_KIND": "private-llm",
+    "LLM_BACKEND_10_REQUEST_QUEUE": "q10.fifo",
+    "LLM_BACKEND_11_NAME": "backend11",
+    "LLM_BACKEND_11_KIND": "private-llm",
+    "LLM_BACKEND_11_REQUEST_QUEUE": "q11.fifo",
+    "LLM_BACKEND_12_NAME": "backend12",
+    "LLM_BACKEND_12_KIND": "private-llm",
+    "LLM_BACKEND_12_REQUEST_QUEUE": "q12.fifo",
+    "LLM_BACKEND_13_NAME": "backend13",
+    "LLM_BACKEND_13_KIND": "private-llm",
+    "LLM_BACKEND_13_REQUEST_QUEUE": "q13.fifo",
+    "LLM_BACKEND_14_NAME": "backend14",
+    "LLM_BACKEND_14_KIND": "private-llm",
+    "LLM_BACKEND_14_REQUEST_QUEUE": "q14.fifo",
+    "LLM_BACKEND_15_NAME": "backend15",
+    "LLM_BACKEND_15_KIND": "private-llm",
+    "LLM_BACKEND_15_REQUEST_QUEUE": "q15.fifo",
+    "LLM_BACKEND_16_NAME": "backend16",
+    "LLM_BACKEND_16_KIND": "private-llm",
+    "LLM_BACKEND_16_REQUEST_QUEUE": "q16.fifo",
+    "LLM_BACKEND_17_NAME": "backend17",
+    "LLM_BACKEND_17_KIND": "private-llm",
+    "LLM_BACKEND_17_REQUEST_QUEUE": "q17.fifo",
+    "LLM_BACKEND_18_NAME": "backend18",
+    "LLM_BACKEND_18_KIND": "private-llm",
+    "LLM_BACKEND_18_REQUEST_QUEUE": "q18.fifo",
+    "LLM_BACKEND_19_NAME": "backend19",
+    "LLM_BACKEND_19_KIND": "private-llm",
+    "LLM_BACKEND_19_REQUEST_QUEUE": "q19.fifo",
+    "LLM_BACKEND_20_NAME": "backend20",
+    "LLM_BACKEND_20_KIND": "private-llm",
+    "LLM_BACKEND_20_REQUEST_QUEUE": "q20.fifo"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "backend1",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q1.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend2",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q2.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend3",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q3.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend4",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q4.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend5",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q5.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend6",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q6.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend7",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q7.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend8",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q8.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend9",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q9.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend10",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q10.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend11",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q11.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend12",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q12.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend13",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q13.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend14",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q14.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend15",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q15.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend16",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q16.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend17",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q17.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend18",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q18.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend19",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q19.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "backend20",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "q20.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "backend1"
+    ],
+    "light": []
+   }
+  },
+  {
+   "name": "beyond-20",
+   "env": {
+    "LLM_BACKEND_1_NAME": "first",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_21_NAME": "beyond",
+    "LLM_BACKEND_21_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "first"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "first",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "first"
+    ],
+    "light": []
+   }
+  },
+  {
+   "name": "both-lanes",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen,opus"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen",
+     "opus"
+    ]
+   }
+  },
+  {
+   "name": "dup-heavy",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or,opus",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "err": "backend \"opus\" is repeated in LLM_ROUTE_HEAVY"
+  },
+  {
+   "name": "dup-light",
+   "env": {
+    "LLM_BACKEND_1_NAME": "a",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "a.fifo",
+    "LLM_BACKEND_2_NAME": "b",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "b.fifo",
+    "LLM_BACKEND_3_NAME": "c",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_BACKEND_3_REQUEST_QUEUE": "c.fifo",
+    "LLM_ROUTE_HEAVY": "a",
+    "LLM_ROUTE_LIGHT": "b,c,b"
+   },
+   "err": "backend \"b\" is repeated in LLM_ROUTE_LIGHT"
+  },
+  {
+   "name": "ctx-set",
+   "env": {
+    "LLM_BACKEND_1_NAME": "light",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_CONTEXT_TOKENS": "65536",
+    "LLM_BACKEND_2_NAME": "heavy",
+    "LLM_BACKEND_2_KIND": "claude",
+    "LLM_BACKEND_2_MODEL": "claude-opus-5",
+    "LLM_BACKEND_2_KEY": "k",
+    "LLM_ROUTE_LIGHT": "light",
+    "LLM_ROUTE_HEAVY": "heavy"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "light",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 65536,
+      "maxTokens": 0
+     },
+     {
+      "name": "heavy",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "k",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "heavy"
+    ],
+    "light": [
+     "light"
+    ]
+   }
+  },
+  {
+   "name": "ctx-lots",
+   "env": {
+    "LLM_BACKEND_1_NAME": "light",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_CONTEXT_TOKENS": "lots",
+    "LLM_ROUTE_LIGHT": "light",
+    "LLM_ROUTE_HEAVY": "light"
+   },
+   "err": "LLM_BACKEND_1_CONTEXT_TOKENS must be a positive integer, got \"lots\""
+  },
+  {
+   "name": "two-private",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "llm-request-qwen.fifo",
+    "LLM_BACKEND_2_NAME": "deepseek",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "llm-request-deepseek.fifo",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "deepseek"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "llm-request-qwen.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "deepseek",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "llm-request-deepseek.fifo",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "qwen"
+    ],
+    "light": [
+     "deepseek"
+    ]
+   }
+  },
+  {
+   "name": "lone-private-queue-unset",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen"
+    ]
+   }
+  },
+  {
+   "name": "second-private-no-queue",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "llm-request-qwen.fifo",
+    "LLM_BACKEND_2_NAME": "deepseek",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "deepseek"
+   },
+   "err": "LLM_BACKEND_2_REQUEST_QUEUE is required: 2 private-llm backends (qwen, deepseek) each need their own SQS request queue, one per worker. With one private-llm the global SQS_REQUEST_QUEUE_NAME is enough."
+  },
+  {
+   "name": "first-private-no-queue",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_2_NAME": "deepseek",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "llm-request-deepseek.fifo",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "deepseek"
+   },
+   "err": "LLM_BACKEND_1_REQUEST_QUEUE is required: 2 private-llm backends (qwen, deepseek) each need their own SQS request queue, one per worker. With one private-llm the global SQS_REQUEST_QUEUE_NAME is enough."
+  },
+  {
+   "name": "shared-queue",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "llm-request-qwen.fifo",
+    "LLM_BACKEND_2_NAME": "deepseek",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "llm-request-qwen.fifo",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "deepseek"
+   },
+   "err": "LLM backends \"qwen\" and \"deepseek\" both read SQS request queue \"llm-request-qwen.fifo\" — one queue per model, or the router cannot choose between them"
+  },
+  {
+   "name": "non-fifo",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "llm-request-qwen.fifo",
+    "LLM_BACKEND_2_NAME": "deepseek",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "llm-request-deepseek",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "deepseek"
+   },
+   "err": "LLM_BACKEND_2_REQUEST_QUEUE must be a FIFO queue name ending in \".fifo\", got \"llm-request-deepseek\""
+  },
+  {
+   "name": "non-fifo-quote",
+   "env": {
+    "LLM_BACKEND_1_NAME": "qwen",
+    "LLM_BACKEND_1_KIND": "private-llm",
+    "LLM_BACKEND_1_REQUEST_QUEUE": "llm-request-qwen.fifo",
+    "LLM_BACKEND_2_NAME": "deepseek",
+    "LLM_BACKEND_2_KIND": "private-llm",
+    "LLM_BACKEND_2_REQUEST_QUEUE": "q\"x\\yé</a>& \u0001",
+    "LLM_ROUTE_HEAVY": "qwen",
+    "LLM_ROUTE_LIGHT": "deepseek"
+   },
+   "err": "LLM_BACKEND_2_REQUEST_QUEUE must be a FIFO queue name ending in \".fifo\", got \"q\\\"x\\\\yé</a>& \\u0001\""
+  },
+  {
+   "name": "max-set",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "32000"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 32000
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen"
+    ]
+   }
+  },
+  {
+   "name": "max-32k",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "32k"
+   },
+   "err": "LLM_BACKEND_1_MAX_TOKENS must be a positive integer, got \"32k\""
+  },
+  {
+   "name": "max-0",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "0"
+   },
+   "err": "LLM_BACKEND_1_MAX_TOKENS must be a positive integer, got \"0\""
+  },
+  {
+   "name": "max-hex",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "0x10"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 16
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen"
+    ]
+   }
+  },
+  {
+   "name": "max-exp",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "1e3"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "claude-opus-5",
+      "baseUrl": "",
+      "apiKey": "sk-ant-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 1000
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen"
+    ]
+   }
+  },
+  {
+   "name": "max-float",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "1.5"
+   },
+   "err": "LLM_BACKEND_1_MAX_TOKENS must be a positive integer, got \"1.5\""
+  },
+  {
+   "name": "max-unsafe",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "9007199254740993"
+   },
+   "err": "LLM_BACKEND_1_MAX_TOKENS must be a positive integer, got \"9007199254740993\""
+  },
+  {
+   "name": "max-quote",
+   "env": {
+    "LLM_BACKEND_1_NAME": "opus",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": "claude-opus-5",
+    "LLM_BACKEND_1_KEY": "sk-ant-test",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": "https://openrouter.ai/api/v1",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": "opus,or",
+    "LLM_ROUTE_LIGHT": "qwen",
+    "LLM_BACKEND_1_MAX_TOKENS": "a\"b\\c\té "
+   },
+   "err": "LLM_BACKEND_1_MAX_TOKENS must be a positive integer, got \"a\\\"b\\\\c\\té\""
+  },
+  {
+   "name": "trimmed-values",
+   "env": {
+    "LLM_BACKEND_1_NAME": "  opus  ",
+    "LLM_BACKEND_1_KIND": "claude",
+    "LLM_BACKEND_1_MODEL": " m ",
+    "LLM_BACKEND_1_KEY": " k\n",
+    "LLM_BACKEND_2_NAME": "or",
+    "LLM_BACKEND_2_KIND": "openai-compatible",
+    "LLM_BACKEND_2_BASE_URL": " http://x ",
+    "LLM_BACKEND_2_MODEL": "qwen/qwen3-235b",
+    "LLM_BACKEND_2_KEY": "sk-or-test",
+    "LLM_BACKEND_3_NAME": "qwen",
+    "LLM_BACKEND_3_KIND": "private-llm",
+    "LLM_ROUTE_HEAVY": " opus , or ",
+    "LLM_ROUTE_LIGHT": "qwen"
+   },
+   "ok": {
+    "backends": [
+     {
+      "name": "opus",
+      "kind": "claude",
+      "model": "m",
+      "baseUrl": "",
+      "apiKey": "k",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "or",
+      "kind": "openai-compatible",
+      "model": "qwen/qwen3-235b",
+      "baseUrl": "http://x",
+      "apiKey": "sk-or-test",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     },
+     {
+      "name": "qwen",
+      "kind": "private-llm",
+      "model": "",
+      "baseUrl": "",
+      "apiKey": "",
+      "requestQueue": "",
+      "contextTokens": 0,
+      "maxTokens": 0
+     }
+    ],
+    "heavy": [
+     "opus",
+     "or"
+    ],
+    "light": [
+     "qwen"
+    ]
+   }
+  }
+ ],
+ "prices": {
+  "chatgpt": {
+   "input": 0.05,
+   "output": 0.4,
+   "cacheRead": null,
+   "includes": true
+  },
+  "haiku": {
+   "input": 1,
+   "output": 5,
+   "cacheRead": 0.1,
+   "includes": false
+  },
+  "oa": {
+   "input": 0.05,
+   "output": 0.4,
+   "cacheRead": 0.005,
+   "includes": true
+  },
+  "badcache": {
+   "input": 1,
+   "output": 2,
+   "cacheRead": null,
+   "includes": true
+  },
+  "ck": {
+   "input": 3,
+   "output": 16,
+   "cacheRead": 0.1,
+   "includes": false
+  }
+ },
+ "costs": [
+  {
+   "price": {
+    "input": 5,
+    "output": 2.5,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2019370,
+    "output": 69079,
+    "cacheRead": 1766344
+   },
+   "cost": 10.2912735312
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2381688,
+    "output": 76884,
+    "cacheRead": 1159743
+   },
+   "cost": 0.26282316000000006
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 1.25,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 334015,
+    "output": 188154,
+    "cacheRead": 1462666
+   },
+   "cost": 11.246669299999999
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 0.1,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1257806,
+    "output": 171462,
+    "cacheRead": 1639416
+   },
+   "cost": 18.273913
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 5,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2918922,
+    "output": 187013,
+    "cacheRead": 1507014
+   },
+   "cost": 1.10036101
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 7.3,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1607392,
+    "output": 338628,
+    "cacheRead": 1400442
+   },
+   "cost": 3.1908653399999998
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.4,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2098981,
+    "output": 101656,
+    "cacheRead": 764541
+   },
+   "cost": 0.32006619999999997
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.0123,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 755593,
+    "output": 53161,
+    "cacheRead": 1333734
+   },
+   "cost": 4.0018558803
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 5,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2409916,
+    "output": 191749,
+    "cacheRead": 1076482
+   },
+   "cost": 10.855361
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1662224,
+    "output": 179472,
+    "cacheRead": 1021731
+   },
+   "cost": 4.2094016
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 15,
+    "cacheRead": 0.0123,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1557547,
+    "output": 362504,
+    "cacheRead": 1219110
+   },
+   "cost": 7.1447400530000005
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 2.5,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2056710,
+    "output": 113071,
+    "cacheRead": 1585461
+   },
+   "cost": 5.5829986
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.005,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2019008,
+    "output": 344952,
+    "cacheRead": 1144477
+   },
+   "cost": 30.28684476
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0123,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1359673,
+    "output": 321739,
+    "cacheRead": 619525
+   },
+   "cost": 0.5478265897
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1290664,
+    "output": 3579,
+    "cacheRead": 645002
+   },
+   "cost": 1.29091453
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1774631,
+    "output": 343943,
+    "cacheRead": 614590
+   },
+   "cost": 0.55415292
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 15,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2015989,
+    "output": 195245,
+    "cacheRead": 1311461
+   },
+   "cost": 8.2233165
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.4,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 638954,
+    "output": 270544,
+    "cacheRead": 884928
+   },
+   "cost": 0.2999038
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.1,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 993734,
+    "output": 47496,
+    "cacheRead": 1086329
+   },
+   "cost": 0.11338250000000001
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 15,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2400053,
+    "output": 127928,
+    "cacheRead": 955346
+   },
+   "cost": 2.6389359
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 7.3,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1826173,
+    "output": 156033,
+    "cacheRead": 193655
+   },
+   "cost": 1.16656899
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.4,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2107779,
+    "output": 141781,
+    "cacheRead": 437311
+   },
+   "cost": 1.44646275
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 5,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1067536,
+    "output": 393360,
+    "cacheRead": 450141
+   },
+   "cost": 9.9398692
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.0123,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 915133,
+    "output": 327585,
+    "cacheRead": 574795
+   },
+   "cost": 0.6131417830000001
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 15,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 815066,
+    "output": 54526,
+    "cacheRead": 1538846
+   },
+   "cost": 1.5240636
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 15,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2095401,
+    "output": 250830,
+    "cacheRead": 1153991
+   },
+   "cost": 7.600987
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 3,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2798938,
+    "output": 372443,
+    "cacheRead": 1229705
+   },
+   "cost": 5.8711419375
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 5,
+    "cacheRead": 0.05,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1197141,
+    "output": 374951,
+    "cacheRead": 1951451
+   },
+   "cost": 1.9723275500000002
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.1,
+    "cacheRead": 0.005,
+    "includes": false
+   },
+   "tokens": {
+    "input": 884517,
+    "output": 381697,
+    "cacheRead": 1435301
+   },
+   "cost": 2.698897205
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 15,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2685791,
+    "output": 122913,
+    "cacheRead": 1566494
+   },
+   "cost": 5.20093375
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.0375,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2235567,
+    "output": 10055,
+    "cacheRead": 1312424
+   },
+   "cost": 6.1142641625
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.3,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2661622,
+    "output": 80765,
+    "cacheRead": 246623
+   },
+   "cost": 0.21357650290000002
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 1.25,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2574750,
+    "output": 310235,
+    "cacheRead": 1394433
+   },
+   "cost": 15.976272849999999
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2295251,
+    "output": 90194,
+    "cacheRead": 308356
+   },
+   "cost": 0.017789835000000004
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 0.1,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 187786,
+    "output": 130293,
+    "cacheRead": 1250315
+   },
+   "cost": 18.7677543
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2343326,
+    "output": 199443,
+    "cacheRead": 1273447
+   },
+   "cost": 0.02168878
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.07,
+    "cacheRead": 3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1870627,
+    "output": 127697,
+    "cacheRead": 234647
+   },
+   "cost": 1.46113059
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 1.25,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2973991,
+    "output": 318486,
+    "cacheRead": 1598939
+   },
+   "cost": 5.24648895
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.3,
+    "cacheRead": 7.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1418138,
+    "output": 388511,
+    "cacheRead": 1348624
+   },
+   "cost": 9.961856069999998
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 15,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2152758,
+    "output": 114976,
+    "cacheRead": 521964
+   },
+   "cost": 10.1999274
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.07,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 13001,
+    "output": 40857,
+    "cacheRead": 1961462
+   },
+   "cost": 29.424789989999997
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2163831,
+    "output": 333236,
+    "cacheRead": 1965572
+   },
+   "cost": 0.0852424653
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.005,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2001737,
+    "output": 198386,
+    "cacheRead": 1812684
+   },
+   "cost": 2.32356283
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.3,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2978747,
+    "output": 161407,
+    "cacheRead": 888957
+   },
+   "cost": 0.5084944
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 3,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2363585,
+    "output": 310738,
+    "cacheRead": 759859
+   },
+   "cost": 20.086032
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.05,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1241318,
+    "output": 344569,
+    "cacheRead": 1303316
+   },
+   "cost": 0.45478965
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.4,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1981631,
+    "output": 31689,
+    "cacheRead": 554543
+   },
+   "cost": 0.0433791175
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.005,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2533334,
+    "output": 41914,
+    "cacheRead": 967957
+   },
+   "cost": 1.01354317
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1234376,
+    "output": 5276,
+    "cacheRead": 271606
+   },
+   "cost": 0.0633016
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.07,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1444523,
+    "output": 92301,
+    "cacheRead": 1547909
+   },
+   "cost": 3.8762335699999997
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 5,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1280952,
+    "output": 30892,
+    "cacheRead": 89691
+   },
+   "cost": 6.1197341
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 15,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2414439,
+    "output": 75627,
+    "cacheRead": 125692
+   },
+   "cost": 2.1001806000000003
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 1.25,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 901656,
+    "output": 36545,
+    "cacheRead": 717547
+   },
+   "cost": 6.69952475
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 3,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1606079,
+    "output": 12669,
+    "cacheRead": 1125218
+   },
+   "cost": 41.007462
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1437216,
+    "output": 57174,
+    "cacheRead": 1086379
+   },
+   "cost": 2.2138902000000003
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.07,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2463333,
+    "output": 385137,
+    "cacheRead": 973526
+   },
+   "cost": 36.976954590000005
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.07,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2889865,
+    "output": 384861,
+    "cacheRead": 248787
+   },
+   "cost": 8.705864782499999
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 5,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2523762,
+    "output": 110019,
+    "cacheRead": 136216
+   },
+   "cost": 3.3095988
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.005,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 895543,
+    "output": 359173,
+    "cacheRead": 428533
+   },
+   "cost": 0.08591052500000002
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 618196,
+    "output": 157647,
+    "cacheRead": 1436593
+   },
+   "cost": 0.2194666
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 2.5,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2285967,
+    "output": 126907,
+    "cacheRead": 1481034
+   },
+   "cost": 3.6190364500000003
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 1,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2878470,
+    "output": 204624,
+    "cacheRead": 1599385
+   },
+   "cost": 5.0507446875
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 122059,
+    "output": 376301,
+    "cacheRead": 315538
+   },
+   "cost": 0.83655325
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.1,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1406627,
+    "output": 228752,
+    "cacheRead": 1578817
+   },
+   "cost": 0.654402
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.07,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 77275,
+    "output": 143610,
+    "cacheRead": 676631
+   },
+   "cost": 0.047748
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 5,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2656409,
+    "output": 167368,
+    "cacheRead": 1753845
+   },
+   "cost": 0.8716943385000001
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 3,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2380408,
+    "output": 364000,
+    "cacheRead": 626568
+   },
+   "cost": 5.164004
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 2.5,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 78150,
+    "output": 128071,
+    "cacheRead": 625657
+   },
+   "cost": 9.70542325
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 0.005,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2408967,
+    "output": 333526,
+    "cacheRead": 1265963
+   },
+   "cost": 2.4106346299999997
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1993864,
+    "output": 315799,
+    "cacheRead": 265920
+   },
+   "cost": 0.03207525
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 7.3,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2583367,
+    "output": 113663,
+    "cacheRead": 1805792
+   },
+   "cost": 7.6769449000000005
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 1.25,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2993712,
+    "output": 305445,
+    "cacheRead": 591629
+   },
+   "cost": 0.6209475400000001
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.005,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1062489,
+    "output": 283294,
+    "cacheRead": 452331
+   },
+   "cost": 0.05196201500000001
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.0375,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1237622,
+    "output": 108563,
+    "cacheRead": 514245
+   },
+   "cost": 3.3552486124999996
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2029748,
+    "output": 331185,
+    "cacheRead": 999359
+   },
+   "cost": 2.2648494
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2971040,
+    "output": 358248,
+    "cacheRead": 1633534
+   },
+   "cost": 1.939792
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 15,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2898071,
+    "output": 369914,
+    "cacheRead": 23997
+   },
+   "cost": 6.7780863
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 2.5,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2650012,
+    "output": 262071,
+    "cacheRead": 709994
+   },
+   "cost": 1.7151823
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 2.5,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 612036,
+    "output": 138028,
+    "cacheRead": 1400575
+   },
+   "cost": 0.7727705427999999
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2681201,
+    "output": 359420,
+    "cacheRead": 1469279
+   },
+   "cost": 6.7389445
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.0123,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1485269,
+    "output": 54422,
+    "cacheRead": 1349260
+   },
+   "cost": 3.3744994355999998
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2247378,
+    "output": 25449,
+    "cacheRead": 545396
+   },
+   "cost": 16.4313084
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 3,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1315615,
+    "output": 145692,
+    "cacheRead": 419891
+   },
+   "cost": 3.8940699
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.05,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 321688,
+    "output": 256232,
+    "cacheRead": 1873768
+   },
+   "cost": 2.9232644
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1164454,
+    "output": 143238,
+    "cacheRead": 847577
+   },
+   "cost": 2.1717575
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2660277,
+    "output": 296656,
+    "cacheRead": 1089884
+   },
+   "cost": 3.2296995999999996
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1115290,
+    "output": 95559,
+    "cacheRead": 168510
+   },
+   "cost": 0.0429987507
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 1.25,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1103182,
+    "output": 263947,
+    "cacheRead": 553724
+   },
+   "cost": 3.10406966
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1913362,
+    "output": 192223,
+    "cacheRead": 447672
+   },
+   "cost": 0.0741154179
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.3,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2740570,
+    "output": 336508,
+    "cacheRead": 1753045
+   },
+   "cost": 2.3044052075
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2283805,
+    "output": 356586,
+    "cacheRead": 22647
+   },
+   "cost": 36.860152799999994
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 15,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 689504,
+    "output": 44773,
+    "cacheRead": 1596131
+   },
+   "cost": 11.093961550000001
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.4,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 490982,
+    "output": 159078,
+    "cacheRead": 1425318
+   },
+   "cost": 21.4434012
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 15,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2047783,
+    "output": 217715,
+    "cacheRead": 351238
+   },
+   "cost": 5.664746
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.0375,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 818875,
+    "output": 118053,
+    "cacheRead": 1181042
+   },
+   "cost": 17.7200569875
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1608678,
+    "output": 225952,
+    "cacheRead": 206432
+   },
+   "cost": 0.01651659
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 7.3,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 175418,
+    "output": 351733,
+    "cacheRead": 24531
+   },
+   "cost": 2.58500765
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.05,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 513617,
+    "output": 276419,
+    "cacheRead": 1792481
+   },
+   "cost": 0.23512408750000002
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.0375,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1523662,
+    "output": 336547,
+    "cacheRead": 1454627
+   },
+   "cost": 22.9402818625
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.1,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1701810,
+    "output": 289085,
+    "cacheRead": 1344020
+   },
+   "cost": 0.14087940000000002
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 7.3,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1604172,
+    "output": 48612,
+    "cacheRead": 28247
+   },
+   "cost": 2.74847885
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 1,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 36379,
+    "output": 26169,
+    "cacheRead": 169347
+   },
+   "cost": 0.0769731
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 1.25,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2042453,
+    "output": 99431,
+    "cacheRead": 139265
+   },
+   "cost": 5.8436012999999996
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2393769,
+    "output": 365664,
+    "cacheRead": 543805
+   },
+   "cost": 1.840288845
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 5,
+    "cacheRead": 7.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 599436,
+    "output": 169400,
+    "cacheRead": 1277073
+   },
+   "cost": 10.1696329
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1644992,
+    "output": 109861,
+    "cacheRead": 289883
+   },
+   "cost": 4.9363272903
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.05,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 754393,
+    "output": 224454,
+    "cacheRead": 1956042
+   },
+   "cost": 11.913930299999999
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 1.25,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1136521,
+    "output": 261567,
+    "cacheRead": 388466
+   },
+   "cost": 6.39802975
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 1,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1374478,
+    "output": 121374,
+    "cacheRead": 1870127
+   },
+   "cost": 0.130724635
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 443818,
+    "output": 309220,
+    "cacheRead": 1914282
+   },
+   "cost": 4.7859714
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1351795,
+    "output": 298469,
+    "cacheRead": 1372447
+   },
+   "cost": 3.6779565
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.07,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2783832,
+    "output": 114442,
+    "cacheRead": 600347
+   },
+   "cost": 0.11240464
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 1.25,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1985008,
+    "output": 367571,
+    "cacheRead": 1224704
+   },
+   "cost": 1.04859575
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.4,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 349775,
+    "output": 212062,
+    "cacheRead": 822892
+   },
+   "cost": 0.08893926
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 5,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 550139,
+    "output": 30003,
+    "cacheRead": 548462
+   },
+   "cost": 2.20884375
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 7.3,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 46463,
+    "output": 17804,
+    "cacheRead": 1788214
+   },
+   "cost": 1.9367683999999998
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 1,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2912132,
+    "output": 383928,
+    "cacheRead": 1180595
+   },
+   "cost": 9.134845318499998
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 161939,
+    "output": 201571,
+    "cacheRead": 545260
+   },
+   "cost": 0.4543875
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0375,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 438230,
+    "output": 227012,
+    "cacheRead": 1240864
+   },
+   "cost": 6.38812495
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1382330,
+    "output": 151082,
+    "cacheRead": 1238168
+   },
+   "cost": 1.119901259
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.07,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1181933,
+    "output": 255284,
+    "cacheRead": 90409
+   },
+   "cost": 0.3025226252
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1879964,
+    "output": 27378,
+    "cacheRead": 1622461
+   },
+   "cost": 1.8803007494000001
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1747007,
+    "output": 148541,
+    "cacheRead": 920226
+   },
+   "cost": 0.7043730875
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.05,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 572696,
+    "output": 251143,
+    "cacheRead": 1048595
+   },
+   "cost": 1.29023055
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 15,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 183426,
+    "output": 258331,
+    "cacheRead": 1347445
+   },
+   "cost": 4.7377635
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 7.3,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1997407,
+    "output": 21256,
+    "cacheRead": 407817
+   },
+   "cost": 5.9434813
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 15,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 25634,
+    "output": 222560,
+    "cacheRead": 1827013
+   },
+   "cost": 3.4315450299999997
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2562899,
+    "output": 267912,
+    "cacheRead": 1065249
+   },
+   "cost": 38.711397
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 2.5,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1663107,
+    "output": 185470,
+    "cacheRead": 154047
+   },
+   "cost": 5.64555475
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1713924,
+    "output": 81088,
+    "cacheRead": 749063
+   },
+   "cost": 0.25248040000000005
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1557128,
+    "output": 330275,
+    "cacheRead": 1228797
+   },
+   "cost": 0.07077761249999999
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 775594,
+    "output": 115338,
+    "cacheRead": 218669
+   },
+   "cost": 2.3311071749999996
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 15,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2794186,
+    "output": 132849,
+    "cacheRead": 59032
+   },
+   "cost": 22.0183912
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1310042,
+    "output": 46120,
+    "cacheRead": 1089967
+   },
+   "cost": 3.2783333999999997
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 540127,
+    "output": 342560,
+    "cacheRead": 907964
+   },
+   "cost": 0.1230227625
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 1,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 721424,
+    "output": 333791,
+    "cacheRead": 764326
+   },
+   "cost": 0.6395214
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1192979,
+    "output": 1152,
+    "cacheRead": 1041550
+   },
+   "cost": 0.06805855000000001
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.4,
+    "cacheRead": 0.005,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2886971,
+    "output": 293310,
+    "cacheRead": 570479
+   },
+   "cost": 0.40887349500000003
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0375,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2365562,
+    "output": 272654,
+    "cacheRead": 148882
+   },
+   "cost": 0.907318265
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 1,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1855367,
+    "output": 375830,
+    "cacheRead": 574601
+   },
+   "cost": 2.231197
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 869051,
+    "output": 298107,
+    "cacheRead": 887448
+   },
+   "cost": 2.1868704273
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 15,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 524160,
+    "output": 48978,
+    "cacheRead": 875209
+   },
+   "cost": 1.82868125
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 0.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 149818,
+    "output": 240787,
+    "cacheRead": 925519
+   },
+   "cost": 0.8213261
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1218710,
+    "output": 79913,
+    "cacheRead": 887945
+   },
+   "cost": 8.8995797375
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.0375,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1444349,
+    "output": 159604,
+    "cacheRead": 1919593
+   },
+   "cost": 0.19794445000000002
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1328368,
+    "output": 64576,
+    "cacheRead": 1731241
+   },
+   "cost": 4.178832
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2747244,
+    "output": 114999,
+    "cacheRead": 1819594
+   },
+   "cost": 1.1032100625
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 830542,
+    "output": 385728,
+    "cacheRead": 464094
+   },
+   "cost": 2.1778026
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.005,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1568594,
+    "output": 328079,
+    "cacheRead": 710926
+   },
+   "cost": 27.085180395
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 1,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2238591,
+    "output": 215958,
+    "cacheRead": 174208
+   },
+   "cost": 33.7969657584
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.4,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2302777,
+    "output": 50997,
+    "cacheRead": 1342788
+   },
+   "cost": 0.6055134500000001
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 7.3,
+    "cacheRead": 0.07,
+    "includes": false
+   },
+   "tokens": {
+    "input": 23832,
+    "output": 97537,
+    "cacheRead": 827795
+   },
+   "cost": 0.82954575
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 968596,
+    "output": 18148,
+    "cacheRead": 1079378
+   },
+   "cost": 0.3132638
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 7.3,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1498598,
+    "output": 186620,
+    "cacheRead": 1367287
+   },
+   "cost": 2.0257174350000002
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.0375,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 232323,
+    "output": 364915,
+    "cacheRead": 1602024
+   },
+   "cost": 24.0452059275
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.05,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2648171,
+    "output": 2996,
+    "cacheRead": 1259819
+   },
+   "cost": 22.3683148
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 199078,
+    "output": 370035,
+    "cacheRead": 505337
+   },
+   "cost": 1.309183
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 540146,
+    "output": 167342,
+    "cacheRead": 1023035
+   },
+   "cost": 1.36207894
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2264254,
+    "output": 195397,
+    "cacheRead": 431923
+   },
+   "cost": 11.56551625
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 7.3,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 751768,
+    "output": 333120,
+    "cacheRead": 324245
+   },
+   "cost": 4.8363529000000005
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 7.3,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1182677,
+    "output": 311344,
+    "cacheRead": 373401
+   },
+   "cost": 2.7839128375
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.05,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1639878,
+    "output": 69448,
+    "cacheRead": 46485
+   },
+   "cost": 0.1412483
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.07,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2345418,
+    "output": 16978,
+    "cacheRead": 1579248
+   },
+   "cost": 2.28406186
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 2.5,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1063443,
+    "output": 23078,
+    "cacheRead": 1890410
+   },
+   "cost": 0.20538765
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.005,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2600852,
+    "output": 270588,
+    "cacheRead": 1059695
+   },
+   "cost": 39.067117689999996
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 3,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 526839,
+    "output": 187267,
+    "cacheRead": 707784
+   },
+   "cost": 0.5883429
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 0.1,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1451794,
+    "output": 252498,
+    "cacheRead": 279043
+   },
+   "cost": 5.3836458
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 739355,
+    "output": 330557,
+    "cacheRead": 595503
+   },
+   "cost": 0.060106740000000006
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2784708,
+    "output": 217147,
+    "cacheRead": 1793419
+   },
+   "cost": 0.02478089
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.005,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2801092,
+    "output": 340227,
+    "cacheRead": 1450162
+   },
+   "cost": 8.404977135
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.1,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2904225,
+    "output": 293924,
+    "cacheRead": 1949898
+   },
+   "cost": 9.8146043675
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2845185,
+    "output": 47593,
+    "cacheRead": 1086625
+   },
+   "cost": 1.0915205
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 3,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 326526,
+    "output": 276915,
+    "cacheRead": 658375
+   },
+   "cost": 5.102198
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.4,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1728519,
+    "output": 157584,
+    "cacheRead": 213961
+   },
+   "cost": 5.141610099999999
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 2.5,
+    "cacheRead": 0.0123,
+    "includes": true
+   },
+   "tokens": {
+    "input": 454132,
+    "output": 269077,
+    "cacheRead": 965363
+   },
+   "cost": 0.6845664649000001
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.4,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 242477,
+    "output": 76175,
+    "cacheRead": 1890278
+   },
+   "cost": 0.054717699999999994
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 7.3,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2472023,
+    "output": 28571,
+    "cacheRead": 223147
+   },
+   "cost": 7.0221404
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.1,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2997809,
+    "output": 67142,
+    "cacheRead": 1598526
+   },
+   "cost": 5.2220771
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.1,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2180516,
+    "output": 95569,
+    "cacheRead": 1565614
+   },
+   "cost": 23.53681004
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 2.5,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1445824,
+    "output": 232699,
+    "cacheRead": 1661017
+   },
+   "cost": 0.69801869
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1454761,
+    "output": 279860,
+    "cacheRead": 34124
+   },
+   "cost": 0.7862533
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 1.25,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1999777,
+    "output": 202130,
+    "cacheRead": 916709
+   },
+   "cost": 3.1443681
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 1.25,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 899531,
+    "output": 315788,
+    "cacheRead": 1489303
+   },
+   "cost": 8.822940050000001
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2704701,
+    "output": 78391,
+    "cacheRead": 1989676
+   },
+   "cost": 8.192494
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 0.05,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1107702,
+    "output": 345092,
+    "cacheRead": 138072
+   },
+   "cost": 1.7470621000000002
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.3,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1447252,
+    "output": 104424,
+    "cacheRead": 33413
+   },
+   "cost": 0.0524696996
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 3,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2157436,
+    "output": 326476,
+    "cacheRead": 1625092
+   },
+   "cost": 2.8174576
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 15,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 984133,
+    "output": 184086,
+    "cacheRead": 140097
+   },
+   "cost": 3.1549432000000004
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 2.5,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2717985,
+    "output": 397903,
+    "cacheRead": 1620979
+   },
+   "cost": 7.9518179
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1691442,
+    "output": 178784,
+    "cacheRead": 1249889
+   },
+   "cost": 0.514137
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.3,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 866231,
+    "output": 345098,
+    "cacheRead": 750774
+   },
+   "cost": 0.1360130625
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1016910,
+    "output": 1758,
+    "cacheRead": 34606
+   },
+   "cost": 1.273335
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 5,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 412604,
+    "output": 297137,
+    "cacheRead": 1213291
+   },
+   "cost": 1.8496723
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 0.1,
+    "cacheRead": 7.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1852558,
+    "output": 214043,
+    "cacheRead": 658161
+   },
+   "cost": 6.0203766
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2282590,
+    "output": 141000,
+    "cacheRead": 1307140
+   },
+   "cost": 0.22999329999999998
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.1,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 520028,
+    "output": 305229,
+    "cacheRead": 557805
+   },
+   "cost": 0.5883279
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.1,
+    "cacheRead": 0.0123,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1173639,
+    "output": 267297,
+    "cacheRead": 448750
+   },
+   "cost": 0.0411654597
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.4,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 392406,
+    "output": 155798,
+    "cacheRead": 1731479
+   },
+   "cost": 1.2395372
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 7.3,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 9295,
+    "output": 368558,
+    "cacheRead": 615055
+   },
+   "cost": 5.7657484000000006
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 5,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 481407,
+    "output": 294890,
+    "cacheRead": 866972
+   },
+   "cost": 4.988721099999999
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 1.25,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 746806,
+    "output": 23256,
+    "cacheRead": 277290
+   },
+   "cost": 2.37803645
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 364607,
+    "output": 354528,
+    "cacheRead": 754949
+   },
+   "cost": 1.51934275
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.4,
+    "cacheRead": 7.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 735061,
+    "output": 304454,
+    "cacheRead": 717406
+   },
+   "cost": 5.364141899999999
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 7.3,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 790938,
+    "output": 219601,
+    "cacheRead": 774513
+   },
+   "cost": 2.6304854499999997
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1365996,
+    "output": 348323,
+    "cacheRead": 1888348
+   },
+   "cost": 4.1110501125
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.005,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 826092,
+    "output": 386929,
+    "cacheRead": 1392612
+   },
+   "cost": 0.5589794450000001
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.3,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2299680,
+    "output": 5088,
+    "cacheRead": 1642743
+   },
+   "cost": 4.1198822999999996
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2850445,
+    "output": 263823,
+    "cacheRead": 245057
+   },
+   "cost": 8.88111375
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 7.3,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2985535,
+    "output": 251906,
+    "cacheRead": 930910
+   },
+   "cost": 14.904768800000001
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.07,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2018248,
+    "output": 266842,
+    "cacheRead": 211275
+   },
+   "cost": 6.60161044
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.07,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2859102,
+    "output": 139254,
+    "cacheRead": 892095
+   },
+   "cost": 1.1643613485000002
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.0123,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2091218,
+    "output": 69224,
+    "cacheRead": 1204833
+   },
+   "cost": 1.5512119551999999
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 15,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1345002,
+    "output": 112359,
+    "cacheRead": 121842
+   },
+   "cost": 11.5038996
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2362445,
+    "output": 328793,
+    "cacheRead": 229184
+   },
+   "cost": 0.34060522499999996
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.07,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2892978,
+    "output": 317600,
+    "cacheRead": 279183
+   },
+   "cost": 0.18084005
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 15,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 558505,
+    "output": 43947,
+    "cacheRead": 545824
+   },
+   "cost": 2.33472
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1832424,
+    "output": 290465,
+    "cacheRead": 686738
+   },
+   "cost": 0.19776565000000002
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 7.3,
+    "cacheRead": 0.07,
+    "includes": false
+   },
+   "tokens": {
+    "input": 13108,
+    "output": 172768,
+    "cacheRead": 704471
+   },
+   "cost": 1.3111747699999998
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.05,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1094703,
+    "output": 61896,
+    "cacheRead": 784585
+   },
+   "cost": 14.035731199999999
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 2.5,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 592280,
+    "output": 264822,
+    "cacheRead": 1462718
+   },
+   "cost": 0.7035146
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 15,
+    "cacheRead": 7.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2911804,
+    "output": 331999,
+    "cacheRead": 1922801
+   },
+   "cost": 19.0285970369
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 15,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1507256,
+    "output": 281759,
+    "cacheRead": 554999
+   },
+   "cost": 5.2341419
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 5,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 450963,
+    "output": 287358,
+    "cacheRead": 1413911
+   },
+   "cost": 1.4857485152999999
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.0375,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1047568,
+    "output": 13991,
+    "cacheRead": 1351662
+   },
+   "cost": 6.7717197489
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.005,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 924284,
+    "output": 289300,
+    "cacheRead": 82234
+   },
+   "cost": 0.036107150000000005
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.4,
+    "cacheRead": 0.07,
+    "includes": false
+   },
+   "tokens": {
+    "input": 51898,
+    "output": 290633,
+    "cacheRead": 1877126
+   },
+   "cost": 0.6265074199999999
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.1,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1467098,
+    "output": 143881,
+    "cacheRead": 221231
+   },
+   "cost": 0.46557904999999994
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.0375,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2580189,
+    "output": 19553,
+    "cacheRead": 1971438
+   },
+   "cost": 0.8487188625000001
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1464449,
+    "output": 287081,
+    "cacheRead": 1224780
+   },
+   "cost": 0.10193055000000001
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.1,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1467902,
+    "output": 355848,
+    "cacheRead": 476996
+   },
+   "cost": 15.089973200000001
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 0.3,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1664923,
+    "output": 219959,
+    "cacheRead": 617545
+   },
+   "cost": 5.346105850000001
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 15,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 228252,
+    "output": 196782,
+    "cacheRead": 23434
+   },
+   "cost": 3.0570912000000003
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 3,
+    "cacheRead": 0.05,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1424383,
+    "output": 118186,
+    "cacheRead": 605835
+   },
+   "cost": 0.4155453
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 904899,
+    "output": 297685,
+    "cacheRead": 413976
+   },
+   "cost": 6.609424225500001
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.0375,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2302458,
+    "output": 252337,
+    "cacheRead": 520506
+   },
+   "cost": 0.1939346709
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1621366,
+    "output": 341220,
+    "cacheRead": 1152685
+   },
+   "cost": 0.13055662
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 5,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2740875,
+    "output": 327167,
+    "cacheRead": 407675
+   },
+   "cost": 42.7642478125
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.07,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1579807,
+    "output": 232205,
+    "cacheRead": 1017569
+   },
+   "cost": 6.509694349999999
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2254459,
+    "output": 321045,
+    "cacheRead": 1079861
+   },
+   "cost": 0.17386438
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.005,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 985470,
+    "output": 334633,
+    "cacheRead": 1401998
+   },
+   "cost": 1.403671165
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.07,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1755655,
+    "output": 91873,
+    "cacheRead": 969053
+   },
+   "cost": 14.59728825
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 838537,
+    "output": 163154,
+    "cacheRead": 1782054
+   },
+   "cost": 1.53763325
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2442776,
+    "output": 6891,
+    "cacheRead": 1006254
+   },
+   "cost": 12.2641843
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.4,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1508517,
+    "output": 389568,
+    "cacheRead": 1513777
+   },
+   "cost": 2.04804845
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 15,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 69466,
+    "output": 349223,
+    "cacheRead": 603878
+   },
+   "cost": 5.24320762
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.05,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1413321,
+    "output": 91146,
+    "cacheRead": 1382460
+   },
+   "cost": 0.42045258750000003
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 15,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2203928,
+    "output": 191304,
+    "cacheRead": 1024403
+   },
+   "cost": 3.3972737000000004
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 5,
+    "cacheRead": 0.07,
+    "includes": false
+   },
+   "tokens": {
+    "input": 242621,
+    "output": 257650,
+    "cacheRead": 863429
+   },
+   "cost": 4.98800503
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.1,
+    "cacheRead": 0.005,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2962132,
+    "output": 107382,
+    "cacheRead": 1956521
+   },
+   "cost": 1.205373605
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.005,
+    "cacheRead": 3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2660794,
+    "output": 258259,
+    "cacheRead": 585276
+   },
+   "cost": 1.85689907
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 3,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 80319,
+    "output": 253124,
+    "cacheRead": 1816184
+   },
+   "cost": 0.9077979
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.005,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2540379,
+    "output": 276630,
+    "cacheRead": 254583
+   },
+   "cost": 0.21750615000000004
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2664802,
+    "output": 33998,
+    "cacheRead": 1703000
+   },
+   "cost": 0.267755125
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.4,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 509843,
+    "output": 104797,
+    "cacheRead": 55032
+   },
+   "cost": 0.245856
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 3,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 486787,
+    "output": 191910,
+    "cacheRead": 1314043
+   },
+   "cost": 1.9241018
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.3,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2485428,
+    "output": 383800,
+    "cacheRead": 3622
+   },
+   "cost": 18.2602132
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.3,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2666652,
+    "output": 264586,
+    "cacheRead": 832734
+   },
+   "cost": 10.1611668
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 15,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2189228,
+    "output": 230702,
+    "cacheRead": 1420823
+   },
+   "cost": 5.2653739375
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 7.3,
+    "cacheRead": 0.005,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1680693,
+    "output": 254793,
+    "cacheRead": 738679
+   },
+   "cost": 1.981330805
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0375,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2306111,
+    "output": 162876,
+    "cacheRead": 1509993
+   },
+   "cost": 1.0040519
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 0.4,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1577065,
+    "output": 90910,
+    "cacheRead": 527111
+   },
+   "cost": 5.3059006625
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.4,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 756799,
+    "output": 240844,
+    "cacheRead": 212520
+   },
+   "cost": 4.0706369
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 15,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 733270,
+    "output": 100211,
+    "cacheRead": 1749433
+   },
+   "cost": 2.2029382
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 3,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 460171,
+    "output": 247321,
+    "cacheRead": 794092
+   },
+   "cost": 1.734578
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 1.25,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1431882,
+    "output": 141816,
+    "cacheRead": 1467661
+   },
+   "cost": 0.3385104303
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 7.3,
+    "cacheRead": 3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 274097,
+    "output": 340583,
+    "cacheRead": 702948
+   },
+   "cost": 4.704738699999999
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.4,
+    "cacheRead": 0.07,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2386975,
+    "output": 10579,
+    "cacheRead": 1950108
+   },
+   "cost": 0.1700989525
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2143238,
+    "output": 299768,
+    "cacheRead": 1710041
+   },
+   "cost": 2.70003126
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 2.5,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1697291,
+    "output": 112134,
+    "cacheRead": 521161
+   },
+   "cost": 0.45114969899999996
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.1,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 257679,
+    "output": 150964,
+    "cacheRead": 1514883
+   },
+   "cost": 1.9087001499999998
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 1,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2993264,
+    "output": 212141,
+    "cacheRead": 28009
+   },
+   "cost": 45.1139019
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 2.5,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2809688,
+    "output": 155555,
+    "cacheRead": 1362938
+   },
+   "cost": 0.54037719
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 3,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2798965,
+    "output": 230786,
+    "cacheRead": 1239614
+   },
+   "cost": 12.188288
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.1,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1645065,
+    "output": 304793,
+    "cacheRead": 1988679
+   },
+   "cost": 0.16968683
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 0.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 959092,
+    "output": 275722,
+    "cacheRead": 115247
+   },
+   "cost": 1.2815816
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 1,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1917172,
+    "output": 379652,
+    "cacheRead": 1392033
+   },
+   "cost": 21.2837282156
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 9954,
+    "output": 89196,
+    "cacheRead": 1078062
+   },
+   "cost": 0.1116174342
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.0375,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 678596,
+    "output": 86234,
+    "cacheRead": 579286
+   },
+   "cost": 1.452670288
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 246508,
+    "output": 127939,
+    "cacheRead": 900258
+   },
+   "cost": 1.8043061124999997
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2879765,
+    "output": 345216,
+    "cacheRead": 840886
+   },
+   "cost": 8.6738166
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2178770,
+    "output": 393565,
+    "cacheRead": 158080
+   },
+   "cost": 0.030572099999999998
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 1,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2484033,
+    "output": 60371,
+    "cacheRead": 1693135
+   },
+   "cost": 8.555704675000001
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.4,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 329186,
+    "output": 240447,
+    "cacheRead": 1654245
+   },
+   "cost": 0.1290974
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.3,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2998472,
+    "output": 29927,
+    "cacheRead": 410670
+   },
+   "cost": 0.25993814000000004
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 7.3,
+    "cacheRead": 0.0123,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1871001,
+    "output": 121874,
+    "cacheRead": 1239445
+   },
+   "cost": 0.9126935123
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.0123,
+    "cacheRead": 0.07,
+    "includes": false
+   },
+   "tokens": {
+    "input": 989128,
+    "output": 36587,
+    "cacheRead": 1740113
+   },
+   "cost": 0.41899633010000004
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 1.25,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 455136,
+    "output": 12963,
+    "cacheRead": 1462696
+   },
+   "cost": 0.18523015
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2261786,
+    "output": 214710,
+    "cacheRead": 1778232
+   },
+   "cost": 16.5217733
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 5,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 425408,
+    "output": 259537,
+    "cacheRead": 439879
+   },
+   "cost": 1.7427965184
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 7.3,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1580827,
+    "output": 257263,
+    "cacheRead": 1561769
+   },
+   "cost": 1.9366815274999998
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 7.3,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2722833,
+    "output": 130978,
+    "cacheRead": 463121
+   },
+   "cost": 6.6517315
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 15,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1149961,
+    "output": 18555,
+    "cacheRead": 1794756
+   },
+   "cost": 0.4578006
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.07,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1992546,
+    "output": 159009,
+    "cacheRead": 1560719
+   },
+   "cost": 1.93089923
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 112993,
+    "output": 395081,
+    "cacheRead": 218281
+   },
+   "cost": 0.6350925
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 0.05,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 476670,
+    "output": 90800,
+    "cacheRead": 174583
+   },
+   "cost": 0.60910665
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 1.25,
+    "cacheRead": 0.05,
+    "includes": false
+   },
+   "tokens": {
+    "input": 481539,
+    "output": 386608,
+    "cacheRead": 916518
+   },
+   "cost": 0.6735476
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2019925,
+    "output": 254880,
+    "cacheRead": 893087
+   },
+   "cost": 0.811105024
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.1,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 255857,
+    "output": 26524,
+    "cacheRead": 1224750
+   },
+   "cost": 0.493831685
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 374120,
+    "output": 169931,
+    "cacheRead": 695266
+   },
+   "cost": 2.74297117
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2857127,
+    "output": 295582,
+    "cacheRead": 747118
+   },
+   "cost": 0.9458127
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1493207,
+    "output": 98380,
+    "cacheRead": 699983
+   },
+   "cost": 0.45484869999999994
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 7.3,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1593910,
+    "output": 30807,
+    "cacheRead": 1595776
+   },
+   "cost": 0.3644282
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 5,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1758549,
+    "output": 144009,
+    "cacheRead": 1566012
+   },
+   "cost": 3.54463605
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2590011,
+    "output": 17029,
+    "cacheRead": 1915013
+   },
+   "cost": 0.21464555
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 7.3,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2899616,
+    "output": 395795,
+    "cacheRead": 16543
+   },
+   "cost": 4.049149900000001
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2401341,
+    "output": 94081,
+    "cacheRead": 1924033
+   },
+   "cost": 0.6384988699999999
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 0.005,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1289129,
+    "output": 349212,
+    "cacheRead": 1881282
+   },
+   "cost": 6.447391059999999
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.005,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1574277,
+    "output": 317221,
+    "cacheRead": 1109254
+   },
+   "cost": 8.571423404999999
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0375,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2475624,
+    "output": 306911,
+    "cacheRead": 1413630
+   },
+   "cost": 21.6407567625
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2720001,
+    "output": 88213,
+    "cacheRead": 1402842
+   },
+   "cost": 3.40882255
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.005,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 864862,
+    "output": 65963,
+    "cacheRead": 1967638
+   },
+   "cost": 0.138064475
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.4,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2987504,
+    "output": 45041,
+    "cacheRead": 1006698
+   },
+   "cost": 0.41743660000000005
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.4,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2654256,
+    "output": 329146,
+    "cacheRead": 893668
+   },
+   "cost": 1.1960355999999999
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 1,
+    "cacheRead": 0.0123,
+    "includes": true
+   },
+   "tokens": {
+    "input": 383404,
+    "output": 212047,
+    "cacheRead": 1685285
+   },
+   "cost": 0.2327760055
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1519420,
+    "output": 387717,
+    "cacheRead": 514999
+   },
+   "cost": 0.539659
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2402269,
+    "output": 195229,
+    "cacheRead": 1892877
+   },
+   "cost": 0.9804305000000001
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2867906,
+    "output": 94697,
+    "cacheRead": 1215656
+   },
+   "cost": 43.019754773100004
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 1,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1959782,
+    "output": 205729,
+    "cacheRead": 1991024
+   },
+   "cost": 10.160849
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 0.07,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2163409,
+    "output": 278568,
+    "cacheRead": 1969723
+   },
+   "cost": 2.7479886029
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 5,
+    "cacheRead": 15,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2574573,
+    "output": 135392,
+    "cacheRead": 1219906
+   },
+   "cost": 22.19376625
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.07,
+    "cacheRead": 7.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1750269,
+    "output": 279536,
+    "cacheRead": 1871191
+   },
+   "cost": 13.679261819999999
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.1,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 275171,
+    "output": 296377,
+    "cacheRead": 1524158
+   },
+   "cost": 0.13632876000000002
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 2.5,
+    "cacheRead": 3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2717900,
+    "output": 62482,
+    "cacheRead": 1800994
+   },
+   "cost": 5.650877599999999
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 5,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1184042,
+    "output": 314576,
+    "cacheRead": 1587094
+   },
+   "cost": 1.6368028311999998
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.05,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 399091,
+    "output": 35363,
+    "cacheRead": 1288599
+   },
+   "cost": 6.44476315
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 1,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 268880,
+    "output": 269527,
+    "cacheRead": 1884775
+   },
+   "cost": 9.693402
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.4,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2602603,
+    "output": 357754,
+    "cacheRead": 201793
+   },
+   "cost": 6.710147
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1307646,
+    "output": 226610,
+    "cacheRead": 1111840
+   },
+   "cost": 1.74578822
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 7.3,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2432985,
+    "output": 194393,
+    "cacheRead": 741077
+   },
+   "cost": 3.28022094
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.07,
+    "cacheRead": 3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 271015,
+    "output": 322382,
+    "cacheRead": 1711229
+   },
+   "cost": 5.18335524
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 15,
+    "cacheRead": 1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2700380,
+    "output": 24969,
+    "cacheRead": 758577
+   },
+   "cost": 7.884062
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.4,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 324465,
+    "output": 323188,
+    "cacheRead": 1292206
+   },
+   "cost": 3.3597902000000004
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 7.3,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1318817,
+    "output": 385561,
+    "cacheRead": 1078224
+   },
+   "cost": 8.2086745939
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.0375,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2258560,
+    "output": 15035,
+    "cacheRead": 1813362
+   },
+   "cost": 9.0429463125
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 701418,
+    "output": 310516,
+    "cacheRead": 1719186
+   },
+   "cost": 10.552321599999999
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 15,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2105160,
+    "output": 379814,
+    "cacheRead": 1938863
+   },
+   "cost": 5.8445712
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1470260,
+    "output": 131453,
+    "cacheRead": 1184561
+   },
+   "cost": 0.012280787500000001
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2752088,
+    "output": 51000,
+    "cacheRead": 1254992
+   },
+   "cost": 2.815838
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.4,
+    "cacheRead": 0.4,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2058380,
+    "output": 146376,
+    "cacheRead": 535133
+   },
+   "cost": 0.34979285
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 15,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 836013,
+    "output": 353194,
+    "cacheRead": 1922615
+   },
+   "cost": 5.8746945
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.1,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 48706,
+    "output": 382863,
+    "cacheRead": 1817003
+   },
+   "cost": 0.2248572
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 3,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1573645,
+    "output": 94341,
+    "cacheRead": 1737505
+   },
+   "cost": 26.345598
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.05,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1940316,
+    "output": 340546,
+    "cacheRead": 1138936
+   },
+   "cost": 0.49453021999999996
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 1.25,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1485585,
+    "output": 366569,
+    "cacheRead": 179717
+   },
+   "cost": 4.42973035
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.07,
+    "cacheRead": 5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2286598,
+    "output": 270958,
+    "cacheRead": 690086
+   },
+   "cost": 37.76836706
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2977414,
+    "output": 21982,
+    "cacheRead": 614895
+   },
+   "cost": 1.2184431
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 476163,
+    "output": 145784,
+    "cacheRead": 1498215
+   },
+   "cost": 0.1501381
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.1,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1774480,
+    "output": 66857,
+    "cacheRead": 1531322
+   },
+   "cost": 0.16103369
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 15,
+    "cacheRead": 0.3,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1444747,
+    "output": 74173,
+    "cacheRead": 1149579
+   },
+   "cost": 1.4869855
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 5,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 565712,
+    "output": 386383,
+    "cacheRead": 217300
+   },
+   "cost": 6.346765
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.05,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1834087,
+    "output": 109916,
+    "cacheRead": 282247
+   },
+   "cost": 0.1889045
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2775399,
+    "output": 350444,
+    "cacheRead": 1816723
+   },
+   "cost": 1.94649793
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1797376,
+    "output": 350853,
+    "cacheRead": 50158
+   },
+   "cost": 0.4407218
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.07,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 110222,
+    "output": 102564,
+    "cacheRead": 1072658
+   },
+   "cost": 0.021728904000000004
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.005,
+    "cacheRead": 3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2334905,
+    "output": 299836,
+    "cacheRead": 1913175
+   },
+   "cost": 6.44149568
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.1,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1572377,
+    "output": 212092,
+    "cacheRead": 505912
+   },
+   "cost": 3.9521517000000004
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.0123,
+    "cacheRead": 0.05,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2590323,
+    "output": 263786,
+    "cacheRead": 1583481
+   },
+   "cost": 3.1029446177999995
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1663525,
+    "output": 358577,
+    "cacheRead": 522337
+   },
+   "cost": 0.012728122100000001
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 0.005,
+    "cacheRead": 0.005,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2548996,
+    "output": 305423,
+    "cacheRead": 1264733
+   },
+   "cost": 38.24279078
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 0.0123,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1759528,
+    "output": 102723,
+    "cacheRead": 1932651
+   },
+   "cost": 8.798903492900001
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 1,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1557860,
+    "output": 31798,
+    "cacheRead": 908044
+   },
+   "cost": 1.186014678
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 1,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 447422,
+    "output": 345218,
+    "cacheRead": 1655526
+   },
+   "cost": 13.5491128
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.07,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1503278,
+    "output": 257242,
+    "cacheRead": 92439
+   },
+   "cost": 0.39943224
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2015184,
+    "output": 388936,
+    "cacheRead": 1113813
+   },
+   "cost": 1.9728816
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 2.5,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2049720,
+    "output": 372409,
+    "cacheRead": 1184723
+   },
+   "cost": 5.94255
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.3,
+    "cacheRead": 0.0375,
+    "includes": true
+   },
+   "tokens": {
+    "input": 437923,
+    "output": 298402,
+    "cacheRead": 801513
+   },
+   "cost": 0.11957733749999999
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.0375,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1814296,
+    "output": 164513,
+    "cacheRead": 980317
+   },
+   "cost": 0.1875988375
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 0.005,
+    "cacheRead": 0.0375,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2356731,
+    "output": 239160,
+    "cacheRead": 1274737
+   },
+   "cost": 7.1191914375
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.0123,
+    "cacheRead": 0.005,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1471634,
+    "output": 111857,
+    "cacheRead": 135930
+   },
+   "cost": 0.5363370910999999
+  },
+  {
+   "price": {
+    "input": 3,
+    "output": 5,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 16064,
+    "output": 234275,
+    "cacheRead": 838109
+   },
+   "cost": 1.3033778999999999
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 7.3,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1319862,
+    "output": 100694,
+    "cacheRead": 884554
+   },
+   "cost": 7.3343762
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.05,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1894742,
+    "output": 284889,
+    "cacheRead": 786921
+   },
+   "cost": 1.05328675
+  },
+  {
+   "price": {
+    "input": 0.005,
+    "output": 15,
+    "cacheRead": 5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 276031,
+    "output": 298202,
+    "cacheRead": 129688
+   },
+   "cost": 5.122201715
+  },
+  {
+   "price": {
+    "input": 1,
+    "output": 3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 9893,
+    "output": 203728,
+    "cacheRead": 1068912
+   },
+   "cost": 0.621077
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.05,
+    "cacheRead": 15,
+    "includes": true
+   },
+   "tokens": {
+    "input": 322674,
+    "output": 389385,
+    "cacheRead": 513222
+   },
+   "cost": 7.71779925
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.005,
+    "cacheRead": 0.1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1247995,
+    "output": 275059,
+    "cacheRead": 1637144
+   },
+   "cost": 0.16508969500000004
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.07,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1462709,
+    "output": 255916,
+    "cacheRead": 1983056
+   },
+   "cost": 14.549074507499999
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.0123,
+    "cacheRead": 0.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2734890,
+    "output": 144440,
+    "cacheRead": 761462
+   },
+   "cost": 0.503704212
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 5,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1439053,
+    "output": 74103,
+    "cacheRead": 1990344
+   },
+   "cost": 0.50983908
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 15,
+    "cacheRead": 1.25,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2036908,
+    "output": 72252,
+    "cacheRead": 1301809
+   },
+   "cost": 2.9315709500000002
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 1.25,
+    "cacheRead": 2.5,
+    "includes": true
+   },
+   "tokens": {
+    "input": 231347,
+    "output": 163861,
+    "cacheRead": 1560781
+   },
+   "cost": 4.10677875
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 0.005,
+    "cacheRead": 7.3,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1047775,
+    "output": 63959,
+    "cacheRead": 1483517
+   },
+   "cost": 11.249103895
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 1,
+    "cacheRead": 0.005,
+    "includes": false
+   },
+   "tokens": {
+    "input": 173636,
+    "output": 389443,
+    "cacheRead": 925106
+   },
+   "cost": 0.40275033
+  },
+  {
+   "price": {
+    "input": 0.1,
+    "output": 0.005,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2052084,
+    "output": 108404,
+    "cacheRead": 781081
+   },
+   "cost": 0.20575042000000002
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 15,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 554188,
+    "output": 136867,
+    "cacheRead": 1523887
+   },
+   "cost": 10.365825
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.07,
+    "cacheRead": 0.4,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2379843,
+    "output": 206686,
+    "cacheRead": 1820265
+   },
+   "cost": 0.7705529200000001
+  },
+  {
+   "price": {
+    "input": 0.0123,
+    "output": 0.0375,
+    "cacheRead": 0.05,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1240666,
+    "output": 257492,
+    "cacheRead": 735146
+   },
+   "cost": 0.052631146000000004
+  },
+  {
+   "price": {
+    "input": 0.3,
+    "output": 0.0375,
+    "cacheRead": 0.0123,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1205602,
+    "output": 391635,
+    "cacheRead": 686867
+   },
+   "cost": 0.3848153766
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 3,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 996598,
+    "output": 303337,
+    "cacheRead": 1888657
+   },
+   "cost": 15.858981
+  },
+  {
+   "price": {
+    "input": 1.25,
+    "output": 5,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1539048,
+    "output": 5693,
+    "cacheRead": 891404
+   },
+   "cost": 3.06653
+  },
+  {
+   "price": {
+    "input": 5,
+    "output": 1,
+    "cacheRead": 1,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1407738,
+    "output": 104549,
+    "cacheRead": 593792
+   },
+   "cost": 4.768071
+  },
+  {
+   "price": {
+    "input": 7.3,
+    "output": 7.3,
+    "cacheRead": 2.5,
+    "includes": false
+   },
+   "tokens": {
+    "input": 1404417,
+    "output": 37354,
+    "cacheRead": 210728
+   },
+   "cost": 11.051748299999998
+  },
+  {
+   "price": {
+    "input": 0.0375,
+    "output": 0.3,
+    "cacheRead": 0.1,
+    "includes": false
+   },
+   "tokens": {
+    "input": 2078739,
+    "output": 46167,
+    "cacheRead": 50109
+   },
+   "cost": 0.0968137125
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 1.25,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 385492,
+    "output": 379044,
+    "cacheRead": 1696533
+   },
+   "cost": 0.50078944
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 1,
+    "cacheRead": 1.25,
+    "includes": false
+   },
+   "tokens": {
+    "input": 664752,
+    "output": 99359,
+    "cacheRead": 1517584
+   },
+   "cost": 11.967619
+  },
+  {
+   "price": {
+    "input": 0.07,
+    "output": 0.4,
+    "cacheRead": 0.0123,
+    "includes": true
+   },
+   "tokens": {
+    "input": 2322118,
+    "output": 179193,
+    "cacheRead": 1877471
+   },
+   "cost": 0.1258953833
+  },
+  {
+   "price": {
+    "input": 2.5,
+    "output": 0.05,
+    "cacheRead": 0.07,
+    "includes": true
+   },
+   "tokens": {
+    "input": 361252,
+    "output": 215135,
+    "cacheRead": 782446
+   },
+   "cost": 0.06552797
+  },
+  {
+   "price": {
+    "input": 15,
+    "output": 5,
+    "cacheRead": null,
+    "includes": false
+   },
+   "tokens": {
+    "input": 126856,
+    "output": 110932,
+    "cacheRead": 381910
+   },
+   "cost": 2.4575
+  },
+  {
+   "price": {
+    "input": 0.4,
+    "output": 5,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 1911907,
+    "output": 67812,
+    "cacheRead": 123483
+   },
+   "cost": 1.1038228
+  },
+  {
+   "price": {
+    "input": 0.05,
+    "output": 0.07,
+    "cacheRead": null,
+    "includes": true
+   },
+   "tokens": {
+    "input": 178772,
+    "output": 6638,
+    "cacheRead": 1550853
+   },
+   "cost": 0.00940326
+  }
+ ]
+}
