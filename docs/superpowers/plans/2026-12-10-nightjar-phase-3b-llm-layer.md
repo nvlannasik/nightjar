@@ -259,9 +259,11 @@ the SDKs spec §7 names; it stays one copy of the wire code); `pkg/sqsrpc` for p
 - Produces:
   - `MaskText(text string, rev map[string]string) string`, a port of `mask.ts`. JS lookbehinds are
     replaced by hand, and the regexes are ASCII `\b`/`\w` like JS without the `u` flag.
-  - `Masking(inner Client) Client` masks every message text, tool_result, tool_use input and the
-    system prompt. It restores tokens in the response text and in nested tool_use inputs, and leaves an
-    unknown token as written. It does not mask tools.
+  - `Masking(inner Client) Client` masks a block's `text`, `content`, `reasoning` and `input`
+    (deep), as TS `mapBlock` does, and a string message. It never touches the system prompt (the
+    prompt cache), the tools, or `thinking`/`signature`/`data`, and it never mutates its input. On the
+    way back it restores tokens in the same fields of the response, including nested tool_use inputs,
+    and leaves an unknown token as written.
   - `NewClient(cfg config.Config, deps BuildDeps) (Client, error)`, the TS `createLLMClient`:
     - the provider switch is `claude` | `openai-compatible` | `private-llm` | `router`, and an unknown
       provider gets the TS error text;
