@@ -2,6 +2,72 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-10 — agent sub-plan 3a (foundations) done, not wired
+
+Packages: `internal/agent/{config,investigation/memory,slack (thread lease),alerts (in-flight, resume),cluster,mcpsqs}`,
+`pkg/{db,cache,mcpclient,sqsrpc}`, `migrations/` (TS 001–027 byte for byte). Nothing runs until `cmd/agent` (3f).
+
+**Deliberate differences from TS**
+- In-flight hand-off is `SET … XX KEEPTTL`: on a key that vanished, TS's KEEPTTL recreated it with no TTL.
+- A resume job's nil labels are stored as `{}` (a TS pod reads `job.labels.alertname`).
+- The thread-lease renewer runs on a detached ctx; the lease lives until release, as in TS.
+- MCP over HTTP: reconnect is keyed on the session that failed; the lock honours ctx; each dial is capped at 10 s;
+  a closed client fails at once. Retry-once-after-reconnect is TS parity, write tools included.
+- `pkg/sqsrpc` is ONE generic dispatcher (raw bodies, routed by requestId). TS has three copies (MCP, LLM,
+  GitOps); 3b and 3e reuse this one. A failed response-queue lookup is retried (TS cached the rejection).
+  A failed send is tombstoned, and the timeout starts before the send.
+- `ContentBlock` keeps `thinking`/`signature`/`data`, so a Claude thread survives a Go write of `conv:`.
+- `NewPool`: PG* env fallbacks are dropped (no plaintext retry under verify-full). `ConnectTimeout` bounds the
+  dial only — pgxpool has no acquire timeout.
+- Scope parity: 388 entries (97 queries from prompts/ + scope.test.ts + edge cases) equal to TS. It is not the
+  408 production queries.
+
+**Carried forward — each belongs in that sub-plan's plan**
+- **3b:**
+  - LLM_ROUTE_HEAVY/LIGHT (chart `_env.tpl:63-64`) with `LLM_BACKEND_N_*`.
+  - The Anthropic client parses `thinking` blocks.
+  - `sqsrpc` gets a label/wording hook (its texts still say "MCP"/"bridge").
+- **3c:**
+  - Import `memory.TrimToWindow`; never write a second trim.
+  - `memory.Append` callers serialise per thread.
+  - Wiring cases from TS `cluster/wiring.test.ts`:
+    - a mention binds the thread, and a follow-up keeps it;
+    - a bound thread keeps its cluster unless the message switches;
+    - an unbound thread is asked for its cluster, and naming one resumes the question;
+    - a bound thread asked about another cluster is told how to switch;
+    - a mention naming a registered VM binds it, and a cluster name unbinds it;
+    - each cluster has its own model.
+- **3d:**
+  - `slack.Lock.Run`'s ctx is cancelled at the END of the 40 s drain, not at SIGTERM.
+  - `Run` returning `ctx.Err()` means the turn was cut: send RESTART_NOTICE or `ResumeQueue.Save`, and post no
+    error of its own.
+  - The investigation timeout must not sit on `Run`'s ctx.
+  - Port the in-pod FIFO (TS ThreadQueue).
+  - Warn when a RENEW returns 0.
+  - Wiring cases:
+    - an unlabelled alert is capped Low;
+    - the change timeline is per cluster;
+    - an unlabelled resolve closes the NULL-cluster incident;
+    - resolveIncident with cluster=stg;
+    - recallRemediations, strict and single-cluster;
+    - serviceGraphFor, both cases;
+    - the dashboard reads the cluster it is asked for (3f if it is API);
+    - an alert about a registered VM is a VM incident.
+- **3e:** wiring cases:
+  - history resolves the overlay under the alert's cluster;
+  - an off-local unresolved prefix gives no git source;
+  - the stg model build sends no locate without pathPrefix.
+- **3f:**
+  - Every dashboard DB acquire needs a ctx deadline.
+  - Replay a live `agent_events` query sample through both scopeQuery implementations.
+  - Shutdown order: stop intake → drain → Router.Close → Dispatcher.Shutdown → cache.Close → pool.Close.
+  - Wire the HTTP/SQS clients into `cluster.NewMCP`'s `bridgeFor`.
+- **Final review, deferred** (not needed before 3b):
+  - `connectSession` can leak a goroutine while a server accepts but never answers.
+  - The resume claim is GET-then-DEL (GETDEL would close the window; TS does the same).
+  - `ensureStarted` holds the lock across the queue lookup.
+  - One SQS timing test has a 40 ms margin.
+
 ## 2026-12-06 — mcp-server cutover (phase 1 done)
 
 The dev cluster's MCP server runs the Go image since 2026-12-06 13:57 UTC.
