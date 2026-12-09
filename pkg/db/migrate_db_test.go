@@ -3,49 +3,14 @@ package db
 import (
 	"context"
 	"fmt"
-	"os"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/migrations"
+	"github.com/nvlannasik/nightjar/pkg/db/dbtest"
 )
-
-// newDB makes an empty database beside NIGHTJAR_TEST_DATABASE_URL's and returns a pool on it.
-// Skips when the URL is unset; never touches anything but the throwaway database it creates.
-func newDB(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-	url := os.Getenv("NIGHTJAR_TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("NIGHTJAR_TEST_DATABASE_URL not set")
-	}
-	ctx := context.Background()
-	admin, err := pgx.Connect(ctx, url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	name := fmt.Sprintf("nj_test_%d", time.Now().UnixNano())
-	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
-		t.Fatal(err)
-	}
-	pc, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	pc.ConnConfig.Database = name
-	pool, err := pgxpool.NewWithConfig(ctx, pc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		pool.Close()
-		_, _ = admin.Exec(ctx, "DROP DATABASE "+name+" WITH (FORCE)")
-		admin.Close(ctx)
-	})
-	return pool
-}
 
 // schemaDump lists every column, index and constraint: the Go-migrated schema is compared with
 // a reference built by applying the same files with plain pgx, file by file.
@@ -82,7 +47,7 @@ func appliedCount(t *testing.T, pool *pgxpool.Pool) int {
 
 func TestMigrateFromEmpty(t *testing.T) {
 	ctx := context.Background()
-	got, ref := newDB(t), newDB(t)
+	got, ref := dbtest.NewDB(t), dbtest.NewDB(t)
 	if err := Migrate(ctx, got, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +72,7 @@ func TestMigrateFromEmpty(t *testing.T) {
 
 func TestRecognisesTSAppliedRows(t *testing.T) {
 	ctx := context.Background()
-	pool := newDB(t)
+	pool := dbtest.NewDB(t)
 	// Exactly what the TS runner leaves behind: its DDL for the table and a row per file, no schema.
 	if _, err := pool.Exec(ctx, "CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"); err != nil {
 		t.Fatal(err)
@@ -132,7 +97,7 @@ func TestRecognisesTSAppliedRows(t *testing.T) {
 
 func TestTwoRunnersApplyOnce(t *testing.T) {
 	ctx := context.Background()
-	pool := newDB(t)
+	pool := dbtest.NewDB(t)
 	var wg sync.WaitGroup
 	errs := make([]error, 2)
 	for i := range errs {

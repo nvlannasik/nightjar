@@ -3,54 +3,24 @@ package usage
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"log/slog"
-	"os"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/migrations"
 	"github.com/nvlannasik/nightjar/pkg/db"
+	"github.com/nvlannasik/nightjar/pkg/db/dbtest"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 )
 
-// newDB: a throwaway migrated database beside NIGHTJAR_TEST_DATABASE_URL's (skips when unset).
+// newDB: a migrated throwaway database.
 func newDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	url := os.Getenv("NIGHTJAR_TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("NIGHTJAR_TEST_DATABASE_URL not set")
-	}
-	ctx := context.Background()
-	admin, err := pgx.Connect(ctx, url)
-	if err != nil {
+	pool := dbtest.NewDB(t)
+	if err := db.Migrate(context.Background(), pool, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	name := fmt.Sprintf("nj_test_%d", time.Now().UnixNano())
-	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
-		t.Fatal(err)
-	}
-	pc, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	pc.ConnConfig.Database = name
-	pool, err := pgxpool.NewWithConfig(ctx, pc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		pool.Close()
-		_, _ = admin.Exec(ctx, "DROP DATABASE "+name+" WITH (FORCE)")
-		admin.Close(ctx)
-	})
-	if err := db.Migrate(ctx, pool, migrations.FS); err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("usage DB test ran against %s", name) // greppable proof in CI -v logs
 	return pool
 }
 

@@ -2,11 +2,10 @@ package db
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/nvlannasik/nightjar/pkg/db/dbtest"
 )
 
 func TestPoolConfigIgnoresPGEnv(t *testing.T) {
@@ -42,14 +41,7 @@ func TestPoolConfigRejectsBadPort(t *testing.T) {
 }
 
 func TestNewPoolAppliesStatementTimeoutAndMax(t *testing.T) {
-	url := os.Getenv("NIGHTJAR_TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("NIGHTJAR_TEST_DATABASE_URL not set")
-	}
-	pcfg, err := pgconn.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pcfg := dbtest.NewDB(t).Config().ConnConfig
 	ctx := context.Background()
 	pool, err := NewPool(ctx, Config{Host: pcfg.Host, Port: int(pcfg.Port), User: pcfg.User, Password: pcfg.Password,
 		Name: pcfg.Database, ConnectTimeout: 5 * time.Second, StatementTimeout: 7 * time.Second})
