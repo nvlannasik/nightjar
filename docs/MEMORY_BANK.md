@@ -150,6 +150,29 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 - **mcp-server dev pin:** bumping it to the current sha is safe (final review). After a bump, check one investigation's `/mcp` calls and a Jaeger trace with `devops-mcp-server` child spans and no `?query=`.
 
 ## Agent LLM layer (phase 3b)
+**3b done 2026-12-10** (nightjar 240e97c..1c6bd28). Nothing is wired into a binary yet. The packages:
+- `pkg/llm` (agent wire options);
+- `internal/agent/llm`: registry, router, health, failure, mask, scrub, factory;
+- `internal/agent/llm/backend`: claude, openai, private;
+- `internal/agent/usage`;
+- `pkg/db/dbtest`, which DB tests use. Under `CI` it fails rather than skipping.
+
+Carried forward:
+- **3c:**
+  - Import `TextToolCalls`, `NamesToolOnly` and `SerializedBlocks` from `internal/agent/llm`. Never copy the regexes.
+  - Call `usage.Record` with `go`, once per LLM round.
+  - Wrap every investigation in `llm.WithRoute`.
+  - The correlation id must be the Slack thread id (it becomes the private-llm `traceId`).
+  - The investigation deadline must exceed backend timeouts (SQS 240 s), or a hung backend is never counted against health.
+  - The context budget reads `RouterRegistry` + `Spec.Kind/ContextTokens/MaxTokens` + `cfg.LLM.MaxTokens`.
+  - Add a shared JS-whitespace helper before a fourth copy appears (there are copies in llm/jsnum.go, cluster/scope.go and mcpserver/redact.go).
+- **3d:** make the `UserFacingError` tests exact strings before they post to Slack.
+- **3e/3f:** run ONE `sqsrpc.Dispatcher` on `SQS_RESPONSE_QUEUE_NAME`, shared by every private-llm backend AND the GitOps client. `cmd/agent` owns its `Shutdown`. Wire `NewClient(cfg, BuildDeps{HTTP, Dispatcher, Getenv: os.Getenv})`.
+- **Deferred minors** (not needed before 3c):
+  - the Claude `AnthropicRetries=2` path is untested;
+  - the 500-rune body cut happens before scrub (a straddling key keeps its prefix in logs);
+  - the private-llm logs "request" before the send;
+  - `deep()` turns ints in typed containers into float64.
 - Router parity quirk (TS, kept): with `descend=credit`, when every heavy backend is cooling off for a non-credit reason and a light lane exists, a heavy call asks no backend (`Usable` counts the descent lane, so heavy ones are skipped and the descent rule is blocked).
 - TS `sanitizeForWire` (lone UTF-16 surrogates -> U+FFFD) is deliberately not ported: a Go string cannot hold one. The JSON decoder turns `\ud83d` into U+FFFD and the encoder repairs invalid UTF-8 (a byte-cut emoji); pinned by `TestNoLoneSurrogateReachesTheWire`.
 - The worker's Anthropic request body key order is now system, tools, messages (values unchanged; TS worker had messages before tools).
