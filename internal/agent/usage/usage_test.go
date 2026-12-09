@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"log/slog"
+	"net"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/migrations"
@@ -135,5 +137,32 @@ func TestLinkToIncident(t *testing.T) {
 	}
 	if late != 1 {
 		t.Fatal("second incident did not claim only the unlinked row")
+	}
+}
+
+func TestHungPoolReturnsWithinTimeoutAndWarns(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0") // accepts, never answers: the pool's connect hangs
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	pool, err := pgxpool.New(context.Background(), "postgres://u:p@"+ln.Addr().String()+"/x?sslmode=disable")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	old := writeTimeout
+	writeTimeout = 200 * time.Millisecond
+	defer func() { writeTimeout = old }()
+	buf := captureLog(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel() // a cancelled investigation still gets its write attempted, and still returns
+	start := time.Now()
+	New(pool).Record(ctx, Row{ThreadTs: "1.1"})
+	if d := time.Since(start); d > 3*time.Second {
+		t.Fatalf("Record blocked %s", d)
+	}
+	if out := buf.String(); !strings.Contains(out, "insert failed") || !strings.Contains(out, "deadline exceeded") {
+		t.Fatalf("no warn: %s", buf)
 	}
 }

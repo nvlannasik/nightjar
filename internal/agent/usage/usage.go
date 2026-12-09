@@ -5,10 +5,11 @@ package usage
 import (
 	"context"
 	"fmt"
-	"log/slog"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/logger"
 )
 
 // Row is one call. Empty strings are stored as NULL (the non-router providers have no backend/route).
@@ -29,19 +30,31 @@ func nullable(s string) *string {
 	return &s
 }
 
-// Record inserts the row; a failure is logged and swallowed.
+// writeTimeout bounds a write: pgxpool has no acquire timeout, so a stuck Postgres would otherwise
+// hold the caller forever. A var so the test can shorten it.
+var writeTimeout = 5 * time.Second
+
+// detached: the write outlives a cancelled investigation (TS ignored cancellation here) but not a hung DB.
+func detached(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), writeTimeout)
+}
+
+// Record inserts the row; a failure is logged and swallowed. TS fires and forgets, so the agent loop
+// calls it with `go` once per LLM round; it stays synchronous here (bounded by writeTimeout).
 func (s *Store) Record(ctx context.Context, r Row) {
 	if s.pool == nil {
 		return
 	}
-	_, err := s.pool.Exec(ctx,
+	wctx, cancel := detached(ctx)
+	defer cancel()
+	_, err := s.pool.Exec(wctx,
 		`INSERT INTO llm_usage
            (thread_ts, backend, route, model, input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
 		nullable(r.ThreadTs), nullable(r.Backend), nullable(r.Route), nullable(r.Model),
 		r.Usage.InputTokens, r.Usage.OutputTokens, r.Usage.CacheReadTokens, r.Usage.CacheCreationTokens)
 	if err != nil {
-		slog.Warn("usage: insert failed (cost data point lost, investigation unaffected)", "err", err)
+		logger.FromContext(ctx).Warn("usage: insert failed (cost data point lost, investigation unaffected)", "err", err)
 	}
 }
 
@@ -52,11 +65,13 @@ func (s *Store) LinkToIncident(ctx context.Context, incidentID int64, threadTs s
 	if s.pool == nil {
 		return
 	}
-	_, err := s.pool.Exec(ctx,
+	wctx, cancel := detached(ctx)
+	defer cancel()
+	_, err := s.pool.Exec(wctx,
 		`UPDATE llm_usage SET incident_id = $1
            WHERE (thread_ts = $2 OR thread_ts LIKE $2 || '/sub-%') AND incident_id IS NULL`,
 		incidentID, threadTs)
 	if err != nil {
-		slog.Warn(fmt.Sprintf("usage: backfill failed for incident %d", incidentID), "err", err)
+		logger.FromContext(ctx).Warn(fmt.Sprintf("usage: backfill failed for incident %d", incidentID), "err", err)
 	}
 }
