@@ -1,0 +1,244 @@
+package mcpclient
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+func newMCP() http.Handler {
+	s := mcp.NewServer(&mcp.Implementation{Name: "fake", Version: "1"}, nil)
+	s.AddTool(&mcp.Tool{Name: "echo", Description: "echo", InputSchema: map[string]any{"type": "object"}},
+		func(_ context.Context, r *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			return &mcp.CallToolResult{Content: []mcp.Content{
+				&mcp.TextContent{Text: "a"}, &mcp.ImageContent{Data: []byte("x"), MIMEType: "image/png"}, &mcp.TextContent{Text: "b"}}}, nil
+		})
+	s.AddTool(&mcp.Tool{Name: "boom", InputSchema: map[string]any{"type": "object"}},
+		func(context.Context, *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: "Error: nope"}}}, nil
+		})
+	return mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, nil)
+}
+
+// fake is a restartable server on a fixed address, recording the Authorization header.
+type fake struct {
+	addr string
+	srv  *httptest.Server
+	auth atomic.Value
+}
+
+func (f *fake) start(t *testing.T) {
+	t.Helper()
+	l, err := net.Listen("tcp", f.addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newMCP()
+	f.srv = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.auth.Store(r.Header.Get("Authorization"))
+		h.ServeHTTP(w, r)
+	}))
+	f.srv.Listener.Close()
+	f.srv.Listener = l
+	f.srv.Start()
+	f.addr = l.Addr().String()
+	t.Cleanup(f.stop)
+}
+
+func (f *fake) stop() {
+	if f.srv != nil {
+		f.srv.CloseClientConnections()
+		f.srv.Close()
+		f.srv = nil
+	}
+}
+
+func newFake(t *testing.T) *fake {
+	f := &fake{addr: "127.0.0.1:0"}
+	f.start(t)
+	return f
+}
+
+var fast = HTTPOptions{BaseBackoff: time.Millisecond}
+
+func connected(t *testing.T, f *fake, token string, o HTTPOptions) *HTTPClient {
+	t.Helper()
+	c := NewHTTP("http://"+f.addr, token, o)
+	t.Cleanup(func() { _ = c.Close() })
+	if err := c.Connect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func TestListToolsFromConnectNoRoundTrip(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", fast)
+	f.stop() // a round trip would now fail
+	tools, err := c.ListTools(context.Background())
+	if err != nil || len(tools) != 2 || tools[0].Name == "" {
+		t.Fatalf("tools=%v err=%v", tools, err)
+	}
+}
+
+func TestCallToolTextAndError(t *testing.T) {
+	c := connected(t, newFake(t), "", fast)
+	out, err := c.CallTool(context.Background(), "echo", map[string]any{})
+	if err != nil || out != "a\n\nb" { // the image contributes ""
+		t.Fatalf("out=%q err=%v", out, err)
+	}
+	out, err = c.CallTool(context.Background(), "boom", nil)
+	if err != nil || out != "Error: nope" {
+		t.Fatalf("isError must be the text, nil error: out=%q err=%v", out, err)
+	}
+}
+
+func TestSessionSurvivesConnectCtxCancel(t *testing.T) {
+	f := newFake(t)
+	c := NewHTTP("http://"+f.addr, "", fast)
+	t.Cleanup(func() { _ = c.Close() })
+	ctx, cancel := context.WithCancel(context.Background())
+	if err := c.Connect(ctx); err != nil {
+		t.Fatal(err)
+	}
+	cancel()
+	if _, err := c.CallTool(context.Background(), "echo", nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBearerHeader(t *testing.T) {
+	f := newFake(t)
+	connected(t, f, "s3cret", fast)
+	if got := f.auth.Load(); got != "Bearer s3cret" {
+		t.Fatalf("auth=%v", got)
+	}
+	f2 := newFake(t)
+	connected(t, f2, "", fast)
+	if got := f2.auth.Load(); got != "" {
+		t.Fatalf("no token must send no header, got %v", got)
+	}
+}
+
+func TestReconnectAndRetryOnce(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", fast)
+	f.stop()
+	f.start(t) // same address, no sessions: the old session id is gone
+	out, err := c.CallTool(context.Background(), "echo", nil)
+	if err != nil || out != "a\n\nb" {
+		t.Fatalf("out=%q err=%v", out, err)
+	}
+}
+
+func TestBothErrorsWhenReconnectFails(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "tok-123", fast)
+	f.stop()
+	_, err := c.CallTool(context.Background(), "echo", nil)
+	if err == nil || !strings.Contains(err.Error(), `MCP tool "echo" failed (`) ||
+		!strings.Contains(err.Error(), ") and reconnect failed: ") {
+		t.Fatalf("err=%v", err)
+	}
+	if strings.Contains(err.Error(), "tok-123") {
+		t.Fatal("token leaked")
+	}
+}
+
+func TestPingFailureMarksDisconnected(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", fast)
+	if err := c.Ping(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	f.stop()
+	if c.Ping(context.Background()) == nil {
+		t.Fatal("ping should fail")
+	}
+	if c.isConnected() {
+		t.Fatal("still marked connected")
+	}
+	f.start(t)
+	if _, err := c.CallTool(context.Background(), "echo", nil); err != nil {
+		t.Fatalf("next call must reconnect: %v", err)
+	}
+}
+
+// Port of client-remote.test.ts: a remote that is down at boot fails fast, no tools.
+func TestRemoteDownFailsFast(t *testing.T) {
+	c := NewHTTP("http://127.0.0.1:9/mcp", "", HTTPOptions{Remote: "stg", RetryInterval: time.Hour})
+	t.Cleanup(func() { _ = c.Close() })
+	start := time.Now()
+	err := c.Connect(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "MCP connection failed") {
+		t.Fatalf("err=%v", err)
+	}
+	if d := time.Since(start); d > 3*time.Second {
+		t.Fatalf("took %v", d)
+	}
+	if tools, _ := c.ListTools(context.Background()); len(tools) != 0 {
+		t.Fatalf("tools=%v", tools)
+	}
+}
+
+func TestRemoteBackgroundRetryConnectsAndStopsOnClose(t *testing.T) {
+	f := newFake(t)
+	addr := f.addr
+	f.stop()
+	c := NewHTTP("http://"+addr, "", HTTPOptions{Remote: "stg", RetryInterval: 10 * time.Millisecond})
+	if err := c.Connect(context.Background()); err == nil {
+		t.Fatal("server is down")
+	}
+	f.start(t)
+	deadline := time.Now().Add(5 * time.Second)
+	for !c.isConnected() {
+		if time.Now().After(deadline) {
+			t.Fatal("background retry never connected")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if tools, _ := c.ListTools(context.Background()); len(tools) != 2 {
+		t.Fatalf("tools=%v", tools)
+	}
+	done := make(chan struct{})
+	go func() { _ = c.Close(); close(done) }() // Close waits for the loop to exit
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Close did not stop the retry loop")
+	}
+}
+
+func TestStdioHelperProcess(t *testing.T) {
+	if os.Getenv("MCPCLIENT_HELPER") != "1" {
+		t.Skip("helper process")
+	}
+	s := mcp.NewServer(&mcp.Implementation{Name: "stdio", Version: "1"}, nil)
+	s.AddTool(&mcp.Tool{Name: "hi", InputSchema: map[string]any{"type": "object"}},
+		func(context.Context, *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "hi"}}}, nil
+		})
+	_ = s.Run(context.Background(), &mcp.StdioTransport{})
+	os.Exit(0)
+}
+
+func TestStdio(t *testing.T) {
+	t.Setenv("MCPCLIENT_HELPER", "1")
+	c := NewStdio(os.Args[0], []string{"-test.run=TestStdioHelperProcess"}, fast)
+	defer c.Close()
+	if err := c.Connect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	out, err := c.CallTool(context.Background(), "hi", nil)
+	if err != nil || out != "hi" {
+		t.Fatalf("out=%q err=%v", out, err)
+	}
+}
