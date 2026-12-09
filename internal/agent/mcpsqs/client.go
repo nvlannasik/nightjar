@@ -14,6 +14,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsmcp"
 	"github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/logger"
+	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"github.com/nvlannasik/nightjar/pkg/sqsrpc"
 )
 
@@ -24,6 +25,8 @@ type Options struct {
 	CallTimeout time.Duration // the MCP tool timeout (45 s)
 	Now         func() time.Time
 }
+
+var _ mcpclient.Tools = (*Client)(nil)
 
 // Client implements mcpclient.Tools over the bridge.
 type Client struct {
@@ -62,7 +65,7 @@ func (c *Client) Connect(ctx context.Context) error {
 		c.mu.Unlock()
 		return nil
 	}
-	loopCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	loopCtx, cancel := context.WithCancel(context.Background()) // a fresh root: the refresh belongs to no investigation (TS untraced())
 	c.cancel, c.done = cancel, make(chan struct{})
 	c.mu.Unlock()
 	c.refresh(ctx)
@@ -146,6 +149,7 @@ func (*Client) Ping(context.Context) error { return nil }
 func (c *Client) Close() error {
 	c.mu.Lock()
 	cancel, done := c.cancel, c.done
+	c.cancel = nil // a later Connect re-arms the refresh, as TS
 	c.mu.Unlock()
 	if cancel != nil {
 		cancel()

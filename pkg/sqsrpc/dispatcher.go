@@ -90,22 +90,24 @@ func (d *Dispatcher) Request(ctx context.Context, requestQueue string, body func
 		return nil, fmt.Errorf("bridge %s: encode request: %w", label, err)
 	}
 	w := &waiter{label: label, ch: make(chan reply, 1)}
+	timer := time.NewTimer(timeout) // started before the send, as TS: the body's deadline counts from here
+	defer timer.Stop()
 	if err := d.register(id, w, timeout); err != nil {
 		return nil, err
 	}
-	_, err = d.sqs.SendMessage(ctx, &sqs.SendMessageInput{
+	// Not cancelled with ctx: SQS may accept a message whose caller gave up, and the id must then be tombstoned.
+	_, err = d.sqs.SendMessage(context.WithoutCancel(ctx), &sqs.SendMessageInput{
 		QueueUrl: &url, MessageBody: aws.String(string(payload)),
 		MessageGroupId: &id, MessageDeduplicationId: &id,
 		MessageAttributes: telemetry.InjectSQS(ctx),
 	})
 	if err != nil {
-		d.mu.Lock()
-		delete(d.pending, id)
-		d.mu.Unlock()
+		// The send may have landed anyway: keep the id so its reply is dropped, not released forever.
+		d.abandon(id, w)
 		return nil, fmt.Errorf("bridge %s: send: %w", label, err)
 	}
 	logger.FromContext(ctx).Debug("[sqsrpc] sent", "label", label, "requestId", id)
-	return d.wait(ctx, id, w, timeout)
+	return d.wait(ctx, id, w, timer, timeout)
 }
 
 func (d *Dispatcher) register(id string, w *waiter, timeout time.Duration) error {
@@ -119,29 +121,36 @@ func (d *Dispatcher) register(id string, w *waiter, timeout time.Duration) error
 	return nil
 }
 
-func (d *Dispatcher) wait(ctx context.Context, id string, w *waiter, timeout time.Duration) (json.RawMessage, error) {
-	timer := time.NewTimer(timeout)
-	defer timer.Stop()
+func (d *Dispatcher) wait(ctx context.Context, id string, w *waiter, timer *time.Timer, timeout time.Duration) (json.RawMessage, error) {
 	select {
 	case r := <-w.ch:
 		return r.raw, r.err
 	case <-timer.C:
-		d.abandon(id, w)
+		if !d.abandon(id, w) {
+			r := <-w.ch // answered as the timer fired: the reply was already deleted, so use it
+			return r.raw, r.err
+		}
 		return nil, fmt.Errorf("bridge %s did not answer within %ss", w.label, strconv.FormatFloat(timeout.Seconds(), 'f', -1, 64))
 	case <-ctx.Done():
-		d.abandon(id, w)
+		if !d.abandon(id, w) {
+			r := <-w.ch
+			return r.raw, r.err
+		}
 		return nil, ctx.Err()
 	}
 }
 
-// abandon gives up on a request but keeps its id, so a late reply is dropped, not mistaken for another replica's.
-func (d *Dispatcher) abandon(id string, w *waiter) {
+// abandon gives up on a request but keeps its id, so a late reply is dropped, not mistaken for another
+// replica's. False means the waiter was already answered (its reply is in w.ch).
+func (d *Dispatcher) abandon(id string, w *waiter) bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.pending[id] == w {
-		delete(d.pending, id)
-		d.issued[id] = time.Now().Add(2 * d.longestTimeout)
+	if d.pending[id] != w {
+		return false
 	}
+	delete(d.pending, id)
+	d.issued[id] = time.Now().Add(2 * d.longestTimeout)
+	return true
 }
 
 func (d *Dispatcher) requestURL(ctx context.Context, name string) (string, error) {

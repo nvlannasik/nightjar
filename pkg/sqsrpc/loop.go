@@ -59,8 +59,8 @@ func (d *Dispatcher) ensureStarted(ctx context.Context) error {
 		return err // not marked started: the next call tries again
 	}
 	d.responseURL = url
-	// Detached: the loop outlives the request that happened to start it.
-	loopCtx, stop := context.WithCancel(context.WithoutCancel(ctx))
+	// A fresh root, not the first caller's ctx: the loop belongs to no investigation or trace (TS untraced()).
+	loopCtx, stop := context.WithCancel(context.Background())
 	d.stop = stop
 	d.done = make(chan struct{})
 	logger.FromContext(ctx).Info("[sqsrpc] response queue", "url", url)
@@ -123,14 +123,14 @@ func (d *Dispatcher) route(ctx context.Context, url string, m types.Message) err
 
 func (d *Dispatcher) deliver(e *envelope, w *waiter) {
 	d.mu.Lock()
+	defer d.mu.Unlock()
 	// Gone if the waiter timed out between the lookup and now: abandon already tombstoned it.
 	if d.pending[e.RequestID] != w {
-		d.mu.Unlock()
 		return
 	}
 	delete(d.pending, e.RequestID)
 	d.issued[e.RequestID] = time.Now().Add(2 * d.longestTimeout)
-	d.mu.Unlock()
+	// Under the lock, so "not pending" always means the reply is already in w.ch (buffered 1).
 	switch {
 	case e.Error != "":
 		w.ch <- reply{err: fmt.Errorf("bridge %s: %s", w.label, e.Error)}

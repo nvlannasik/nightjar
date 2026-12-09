@@ -307,3 +307,35 @@ func TestRequestBodyEqualsTS(t *testing.T) {
 		}
 	}
 }
+
+func TestRefreshCarriesNoTraceFromTheStarter(t *testing.T) {
+	f := &fakeSQS{}
+	c, d := setup(f, Options{ListTimeout: 10 * time.Millisecond, Refresh: 20 * time.Millisecond})
+	defer d.Shutdown()
+	_ = c.Connect(logger.WithCorrelationID(context.Background(), "thread-A"))
+	time.Sleep(150 * time.Millisecond)
+	_ = c.Close()
+	if f.sends() < 3 {
+		t.Fatalf("sends=%d, want the initial list plus refreshes", f.sends())
+	}
+	for i := 1; i < f.sends(); i++ {
+		if _, has := f.body(i)["traceId"]; has {
+			t.Fatalf("refresh %d carried the starter's traceId", i)
+		}
+	}
+}
+
+func TestConnectAfterCloseRearmsRefresh(t *testing.T) {
+	f := &fakeSQS{}
+	c, d := setup(f, Options{ListTimeout: 10 * time.Millisecond, Refresh: 20 * time.Millisecond})
+	defer d.Shutdown()
+	_ = c.Connect(context.Background())
+	_ = c.Close()
+	n := f.sends()
+	_ = c.Connect(context.Background())
+	time.Sleep(100 * time.Millisecond)
+	_ = c.Close()
+	if f.sends() <= n+1 {
+		t.Fatalf("sends %d -> %d: Connect after Close did nothing", n, f.sends())
+	}
+}
