@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"regexp"
 	"strings"
 
@@ -22,7 +23,7 @@ import (
 // what leaves, it is not a guarantee.
 
 // reSpace is JS `\s` (Go's is ASCII only).
-const reSpace = `\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+const reSpace = jsstr.SpaceClass
 
 // ci spells a literal case-insensitively in ASCII only, as JS /i does without the u flag (Go's (?i)
 // would also fold U+212A and U+017F into k and s).
