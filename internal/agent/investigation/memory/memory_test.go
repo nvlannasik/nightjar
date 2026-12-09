@@ -3,7 +3,9 @@ package memory
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -227,7 +229,7 @@ func TestReasoningSurvivesValkeyRoundTrip(t *testing.T) {
 		t.Fatalf("reasoning lost: %+v", got)
 	}
 	raw, _ := mr.Get("conv:t1")
-	if want := `[{"role":"assistant","content":[{"type":"text","reasoning":"think first","text":"answer"}]}]`; raw != want {
+	if want := `[{"role":"assistant","content":[{"type":"text","text":"answer","reasoning":"think first"}]}]`; raw != want {
 		t.Fatalf("stored %s", raw)
 	}
 	var back []llm.Message
@@ -237,5 +239,28 @@ func TestReasoningSurvivesValkeyRoundTrip(t *testing.T) {
 	b2, _ := json.Marshal(back)
 	if string(b2) != raw {
 		t.Fatalf("json round trip changed %s", b2)
+	}
+}
+
+// A value TS wrote (real ConversationMemory, fake redis): thinking blocks, redacted_thinking, an
+// empty tool_use input and a reasoning text. Go must read it, append, and leave the original
+// messages' stored JSON byte-identical, or a replay to Claude 400s.
+func TestTSThinkingBlocksSurviveGetAppend(t *testing.T) {
+	raw, err := os.ReadFile("testdata/ts-conv-thinking.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, mr := redisMemory(t)
+	if err := mr.Set("conv:t", string(raw)); err != nil {
+		t.Fatal(err)
+	}
+	mustAppend(t, m, "t", llm.Message{Role: "assistant", Content: llm.Content{Text: "next"}})
+	got, err := mr.Get("conv:t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.TrimSuffix(string(raw), "]") + `,{"role":"assistant","content":"next"}]`
+	if got != want {
+		t.Fatalf("stored value changed\n got: %s\nwant: %s", got, want)
 	}
 }

@@ -20,8 +20,11 @@ type ToolDefinition struct {
 // ContentBlock is a text, tool_use or tool_result block; unused fields are absent on the wire.
 type ContentBlock struct {
 	Type      string         `json:"type"`
-	Reasoning string         `json:"reasoning,omitempty"` // a thinking model's reasoning, echoed back verbatim (DeepSeek 400s without it)
+	Thinking  string         `json:"thinking,omitempty"`  // Claude thinking block; must ride back whole with Signature
+	Signature string         `json:"signature,omitempty"` // Claude thinking block signature
+	Data      string         `json:"data,omitempty"`      // redacted_thinking payload
 	Text      string         `json:"text,omitempty"`
+	Reasoning string         `json:"reasoning,omitempty"` // a thinking model's reasoning, echoed back verbatim (DeepSeek 400s without it)
 	ID        string         `json:"id,omitempty"`
 	Name      string         `json:"name,omitempty"`
 	Input     map[string]any `json:"input,omitempty"`
@@ -30,18 +33,25 @@ type ContentBlock struct {
 }
 
 // MarshalJSON keeps the field order and always writes `input` on a tool_use block (as {} when
-// nil): the agent replays it to Claude, where tool_use.input is required.
+// nil) and `thinking`+`signature` on a thinking block (even when empty): the agent replays them
+// to Claude, where those fields are required.
 func (b ContentBlock) MarshalJSON() ([]byte, error) {
 	w := struct {
 		Type      string          `json:"type"`
-		Reasoning string          `json:"reasoning,omitempty"`
+		Thinking  *string         `json:"thinking,omitempty"` // pointer: a non-nil "" is still written
+		Signature *string         `json:"signature,omitempty"`
+		Data      string          `json:"data,omitempty"`
 		Text      string          `json:"text,omitempty"`
+		Reasoning string          `json:"reasoning,omitempty"`
 		ID        string          `json:"id,omitempty"`
 		Name      string          `json:"name,omitempty"`
 		Input     *map[string]any `json:"input,omitempty"` // pointer: a non-nil pointer to {} is still written
 		ToolUseID string          `json:"tool_use_id,omitempty"`
 		Content   string          `json:"content,omitempty"`
-	}{b.Type, b.Reasoning, b.Text, b.ID, b.Name, nil, b.ToolUseID, b.Content}
+	}{Type: b.Type, Data: b.Data, Text: b.Text, Reasoning: b.Reasoning, ID: b.ID, Name: b.Name, ToolUseID: b.ToolUseID, Content: b.Content}
+	if b.Type == "thinking" || b.Thinking != "" || b.Signature != "" {
+		w.Thinking, w.Signature = &b.Thinking, &b.Signature
+	}
 	switch {
 	case b.Type == "tool_use" && b.Input == nil:
 		w.Input = &map[string]any{}
