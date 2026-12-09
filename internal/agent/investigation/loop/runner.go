@@ -39,9 +39,10 @@ type Deps struct {
 	ThreadClusterFallback func(ctx context.Context, threadID string) (cluster string, ok bool)
 }
 
-// DelegateRunner is Task 9's seam: the delegate tool and the parallel sub-investigations. With none
-// installed the tool is never offered (SUBAGENT_ENABLED off is the baseline), and a model that calls
-// it anyway gets a refusal in its place so the tool_use is still answered.
+// DelegateRunner is the delegation seam: the delegate tool and the parallel sub-investigations. New
+// installs the real one (delegates.go) exactly when SUBAGENT_ENABLED is on; with none installed the
+// tool is never offered, and a model that calls it anyway gets a refusal in its place so the tool_use
+// is still answered.
 type DelegateRunner interface {
 	// Offer returns tools with the delegate tool added when this run is offered delegation.
 	Offer(tools []wire.ToolDefinition, depth, maxToolRounds int) []wire.ToolDefinition
@@ -82,7 +83,11 @@ func New(d Deps) (*Investigator, error) {
 	}
 	d.LLM = trace.InstrumentLLM(d.LLM, d.Recorder)
 	d.MCP = trace.InstrumentMCP(d.MCP, d.Recorder)
-	return &Investigator{d: d, threads: skills.NewThreads(), memos: newMemoTable(), system: system}, nil
+	i := &Investigator{d: d, threads: skills.NewThreads(), memos: newMemoTable(), system: system}
+	if d.Config.Subagents.Enabled {
+		i.delegates = &delegation{i: i, cfg: d.Config.Subagents}
+	}
+	return i, nil
 }
 
 // Init is the second budget check, with the tool schemas counted (TS initialize()). It lists the
@@ -100,7 +105,7 @@ func (i *Investigator) Init(ctx context.Context) error {
 	return nil
 }
 
-// SetDelegates installs Task 9's delegation. Call before the first Investigate.
+// SetDelegates replaces the delegation New installed (tests). Call before the first Investigate.
 func (i *Investigator) SetDelegates(r DelegateRunner) { i.delegates = r }
 
 // host is the GateHost over this investigator: history and appends go to thread memory, the recorder

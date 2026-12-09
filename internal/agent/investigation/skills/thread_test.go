@@ -195,3 +195,14 @@ func TestThreadsAreRaceFree(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestDeleteForgetsAThread(t *testing.T) {
+	th := skills.NewThreads()
+	th.Set("a", nil)
+	th.Set("b", nil)
+	th.Delete("a")
+	th.Delete("missing")
+	if th.Has("a") || !th.Has("b") || th.Len() != 1 {
+		t.Error("Delete must drop exactly the named thread")
+	}
+}

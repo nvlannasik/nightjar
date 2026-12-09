@@ -55,6 +55,16 @@ func (t *Threads) Set(id string, ss []*Skill) {
 	t.m[id] = slices.Clone(ss)
 }
 
+// Delete forgets a thread (a delegate's, once its findings are back).
+func (t *Threads) Delete(id string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.m, id)
+	if i := slices.Index(t.order, id); i >= 0 {
+		t.order = slices.Delete(t.order, i, i+1)
+	}
+}
+
 // SelectForThread selects for one message and folds the result into the thread's running set,
 // capping playbooks (not shape skills) at MaxThreadSkills.
 func (t *Threads) SelectForThread(r *Registry, id, trigger string) []*Skill {

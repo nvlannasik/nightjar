@@ -1,0 +1,38 @@
+{
+ "marker": "[DELEGATED SUB-INVESTIGATION — you are one of several investigators working a single incident in parallel. Investigate ONLY the hypothesis below; the lead investigation covers everything else. Do NOT use the RCA incident format — your reader is the lead investigation, not a human in Slack. Open with SUPPORTED, CONTRADICTED or UNPROVEN, then the evidence behind that verdict. Every claim names the tool that produced it and quotes the line it rests on. A negative result is still a result: \"no OOMKilled events in the last hour\" is worth reporting.]",
+ "tool": {
+  "name": "delegate_investigation",
+  "description": "Investigate ONE hypothesis in a separate context and return its findings. Use this only when the incident has several genuinely different candidate causes that each need their own multi-step investigation (\"the 14:02 rollout regressed it\", \"the node is out of memory\", \"an upstream dependency is failing\"). Issue them in the SAME turn — up to 3 run in parallel. To fetch one piece of data, call the data tool directly; this is not a shortcut for that. State the hypothesis as a claim to test rather than a topic, and name the namespace and workload: the delegate starts from an empty context and sees nothing of this thread. It cannot delegate further. It returns prose whose claims cite the tool behind them — a claim that cites nothing is unverified, so say so rather than repeating it as fact.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "hypothesis": {
+     "type": "string",
+     "description": "The claim to test, with the namespace and workload named. Example: \"the 5xx spike in namespace `payments` began with the 14:02 rollout of deployment `api-gateway`\"."
+    }
+   },
+   "required": [
+    "hypothesis"
+   ]
+  }
+ },
+ "hint2": "\n[MULTI-SUBJECT ALERT GROUP — one rule fired for 2 different services: `checkout-gateway`, `storefront`. They may share one root cause or be separate problems that tripped the same threshold, and deciding which is this investigation's job — do not assume either. Issue one `delegate_investigation` per service in your FIRST turn (2, in parallel), each testing whether that service's failure originates in itself or arrives from something it depends on. Then state in your RCA whether this is one cascade or separate incidents, and name the evidence that decided it. If `delegate_investigation` is not in your tool list, investigate them yourself and answer that same question.]",
+ "hint5": "\n[MULTI-SUBJECT ALERT GROUP — one rule fired for 5 different services: `a-svc`, `b-svc`, `c-svc` and 2 more. They may share one root cause or be separate problems that tripped the same threshold, and deciding which is this investigation's job — do not assume either. Issue one `delegate_investigation` per service in your FIRST turn (3, in parallel), each testing whether that service's failure originates in itself or arrives from something it depends on. Then state in your RCA whether this is one cascade or separate incidents, and name the evidence that decided it. If `delegate_investigation` is not in your tool list, investigate them yourself and answer that same question.]",
+ "cap": [
+  {
+   "type": "tool_result",
+   "tool_use_id": "4",
+   "content": "Error: at most 3 hypotheses may be delegated per turn and this turn is already at that limit — this one did not run. Fold it into your own investigation, or drop it."
+  },
+  {
+   "type": "tool_result",
+   "tool_use_id": "5",
+   "content": "Error: at most 3 hypotheses may be delegated per turn and this turn is already at that limit — this one did not run. Fold it into your own investigation, or drop it."
+  }
+ ],
+ "hyp": [
+  "a",
+  "",
+  "5"
+ ]
+}

@@ -7,13 +7,13 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/budget"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/subagent"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 )
 
-// DelegateTool is the virtual tool a lead investigation calls to hand one hypothesis to a delegate
-// (Task 9 owns it; the loop only needs the name to split those calls out of the round).
-const DelegateTool = "delegate_investigation"
+// DelegateTool is the virtual tool a lead investigation calls to hand one hypothesis to a delegate.
+const DelegateTool = subagent.DelegateTool
 
 const delegateUnavailable = "Error: delegate_investigation is not available in this investigation. Investigate the hypothesis yourself with the tools you have."
 
