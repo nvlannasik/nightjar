@@ -53,6 +53,9 @@ func (p *Private) Chat(ctx context.Context, msgs []wire.Message, tools []wire.To
 	if err := json.Unmarshal(raw, &res); err != nil {
 		return wire.Response{}, fmt.Errorf("LLM worker returned an unreadable response: %w", err)
 	}
+	if res.Content == nil {
+		res.Content = []wire.ContentBlock{} // TS hands the loop an array
+	}
 	return res, nil
 }
 

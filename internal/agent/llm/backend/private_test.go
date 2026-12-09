@@ -99,7 +99,10 @@ func TestPrivateRequestBodyEqualsTS(t *testing.T) {
 	if _, err := p.Chat(context.Background(), m[:1], nil, "hi"); err != nil {
 		t.Fatal(err)
 	}
-	for i, name := range []string{"private_body_trace.json", "private_body_notrace.json"} {
+	if _, err := p.Chat(context.Background(), []wire.Message{{Role: "user", Content: wire.Content{Text: "a>b && c<d"}}}, nil, "hi"); err != nil {
+		t.Fatal(err)
+	}
+	for i, name := range []string{"private_body_trace.json", "private_body_notrace.json", "private_body_html.json"} {
 		want, _ := os.ReadFile("testdata/" + name)
 		if f.sent[i] != string(want) {
 			t.Errorf("%s:\n got %s\nwant %s", name, f.sent[i], want)
@@ -188,5 +191,17 @@ func TestTwoPrivateBackendsShareDispatcher(t *testing.T) {
 		if g != want {
 			t.Fatalf("call %d got %q want %q", i, g, want)
 		}
+	}
+}
+
+func TestPrivateResponseWithoutContentIsEmptyArray(t *testing.T) {
+	f := &fakeSQS{answer: func(_ string, b map[string]any) any {
+		return map[string]any{"requestId": b["requestId"], "response": map[string]any{"stopReason": "end_turn"}}
+	}}
+	p, d := newPrivate(f, "r", time.Second)
+	defer d.Shutdown()
+	r, err := p.Chat(context.Background(), tsMessages0(), nil, "s")
+	if b, _ := json.Marshal(r); err != nil || !strings.Contains(string(b), `"content":[]`) {
+		t.Fatalf("%s %v", b, err)
 	}
 }

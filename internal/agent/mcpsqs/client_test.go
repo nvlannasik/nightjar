@@ -345,3 +345,20 @@ func TestConnectAfterCloseRearmsRefresh(t *testing.T) {
 		t.Fatalf("sends %d -> %d: Connect after Close did nothing", n, f.sends())
 	}
 }
+
+// JSON.stringify leaves < > & alone; encoding/json would send 6 bytes each and eat the SQS size ceiling.
+func TestRequestBodyDoesNotEscapeHTML(t *testing.T) {
+	f := &fakeSQS{}
+	d := sqsrpc.NewDispatcher(f, "r.fifo", sqsrpc.Options{PollWaitSeconds: 1, NewID: func() string { return "r-1" }})
+	defer d.Shutdown()
+	c := NewClient(d, "lab2", "q.fifo", Options{CallTimeout: 30 * time.Second, ListTimeout: time.Second, Now: func() time.Time { return time.UnixMilli(1760000000000) }})
+	ctx, cancel := context.WithTimeout(logger.WithCorrelationID(context.Background(), "1791903072.183579"), 50*time.Millisecond)
+	defer cancel()
+	_, _ = c.CallTool(ctx, "k8s_list_pods", map[string]any{"namespace": "a>b && c<d"})
+	f.mu.Lock()
+	got := *f.sent[0].MessageBody
+	f.mu.Unlock()
+	if want := golden(t, "request_call_tool_html.json"); got != want {
+		t.Fatalf("got %s\nwant %s", got, want)
+	}
+}

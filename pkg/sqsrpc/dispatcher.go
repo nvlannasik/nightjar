@@ -17,6 +17,7 @@ import (
 
 	napi "github.com/nvlannasik/nightjar/pkg/aws"
 	"github.com/nvlannasik/nightjar/pkg/logger"
+	"github.com/nvlannasik/nightjar/pkg/response"
 	"github.com/nvlannasik/nightjar/pkg/telemetry"
 )
 
@@ -83,7 +84,7 @@ func (d *Dispatcher) Request(ctx context.Context, requestQueue string, body func
 		return nil, err
 	}
 	id := d.o.NewID()
-	payload, err := json.Marshal(body(id))
+	payload, err := response.Marshal(body(id)) // not json.Marshal: it escapes < > & (6 bytes each), JSON.stringify does not
 	if err != nil {
 		return nil, fmt.Errorf("bridge %s: encode request: %w", label, err)
 	}
