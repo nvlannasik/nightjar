@@ -33,6 +33,7 @@ type HTTPOptions struct {
 	Remote        string
 	RetryInterval time.Duration
 	BaseBackoff   time.Duration // local connect backoff base, default 1 s (tests shrink it)
+	DialTimeout   time.Duration // bound on one connect attempt, default 10 s
 }
 
 // HTTPClient implements Tools over any go-sdk transport (streamable HTTP or stdio).
@@ -47,7 +48,7 @@ type HTTPClient struct {
 	connected bool
 	closed    bool
 
-	reconnectMu sync.Mutex // one reconnect at a time
+	reconnectMu chan struct{} // one reconnect at a time; a channel so waiting honours ctx
 	stop        context.CancelFunc
 	wg          sync.WaitGroup
 }
@@ -92,7 +93,10 @@ func newClient(target string, tr func() mcp.Transport, o HTTPOptions) *HTTPClien
 	if o.BaseBackoff <= 0 {
 		o.BaseBackoff = defaultBackoff
 	}
-	c := &HTTPClient{target: target, newTr: tr, o: o}
+	if o.DialTimeout <= 0 {
+		o.DialTimeout = 10 * time.Second
+	}
+	c := &HTTPClient{target: target, newTr: tr, o: o, reconnectMu: make(chan struct{}, 1)}
 	if o.Remote != "" {
 		var ctx context.Context
 		ctx, c.stop = context.WithCancel(context.Background())
@@ -112,13 +116,15 @@ func (c *HTTPClient) retryLoop(ctx context.Context) {
 			return
 		case <-t.C:
 		}
-		c.reconnectMu.Lock()
+		if c.lock(ctx) != nil {
+			return
+		}
 		if !c.isConnected() {
 			if err := c.connectN(ctx, 1); err != nil && ctx.Err() == nil {
 				slog.Warn("mcp remote still unreachable", "cluster", c.o.Remote, "err", err)
 			}
 		}
-		c.reconnectMu.Unlock()
+		c.unlock()
 	}
 }
 
@@ -128,10 +134,23 @@ func (c *HTTPClient) Connect(ctx context.Context) error {
 	if c.o.Remote != "" {
 		n = 1
 	}
-	c.reconnectMu.Lock()
-	defer c.reconnectMu.Unlock()
+	if err := c.lock(ctx); err != nil {
+		return err
+	}
+	defer c.unlock()
 	return c.connectN(ctx, n)
 }
+
+func (c *HTTPClient) lock(ctx context.Context) error {
+	select {
+	case c.reconnectMu <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (c *HTTPClient) unlock() { <-c.reconnectMu }
 
 func (c *HTTPClient) connectN(ctx context.Context, attempts int) error {
 	var err error
@@ -154,7 +173,9 @@ func (c *HTTPClient) connectN(ctx context.Context, attempts int) error {
 }
 
 func (c *HTTPClient) dial(ctx context.Context) error {
-	cs, err := mcp.NewClient(&mcp.Implementation{Name: "devops-ai-agent", Version: "1.0.0"}, nil).Connect(ctx, c.newTr(), nil)
+	ctx, cancel := context.WithTimeout(ctx, c.o.DialTimeout) // the session outlives it (see test)
+	defer cancel()
+	cs, err := c.connectSession(ctx)
 	if err != nil {
 		return err
 	}
@@ -181,6 +202,31 @@ func (c *HTTPClient) dial(ctx context.Context) error {
 	return nil
 }
 
+// connectSession bounds the SDK's Connect, which does not return on ctx cancel while the server
+// is silent; an abandoned attempt closes its session if it ever completes.
+func (c *HTTPClient) connectSession(ctx context.Context) (*mcp.ClientSession, error) {
+	type res struct {
+		cs  *mcp.ClientSession
+		err error
+	}
+	ch := make(chan res, 1)
+	go func() {
+		cs, err := mcp.NewClient(&mcp.Implementation{Name: "devops-ai-agent", Version: "1.0.0"}, nil).Connect(ctx, c.newTr(), nil)
+		ch <- res{cs, err}
+	}()
+	select {
+	case r := <-ch:
+		return r.cs, r.err
+	case <-ctx.Done():
+		go func() {
+			if r := <-ch; r.cs != nil {
+				_ = r.cs.Close()
+			}
+		}()
+		return nil, ctx.Err()
+	}
+}
+
 func (c *HTTPClient) isConnected() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -194,9 +240,7 @@ func (c *HTTPClient) ListTools(context.Context) ([]llm.ToolDefinition, error) {
 }
 
 func (c *HTTPClient) Ping(ctx context.Context) error {
-	c.mu.Lock()
-	cs := c.session
-	c.mu.Unlock()
+	cs := c.current()
 	if cs == nil {
 		return errors.New("mcp not connected")
 	}
@@ -204,48 +248,64 @@ func (c *HTTPClient) Ping(ctx context.Context) error {
 	defer cancel()
 	if err := cs.Ping(ctx, nil); err != nil {
 		c.mu.Lock()
-		c.connected = false
+		if c.session == cs { // a reconnect may already have replaced the session we pinged
+			c.connected = false
+		}
 		c.mu.Unlock()
 		return err
 	}
 	return nil
 }
 
-// reconnect redials under the reconnect lock; force skips the "already connected" short-circuit.
-func (c *HTTPClient) reconnect(ctx context.Context, force bool) error {
-	c.reconnectMu.Lock()
-	defer c.reconnectMu.Unlock()
-	if !force && c.isConnected() {
-		return nil // another caller reconnected while we waited
-	}
+func (c *HTTPClient) current() *mcp.ClientSession {
 	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.session
+}
+
+// reconnect redials unless another caller already replaced the session `failed` that this
+// caller saw break (or connected a missing one); it returns the session to use.
+func (c *HTTPClient) reconnect(ctx context.Context, failed *mcp.ClientSession) (*mcp.ClientSession, error) {
+	if err := c.lock(ctx); err != nil {
+		return nil, err
+	}
+	defer c.unlock()
+	c.mu.Lock()
+	if c.connected && c.session != failed {
+		cs := c.session
+		c.mu.Unlock()
+		return cs, nil
+	}
 	c.connected = false
 	c.mu.Unlock()
-	return c.connectN(ctx, localAttempts)
+	if err := c.connectN(ctx, localAttempts); err != nil {
+		return nil, err
+	}
+	return c.current(), nil
 }
 
 func (c *HTTPClient) CallTool(ctx context.Context, name string, args map[string]any) (string, error) {
+	cs := c.current()
 	if !c.isConnected() {
 		slog.Warn("mcp not connected, reconnecting", "target", c.target)
-		if err := c.reconnect(ctx, false); err != nil {
+		var err error
+		if cs, err = c.reconnect(ctx, cs); err != nil {
 			return "", err
 		}
 	}
-	out, err := c.call(ctx, name, args)
+	out, err := c.call(ctx, cs, name, args)
 	if err == nil || ctx.Err() != nil {
 		return out, err
 	}
 	slog.Warn("mcp tool failed, reconnecting", "tool", name, "err", err)
-	if rerr := c.reconnect(ctx, true); rerr != nil {
+	ncs, rerr := c.reconnect(ctx, cs)
+	if rerr != nil {
 		return "", fmt.Errorf("MCP tool %q failed (%v) and reconnect failed: %v", name, err, rerr)
 	}
-	return c.call(ctx, name, args)
+	return c.call(ctx, ncs, name, args)
 }
 
-func (c *HTTPClient) call(ctx context.Context, name string, args map[string]any) (string, error) {
-	c.mu.Lock()
-	cs := c.session
-	c.mu.Unlock()
+func (c *HTTPClient) call(ctx context.Context, cs *mcp.ClientSession, name string, args map[string]any) (string, error) {
 	if cs == nil {
 		return "", errors.New("mcp not connected")
 	}

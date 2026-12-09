@@ -2,11 +2,13 @@ package mcpclient
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -240,5 +242,87 @@ func TestStdio(t *testing.T) {
 	out, err := c.CallTool(context.Background(), "hi", nil)
 	if err != nil || out != "hi" {
 		t.Fatalf("out=%q err=%v", out, err)
+	}
+}
+
+func TestConcurrentCallsAcrossRestart(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", fast)
+	f.stop()
+	f.start(t)
+	var wg sync.WaitGroup
+	errs := make(chan error, 20)
+	for range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if out, err := c.CallTool(context.Background(), "echo", nil); err != nil || out != "a\n\nb" {
+				errs <- fmt.Errorf("out=%q err=%v", out, err)
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+}
+
+func TestPingOnOldSessionKeepsNewConnected(t *testing.T) {
+	f := newFake(t)
+	c := connected(t, f, "", fast)
+	old := c.current()
+	f.stop()
+	f.start(t)
+	if _, err := c.CallTool(context.Background(), "echo", nil); err != nil { // reconnects
+		t.Fatal(err)
+	}
+	if c.current() == old {
+		t.Fatal("expected a new session")
+	}
+	// a late failure observed on the old session must not flip the new one
+	c.mu.Lock()
+	c.session, old = old, c.session
+	c.mu.Unlock()
+	_ = c.Ping(context.Background()) // old session is dead: fails, and it is the current one here
+	c.mu.Lock()
+	c.session, c.connected = old, true
+	c.mu.Unlock()
+	if err := c.Ping(context.Background()); err != nil || !c.isConnected() {
+		t.Fatalf("new session must stay connected: %v", err)
+	}
+}
+
+func TestCloseDuringBackgroundRetry(t *testing.T) {
+	// a black-holed address would hang; a listener that never answers does the same
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	c := NewHTTP("http://"+l.Addr().String(), "", HTTPOptions{Remote: "stg", RetryInterval: 5 * time.Millisecond, DialTimeout: time.Minute})
+	time.Sleep(50 * time.Millisecond) // the loop is now stuck inside a dial
+	done := make(chan struct{})
+	go func() { _ = c.Close(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("Close hung behind an in-flight dial")
+	}
+}
+
+func TestCallToolHonoursCtxWhileReconnectBusy(t *testing.T) {
+	l, err := net.Listen("tcp", "127.0.0.1:0") // accepts, never answers
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	c := NewHTTP("http://"+l.Addr().String(), "", HTTPOptions{DialTimeout: time.Minute})
+	c.reconnectMu <- struct{}{} // another caller is mid-reconnect
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	if _, err := c.CallTool(ctx, "echo", nil); err == nil || time.Since(start) > 2*time.Second {
+		t.Fatalf("err=%v after %v", err, time.Since(start))
 	}
 }
