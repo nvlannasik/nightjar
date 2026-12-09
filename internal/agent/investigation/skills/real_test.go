@@ -96,6 +96,7 @@ var (
 	boundaryRE   = regexp.MustCompile(`\n[ \t]*\*[🔴🟠🟡🟢⚡📍📊🚫🔧🧭⚠️📈][^*]*\*`)
 )
 
+// TODO(3d): 3d exports one shared version; this test-only copy and guards/section.go go away then.
 func extractSection(text, label string) string {
 	m := regexp.MustCompile(`(?i)\*[^*]*` + regexp.QuoteMeta(label) + `[^*]*\*[ \t]*\n`).FindStringIndex(text)
 	if m == nil {

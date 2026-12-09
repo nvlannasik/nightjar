@@ -76,3 +76,40 @@ func units(s string) string {
 	}
 	return b.String()
 }
+
+// unitsIdx is units(s) plus a map from an offset in that string back to an offset in s, for the
+// guards that rewrite the original text after matching in unit space. A match never starts or ends
+// between the two placeholders of one astral rune (every pattern that uses it is anchored by ASCII
+// on both sides).
+func unitsIdx(s string) (string, func(int) int) {
+	u := units(s)
+	if u == s {
+		return s, func(i int) int { return i }
+	}
+	m := make([]int, 0, len(u)+1)
+	pos := 0
+	for _, r := range s {
+		n := len(string(r))
+		if r >= 0x10000 {
+			m = append(m, pos, pos, pos, pos, pos, pos) // 2 placeholders x 3 bytes
+		} else {
+			for k := 0; k < n; k++ {
+				m = append(m, pos+k)
+			}
+		}
+		pos += n
+	}
+	m = append(m, pos)
+	return u, func(i int) int { return m[i] }
+}
+
+// lineStarts are the offsets a JS multiline `^` matches: 0 and after \n, \r, U+2028, U+2029.
+func lineStarts(s string) []int {
+	out := []int{0}
+	for i, r := range s {
+		if r == '\n' || r == '\r' || r == 0x2028 || r == 0x2029 {
+			out = append(out, i+len(string(r)))
+		}
+	}
+	return out
+}

@@ -10,6 +10,9 @@ import (
 // led by any of those (🚀 as much as 📍) ends the section above it, so the class here is that range.
 var sectionBoundary = regexp.MustCompile(`\n[ \t]*\*[\x{1F400}-\x{1FFFF}\x{26A1}\x{26A0}\x{FE0F}][^*]*\*`)
 
+// TODO(3d): 3d exports one shared extractSection (and parseSeverity); this copy and the test-only one in
+// internal/agent/investigation/skills/real_test.go are then deleted.
+//
 // extractSection is the body of the RCA section whose heading contains label (blocks.ts
 // extractSection, which 3d owns the rest of): from the heading's line to the next heading, trimmed.
 // `[ \t]*` before the newline is not cosmetic: two trailing spaces are markdown's hard break, and the
