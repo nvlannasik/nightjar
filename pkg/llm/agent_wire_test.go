@@ -215,7 +215,9 @@ func TestClaudeReplaysThinkingWhole(t *testing.T) {
 	// the API rejects an empty text block, so replay drops it (the one deliberate exception)
 	var kept []json.RawMessage
 	for _, b := range orig.Content {
-		if !strings.Contains(string(b), `"text":""`) {
+		var blk struct{ Type, Text string }
+		_ = json.Unmarshal(b, &blk)
+		if blk.Type != "text" || blk.Text != "" {
 			kept = append(kept, b)
 		}
 	}
