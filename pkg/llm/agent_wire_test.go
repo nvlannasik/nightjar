@@ -68,7 +68,7 @@ func TestOpenAIParsesReasoningContent(t *testing.T) {
 	for _, c := range loadAgentWire(t).OpenAIResponse {
 		t.Run(c.Name, func(t *testing.T) {
 			srv, _, _ := capture(t, string(c.Reply))
-			got, err := OpenAIChat(context.Background(), srv.Client(), srv.URL, "k", Options{Model: "m", MaxTokens: 10}, "s", nil, nil)
+			got, err := OpenAIChat(context.Background(), srv.Client(), srv.URL, "k", Options{Model: "m", MaxTokens: 10, KeepReasoning: true}, "s", nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -107,7 +107,10 @@ func TestClaudeKeepsThinkingWhole(t *testing.T) {
 			}
 			// the worker's default still drops them
 			srv2, _, _ := capture(t, string(c.Data))
-			plain, _ := AnthropicMessages(context.Background(), srv2.Client(), srv2.URL, "k", Options{Model: "m"}, "s", nil, nil)
+			plain, err := AnthropicMessages(context.Background(), srv2.Client(), srv2.URL, "k", Options{Model: "m"}, "s", nil, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
 			for _, b := range plain.Content {
 				if b.Type == "thinking" || b.Type == "redacted_thinking" || (b.Type == "text" && b.Text == "") {
 					t.Errorf("worker path kept %+v", b)
@@ -158,5 +161,76 @@ func TestNoLoneSurrogateReachesTheWire(t *testing.T) {
 		if !json.Valid(*body) || strings.Contains(string(*body), `\ud83d`) || !strings.Contains(string(*body), "�") {
 			t.Errorf("%s: body %s", name, *body)
 		}
+		srv2, _, body2 := capture(t, `{"content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"}`)
+		blocks := []ContentBlock{{Type: "text", Text: text}, {Type: "tool_use", ID: "t", Name: "n", Input: map[string]any{"q": text}}}
+		msgs := []Message{{Role: "assistant", Content: Content{Blocks: blocks}}}
+		if _, err := AnthropicMessages(context.Background(), srv2.Client(), srv2.URL, "k", Options{Model: "m"}, "s", msgs, nil); err != nil {
+			t.Fatal(err)
+		}
+		reply, _ := response.Marshal(Response{Content: blocks})
+		for _, b := range [][]byte{*body2, reply} {
+			if !json.Valid(b) || strings.Contains(string(b), `\ud83d`) || !strings.Contains(string(b), "\uFFFD") {
+				t.Errorf("%s: %s", name, b)
+			}
+		}
+	}
+}
+
+// the worker's path (zero Options) must not see reasoning: an empty reasoning-only length reply
+// has to stay empty so IsEmptyTokenExhaustion triggers its retry.
+func TestWorkerIgnoresReasoningContent(t *testing.T) {
+	srv, _, _ := capture(t, `{"choices":[{"finish_reason":"length","message":{"content":null,"reasoning_content":"ran out"}}]}`)
+	got, err := OpenAIChat(context.Background(), srv.Client(), srv.URL, "k", Options{Model: "m"}, "s", nil, nil)
+	if err != nil || len(got.Content) != 0 || !IsEmptyTokenExhaustion(got) {
+		t.Fatalf("err %v got %+v", err, got)
+	}
+}
+
+// Claude 400s at round 2 unless the thinking blocks come back byte-identical and in order.
+func TestClaudeReplaysThinkingWhole(t *testing.T) {
+	g := loadAgentWire(t).ClaudeThinking[0]
+	srv, _, _ := capture(t, string(g.Data))
+	o := Options{Model: "m", KeepThinking: true}
+	got, err := AnthropicMessages(context.Background(), srv.Client(), srv.URL, "k", o, "s", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	history := []Message{{Role: "user", Content: Content{Text: "go"}}, {Role: "assistant", Content: Content{Blocks: got.Content}}}
+	srv2, _, body := capture(t, `{"content":[],"stop_reason":"end_turn"}`)
+	if _, err := AnthropicMessages(context.Background(), srv2.Client(), srv2.URL, "k", o, "s", history, nil); err != nil {
+		t.Fatal(err)
+	}
+	var sent struct {
+		Messages []struct{ Content json.RawMessage }
+	}
+	if err := json.Unmarshal(*body, &sent); err != nil {
+		t.Fatal(err)
+	}
+	var sentBlocks []json.RawMessage
+	if err := json.Unmarshal(sent.Messages[1].Content, &sentBlocks); err != nil {
+		t.Fatal(err)
+	}
+	var orig struct{ Content []json.RawMessage }
+	_ = json.Unmarshal(g.Data, &orig)
+	// the API rejects an empty text block, so replay drops it (the one deliberate exception)
+	var kept []json.RawMessage
+	for _, b := range orig.Content {
+		if !strings.Contains(string(b), `"text":""`) {
+			kept = append(kept, b)
+		}
+	}
+	orig.Content = kept
+	for i, want := range orig.Content {
+		var w, h any
+		_ = json.Unmarshal(want, &w)
+		_ = json.Unmarshal(sentBlocks[i], &h)
+		wb, _ := json.Marshal(w)
+		hb, _ := json.Marshal(h)
+		if string(wb) != string(hb) {
+			t.Errorf("block %d: sent %s want %s", i, hb, wb)
+		}
+	}
+	if len(sentBlocks) != len(orig.Content) {
+		t.Errorf("sent %d blocks, want %d", len(sentBlocks), len(orig.Content))
 	}
 }

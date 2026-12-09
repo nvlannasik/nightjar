@@ -27,16 +27,17 @@ type Options struct {
 
 	// Agent-only (the worker leaves them zero). PromptCache sends the system prompt as one
 	// cache_control block and marks the last tool; Effort (non-empty) sends output_config;
-	// KeepThinking returns the Anthropic response content whole, thinking blocks included;
+	// KeepReasoning keeps message.reasoning_content on the parsed text block; KeepThinking returns the Anthropic response content whole, thinking blocks included;
 	// AnthropicRetries is the SDK's retry count (its default is 2; the worker's bare fetch is 0).
 	PromptCache      bool
 	Effort           string
 	KeepThinking     bool
+	KeepReasoning    bool // OpenAI path: parse reasoning_content into the text block (a reasoning-only reply keeps its block)
 	AnthropicRetries int
 }
 
 // HTTPError is a non-2xx answer. Error() is `label status: body` (body cut to errBodyLimit), the
-// text callers and the failure classifier have always seen; the fields let them branch on Status.
+// text callers and the failure classifier have always seen; returned as *HTTPError (errors.As with a *HTTPError target); the fields let them branch on Status.
 type HTTPError struct {
 	Label  string
 	Status int

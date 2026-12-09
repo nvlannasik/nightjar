@@ -207,15 +207,18 @@ func OpenAIChat(ctx context.Context, hc *http.Client, baseURL, apiKey string, o 
 	if len(cr.Choices) == 0 {
 		return Response{}, errors.New("OpenAI API: response has no choices")
 	}
-	return fromChat(cr), nil
+	return fromChat(cr, o.KeepReasoning), nil
 }
 
-func fromChat(cr chatResponse) Response {
+func fromChat(cr chatResponse, keepReasoning bool) Response {
 	choice := cr.Choices[0]
 	content := []ContentBlock{}
 	// kept on the text block so it travels with the assistant turn it belongs to; a turn with only
 	// reasoning (the budget ran out mid-thought) still gets its block
 	reasoning, _ := choice.Message.ReasoningContent.(string)
+	if !keepReasoning {
+		reasoning = "" // the worker: a reasoning-only length reply must stay empty so it is retried
+	}
 	if choice.Message.Content != "" || reasoning != "" {
 		content = append(content, ContentBlock{Type: "text", Text: choice.Message.Content, Reasoning: reasoning})
 	}

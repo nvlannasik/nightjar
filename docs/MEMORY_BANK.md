@@ -151,3 +151,6 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 
 ## Agent LLM layer (phase 3b)
 - TS `sanitizeForWire` (lone UTF-16 surrogates -> U+FFFD) is deliberately not ported: a Go string cannot hold one. The JSON decoder turns `\ud83d` into U+FFFD and the encoder repairs invalid UTF-8 (a byte-cut emoji); pinned by `TestNoLoneSurrogateReachesTheWire`.
+- The worker's Anthropic request body key order is now system, tools, messages (values unchanged; TS worker had messages before tools).
+- Under `KeepThinking` the agent normalises Claude's stop_reason to end_turn/tool_use/max_tokens where TS passed the raw value. Nothing in TS reads pause_turn/refusal/stop_sequence; on `refusal` TS kept calling until the iteration ceiling, Go settles.
+- `KeepReasoning` (agent only) gates parsing `reasoning_content`; the worker's reasoning-only length reply must stay `content:[]` so `IsEmptyTokenExhaustion` retries.

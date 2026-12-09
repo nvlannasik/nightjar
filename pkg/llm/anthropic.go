@@ -36,7 +36,23 @@ type anthropicToolResult struct {
 // toAnthropicContent returns the string, or the block array (never nil, so it marshals as []).
 // An empty text block is dropped — the API rejects it — but a tool block never is, which would
 // break tool_use/tool_result pairing.
-func toAnthropicContent(c Content) any {
+func toAnthropicContent(c Content) any { return anthropicContent(c, false) }
+
+type anthropicThinking struct {
+	Type      string `json:"type"`
+	Thinking  string `json:"thinking"`
+	Signature string `json:"signature"`
+}
+
+type anthropicRedacted struct {
+	Type string `json:"type"`
+	Data string `json:"data"`
+}
+
+// anthropicContent is toAnthropicContent; with keepThinking the agent's thinking and
+// redacted_thinking blocks ride back whole and in order (Claude 400s on a replay that drops or
+// alters them). Without it (the worker, TS parity) they fall through as before.
+func anthropicContent(c Content, keepThinking bool) any {
 	if c.Blocks == nil {
 		return c.Text
 	}
@@ -46,6 +62,14 @@ func toAnthropicContent(c Content) any {
 		case "text":
 			if b.Text != "" {
 				out = append(out, anthropicText{"text", b.Text})
+			}
+		case "thinking", "redacted_thinking":
+			if !keepThinking {
+				out = append(out, anthropicToolResult{"tool_result", b.ToolUseID, b.Content})
+			} else if b.Type == "thinking" {
+				out = append(out, anthropicThinking{"thinking", b.Thinking, b.Signature})
+			} else {
+				out = append(out, anthropicRedacted{"redacted_thinking", b.Data})
 			}
 		case "tool_use":
 			in := b.Input
@@ -131,7 +155,7 @@ type anthropicResponse struct {
 func AnthropicMessages(ctx context.Context, hc *http.Client, baseURL, apiKey string, o Options, system string, msgs []Message, tools []ToolDefinition) (Response, error) {
 	body := anthropicBody{Model: o.Model, MaxTokens: o.MaxTokens, System: any(system), Temperature: o.Temperature, TopP: o.TopP, Messages: []anthropicMessage{}}
 	for _, m := range msgs {
-		body.Messages = append(body.Messages, anthropicMessage{m.Role, toAnthropicContent(m.Content)})
+		body.Messages = append(body.Messages, anthropicMessage{m.Role, anthropicContent(m.Content, o.KeepThinking)})
 	}
 	for _, t := range tools {
 		body.Tools = append(body.Tools, anthropicTool{Name: t.Name, Description: t.Description, InputSchema: t.InputSchema})
