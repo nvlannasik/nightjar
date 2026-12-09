@@ -40,7 +40,7 @@ func (i *Investigator) toolRound(ctx context.Context, run *runEnv, content []wir
 		for n, t := range uses {
 			synth[n] = toolResult(t.ID, "Error: tool budget exhausted — answer with the data already gathered.")
 		}
-		return i.appendBlocks(ctx, rc.ThreadID, "user", synth)
+		return i.appendClosing(ctx, rc.ThreadID, synth)
 	}
 
 	executable, delegateCalls := splitDelegates(uses)
@@ -66,7 +66,7 @@ func (i *Investigator) toolRound(ctx context.Context, run *runEnv, content []wir
 	}
 	s.ToolRounds++
 	trimmed = i.forceFinalTurn(ctx, run, trimmed)
-	if err := i.appendBlocks(ctx, rc.ThreadID, "user", trimmed); err != nil {
+	if err := i.appendClosing(ctx, rc.ThreadID, trimmed); err != nil {
 		return err
 	}
 	i.selectFromEvidence(ctx, run, trimmed)

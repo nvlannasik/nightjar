@@ -22,21 +22,119 @@ func inputJSON(input map[string]any) string {
 	return string(b)
 }
 
-// executeToolCalls runs every call of a round in parallel — the k8s, Prometheus and Loki calls are
-// independent — and answers each one, in order: a tool_use left without its tool_result is a 400 on
-// the next call, so a panicking call is an error result, never a missing one.
+// slot is one call of a round on its way to a result.
+type slot struct {
+	block  wire.ContentBlock // the final answer of a refused call
+	refuse bool
+	entry  *memoEntry
+	owner  bool
+	served bool // taken from the memo: a repeat
+	text   string
+	err    error
+	ms     int64
+}
+
+// executeToolCalls answers every call of a round, in order: a tool_use left without its tool_result is a
+// 400 on the next call. TS ran each call's synchronous part (the write and placeholder checks, the memo
+// get-then-set) in call order before any await, and the gates and the repeat notice came out the same
+// every time. Go keeps that: the refusals and the memo claims run here in call order, the calls and the
+// waits run in parallel, and the injection frame, the repeat-call gate and the results are applied in
+// call order after they have all finished.
 func (i *Investigator) executeToolCalls(ctx context.Context, run *runEnv, calls []wire.ContentBlock) []wire.ContentBlock {
-	out := make([]wire.ContentBlock, len(calls))
-	var wg sync.WaitGroup
+	th := run.rc.ThreadID
+	slots := make([]slot, len(calls))
 	for n, c := range calls {
+		if b, ok := i.refusal(ctx, run, c); ok {
+			slots[n] = slot{block: b, refuse: true}
+			continue
+		}
+		e, owner := i.memos.claim(th, ToolCallKey(c.Name, c.Input), WindowOf(c.Input))
+		slots[n] = slot{entry: e, owner: owner}
+	}
+	var wg sync.WaitGroup
+	for n := range slots {
+		if slots[n].refuse {
+			continue
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			out[n] = i.executeOne(ctx, run, c)
+			s, c := &slots[n], calls[n]
+			if !s.owner {
+				i.await(ctx, run, c, s)
+			}
+			if s.owner {
+				i.callOwned(ctx, run, c, s)
+			}
 		}()
 	}
 	wg.Wait()
+
+	out := make([]wire.ContentBlock, len(calls))
+	for n, c := range calls {
+		s := &slots[n]
+		switch {
+		case s.refuse:
+			out[n] = s.block
+		case s.served:
+			logger.FromContext(ctx).Info(fmt.Sprintf("⟲ tool: %s repeat call — served from this investigation's memo (%d chars), not re-run", c.Name, jsstr.Len16(s.text)))
+			run.gate(ctx, i.d.Recorder, "repeat-call", "memo", c.Name, nil)
+			out[n] = toolResult(c.ID, i.guard(ctx, run, RepeatNotice+s.text, c.Name))
+		case s.err != nil:
+			// Guarded too: an upstream error quotes what it choked on.
+			out[n] = toolResult(c.ID, i.guard(ctx, run, "Error: "+s.err.Error(), c.Name))
+		default:
+			out[n] = toolResult(c.ID, i.guard(ctx, run, s.text, c.Name))
+		}
+	}
 	return out
+}
+
+// await waits for the call another entry already runs. A failed one is dropped and this call takes its
+// own attempt (s.owner turns true); a cancelled run just ends the wait with an error result.
+func (i *Investigator) await(ctx context.Context, run *runEnv, c wire.ContentBlock, s *slot) {
+	th, key, asked := run.rc.ThreadID, ToolCallKey(c.Name, c.Input), WindowOf(c.Input)
+	e := s.entry
+	for {
+		text, err := e.wait(ctx)
+		if err == nil {
+			s.served, s.text = true, text
+			return
+		}
+		if ctx.Err() != nil {
+			s.err = ctx.Err()
+			return
+		}
+		i.memos.delIf(th, key, e) // it failed; let this call have its own attempt
+		if e, s.owner = i.memos.claim(th, key, asked); s.owner {
+			s.entry = e
+			return
+		}
+	}
+}
+
+// callOwned runs the call this slot owns. The entry is ALWAYS settled, a panic included, or a twin
+// waiting on it (and every later identical call) would wait for ever.
+func (i *Investigator) callOwned(ctx context.Context, run *runEnv, c wire.ContentBlock, s *slot) {
+	log := logger.FromContext(ctx)
+	th, key := run.rc.ThreadID, ToolCallKey(c.Name, c.Input)
+	start := i.d.Now()
+	log.Info(fmt.Sprintf("→ tool: %s input: %s", c.Name, truncate(inputJSON(c.Input), 500)))
+	defer func() {
+		if r := recover(); r != nil {
+			log.Error(fmt.Sprintf("tool %s panicked: %v", c.Name, r))
+			s.text, s.err = "", fmt.Errorf("the tool call failed unexpectedly (%v)", r)
+		}
+		s.entry.settle(s.text, s.err)
+		s.ms = i.d.Now().Sub(start).Milliseconds()
+		if s.err != nil {
+			i.memos.delIf(th, key, s.entry)
+			log.Error(fmt.Sprintf("← tool: %s failed (%dms): %s", c.Name, s.ms, s.err.Error()))
+			return
+		}
+		log.Info(fmt.Sprintf("← tool: %s ok (%dms, %d chars)", c.Name, s.ms, jsstr.Len16(s.text)))
+	}()
+	s.text, s.err = i.d.MCP.CallTool(ctx, c.Name, c.Input)
 }
 
 // guard is the trust boundary: every string a tool returns was written by something in the cluster,
@@ -69,56 +167,4 @@ func (i *Investigator) refusal(ctx context.Context, run *runEnv, call wire.Conte
 		return toolResult(call.ID, PlaceholderRefusal(ph, run.rc.Opts.Namespace)), true
 	}
 	return wire.ContentBlock{}, false
-}
-
-func (i *Investigator) executeOne(ctx context.Context, run *runEnv, call wire.ContentBlock) (res wire.ContentBlock) {
-	defer func() {
-		if r := recover(); r != nil {
-			logger.FromContext(ctx).Error(fmt.Sprintf("tool %s panicked: %v", call.Name, r))
-			res = toolResult(call.ID, fmt.Sprintf("Error: the tool call failed unexpectedly (%v)", r))
-		}
-	}()
-	log := logger.FromContext(ctx)
-	rec := i.d.Recorder
-	th := run.rc.ThreadID
-	name, input := call.Name, call.Input
-
-	if refused, ok := i.refusal(ctx, run, call); ok {
-		return refused
-	}
-
-	// Repeat suppression. The memo holds the in-flight entry, not only the settled value, so two
-	// identical calls in the same parallel round collapse onto one request. Only successes stay
-	// memoised: a failure that is retried may genuinely succeed.
-	key := ToolCallKey(name, input)
-	asked := WindowOf(input)
-	var entry *memoEntry
-	for {
-		e, owner := i.memos.claim(th, key, asked)
-		if owner {
-			entry = e
-			break
-		}
-		text, err := e.wait(ctx)
-		if err == nil {
-			log.Info(fmt.Sprintf("⟲ tool: %s repeat call — served from this investigation's memo (%d chars), not re-run", name, jsstr.Len16(text)))
-			run.gate(ctx, rec, "repeat-call", "memo", name, nil)
-			return toolResult(call.ID, i.guard(ctx, run, RepeatNotice+text, name))
-		}
-		i.memos.delIf(th, key, e) // it failed; let this call have its own attempt
-	}
-
-	start := i.d.Now()
-	log.Info(fmt.Sprintf("→ tool: %s input: %s", name, truncate(inputJSON(input), 500)))
-	text, err := i.d.MCP.CallTool(ctx, name, input)
-	entry.settle(text, err)
-	ms := i.d.Now().Sub(start).Milliseconds()
-	if err != nil {
-		i.memos.delIf(th, key, entry)
-		log.Error(fmt.Sprintf("← tool: %s failed (%dms): %s", name, ms, err.Error()))
-		// Guarded too: an upstream error quotes what it choked on.
-		return toolResult(call.ID, i.guard(ctx, run, "Error: "+err.Error(), name))
-	}
-	log.Info(fmt.Sprintf("← tool: %s ok (%dms, %d chars)", name, ms, jsstr.Len16(text)))
-	return toolResult(call.ID, i.guard(ctx, run, text, name))
 }

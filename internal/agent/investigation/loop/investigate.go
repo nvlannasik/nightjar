@@ -82,11 +82,18 @@ func (i *Investigator) bind(ctx context.Context, threadID, msg string, o Investi
 	return cluster.WithCluster(ctx, bind), note + "\n\n" + msg, nil
 }
 
-// threadCluster is the cluster a thread is bound to, "" for none. A memory error reads as none. (TS also
-// fell back to the incident row past the conversation's TTL; the incident store is 3d's.)
+// threadCluster is the cluster a thread is bound to, "" for none. A memory error reads as none; past the
+// conversation's TTL Deps.ThreadClusterFallback (the incident row, 3d's) is asked.
 func (i *Investigator) threadCluster(ctx context.Context, threadID string) string {
-	name, _ := i.d.Memory.GetCluster(ctx, threadID)
-	return name
+	if name, _ := i.d.Memory.GetCluster(ctx, threadID); name != "" {
+		return name
+	}
+	if f := i.d.ThreadClusterFallback; f != nil {
+		if name, ok := f(ctx, threadID); ok {
+			return name
+		}
+	}
+	return ""
 }
 
 // startPayload is the run's start event beyond run/source/sha, which the recorder adds.

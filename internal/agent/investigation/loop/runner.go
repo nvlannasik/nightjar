@@ -34,6 +34,9 @@ type Deps struct {
 	Clusters cluster.Registry
 	Config   config.Config
 	Now      func() time.Time // nil = time.Now
+	// ThreadClusterFallback is asked for a thread's cluster when memory has none (TS read the incident
+	// row, past the conversation's TTL). ok=false or nil = memory only.
+	ThreadClusterFallback func(ctx context.Context, threadID string) (cluster string, ok bool)
 }
 
 // DelegateRunner is Task 9's seam: the delegate tool and the parallel sub-investigations. With none
@@ -163,7 +166,7 @@ func (i *Investigator) pastDeadline(ctx context.Context, run *runEnv) (text stri
 		MaxIterations: rc.MaxIterations, Depth: rc.Depth, OutOfTime: true})
 	if notice != "" && !s.ToolsDisabled && s.ToolRounds > 0 {
 		s.ToolsDisabled = true
-		if err := i.appendBlocks(ctx, rc.ThreadID, "user", []wire.ContentBlock{{Type: "text", Text: notice}}); err != nil {
+		if err := i.appendClosing(ctx, rc.ThreadID, []wire.ContentBlock{{Type: "text", Text: notice}}); err != nil {
 			return "", false, err
 		}
 		log.Warn(fmt.Sprintf("Investigation exceeded its %dms budget after %d LLM calls and %d tool rounds — forcing a final answer from the evidence gathered", overBy, s.Iterations, s.ToolRounds))
@@ -276,6 +279,15 @@ func (i *Investigator) llmRound(ctx context.Context, run *runEnv) (llm.Response,
 		return llm.Response{}, err
 	}
 	return resp, nil
+}
+
+// appendClosing appends the message that completes a tool_use/tool_result pair. It must not die with a
+// cancelled run: the assistant's tool_use is already stored, and a Valkey-backed memory refuses a
+// cancelled ctx, which would leave the thread 400ing on every later turn. Bounded, and detached.
+func (i *Investigator) appendClosing(ctx context.Context, thread string, blocks []wire.ContentBlock) error {
+	wctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	return i.appendBlocks(wctx, thread, "user", blocks)
 }
 
 func (i *Investigator) appendBlocks(ctx context.Context, thread, role string, blocks []wire.ContentBlock) error {
