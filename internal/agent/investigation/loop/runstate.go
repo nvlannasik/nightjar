@@ -28,6 +28,9 @@ type InvestigateOptions struct {
 	MaxIterations *int
 	// Deadline is the absolute deadline; zero = now + the configured investigation timeout.
 	Deadline time.Time
+	// Route is the LLM workload class ("heavy" | "light") of this run; "" keeps the caller's (an enclosing
+	// llm.WithRoute: a delegate shares its lead's escalation flag) or, with none, heavy.
+	Route string
 	// Depth is 0 for the lead investigation, 1 for a delegate. Only depth 0 is offered the delegate tool.
 	Depth int
 	// Namespace the alert labels name, quoted back in the placeholder refusal: telling the model to
@@ -103,8 +106,9 @@ type RunState struct {
 	ToolRounds     int
 	TotalToolCalls int
 	ToolsDisabled  bool
-	// ScopeNamespaces is set by the first tool round (conversation mode); nil = not set yet.
-	ScopeNamespaces map[string]struct{}
+	// ScopeNamespaces is set by the first tool round (conversation mode), in first-seen order (the
+	// refusal text and the gate detail list it so); nil = not set yet, empty = set and the lock off.
+	ScopeNamespaces []string
 	// SawLogLines: any log tool returned content — see LogGapNotice.
 	SawLogLines bool
 	// Each nudge is spent once per investigation, never a loop.

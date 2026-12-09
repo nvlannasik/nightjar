@@ -49,10 +49,7 @@ type AssembledRequest struct {
 // AssembleRequest fits history and skills to the budget (the system prompt and tool schemas are
 // charged first) and puts the surviving skills in the first user message.
 func AssembleRequest(history []llm.Message, systemPrompt string, tools []llm.ToolDefinition, sel []*skills.Skill, b Budget) AssembledRequest {
-	overhead := EstimateTokens(systemPrompt)
-	if len(tools) > 0 {
-		overhead += EstimateTokens(jsonUnits(tools))
-	}
+	overhead := Overhead(systemPrompt, tools)
 	fit := FitToBudget(history, sel, b.ContextTokens-b.ReserveTokens-overhead)
 	msgs := InjectSkills(fit.History, fit.Skills)
 
@@ -65,4 +62,14 @@ func AssembleRequest(history []llm.Message, systemPrompt string, tools []llm.Too
 		used[i] = s.Name
 	}
 	return AssembledRequest{Messages: msgs, SystemPrompt: systemPrompt, SkillsUsed: used, SkillsDropped: fit.SkillsDropped, MessagesDropped: fit.MessagesDropped, EstimatedTokens: est}
+}
+
+// Overhead is what a request spends before any history: the system prompt and the tool schemas
+// (TS estimateTokens(prompt) + estimateTokens(JSON.stringify(tools))). With no tools, the prompt only.
+func Overhead(systemPrompt string, tools []llm.ToolDefinition) int {
+	n := EstimateTokens(systemPrompt)
+	if len(tools) > 0 {
+		n += EstimateTokens(jsonUnits(tools))
+	}
+	return n
 }
