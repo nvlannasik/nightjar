@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 const (
@@ -73,7 +75,7 @@ type Selection struct {
 }
 
 func parseSkill(file, text string) (*Skill, error) {
-	chars := len16(text)
+	chars := jsstr.Len16(text)
 	if chars > SkillMaxChars {
 		return nil, fmt.Errorf("%s: %d chars exceeds SKILL_MAX_CHARS (%d)", file, chars, SkillMaxChars)
 	}

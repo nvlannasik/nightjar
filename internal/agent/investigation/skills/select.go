@@ -3,6 +3,8 @@ package skills
 import (
 	"sort"
 	"strings"
+
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 // Select picks the skills for one trigger: every always-skill, every mode-keyed skill that matches
@@ -11,7 +13,7 @@ func (r *Registry) Select(trigger string) Selection { return r.SelectExcluding(t
 
 // SelectExcluding is Select without the skills already loaded for the thread.
 func (r *Registry) SelectExcluding(trigger string, already map[string]struct{}) Selection {
-	text := cut16(trigger, triggerMaxChars)
+	text := jsstr.Cut16(trigger, triggerMaxChars)
 	modeTag := modeTagRE.FindString(text)
 
 	type scored struct {

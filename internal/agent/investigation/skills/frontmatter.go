@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
-	"unicode/utf16"
 )
 
 // Frontmatter is a flat `key: value` block plus the body after it.
@@ -21,31 +20,6 @@ type Frontmatter struct {
 func jsTrim(s string) string { return strings.TrimFunc(s, jsSpace) }
 
 func jsSpace(r rune) bool { return r != 0x85 && (unicode.IsSpace(r) || r == 0xfeff) }
-
-// len16 is JS `.length`: UTF-16 code units.
-func len16(s string) int {
-	n := 0
-	for _, r := range s {
-		n += len(utf16.Encode([]rune{r}))
-	}
-	return n
-}
-
-// cut16 is JS `s.slice(0, n)`, except that it never splits a surrogate pair: it cuts before it.
-func cut16(s string, n int) string {
-	used := 0
-	for i, r := range s {
-		w := 1
-		if r >= 0x10000 {
-			w = 2
-		}
-		if used+w > n {
-			return s[:i]
-		}
-		used += w
-	}
-	return s
-}
 
 // ParseFrontmatter hand-parses the block, deliberately unforgiving: every rejection is a file that
 // would otherwise load as a silently different skill. file only names the offender.
