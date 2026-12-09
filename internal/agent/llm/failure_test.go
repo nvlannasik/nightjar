@@ -127,3 +127,14 @@ func TestUserFacingOtherShapes(t *testing.T) {
 		t.Errorf("empty: %s", got)
 	}
 }
+
+func TestTerminalIgnoresDigitsInsideIDs(t *testing.T) {
+	if IsTerminalFailure("SQS LLM timeout after 240000ms for requestId=5c401d7e-0403-4a33-a477-4f58f7e4dfb9") {
+		t.Error("a requestId containing 401/403 made a timeout terminal")
+	}
+	for _, in := range []string{"OpenAI API 401: bad key", "Anthropic API 403: forbidden"} {
+		if !IsTerminalFailure(in) {
+			t.Errorf("%q must stay terminal", in)
+		}
+	}
+}

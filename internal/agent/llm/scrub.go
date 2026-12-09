@@ -14,8 +14,8 @@ import (
 const redacted = "[redacted]"
 
 // scrubbed wraps a backend so an error it returns never carries that backend's own secrets: Slack
-// shows these texts and the TS agent did not strip them. The wrapper keeps Unwrap, so errors.Is
-// (context.Canceled) still works, and errors.As(*wire.HTTPError) yields a scrubbed copy.
+// shows these texts and the TS agent did not strip them. errors.Is
+// (context.Canceled) still works through its Is method, and errors.As(*wire.HTTPError) yields a scrubbed copy.
 type scrubbed struct {
 	backend.Backend
 	clean func(string) string
@@ -72,7 +72,10 @@ type scrubbedError struct {
 }
 
 func (e *scrubbedError) Error() string { return e.msg }
-func (e *scrubbedError) Unwrap() error { return e.err }
+
+// Is answers errors.Is (context.Canceled, deadlines) from the inner error. There is deliberately no
+// Unwrap: it would hand errors.As the raw inner error, whose own fields can hold the secret.
+func (e *scrubbedError) Is(target error) bool { return errors.Is(e.err, target) }
 
 // As hands out a scrubbed copy of an HTTPError; the original's Body holds the echoed secret.
 func (e *scrubbedError) As(target any) bool {

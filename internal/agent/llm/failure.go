@@ -64,7 +64,9 @@ var (
 	timeoutRe     = regexp.MustCompile(`(?i)timed? ?out|timeout|deadline|ETIMEDOUT|ESOCKETTIMEDOUT|aborted`)
 	unavailableRe = regexp.MustCompile(`(?i)ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ECONNRESET|socket hang up|fetch failed|\b50[0-4]\b|bad gateway|service unavailable|overloaded`)
 	malformedRe   = regexp.MustCompile(`(?i)tool calls? (written|as text)|empty (answer|response)|names a tool|malformed|not valid json`)
-	terminalRe    = regexp.MustCompile(`(?i)no credits remaining|insufficient_quota|insufficient credit|insufficient balance|payment required|\b402\b|quota exceeded|billing|invalid[ _]api[ _]key|unauthorized|401|403`)
+	// \b401\b|\b403\b is a deliberate divergence: TS has bare 401|403, which a UUID requestId in a
+	// timeout text matches ~1.5% of the time and benches the backend for 30 min.
+	terminalRe = regexp.MustCompile(`(?i)no credits remaining|insufficient_quota|insufficient credit|insufficient balance|payment required|\b402\b|quota exceeded|billing|invalid[ _]api[ _]key|unauthorized|\b401\b|\b403\b`)
 )
 
 // ClassifyFailure: literal wording first, codes second. A bare 429 is rate limiting, `429 no

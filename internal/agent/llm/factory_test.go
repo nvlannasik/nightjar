@@ -279,3 +279,19 @@ func TestNewClientUnknownProviderInterpolatesRaw(t *testing.T) { // TS: `LLM_PRO
 		t.Fatalf("got %v", err)
 	}
 }
+
+type rawErr struct{ secret string }
+
+func (e *rawErr) Error() string { return "boom " + e.secret }
+
+func TestScrubbedErrorDoesNotExposeInnerTypes(t *testing.T) {
+	inner := &rawErr{secret: "sk-live"}
+	err := &scrubbedError{err: inner, msg: "boom [redacted]", clean: func(s string) string { return s }}
+	var re *rawErr
+	if errors.As(err, &re) {
+		t.Error("errors.As reached the raw inner error")
+	}
+	if !errors.Is(err, inner) {
+		t.Error("errors.Is must still see the inner error")
+	}
+}

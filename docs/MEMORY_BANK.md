@@ -155,3 +155,6 @@ Also: `tools/list` is reordered to the catalog (TS) order — go-sdk sorts by na
 - The worker's Anthropic request body key order is now system, tools, messages (values unchanged; TS worker had messages before tools).
 - Under `KeepThinking` the agent normalises Claude's stop_reason to end_turn/tool_use/max_tokens where TS passed the raw value. Nothing in TS reads pause_turn/refusal/stop_sequence; on `refusal` TS kept calling until the iteration ceiling, Go settles.
 - `KeepReasoning` (agent only) gates parsing `reasoning_content`; the worker's reasoning-only length reply must stay `content:[]` so `IsEmptyTokenExhaustion` retries.
+- The Go worker now echoes `reasoning_content` from incoming history on the OpenAI path (the TS worker never did); allowed by the 3b plan.
+- Deliberate divergence from TS: `terminalRe` matches `\b401\b|\b403\b` (TS has bare `401|403`, so a UUID requestId in a timeout text benches a backend for 30 min ~1.5% of the time). TS is frozen and keeps the bug.
+- `NewClient` takes SQS settings, MAX_TOKENS and effort from `cfg` only (deps: HTTP, Dispatcher, Getenv) and returns a boot error for a private-llm backend with no Dispatcher. `usage.Record`/`LinkToIncident` are synchronous but bounded (5 s, detached from cancellation); 3c calls `Record` with `go`.
