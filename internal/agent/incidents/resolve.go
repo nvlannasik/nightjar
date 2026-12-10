@@ -15,8 +15,14 @@ const DefaultOpenForGroupHours = 72
 
 // MarkResolved closes the newest unresolved incident of this alert (+ namespace) and returns its
 // Slack thread, by "alertmanager". See MarkResolvedBy.
-func (s *Store) MarkResolved(ctx context.Context, scope *Scope, labels map[string]string) (*ResolvedIncident, error) {
+func (s *Store) MarkResolved(ctx context.Context, scope *Scope, labels map[string]string) (*ResolvedThread, error) {
 	return s.MarkResolvedBy(ctx, scope, labels, "alertmanager")
+}
+
+// ResolveIncident is DevOpsAgent.resolveIncident: MarkResolved scoped to the alert's cluster, an
+// unlabelled alert to the local one (so it closes the NULL-cluster row an unlabelled store wrote).
+func (s *Store) ResolveIncident(ctx context.Context, labels map[string]string) (*ResolvedThread, error) {
+	return s.MarkResolved(ctx, ResolveScope(labels, s.reg), labels)
 }
 
 // MarkResolvedBy is markResolved: ONE `UPDATE … RETURNING`, so with several replicas (or a retried
@@ -28,7 +34,7 @@ func (s *Store) MarkResolved(ctx context.Context, scope *Scope, labels map[strin
 // TS only the subselect had it, and a second concurrent UPDATE that waited on the first's row lock
 // re-checked only `id = <the subselect's already-evaluated id>`, so both callers could be handed the
 // row. With the predicate repeated the loser re-checks it against the committed row and gets nothing.
-func (s *Store) MarkResolvedBy(ctx context.Context, scope *Scope, labels map[string]string, by string) (*ResolvedIncident, error) {
+func (s *Store) MarkResolvedBy(ctx context.Context, scope *Scope, labels map[string]string, by string) (*ResolvedThread, error) {
 	alertname := labels["alertname"]
 	if s.pool == nil || alertname == "" {
 		return nil, nil
@@ -46,7 +52,7 @@ func (s *Store) MarkResolvedBy(ctx context.Context, scope *Scope, labels map[str
 	sql += `
              ORDER BY created_at DESC LIMIT 1)
           RETURNING id, channel, thread_ts, assessed_severity, (root_cause IS NOT NULL AND root_cause <> '') AS has_cause`
-	var r ResolvedIncident
+	var r ResolvedThread
 	var channel, thread, assessed *string
 	err := s.pool.QueryRow(ctx, sql, args...).Scan(&r.ID, &channel, &thread, &assessed, &r.HasRootCause)
 	if errors.Is(err, pgx.ErrNoRows) {

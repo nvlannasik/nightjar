@@ -2,6 +2,7 @@ package incidents
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -33,8 +34,8 @@ func readRow(t *testing.T, s *Store, id int64) stored {
 func TestStoreSplitsLabelAndAssessedSeverity(t *testing.T) {
 	s := New(newDB(t), multi)
 	ctx := context.Background()
-	id, err := s.Store(ctx, Incident{Labels: map[string]string{"alertname": "HighLatency", "namespace": "sample-apps", "severity": "warning"}, RCA: copiedTemplateRCA,
-		Channel: "C1", ThreadTs: "1.1", Cluster: "stg"})
+	id, err := s.Store(ctx, Incident{Labels: map[string]string{"alertname": "HighLatency", "namespace": "sample-apps", "severity": "warning", "cluster": "stg"}, RCA: copiedTemplateRCA,
+		Channel: "C1", ThreadTs: "1.1"})
 	if err != nil || id == 0 {
 		t.Fatal(id, err)
 	}
@@ -54,6 +55,27 @@ func TestStoreSplitsLabelAndAssessedSeverity(t *testing.T) {
 	id, _ = s.Store(ctx, Incident{Labels: map[string]string{"alertname": "X", "severity": "info"}, RCA: "Known recurrence — same\n connection   pool leak as last week."})
 	if r := readRow(t, s, id); *r.Severity != "info" || r.Assessed != nil || *r.RootCause != "Known recurrence — same connection pool leak as last week." {
 		t.Fatalf("%+v %v", r, *r.RootCause)
+	}
+	// the cluster is the alert's own through the registry: an unregistered label stores NULL, a
+	// single-cluster registry never stores one
+	for _, c := range []struct {
+		reg  *Store
+		lab  string
+		want *string
+	}{{s, "nope", nil}, {s, "", nil}, {New(s.pool, cluster0), "stg", nil}} {
+		l := map[string]string{"alertname": "X"}
+		if c.lab != "" {
+			l["cluster"] = c.lab
+		}
+		id, _ = c.reg.Store(ctx, Incident{Labels: l, RCA: "r"})
+		if r := readRow(t, s, id); r.Cluster != nil {
+			t.Fatalf("label %q stored cluster %q", c.lab, *r.Cluster)
+		}
+	}
+	// Channel and ThreadTs are both or neither
+	id, _ = s.Store(ctx, Incident{Labels: map[string]string{"alertname": "X"}, RCA: "r", Channel: "C9"})
+	if r := readRow(t, s, id); r.Channel != nil || r.ThreadTs != nil {
+		t.Fatalf("half a thread link stored: %+v", r)
 	}
 	// no alertname: nothing to key on
 	if id, err := s.Store(ctx, Incident{Labels: map[string]string{"namespace": "x"}, RCA: "r"}); id != 0 || err != nil {
@@ -181,5 +203,40 @@ func TestNilPoolIsInert(t *testing.T) {
 	}
 	if r, err := s.MarkResolved(ctx, nil, map[string]string{"alertname": "X"}); r != nil || err != nil {
 		t.Fatal(r, err)
+	}
+}
+
+type timeline struct {
+	Commit string `json:"commit"`
+	Count  int64  `json:"count"`
+}
+
+// A typed `Changes` is cleaned like a map (a NUL would fail the whole INSERT), and a nil, typed-nil
+// or JSON null stores SQL NULL, so a jsonb 'null' never wins ChangesForThread's IS NOT NULL.
+func TestStoreTypedChangesAndNull(t *testing.T) {
+	s := New(newDB(t), multi)
+	ctx := context.Background()
+	lab := map[string]string{"alertname": "X"}
+	id, err := s.Store(ctx, Incident{Labels: lab, RCA: "r", Channel: "C", ThreadTs: "5.5", Changes: timeline{"bad \x00 byte", 9007199254740993}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var commit string
+	var count int64
+	if err := s.pool.QueryRow(ctx, `SELECT changes->>'commit', (changes->>'count')::bigint FROM incidents WHERE id=$1`, id).Scan(&commit, &count); err != nil || commit != "bad  byte" || count != 9007199254740993 {
+		t.Fatalf("%q %d %v", commit, count, err)
+	}
+	var nilTimeline *timeline
+	for i, c := range []any{nil, nilTimeline, json.RawMessage("null")} {
+		id, err := s.Store(ctx, Incident{Labels: lab, RCA: "r", Channel: "C", ThreadTs: "6.6", Changes: c})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r := readRow(t, s, id); r.Changes != nil {
+			t.Fatalf("case %d: stored %v, want NULL", i, r.Changes)
+		}
+	}
+	if raw, err := s.ChangesForThread(ctx, "6.6"); err != nil || raw != nil {
+		t.Fatalf("a null timeline must not win: %s %v", raw, err)
 	}
 }

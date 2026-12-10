@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"reflect"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -189,6 +188,7 @@ func TestSimilarTier(t *testing.T) {
 	for _, r := range [][4]string{
 		{"NodeMemoryPressure", "payments", "node ran out of memory; pods killed after exceeding the limit", "rca"},
 		{"KubePodCrashLooping", "payments", "same alert, covered by the exact tiers: memory limit exceeded", "rca"},
+		{"PodEvictionStorm", "payments", "pods killed under memory pressure", "rca"},
 		{"DiskFull", "payments", "the disk filled up with memory dumps", "rca"},
 		{"ChildAlert", "payments", "memory limit exceeded killed", "Merged into #1"},
 	} {
@@ -205,8 +205,11 @@ func TestSimilarTier(t *testing.T) {
 	if len(sim) != 2 {
 		t.Fatalf("no similarity tier: %s", got)
 	}
-	if !regexp.MustCompile(`NodeMemoryPressure in payments \([3-9] shared terms\)`).MatchString(sim[1]) {
-		t.Fatalf("lexical hit missing: %s", sim[1])
+	// ranked by shared stems: node (memori, kill, exceed, limit), then the weaker hit (kill, memori)
+	strong := strings.Index(sim[1], "NodeMemoryPressure in payments (4 shared terms)")
+	weak := strings.Index(sim[1], "PodEvictionStorm in payments (2 shared terms)")
+	if strong < 0 || weak < strong {
+		t.Fatalf("ranking: %s", sim[1])
 	}
 	for _, no := range []string{"DiskFull", "ChildAlert", "same alert, covered"} {
 		if strings.Contains(sim[1], no) {
@@ -223,5 +226,21 @@ func TestSimilarTier(t *testing.T) {
 func TestQueryTermsOrderStable(t *testing.T) {
 	if got := queryTerms("zebra apple zebra"); !slices.Equal(got, []string{"zebra", "apple"}) {
 		t.Fatal(got)
+	}
+}
+
+// A failing similarity query never breaks recall: the exact-match tiers stand on their own.
+func TestSimilarityFailureNeverBreaksRecall(t *testing.T) {
+	pool := newDB(t)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `INSERT INTO incidents (alertname, namespace, root_cause, rca) VALUES ('X','ns','OOM leak','rca')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE incidents DROP COLUMN root_cause_tsv`); err != nil { // the tier's query now errors
+		t.Fatal(err)
+	}
+	got, err := New(pool, cluster0).RecallForAlert(ctx, map[string]string{"alertname": "X", "namespace": "ns"}, RecallOpts{QueryText: "memory limit exceeded"})
+	if err != nil || !strings.Contains(got, "## Prior similar incidents") || !strings.Contains(got, "OOM leak") || strings.Contains(got, "matched on wording") {
+		t.Fatalf("%q %v", got, err)
 	}
 }

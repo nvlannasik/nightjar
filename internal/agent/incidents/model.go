@@ -30,6 +30,21 @@ func ScopeFor(labels map[string]string, reg cluster.Registry) *Scope {
 	return &Scope{Cluster: nilIfEmpty(c), Local: nilIfEmpty(reg.Local)}
 }
 
+// ResolveScope is DevOpsAgent.alertScope: in strict mode the alert's cluster, or the local cluster
+// for an unlabelled one (NULL reads as local, and that is what an unlabelled store wrote); nil in
+// single-cluster mode.
+func ResolveScope(labels map[string]string, reg cluster.Registry) *Scope {
+	if !reg.Strict {
+		return nil
+	}
+	c, _ := cluster.AlertCluster(labels, reg)
+	local := nilIfEmpty(reg.Local)
+	if cl := nilIfEmpty(c); cl != nil {
+		return &Scope{Cluster: cl, Local: local}
+	}
+	return &Scope{Cluster: local, Local: local}
+}
+
 func nilIfEmpty(s string) *string {
 	if s == "" {
 		return nil
@@ -44,7 +59,8 @@ func str(p *string) string {
 	return *p
 }
 
-// Incident is one row to store (TS store()'s arguments).
+// Incident is one row to store (TS store()'s arguments). Its cluster is the alert's own, read off
+// Labels through the registry (an unregistered label stores NULL), never passed in.
 type Incident struct {
 	Labels map[string]string // the label set the dedup claim was taken on
 	RCA    string
@@ -60,8 +76,8 @@ type Incident struct {
 	Cluster        string     // "" stores NULL
 }
 
-// ResolvedIncident is what a resolve hands back: the thread to tell and what the message offers.
-type ResolvedIncident struct {
+// ResolvedThread is what a resolve hands back: the thread to tell and what the message offers.
+type ResolvedThread struct {
 	ID               int64
 	Channel          string
 	ThreadTs         string
@@ -94,3 +110,47 @@ type GroupIncident struct {
 
 // AlertIdentity is the alert a Slack thread is anchored to.
 type AlertIdentity struct{ Alertname, Namespace string }
+
+// ResolvedIncident is what markResolvedById / reopenById hand back: the thread and the label set
+// the dedup claim was taken under.
+type ResolvedIncident struct {
+	Channel, ThreadTs, Alertname string
+	Namespace                    *string
+	GroupLabels                  map[string]string
+}
+
+// UnresolvedIncident is a reconciler candidate.
+type UnresolvedIncident struct {
+	ID                int64
+	Alertname         string
+	Namespace         *string
+	Channel, ThreadTs string
+	GroupLabels       map[string]string // nil on rows stored before migration 007
+	ClearedSeenAt     *time.Time
+	Cluster           *string // NULL = the local cluster
+}
+
+// RecentResolved is a recently resolved incident that concluded something (recurrence candidates).
+type RecentResolved struct {
+	ID                    int64
+	CreatedAt, ResolvedAt time.Time
+	RootCause             string
+	GroupLabels           map[string]string
+	Subjects              []string
+}
+
+// Feedback is human-confirmed feedback (the trusted recall tier).
+type Feedback struct {
+	SlackUser, TriggerKey, RawExcerpt, Outcome string
+	ConfirmedRootCause, ActionTaken            *string
+}
+
+// FeedbackResult is storeFeedback's verdict.
+type FeedbackResult string
+
+// The three outcomes of StoreFeedback.
+const (
+	FeedbackStored    FeedbackResult = "stored"
+	FeedbackDuplicate FeedbackResult = "duplicate"
+	FeedbackFailed    FeedbackResult = "failed"
+)

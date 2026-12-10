@@ -2,8 +2,8 @@ package incidents
 
 import (
 	"context"
-	"sync"
 	"testing"
+	"time"
 )
 
 func TestMarkResolvedFlipsNewestUnresolved(t *testing.T) {
@@ -19,7 +19,7 @@ func TestMarkResolvedFlipsNewestUnresolved(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := ResolvedIncident{ID: newest, Channel: "C123", ThreadTs: "1720.99", AssessedSeverity: "critical", HasRootCause: true}
+	want := ResolvedThread{ID: newest, Channel: "C123", ThreadTs: "1720.99", AssessedSeverity: "critical", HasRootCause: true}
 	if got == nil || *got != want {
 		t.Fatalf("%+v, want %+v", got, want)
 	}
@@ -44,38 +44,63 @@ func TestMarkResolvedFlipsNewestUnresolved(t *testing.T) {
 	}
 }
 
-// TestMarkResolvedClaimsOnce: several pods (or webhook retries) resolving the same group at once —
-// exactly one gets the row, so exactly one posts the checkmark.
+// TestMarkResolvedClaimsOnce: a second resolve of the same group (another pod, a retried webhook)
+// that is already past its subselect when the first commits must get nothing, so exactly one pod
+// posts the checkmark. Deterministic: a transaction holds the row's lock, the resolve is started
+// and polled until Postgres reports it waiting on that lock, then the transaction commits. The
+// resolve's subselect read the row as open (the transaction is uncommitted), so only the outer
+// `resolved_at IS NULL` stops it from claiming a row that is now closed.
 func TestMarkResolvedClaimsOnce(t *testing.T) {
 	pool := newDB(t)
 	s := New(pool, cluster0)
-	seed(t, pool, `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts) VALUES ('X','ns','rca','C','1.1') RETURNING id`)
-	const callers = 8
-	var wg sync.WaitGroup
-	start := make(chan struct{})
-	res := make([]*ResolvedIncident, callers)
-	errs := make([]error, callers)
-	for i := range callers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			<-start
-			res[i], errs[i] = s.MarkResolved(context.Background(), nil, map[string]string{"alertname": "X", "namespace": "ns"})
-		}()
+	ctx := context.Background()
+	id := seed(t, pool, `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts) VALUES ('X','ns','rca','C','1.1') RETURNING id`)
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
 	}
-	close(start)
-	wg.Wait()
-	won := 0
-	for i := range callers {
-		if errs[i] != nil {
-			t.Fatal(errs[i])
-		}
-		if res[i] != nil {
-			won++
-		}
+	defer tx.Rollback(ctx) //nolint:errcheck // already committed on the happy path
+	if _, err := tx.Exec(ctx, `UPDATE incidents SET resolved_at = now(), resolved_by = 'first' WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
 	}
-	if won != 1 {
-		t.Fatalf("%d callers claimed the resolve, want exactly 1", won)
+	type result struct {
+		got *ResolvedThread
+		err error
+	}
+	done := make(chan result, 1)
+	go func() {
+		g, err := s.MarkResolved(ctx, nil, map[string]string{"alertname": "X", "namespace": "ns"})
+		done <- result{g, err}
+	}()
+	deadline := time.Now().Add(15 * time.Second)
+	for {
+		var waiting int
+		if err := pool.QueryRow(ctx, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`).Scan(&waiting); err != nil {
+			t.Fatal(err)
+		}
+		if waiting > 0 {
+			break
+		}
+		select {
+		case r := <-done:
+			t.Fatalf("MarkResolved returned without waiting on the lock: %+v %v", r.got, r.err)
+		default:
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("MarkResolved never waited on the row lock")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	r := <-done
+	if r.err != nil || r.got != nil {
+		t.Fatalf("the loser got the row: %+v %v", r.got, r.err)
+	}
+	var by string
+	if err := pool.QueryRow(ctx, `SELECT resolved_by FROM incidents WHERE id=$1`, id).Scan(&by); err != nil || by != "first" {
+		t.Fatalf("resolved_by = %q %v", by, err)
 	}
 }
 
@@ -89,7 +114,8 @@ func TestMarkResolvedScopedToCluster(t *testing.T) {
 	if err != nil || g == nil || g.ThreadTs != "stg.1" {
 		t.Fatalf("%+v %v", g, err)
 	}
-	// an alert with no cluster (nil) closes neither a stg nor a dev row: a NULL cluster reads as dev, not as none
+	// a raw scope with no cluster at all matches neither row (a NULL cluster reads as dev, not as none).
+	// ResolveIncident never builds one in strict mode: an unlabelled alert resolves against the local cluster.
 	if g, _ := s.MarkResolved(context.Background(), &Scope{nil, sp("dev")}, lab); g != nil {
 		t.Fatalf("%+v", g)
 	}
@@ -160,5 +186,41 @@ func TestOpenRelatableAndWithLabels(t *testing.T) {
 	lab, err := s.OpenWithLabels(ctx, 30, nil)
 	if err != nil || len(lab) != 2 || lab[0].Alertname != "A" || lab[0].GroupLabels["a"] != "b" || lab[0].Channel != "C" {
 		t.Fatalf("%+v %v", lab, err)
+	}
+}
+
+func TestResolveIncidentScope(t *testing.T) {
+	pool := newDB(t)
+	s := New(pool, multi)
+	ctx := context.Background()
+	seed(t, pool, `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts, cluster) VALUES ('X','ns','rca','C','stg.1','stg') RETURNING id`)
+	seed(t, pool, `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts) VALUES ('X','ns','rca','C','dev.1') RETURNING id`)
+	lab := func(extra ...string) map[string]string {
+		m := map[string]string{"alertname": "X", "namespace": "ns"}
+		if len(extra) > 0 {
+			m["cluster"] = extra[0]
+		}
+		return m
+	}
+	// an unlabelled resolve closes the NULL-cluster row, the local one (TS wiring: {cluster:"dev", local:"dev"})
+	if g, err := s.ResolveIncident(ctx, lab()); err != nil || g == nil || g.ThreadTs != "dev.1" {
+		t.Fatalf("unlabelled: %+v %v", g, err)
+	}
+	// so does a label the registry does not know
+	seed(t, pool, `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts) VALUES ('X','ns','rca','C','dev.2') RETURNING id`)
+	if g, _ := s.ResolveIncident(ctx, lab("nope")); g == nil || g.ThreadTs != "dev.2" {
+		t.Fatalf("unknown label: %+v", g)
+	}
+	// a stg alert closes only stg's row
+	if g, _ := s.ResolveIncident(ctx, lab("stg")); g == nil || g.ThreadTs != "stg.1" {
+		t.Fatalf("stg: %+v", g)
+	}
+	if g, _ := s.ResolveIncident(ctx, lab("stg")); g != nil {
+		t.Fatalf("nothing left: %+v", g)
+	}
+	// single-cluster mode: no predicate at all
+	seed(t, pool, `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts, cluster) VALUES ('X','ns','rca','C','any.1','whatever') RETURNING id`)
+	if g, _ := New(pool, cluster0).ResolveIncident(ctx, lab()); g == nil || g.ThreadTs != "any.1" {
+		t.Fatalf("single-cluster: %+v", g)
 	}
 }

@@ -1,6 +1,7 @@
 package incidents
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -72,31 +73,46 @@ func (s *Store) Store(ctx context.Context, in Incident) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
+	changes, err := jsonOrNull(in.Changes)
+	if err != nil {
+		return 0, err
+	}
+	subjects, err := jsonOrNull(in.Subjects)
+	if err != nil {
+		return 0, err
+	}
+	// both or neither, as TS (`channel && threadTs ? {…} : undefined`)
+	channel, thread := in.Channel, in.ThreadTs
+	if channel == "" || thread == "" {
+		channel, thread = "", ""
+	}
+	// the incident's cluster is its alert's, through the registry (unregistered or none: NULL)
+	alertCluster, _ := cluster.AlertCluster(in.Labels, s.reg)
 	var id int64
 	err = s.pool.QueryRow(ctx,
 		`INSERT INTO incidents (alertname, namespace, severity, assessed_severity, confidence, root_cause, rca, channel, thread_ts, group_labels, changes, subjects, parent_id, alert_started_at, cluster)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12::jsonb, `+parent+`, $13, $14)
          RETURNING id`,
 		alertname, nsParam(in.Labels), severity(in), nilIfEmpty(rcatext.ParseSeverity(in.RCA)), guards.ParseConfidence(in.RCA),
-		rootCause(in.RCA), in.RCA, nilIfEmpty(in.Channel), nilIfEmpty(in.ThreadTs), string(labels),
-		jsonOrNull(in.Changes), jsonOrNull(in.Subjects), in.AlertStartedAt, nilIfEmpty(in.Cluster),
+		rootCause(in.RCA), in.RCA, nilIfEmpty(channel), nilIfEmpty(thread), string(labels),
+		changes, subjects, in.AlertStartedAt, nilIfEmpty(alertCluster),
 	).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
 	// NEVER for a child: its row carries no LLM calls of its own, and matching on thread_ts alone
 	// would steal the parent's still-in-flight usage rows.
-	if in.ThreadTs != "" && !in.Child && s.onStored != nil {
-		s.onStored(ctx, id, in.ThreadTs)
+	if thread != "" && !in.Child && s.onStored != nil {
+		s.onStored(ctx, id, thread)
 	}
 	// A non-child INSERT may land on a thread that already carries unlinked children (merged while
 	// this investigation was open). Best-effort: TOP_LEVEL already keeps a dangling child out of recall.
-	if !in.Child && in.Channel != "" && in.ThreadTs != "" {
+	if !in.Child && thread != "" {
 		_, lerr := s.pool.Exec(ctx,
 			`UPDATE incidents SET parent_id = $1 WHERE channel = $2 AND thread_ts = $3 AND id <> $1 AND parent_id IS NULL AND rca LIKE 'Merged into%'`,
-			id, in.Channel, in.ThreadTs)
+			id, channel, thread)
 		if lerr != nil {
-			logger.FromContext(ctx).Warn("incidents: linking unlinked children failed", "thread", in.ThreadTs, "err", lerr)
+			logger.FromContext(ctx).Warn("incidents: linking unlinked children failed", "thread", thread, "err", lerr)
 		}
 	}
 	return id, nil
@@ -126,27 +142,29 @@ func rootCause(rca string) *string {
 	return nilIfEmpty(jsstr.Cut16(jsstr.Trim(jsWS.ReplaceAllString(rca, " ")), 300))
 }
 
-// jsonOrNull is the JSON text of v for a jsonb parameter, NULL for nil. Strings are cleaned the way
-// the trace recorder does (a NUL or invalid UTF-8 would fail the whole INSERT).
-func jsonOrNull(v any) any {
-	if ss, ok := v.([]string); ok { // CleanDeep walks []any
-		if ss == nil {
-			return nil
-		}
-		xs := make([]any, len(ss))
-		for i, s := range ss {
-			xs[i] = s
-		}
-		v = xs
-	}
+// jsonOrNull is the JSON text of v for a jsonb parameter. nil, a typed nil and a JSON null are SQL
+// NULL (TS writes NULL for a falsy `changes`; a jsonb 'null' would also win changesForThread's
+// IS NOT NULL). v goes through JSON first, so a struct is cleaned like a map: a NUL or invalid UTF-8
+// in any string would otherwise fail the whole INSERT.
+func jsonOrNull(v any) (any, error) {
 	if v == nil {
-		return nil
+		return nil, nil
 	}
-	b, err := json.Marshal(trace.CleanDeep(v))
+	b, err := json.Marshal(v)
 	if err != nil {
-		return nil
+		return nil, err
 	}
-	return string(b)
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber() // integers keep their digits
+	var plain any
+	if err := dec.Decode(&plain); err != nil {
+		return nil, err
+	}
+	if plain == nil {
+		return nil, nil
+	}
+	out, err := json.Marshal(trace.CleanDeep(plain))
+	return string(out), err
 }
 
 // ThreadAlertIdentity is the alert a thread is anchored to: the TOP_LEVEL row, so a thread that also
