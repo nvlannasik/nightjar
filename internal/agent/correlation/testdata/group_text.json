@@ -1,0 +1,1091 @@
+[
+ {
+  "name": "replay-cert",
+  "groupLabels": {
+   "alertname": "CertificateExpiringSoon",
+   "namespace": "devops-tools",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "CertificateExpiringSoon",
+     "severity": "warning",
+     "namespace": "devops-tools",
+     "pod": "cert-manager-5fcb9844ff-fsmrq",
+     "app": "cert-manager",
+     "app_kubernetes_io_component": "controller",
+     "app_kubernetes_io_instance": "cert-manager",
+     "app_kubernetes_io_managed_by": "Helm",
+     "app_kubernetes_io_name": "cert-manager",
+     "app_kubernetes_io_version": "v1.20.2",
+     "helm_sh_chart": "cert-manager-v1.20.2",
+     "instance": "10.42.1.228:9402",
+     "issuer_group": "cert-manager.io",
+     "issuer_kind": "ClusterIssuer",
+     "issuer_name": "workload-ca-issuer",
+     "job": "kubernetes-pods",
+     "name": "workload-cert",
+     "node": "worker1",
+     "pod_template_hash": "5fcb9844ff",
+     "uid": "x"
+    },
+    "startsAt": "2026-10-02T17:38:36.804Z",
+    "annotations": {
+     "summary": "Certificate `devops-tools/workload-cert` expires in 21 days",
+     "description": "Issued by `workload-ca-issuer`. Renewal should have happened at 30 days remaining and did not. Every browser and every internal client starts failing TLS on the same day."
+    }
+   }
+  ],
+  "commonAnnotations": {},
+  "text": ":alert: *CertificateExpiringSoon*\n*Severity:* 🟡 `warning`\n*Summary:* Certificate `devops-tools/workload-cert` expires in 21 days\n*Description:* Issued by `workload-ca-issuer`. Renewal should have happened at 30 days remaining and did not. Every browser and every internal client starts failing TLS on the same day.\n*Namespace:* `devops-tools`\n*Pod:* `cert-manager-5fcb9844ff-fsmrq`\n*Firing since:* `2026-10-02T17:38:36.804Z` (unix: `1790962716`)\n*Labels:* `app=cert-manager` `app_kubernetes_io_component=controller` `app_kubernetes_io_instance=cert-manager` `app_kubernetes_io_managed_by=Helm` `app_kubernetes_io_name=cert-manager` `app_kubernetes_io_version=v1.20.2` `helm_sh_chart=cert-manager-v1.20.2` `instance=10.42.1.228:9402` `issuer_group=cert-manager.io` `issuer_kind=ClusterIssuer` `issuer_name=workload-ca-issuer` `job=kubernetes-pods` `name=workload-cert` `node=worker1` `pod_template_hash=5fcb9844ff`",
+  "common": {
+   "alertname": "CertificateExpiringSoon",
+   "severity": "warning",
+   "namespace": "devops-tools",
+   "pod": "cert-manager-5fcb9844ff-fsmrq",
+   "app": "cert-manager",
+   "app_kubernetes_io_component": "controller",
+   "app_kubernetes_io_instance": "cert-manager",
+   "app_kubernetes_io_managed_by": "Helm",
+   "app_kubernetes_io_name": "cert-manager",
+   "app_kubernetes_io_version": "v1.20.2",
+   "helm_sh_chart": "cert-manager-v1.20.2",
+   "instance": "10.42.1.228:9402",
+   "issuer_group": "cert-manager.io",
+   "issuer_kind": "ClusterIssuer",
+   "issuer_name": "workload-ca-issuer",
+   "job": "kubernetes-pods",
+   "name": "workload-cert",
+   "node": "worker1",
+   "pod_template_hash": "5fcb9844ff",
+   "uid": "x"
+  },
+  "commonAnn": {
+   "summary": "Certificate `devops-tools/workload-cert` expires in 21 days",
+   "description": "Issued by `workload-ca-issuer`. Renewal should have happened at 30 days remaining and did not. Every browser and every internal client starts failing TLS on the same day."
+  },
+  "subjects": {
+   "key": "app",
+   "values": [
+    "cert-manager"
+   ]
+  },
+  "identity": {
+   "alertname": "CertificateExpiringSoon",
+   "namespace": "devops-tools",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "replay-crashloop",
+  "groupLabels": {
+   "alertname": "KubernetesPodCrashLooping",
+   "namespace": "default",
+   "severity": "critical"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "KubernetesPodCrashLooping",
+     "severity": "critical",
+     "namespace": "default",
+     "pod": "cloudflared-deployment-5c6f46fd4f-ms62z",
+     "container": "cloudflared",
+     "cluster_name": "kubernetes-cluster-dev",
+     "instance": "kube-state-metrics.kube-system.svc.cluster.local:8080",
+     "job": "kube-state-metrics",
+     "uid": "u"
+    },
+    "startsAt": "2026-10-23T01:57:57.290Z",
+    "annotations": {
+     "summary": "Crash Loop Detected `cloudflared-deployment-5c6f46fd4f-ms62z` in `Dev cluster`",
+     "description": "Container `cloudflared` in pod `default/cloudflared-deployment-5c6f46fd4f-ms62z` restarted 2 times in the last 5 minutes. It's time to break the cycle! :pedro:\n  VALUE = 2\n  LABELS = map[a:b]"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *KubernetesPodCrashLooping*\n*Severity:* 🔴 `critical`\n*Summary:* Crash Loop Detected `cloudflared-deployment-5c6f46fd4f-ms62z` in `Dev cluster`\n*Description:* Container `cloudflared` in pod `default/cloudflared-deployment-5c6f46fd4f-ms62z` restarted 2 times in the last 5 minutes. It's time to break the cycle! :pedro:\n*Namespace:* `default`\n*Pod:* `cloudflared-deployment-5c6f46fd4f-ms62z`\n*Container:* `cloudflared`\n*Firing since:* `2026-10-23T01:57:57.290Z` (unix: `1792720677`)\n*Labels:* `cluster_name=kubernetes-cluster-dev` `instance=kube-state-metrics.kube-system.svc.cluster.local:8080` `job=kube-state-metrics`",
+  "common": {
+   "alertname": "KubernetesPodCrashLooping",
+   "severity": "critical",
+   "namespace": "default",
+   "pod": "cloudflared-deployment-5c6f46fd4f-ms62z",
+   "container": "cloudflared",
+   "cluster_name": "kubernetes-cluster-dev",
+   "instance": "kube-state-metrics.kube-system.svc.cluster.local:8080",
+   "job": "kube-state-metrics",
+   "uid": "u"
+  },
+  "commonAnn": {
+   "summary": "Crash Loop Detected `cloudflared-deployment-5c6f46fd4f-ms62z` in `Dev cluster`",
+   "description": "Container `cloudflared` in pod `default/cloudflared-deployment-5c6f46fd4f-ms62z` restarted 2 times in the last 5 minutes. It's time to break the cycle! :pedro:\n  VALUE = 2\n  LABELS = map[a:b]"
+  },
+  "subjects": null,
+  "identity": {
+   "alertname": "KubernetesPodCrashLooping",
+   "namespace": "default",
+   "severity": "critical"
+  }
+ },
+ {
+  "name": "replay-error-rate",
+  "groupLabels": {
+   "alertname": "SampleAppHighErrorRate",
+   "namespace": "sample-apps",
+   "severity": "critical"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "SampleAppHighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "storefront"
+    },
+    "startsAt": "2026-10-01T18:47:32.021Z",
+    "annotations": {
+     "summary": "`storefront` is failing 28.4% of requests",
+     "description": "`storefront` in `sample-apps` has returned 5xx for 28.4% of requests over the last 5 minutes. The counter says how often; the route and the exception are only in the log."
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *SampleAppHighErrorRate*\n*Severity:* 🔴 `critical`\n*Summary:* `storefront` is failing 28.4% of requests\n*Description:* `storefront` in `sample-apps` has returned 5xx for 28.4% of requests over the last 5 minutes. The counter says how often; the route and the exception are only in the log.\n*Namespace:* `sample-apps`\n*Firing since:* `2026-10-01T18:47:32.021Z` (unix: `1790880452`)\n*Labels:* `service=storefront`",
+  "common": {
+   "alertname": "SampleAppHighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps",
+   "service": "storefront"
+  },
+  "commonAnn": {
+   "summary": "`storefront` is failing 28.4% of requests",
+   "description": "`storefront` in `sample-apps` has returned 5xx for 28.4% of requests over the last 5 minutes. The counter says how often; the route and the exception are only in the log."
+  },
+  "subjects": {
+   "key": "service",
+   "values": [
+    "storefront"
+   ]
+  },
+  "identity": {
+   "alertname": "SampleAppHighErrorRate",
+   "namespace": "sample-apps",
+   "severity": "critical"
+  }
+ },
+ {
+  "name": "replay-latency",
+  "groupLabels": {
+   "alertname": "SampleAppHighLatency",
+   "namespace": "sample-apps",
+   "severity": "critical"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "SampleAppHighLatency",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "orders-api"
+    },
+    "startsAt": "2026-10-01T18:49:32.021Z",
+    "annotations": {
+     "summary": "`orders-api` p99 latency is 966.7ms",
+     "description": "The 99th percentile request duration for `orders-api` in `sample-apps` is above 500ms. Error rate can be zero throughout — queueing is not failure."
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *SampleAppHighLatency*\n*Severity:* 🔴 `critical`\n*Summary:* `orders-api` p99 latency is 966.7ms\n*Description:* The 99th percentile request duration for `orders-api` in `sample-apps` is above 500ms. Error rate can be zero throughout — queueing is not failure.\n*Namespace:* `sample-apps`\n*Firing since:* `2026-10-01T18:49:32.021Z` (unix: `1790880572`)\n*Labels:* `service=orders-api`",
+  "common": {
+   "alertname": "SampleAppHighLatency",
+   "severity": "critical",
+   "namespace": "sample-apps",
+   "service": "orders-api"
+  },
+  "commonAnn": {
+   "summary": "`orders-api` p99 latency is 966.7ms",
+   "description": "The 99th percentile request duration for `orders-api` in `sample-apps` is above 500ms. Error rate can be zero throughout — queueing is not failure."
+  },
+  "subjects": {
+   "key": "service",
+   "values": [
+    "orders-api"
+   ]
+  },
+  "identity": {
+   "alertname": "SampleAppHighLatency",
+   "namespace": "sample-apps",
+   "severity": "critical"
+  }
+ },
+ {
+  "name": "replay-log-spike",
+  "groupLabels": {
+   "alertname": "AppErrorLogSpike",
+   "namespace": "sample-apps",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "AppErrorLogSpike",
+     "severity": "warning",
+     "namespace": "sample-apps",
+     "pod": "storefront-7ff755c7dd-kpl8z",
+     "service": "storefront",
+     "source": "loki"
+    },
+    "startsAt": "2026-10-01T18:48:35.164Z",
+    "annotations": {
+     "summary": "Error log spike in `storefront` at `Dev cluster`",
+     "description": "Pod `storefront-7ff755c7dd-kpl8z` is logging errors that never became an HTTP status and that no more specific rule claimed. Read the log, there is no metric for this one. :pedro:"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *AppErrorLogSpike*\n*Severity:* 🟡 `warning`\n*Summary:* Error log spike in `storefront` at `Dev cluster`\n*Description:* Pod `storefront-7ff755c7dd-kpl8z` is logging errors that never became an HTTP status and that no more specific rule claimed. Read the log, there is no metric for this one. :pedro:\n*Namespace:* `sample-apps`\n*Pod:* `storefront-7ff755c7dd-kpl8z`\n*Firing since:* `2026-10-01T18:48:35.164Z` (unix: `1790880515`)\n*Labels:* `service=storefront` `source=loki`",
+  "common": {
+   "alertname": "AppErrorLogSpike",
+   "severity": "warning",
+   "namespace": "sample-apps",
+   "pod": "storefront-7ff755c7dd-kpl8z",
+   "service": "storefront",
+   "source": "loki"
+  },
+  "commonAnn": {
+   "summary": "Error log spike in `storefront` at `Dev cluster`",
+   "description": "Pod `storefront-7ff755c7dd-kpl8z` is logging errors that never became an HTTP status and that no more specific rule claimed. Read the log, there is no metric for this one. :pedro:"
+  },
+  "subjects": {
+   "key": "service",
+   "values": [
+    "storefront"
+   ]
+  },
+  "identity": {
+   "alertname": "AppErrorLogSpike",
+   "namespace": "sample-apps",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "four-alerts-two-services",
+  "groupLabels": {
+   "alertname": "HighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "HighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "checkout-gateway",
+     "pod": "checkout-gateway-6b747db7c9-zwdcv",
+     "status": "504"
+    },
+    "annotations": {
+     "summary": "High error rate detected (service checkout-gateway)",
+     "description": "The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes."
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "HighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "checkout-gateway",
+     "pod": "checkout-gateway-6b747db7c9-zwdcv",
+     "status": "503"
+    },
+    "annotations": {
+     "summary": "High error rate detected (service checkout-gateway)",
+     "description": "The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes."
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "HighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "storefront",
+     "pod": "storefront-64896f9bd4-8dxxr",
+     "status": "504"
+    },
+    "annotations": {
+     "summary": "High error rate detected (service storefront)",
+     "description": "The error rate for service storefront has exceeded 5% in the last 5 minutes."
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "HighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "storefront",
+     "pod": "storefront-64896f9bd4-8dxxr",
+     "status": "503"
+    },
+    "annotations": {
+     "summary": "High error rate detected (service storefront)",
+     "description": "The error rate for service storefront has exceeded 5% in the last 5 minutes."
+    }
+   }
+  ],
+  "commonAnnotations": {},
+  "text": ":alert: *HighErrorRate* — 4 alerts\n*Severity:* 🔴 `critical`\n*Summary (1 of 4):* High error rate detected (service checkout-gateway)\n*Description (1 of 4):* The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes.\n*Namespace:* `sample-apps`\n*Services (2):* `checkout-gateway`, `storefront`\n*Affected pods (2):* `checkout-gateway-6b747db7c9-zwdcv`, `storefront-64896f9bd4-8dxxr`",
+  "common": {
+   "alertname": "HighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps"
+  },
+  "commonAnn": {},
+  "subjects": {
+   "key": "service",
+   "values": [
+    "checkout-gateway",
+    "storefront"
+   ]
+  },
+  "identity": {
+   "alertname": "HighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "name": "agreeing-pair",
+  "groupLabels": {
+   "alertname": "HighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "HighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "checkout-gateway",
+     "pod": "pod-a",
+     "status": "504"
+    },
+    "annotations": {
+     "summary": "High error rate detected (service checkout-gateway)",
+     "description": "The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes."
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "HighErrorRate",
+     "severity": "critical",
+     "namespace": "sample-apps",
+     "service": "checkout-gateway",
+     "pod": "pod-b",
+     "status": "503"
+    },
+    "annotations": {
+     "summary": "High error rate detected (service checkout-gateway)",
+     "description": "The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes."
+    }
+   }
+  ],
+  "commonAnnotations": {},
+  "text": ":alert: *HighErrorRate* — 2 alerts\n*Severity:* 🔴 `critical`\n*Summary:* High error rate detected (service checkout-gateway)\n*Description:* The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes.\n*Namespace:* `sample-apps`\n*Affected pods (2):* `pod-a`, `pod-b`\n*Labels:* `service=checkout-gateway`",
+  "common": {
+   "alertname": "HighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps",
+   "service": "checkout-gateway"
+  },
+  "commonAnn": {
+   "summary": "High error rate detected (service checkout-gateway)",
+   "description": "The error rate for service checkout-gateway has exceeded 5% in the last 5 minutes."
+  },
+  "subjects": {
+   "key": "service",
+   "values": [
+    "checkout-gateway"
+   ]
+  },
+  "identity": {
+   "alertname": "HighErrorRate",
+   "severity": "critical",
+   "namespace": "sample-apps"
+  }
+ },
+ {
+  "name": "fourteen-pods",
+  "groupLabels": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-0"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-1"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-2"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-3"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-4"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-5"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-6"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-7"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-8"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-9"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-10"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-11"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-12"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-13"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *X* — 14 alerts\n*Severity:* 🟡 `warning`\n*Namespace:* `prod`\n*Affected pods (14):* `p-0`, `p-1`, `p-2`, `p-3`, `p-4`, `p-5`, `p-6`, `p-7`, `p-8`, `p-9` +4 more",
+  "common": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "two-containers",
+  "groupLabels": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-a",
+     "container": "frr"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p-b",
+     "container": "speaker"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *X* — 2 alerts\n*Severity:* 🟡 `warning`\n*Namespace:* `prod`\n*Affected pods (2):* `p-a`, `p-b`",
+  "common": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "malformed-startsAt",
+  "groupLabels": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "X",
+     "namespace": "prod",
+     "severity": "warning",
+     "pod": "p"
+    },
+    "startsAt": "not-a-date"
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *X*\n*Severity:* 🟡 `warning`\n*Namespace:* `prod`\n*Pod:* `p`",
+  "common": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning",
+   "pod": "p"
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "X",
+   "namespace": "prod",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "app-subjects",
+  "groupLabels": {},
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "A",
+     "app": "web",
+     "job": "kubernetes-pods"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "A",
+     "app": "api",
+     "job": "kubernetes-pods"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *A* — 2 alerts\n*Severity:* ⚪ `unknown`\n*Apps (2):* `api`, `web`\n*Labels:* `job=kubernetes-pods`",
+  "common": {
+   "alertname": "A",
+   "job": "kubernetes-pods"
+  },
+  "commonAnn": {},
+  "subjects": {
+   "key": "app",
+   "values": [
+    "api",
+    "web"
+   ]
+  },
+  "identity": {
+   "alertname": "A",
+   "job": "kubernetes-pods"
+  }
+ },
+ {
+  "name": "empty-alertname-fallback",
+  "groupLabels": {},
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "Fallback",
+     "severity": "info",
+     "namespace": "ns"
+    },
+    "startsAt": "2026-01-01"
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *Fallback*\n*Severity:* 🔵 `info`\n*Namespace:* `ns`\n*Firing since:* `2026-01-01T00:00:00.000Z` (unix: `1767225600`)",
+  "common": {
+   "alertname": "Fallback",
+   "severity": "info",
+   "namespace": "ns"
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "Fallback",
+   "severity": "info",
+   "namespace": "ns"
+  }
+ },
+ {
+  "name": "unknown-severity-no-labels",
+  "groupLabels": {},
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {}
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *Unknown*\n*Severity:* ⚪ `unknown`",
+  "common": {},
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {}
+ },
+ {
+  "name": "label-sort",
+  "groupLabels": {
+   "alertname": "L"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "L",
+     "Zeta": "1",
+     "alpha": "2",
+     "_under": "3",
+     "b2": "4",
+     "B1": "5",
+     "a_b": "6",
+     "ab": "7",
+     "A": "8",
+     "empty": ""
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *L*\n*Severity:* ⚪ `unknown`\n*Labels:* `_under=3` `A=8` `a_b=6` `ab=7` `alpha=2` `B1=5` `b2=4` `Zeta=1`",
+  "common": {
+   "alertname": "L",
+   "Zeta": "1",
+   "alpha": "2",
+   "_under": "3",
+   "b2": "4",
+   "B1": "5",
+   "a_b": "6",
+   "ab": "7",
+   "A": "8",
+   "empty": ""
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "L"
+  }
+ },
+ {
+  "name": "unicode-ws-annotation",
+  "groupLabels": {
+   "alertname": "U",
+   "severity": "critical"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "U",
+     "severity": "critical",
+     "pod": "p"
+    },
+    "annotations": {
+     "summary": "  sum 　",
+     "description": "line one\n  VALUE = 3\n LABELS = map[x:y]\nmore"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *U*\n*Severity:* 🔴 `critical`\n*Summary:* sum\n*Description:* line one\n*Pod:* `p`",
+  "common": {
+   "alertname": "U",
+   "severity": "critical",
+   "pod": "p"
+  },
+  "commonAnn": {
+   "summary": "  sum 　",
+   "description": "line one\n  VALUE = 3\n LABELS = map[x:y]\nmore"
+  },
+  "subjects": null,
+  "identity": {
+   "alertname": "U",
+   "severity": "critical"
+  }
+ },
+ {
+  "name": "value-tail-variants",
+  "groupLabels": {
+   "alertname": "V",
+   "severity": "critical"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "V",
+     "severity": "critical"
+    },
+    "annotations": {
+     "summary": "s\nVALUE=1",
+     "description": "d\n\n  LABELS\t=x\nVALUE = y"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *V*\n*Severity:* 🔴 `critical`\n*Summary:* s\n*Description:* d",
+  "common": {
+   "alertname": "V",
+   "severity": "critical"
+  },
+  "commonAnn": {
+   "summary": "s\nVALUE=1",
+   "description": "d\n\n  LABELS\t=x\nVALUE = y"
+  },
+  "subjects": null,
+  "identity": {
+   "alertname": "V",
+   "severity": "critical"
+  }
+ },
+ {
+  "name": "value-notail",
+  "groupLabels": {
+   "alertname": "V",
+   "severity": "critical"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "V",
+     "severity": "critical"
+    },
+    "annotations": {
+     "summary": "s VALUE = 1",
+     "description": "d\nVALUES = 1\nnot LABELS = 2"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *V*\n*Severity:* 🔴 `critical`\n*Summary:* s VALUE = 1\n*Description:* d\nVALUES = 1\nnot LABELS = 2",
+  "common": {
+   "alertname": "V",
+   "severity": "critical"
+  },
+  "commonAnn": {
+   "summary": "s VALUE = 1",
+   "description": "d\nVALUES = 1\nnot LABELS = 2"
+  },
+  "subjects": null,
+  "identity": {
+   "alertname": "V",
+   "severity": "critical"
+  }
+ },
+ {
+  "name": "earliest-of-many",
+  "groupLabels": {
+   "alertname": "E",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "E",
+     "severity": "warning",
+     "pod": "a"
+    },
+    "startsAt": "2026-05-05T10:00:01.5+02:00"
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "E",
+     "severity": "warning",
+     "pod": "b"
+    },
+    "startsAt": "2026-05-05T08:00:00Z"
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "E",
+     "severity": "warning",
+     "pod": "c"
+    },
+    "startsAt": "bad"
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *E* — 3 alerts\n*Severity:* 🟡 `warning`\n*Affected pods (3):* `a`, `b`, `c`\n*Firing since:* `2026-05-05T08:00:00.000Z` (unix: `1777968000`)",
+  "common": {
+   "alertname": "E",
+   "severity": "warning"
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "E",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "common-annotations-given",
+  "groupLabels": {
+   "alertname": "C",
+   "severity": "warning",
+   "namespace": "n"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "C",
+     "severity": "warning",
+     "namespace": "n",
+     "deployment": "d1"
+    },
+    "annotations": {
+     "summary": "own1"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "C",
+     "severity": "warning",
+     "namespace": "n",
+     "deployment": "d2"
+    },
+    "annotations": {
+     "summary": "own2"
+    }
+   }
+  ],
+  "commonAnnotations": {
+   "summary": "from alertmanager",
+   "description": "g"
+  },
+  "text": ":alert: *C* — 2 alerts\n*Severity:* 🟡 `warning`\n*Summary:* from alertmanager\n*Description:* g\n*Namespace:* `n`\n*Deployments (2):* `d1`, `d2`",
+  "common": {
+   "alertname": "C",
+   "severity": "warning",
+   "namespace": "n"
+  },
+  "commonAnn": {},
+  "subjects": {
+   "key": "deployment",
+   "values": [
+    "d1",
+    "d2"
+   ]
+  },
+  "identity": {
+   "alertname": "C",
+   "severity": "warning",
+   "namespace": "n"
+  }
+ },
+ {
+  "name": "one-of-two-label",
+  "groupLabels": {
+   "alertname": "C",
+   "severity": "warning"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "C",
+     "severity": "warning",
+     "workload": "w1"
+    },
+    "annotations": {
+     "summary": "own1"
+    }
+   },
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "C",
+     "severity": "warning",
+     "workload": "w2"
+    },
+    "annotations": {
+     "summary": "own2"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *C* — 2 alerts\n*Severity:* 🟡 `warning`\n*Summary (1 of 2):* own1\n*Workloads (2):* `w1`, `w2`",
+  "common": {
+   "alertname": "C",
+   "severity": "warning"
+  },
+  "commonAnn": {},
+  "subjects": {
+   "key": "workload",
+   "values": [
+    "w1",
+    "w2"
+   ]
+  },
+  "identity": {
+   "alertname": "C",
+   "severity": "warning"
+  }
+ },
+ {
+  "name": "emoji-severities",
+  "groupLabels": {
+   "alertname": "S",
+   "severity": "info"
+  },
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "S",
+     "severity": "info"
+    }
+   }
+  ],
+  "commonAnnotations": null,
+  "text": ":alert: *S*\n*Severity:* 🔵 `info`",
+  "common": {
+   "alertname": "S",
+   "severity": "info"
+  },
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "S",
+   "severity": "info"
+  }
+ },
+ {
+  "name": "no-alerts",
+  "groupLabels": {
+   "alertname": "Z"
+  },
+  "alerts": [],
+  "commonAnnotations": null,
+  "text": ":alert: *Z*\n*Severity:* ⚪ `unknown`",
+  "common": {},
+  "commonAnn": {},
+  "subjects": null,
+  "identity": {
+   "alertname": "Z"
+  }
+ }
+]
