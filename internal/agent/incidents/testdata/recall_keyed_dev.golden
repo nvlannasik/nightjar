@@ -1,0 +1,15 @@
+## Previously CONFIRMED by on-call — same alert in namespace kube-system
+- 2026-11-03 — root cause: DEV-CONFIRMED longhorn csi leader election; action: scaled to 4; outcome: resolved
+- 2026-10-31 — root cause: node pressure; outcome: unknown
+These were confirmed by a human. Treat them as a strong prior, but verify the current state still matches before reusing.
+If fresh evidence confirms this is the same issue again, reply concisely: known recurrence + confirmed root cause + the evidence you verified + the concrete recommended fix (exact identifiers). No full RCA template needed.
+
+## Prior similar incidents — same alert in namespace kube-system
+- 2026-11-01 (alert severity unknown, not assessed, confidence ?): (no root cause recorded)
+- 2026-10-30 (alert critical, assessed high, confidence High): memory leak in the ünïcode handler xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+These are hypotheses from earlier investigations, NOT ground truth. Confirm with fresh evidence before reusing a root cause.
+
+## Possibly related — same alert on another cluster
+- 2026-11-02 — confirmed on stg: restarted coredns (outcome: unknown)
+- 2026-11-02 — seen on stg (the agent's own RCA, confidence medium): STG-OWN coredns restart
+Same alert name, different cluster: a lead worth checking, not a prior. A cause confirmed there was confirmed for THAT cluster's workloads, which may differ from this one's.

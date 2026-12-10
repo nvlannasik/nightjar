@@ -1,0 +1,14 @@
+## Previously CONFIRMED by on-call — same alert in namespace kube-system
+- 2026-11-02 — action: restarted coredns; outcome: unknown
+These were confirmed by a human. Treat them as a strong prior, but verify the current state still matches before reusing.
+If fresh evidence confirms this is the same issue again, reply concisely: known recurrence + confirmed root cause + the evidence you verified + the concrete recommended fix (exact identifiers). No full RCA template needed.
+
+## Prior similar incidents — same alert in namespace kube-system
+- 2026-11-02 (alert warning, assessed low, confidence medium): STG-OWN coredns restart
+These are hypotheses from earlier investigations, NOT ground truth. Confirm with fresh evidence before reusing a root cause.
+
+## Possibly related — same alert on another cluster
+- 2026-11-03 — confirmed on dev: DEV-CONFIRMED longhorn csi leader election (outcome: resolved)
+- 2026-10-31 — confirmed on dev: node pressure (outcome: unknown)
+- 2026-11-01 — seen on dev (the agent's own RCA, confidence ?): 
+Same alert name, different cluster: a lead worth checking, not a prior. A cause confirmed there was confirmed for THAT cluster's workloads, which may differ from this one's.

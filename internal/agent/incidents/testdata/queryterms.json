@@ -1,0 +1,48 @@
+[
+ {
+  "in": "KubePodCrashLooping OOMKilled",
+  "out": [
+   "kube",
+   "crash",
+   "looping",
+   "killed"
+  ]
+ },
+ {
+  "in": "alertname severity critical namespace payments firing",
+  "out": [
+   "payments"
+  ]
+ },
+ {
+  "in": "memory 8080 3 limit memory MEMORY exceeded",
+  "out": [
+   "memory",
+   "limit",
+   "exceeded"
+  ]
+ },
+ {
+  "in": "HTTPServerError5xx on checkout-gateway v2.1.3 İstanbul Kelvin",
+  "out": [
+   "server",
+   "error5xx",
+   "checkout",
+   "gateway",
+   "stanbul",
+   "kelvin"
+  ]
+ },
+ {
+  "in": "",
+  "out": []
+ },
+ {
+  "in": "a bb ccc dddd EEEEE ffffff",
+  "out": [
+   "dddd",
+   "eeeee",
+   "ffffff"
+  ]
+ }
+]
