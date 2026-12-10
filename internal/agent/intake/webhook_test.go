@@ -75,3 +75,22 @@ func TestWebhookResolvedOnlyPayloadRunsTheResolveLoop(t *testing.T) {
 		t.Fatalf("closed = %+v", got)
 	}
 }
+
+// TS express.json() caps a body at 100 kB and answers 413.
+func TestWebhookBodyIsCapped(t *testing.T) {
+	w := newWorld(t)
+	r := w.router()
+	h := r.Handler()
+	big := `{"alerts":[],"commonAnnotations":{"x":"` + strings.Repeat("a", MaxBodyBytes) + `"}}`
+	if rec := post(h, "", big); rec.Code != 413 || rec.Body.String() != `{"ok":false,"error":"payload too large"}` {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	under := `{"alerts":[],"commonAnnotations":{"x":"` + strings.Repeat("a", MaxBodyBytes-100) + `"}}`
+	if rec := post(h, "", under); rec.Code != 200 {
+		t.Fatalf("just under the cap: %d", rec.Code)
+	}
+	r.Wait()
+	if len(w.invs[0].all()) != 0 {
+		t.Fatal("nothing started")
+	}
+}

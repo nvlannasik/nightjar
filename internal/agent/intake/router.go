@@ -26,9 +26,18 @@ import (
 // Job is an alert investigation to run: the TS ResumeJob, which is also what a shutdown keeps.
 type Job = alerts.ResumeJob
 
-// Investigator starts the investigation of a routed group (Task 12 implements it). Investigate
-// registers nothing: the router has already called Register. It must return once the work is
-// queued on the thread (ThreadQueue.Run, tracked, semaphore inside), never when it is done.
+// Investigator starts the investigation of a routed group (Task 12 implements it).
+//
+// Investigate registers nothing: the router has already called Register. It must return once the
+// work is queued on the thread (ThreadQueue.Run, tracked with its resume job, semaphore inside),
+// never when it is done. ctx is the drain-cancellable turn context: it is cancelled at the END of
+// the shutdown drain, so run the queued turn on it and apply slack.TurnCut(turnCtx, err) to what the
+// turn returns (a cut turn posts no error of its own; the drain's notice or resume job is the
+// thread's one message).
+//
+// The queued turn must `defer r.Finish(ctx, threadTs, labels, stored)` on EVERY exit (success,
+// failure, cut): a local Unstored entry has no TTL, and one left behind makes every later firing of
+// the group join a thread nobody answers.
 type Investigator interface {
 	Investigate(ctx context.Context, job Job)
 }
@@ -40,9 +49,12 @@ type Followup interface {
 	Answer(ctx context.Context, channel, threadTs, question string) error
 }
 
-// Tracker records in-flight work for the shutdown drain; the slack.InFlightWork[Accepted] of the
-// app satisfies it through a one-line adapter. A nil Tracker tracks nothing.
+// Tracker is the shutdown drain's view (slack.InFlightWork[Accepted] through WorkTracker): Ctx is
+// the context every tracked turn must run on, cancelled at the END of the drain budget; Track
+// registers work the drain must wait for and name, and returns its done. A nil Tracker means no
+// drain: turns run on a context that ignores the request's cancellation and nothing is tracked.
 type Tracker interface {
+	Ctx() context.Context
 	Track(channel, threadTs, kind string) (done func())
 }
 
@@ -121,11 +133,37 @@ func (r *Router) Register(ctx context.Context, job Job) {
 	r.InFlight.Publish(ctx, job.ThreadTs, running)
 }
 
-// Unregister forgets a finished investigation (after its incident is stored and
-// CloseIfResolvedEarly has run).
+// Unregister forgets an investigation: its Unstored entry and its inflight: mirror. Task 12 calls
+// Finish, which ends in this.
 func (r *Router) Unregister(ctx context.Context, threadTs string) {
 	r.unstored.Delete(threadTs)
-	r.InFlight.Remove(ctx, threadTs)
+	r.InFlight.Remove(context.WithoutCancel(ctx), threadTs)
+}
+
+// Finish ends an alert investigation on EVERY exit (defer it): when its incident was stored it
+// first closes the incident if a resolve was held for it, then it always unregisters. TS does the
+// same in a `finally`, and the drain does it for a cut one (Forget).
+func (r *Router) Finish(ctx context.Context, threadTs string, labels map[string]string, stored bool) {
+	ctx = context.WithoutCancel(ctx) // a cut turn's ctx is done; the cleanup is not
+	if stored {
+		r.CloseIfResolvedEarly(ctx, threadTs, labels)
+	}
+	r.Unregister(ctx, threadTs)
+}
+
+// Forget drops this replica's own record of a cut alert: wire it as slack.CutNotifier.Forget (the
+// notifier removes the inflight: entry itself).
+func (r *Router) Forget(threadTs string) { r.unstored.Delete(threadTs) }
+
+// turnCtx is ctx's values on the drain's cancellation: work that must outlive the HTTP request but
+// not the shutdown. The returned stop releases the link.
+func (r *Router) turnCtx(ctx context.Context) (context.Context, context.CancelFunc) {
+	c, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	if r.Track == nil {
+		return c, cancel
+	}
+	stop := context.AfterFunc(r.Track.Ctx(), cancel)
+	return c, func() { stop(); cancel() }
 }
 
 // IncidentKey is what a resolve matches an in-flight investigation on: alertname + namespace, plus

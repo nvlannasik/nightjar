@@ -200,3 +200,35 @@ func TestReconcileReleasesAClaimWhenThePostIsRefused(t *testing.T) {
 		t.Fatal("claim first, message second")
 	}
 }
+
+// resolved-early.test.ts: with no cluster label anywhere (single-cluster mode, or an unlabelled
+// alert in strict mode) the key is what it was before the cluster suffix: a resolve still matches
+// its own in-flight entry; a stg resolve does not match a dev one.
+func TestNoClusterLabelAResolveStillMatchesItsOwnEntry(t *testing.T) {
+	l := map[string]string{"alertname": "SampleAppHighErrorRate", "namespace": "sample-apps"}
+	if IncidentKey(l) != "SampleAppHighErrorRate\x00sample-apps" {
+		t.Fatalf("key = %q", IncidentKey(l))
+	}
+	w := newWorld(t)
+	r := w.router()
+	r.HandleAlert(ctx, Payload{CommonLabels: l, Alerts: firing(map[string]string{"alertname": l["alertname"], "namespace": l["namespace"], "pod": "x-abc12"})})
+	ts := w.invs[0].all()[0].ThreadTs
+	r.HandleResolved(ctx, l, resolvedItems())
+	if r.Unstored().Held(ts) == nil {
+		t.Fatal("same alertname+namespace, no cluster anywhere: the resolve is held for it")
+	}
+}
+
+// correlation.test.ts, Review Focus 4: a resolve of the merged CHILD group resolves by its own
+// labels; correlation does not touch the resolve path.
+func TestResolveOfTheMergedChildGroupUsesItsOwnLabels(t *testing.T) {
+	w := newWorld(t)
+	w.store.addRow(errorRate, "100.1")
+	w.router().HandleResolved(ctx, errorRate, resolvedItems())
+	if len(w.store.resolveFor) != 1 || len(w.store.resolveFor[0]) != 2 || w.store.resolveFor[0]["alertname"] != "SampleAppHighErrorRate" {
+		t.Fatalf("resolve asked for %v", w.store.resolveFor)
+	}
+	if got := closedPosts(w); len(got) != 1 || got[0].ThreadTS != "100.1" {
+		t.Fatalf("closed = %+v", got)
+	}
+}

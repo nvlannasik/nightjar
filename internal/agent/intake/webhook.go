@@ -1,16 +1,19 @@
 package intake
 
 import (
-	"context"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"regexp"
 
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
+
+// MaxBodyBytes is express.json()'s default limit (100 kB). Past it TS answers 413.
+const MaxBodyBytes = 100 * 1024
 
 var bearerRe = regexp.MustCompile(`(?i)^Bearer\s+(.+)$`)
 
@@ -47,25 +50,32 @@ func (r *Router) Handler() http.Handler {
 		slog.Warn("ALERT_WEBHOOK_TOKEN not set — /alert is UNAUTHENTICATED. Anyone who can reach this port can trigger " +
 			"investigations and remediation proposals. Set it and configure Alertmanager http_config.authorization.credentials.")
 	}
-	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
 		if req.Method != http.MethodPost {
-			http.NotFound(w, req)
+			http.NotFound(rw, req)
 			return
 		}
 		if !r.authorized(req) {
-			writeJSON(w, http.StatusUnauthorized, `{"ok":false,"error":"unauthorized"}`)
+			writeJSON(rw, http.StatusUnauthorized, `{"ok":false,"error":"unauthorized"}`)
 			return
 		}
 		var p Payload
-		if err := json.NewDecoder(req.Body).Decode(&p); err != nil || p.Alerts == nil {
-			writeJSON(w, http.StatusBadRequest, `{"ok":false,"error":"invalid alertmanager payload"}`)
+		err := json.NewDecoder(http.MaxBytesReader(rw, req.Body, MaxBodyBytes)).Decode(&p)
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			writeJSON(rw, http.StatusRequestEntityTooLarge, `{"ok":false,"error":"payload too large"}`)
 			return
 		}
-		writeJSON(w, http.StatusOK, `{"ok":true}`)
-		ctx := context.WithoutCancel(req.Context())
+		if err != nil || p.Alerts == nil {
+			writeJSON(rw, http.StatusBadRequest, `{"ok":false,"error":"invalid alertmanager payload"}`)
+			return
+		}
+		writeJSON(rw, http.StatusOK, `{"ok":true}`)
+		ctx, stop := r.turnCtx(req.Context()) // outlives the request, not the drain
 		r.bg.Add(1)
 		go func() {
 			defer r.bg.Done()
+			defer stop()
 			r.HandleAlert(ctx, p)
 		}()
 	})

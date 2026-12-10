@@ -123,6 +123,14 @@ type fakeTracker struct {
 	mu    sync.Mutex
 	kinds []string
 	open  int
+	ctx   context.Context // nil = Background
+}
+
+func (f *fakeTracker) Ctx() context.Context {
+	if f.ctx == nil {
+		return context.Background()
+	}
+	return f.ctx
 }
 
 func (f *fakeTracker) Track(channel, threadTs, kind string) func() {
@@ -230,6 +238,7 @@ type fakeStore struct {
 	afterFirst func() // runs once, after the first ResolveIncident found nothing: "the row lands"
 	resolves   int
 	askedOpen  []map[string]string
+	resolveFor []map[string]string // the labels each ResolveIncident was asked for
 }
 
 func (s *fakeStore) addRow(labels map[string]string, ts string) *fakeRow {
@@ -243,6 +252,7 @@ func (s *fakeStore) addRow(labels map[string]string, ts string) *fakeRow {
 func (s *fakeStore) ResolveIncident(_ context.Context, l map[string]string) (*incidents.ResolvedThread, error) {
 	s.mu.Lock()
 	s.resolves++
+	s.resolveFor = append(s.resolveFor, l)
 	for _, r := range s.rows {
 		if !r.Resolved && r.Labels["alertname"] == l["alertname"] && r.Labels["namespace"] == l["namespace"] && r.Labels["cluster"] == l["cluster"] {
 			r.Resolved = true

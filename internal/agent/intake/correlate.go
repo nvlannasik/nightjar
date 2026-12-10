@@ -209,6 +209,7 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 	if r.Followup == nil {
 		return
 	}
+	ctx, stop := r.turnCtx(ctx) // cancelled at the end of the drain: a cut turn answers nothing
 	var done func()
 	if r.Track != nil {
 		done = r.Track.Track(channel, threadTs, "mention")
@@ -216,10 +217,10 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 	r.bg.Add(1)
 	go func() {
 		defer r.bg.Done()
+		defer stop()
 		if done != nil {
 			defer done()
 		}
-		ctx := context.WithoutCancel(ctx)
 		var turnCtx context.Context // the ctx Run gave fn: only it tells a cut turn from a failure
 		err := r.Queue.Run(ctx, threadTs, func(turn context.Context) error {
 			turnCtx = turn
@@ -229,7 +230,7 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 			defer r.Sem.Release()
 			return r.Followup.Answer(turn, channel, threadTs, question)
 		})
-		if err != nil && (turnCtx == nil || !slack.TurnCut(turnCtx, err)) {
+		if err != nil && !(slack.TurnCut(ctx, err) || (turnCtx != nil && slack.TurnCut(turnCtx, err))) {
 			slog.ErrorContext(ctx, "correlation: follow-up failed", "alert", name, "thread", threadTs, "err", err)
 		}
 	}()

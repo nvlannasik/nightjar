@@ -33,13 +33,18 @@ func TestResolveIsScopedToTheAlertsCluster(t *testing.T) {
 	r := w.router()
 	r.Store = st
 
-	r.HandleResolved(ctx, stg, resolvedItems())
-	if got := closedPosts(w); len(got) != 1 || got[0].ThreadTS != "stg.1" {
-		t.Fatalf("cluster=stg closes the stg row only: %+v", got)
-	}
-	w.poster.Reset()
+	// Both rows are open. An UNSCOPED unlabelled resolve would close the newest of the two (stg).
 	r.HandleResolved(ctx, base, resolvedItems())
 	if got := closedPosts(w); len(got) != 1 || got[0].ThreadTS != "null.1" {
-		t.Fatalf("an unlabelled resolve closes the NULL-cluster row: %+v", got)
+		t.Fatalf("an unlabelled resolve closes the NULL-cluster row only: %+v", got)
+	}
+	var open int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM incidents WHERE thread_ts = 'stg.1' AND resolved_at IS NULL`).Scan(&open); err != nil || open != 1 {
+		t.Fatalf("the stg row must stay open: %d %v", open, err)
+	}
+	w.poster.Reset()
+	r.HandleResolved(ctx, stg, resolvedItems())
+	if got := closedPosts(w); len(got) != 1 || got[0].ThreadTS != "stg.1" {
+		t.Fatalf("cluster=stg closes the stg row: %+v", got)
 	}
 }
