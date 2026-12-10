@@ -2,165 +2,212 @@ package incidents
 
 import (
 	"context"
-	"strings"
+	"encoding/json"
+	"errors"
+	"os"
+	"reflect"
 	"testing"
 	"time"
+
+	"github.com/nvlannasik/nightjar/internal/agent/cluster"
+	"github.com/nvlannasik/nightjar/internal/agent/config"
 )
 
-func TestThreadLookupsFeedbackAndChanges(t *testing.T) {
-	pool := newDB(t)
-	s := New(pool, multi)
-	ctx := context.Background()
-	parent := seed(t, pool, `INSERT INTO incidents (alertname, rca, root_cause, channel, thread_ts, changes) VALUES ('A','rca','cause A','C','1.1','{"v":1}') RETURNING id`)
-	pool.Exec(ctx, `INSERT INTO incidents (alertname, rca, channel, thread_ts, parent_id, changes) VALUES ('Child','Merged into #1','C','1.1',$1,'{"v":"child"}')`, parent)
-	newer := seed(t, pool, `INSERT INTO incidents (alertname, rca, channel, thread_ts, changes) VALUES ('A','rca','C','1.1','{"v":2}') RETURNING id`)
+type fakeMem struct {
+	cands            []UnresolvedIncident
+	noted, reset     []int64
+	resolve, reopen  map[int64]*ResolvedIncident
+	byThread         int64
+	listErr, markErr error
+}
 
-	if id, err := s.FindIncidentByThread(ctx, "C", "1.1"); err != nil || id != newer {
-		t.Fatalf("newest top-level, never the child: %d %v", id, err)
-	}
-	if id, _ := s.FindIncidentByThread(ctx, "C", "9.9"); id != 0 {
-		t.Fatal(id)
-	}
-	if raw, err := s.ChangesForThread(ctx, "1.1"); err != nil || strings.ReplaceAll(string(raw), " ", "") != `{"v":2}` {
-		t.Fatalf("%s %v", raw, err)
-	}
-	name, rc, found, err := s.RootCauseOf(ctx, parent)
-	if err != nil || !found || name != "A" || rc != "cause A" {
-		t.Fatal(name, rc, found, err)
-	}
-	if _, rc, found, _ := s.RootCauseOf(ctx, newer); !found || rc != "" {
-		t.Fatalf("NULL root cause reads as empty: %q %v", rc, found)
-	}
-	if _, _, found, _ := s.RootCauseOf(ctx, 9999); found {
-		t.Fatal("no such incident")
-	}
+func (f *fakeMem) ListUnresolved(context.Context, int, int) ([]UnresolvedIncident, error) {
+	return f.cands, f.listErr
+}
+func (f *fakeMem) NoteClearedSeen(_ context.Context, ids []int64) error {
+	f.noted = append(f.noted, ids...)
+	return nil
+}
+func (f *fakeMem) ResetClearedSeen(_ context.Context, ids []int64) error {
+	f.reset = append(f.reset, ids...)
+	return nil
+}
+func (f *fakeMem) MarkResolvedByID(_ context.Context, id int64, _ string) (*ResolvedIncident, error) {
+	return f.resolve[id], f.markErr
+}
+func (f *fakeMem) ReopenByID(_ context.Context, id int64, _ string) (*ResolvedIncident, error) {
+	return f.reopen[id], nil
+}
+func (f *fakeMem) FindIncidentByThread(context.Context, string, string) (int64, error) {
+	return f.byThread, nil
+}
 
-	fb := Feedback{SlackUser: "U1", TriggerKey: "r1", RawExcerpt: "x", Outcome: "resolved", ConfirmedRootCause: sp("cause A")}
-	if r, err := s.StoreFeedback(ctx, parent, fb); r != FeedbackStored || err != nil {
-		t.Fatal(r, err)
+type fakeAM struct {
+	raw  string
+	err  error
+	args map[string]any
+}
+
+func (f *fakeAM) CallTool(_ context.Context, name string, args map[string]any) (string, error) {
+	f.args = args
+	if name != "alertmanager_get_alerts" {
+		panic(name)
 	}
-	if r, err := s.StoreFeedback(ctx, parent, fb); r != FeedbackDuplicate || err != nil {
-		t.Fatalf("same trigger: %q %v", r, err)
+	return f.raw, f.err
+}
+
+var cfg = config.Reconcile{Enabled: true, MinAgeSeconds: 600, ConfirmSeconds: 120, BatchLimit: 50}
+
+func lc(m *fakeMem, am *fakeAM, reg cluster.Registry) *IncidentLifecycle {
+	return &IncidentLifecycle{Mem: m, MCP: am, Reg: reg, Cfg: cfg, LearnReaction: "white_check_mark",
+		Now: func() time.Time { return time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC) }}
+}
+
+func inc(id int64, ns *string, cl *string, seen *time.Time) UnresolvedIncident {
+	return UnresolvedIncident{ID: id, Alertname: "KubePodCrashLooping", Namespace: ns, Channel: "C", ThreadTs: "1.1", Cluster: cl, ClearedSeenAt: seen}
+}
+
+type lcGolden struct {
+	Reconcile []struct {
+		Channel, ThreadTs string
+		GroupLabels       map[string]string
+		Text              string
 	}
-	fb.TriggerKey = "r2"
-	if r, _ := s.StoreFeedback(ctx, parent, fb); r != FeedbackStored {
-		t.Fatalf("another trigger: %q", r)
-	}
-	if r, err := s.StoreFeedback(ctx, 424242, fb); r != FeedbackFailed || err == nil {
-		t.Fatalf("a foreign-key failure is reported: %q %v", r, err)
-	}
-	if r, _ := New(nil, multi).StoreFeedback(ctx, parent, fb); r != FeedbackFailed {
-		t.Fatal(r)
+	Resolved, Reopen, Unlinked, AlreadyResolved, AlreadyOpen struct {
+		Text       string
+		ClearDedup map[string]string
 	}
 }
 
-func TestResolvedRecentlyAndRepeat(t *testing.T) {
-	pool := newDB(t)
-	s := New(pool, multi)
-	ctx := context.Background()
-	ins := `INSERT INTO incidents (alertname, rca, root_cause, group_labels, subjects, cluster, resolved_at, parent_id)
-		VALUES ('NodeMem','rca',$1,$2::jsonb,$3::jsonb,$4, now() - $5::int * interval '1 hour', NULL) RETURNING id`
-	dev := seed(t, pool, ins, "etcd", `{"node":"master3-vm"}`, nil, nil, 2)
-	seed(t, pool, ins, "stg cause", `{"node":"w"}`, `["svc/a"]`, "stg", 1)
-	seed(t, pool, ins, "too old", `{"node":"w"}`, nil, nil, 30)
-	seed(t, pool, ins, nil, `{"node":"w"}`, nil, nil, 1) // no root cause: nothing concluded
-	seed(t, pool, ins, "no labels", nil, nil, nil, 1)
-	got, err := s.ResolvedRecently(ctx, "NodeMem", 24, &Scope{sp("dev"), sp("dev")})
-	if err != nil || len(got) != 1 || got[0].ID != dev || got[0].RootCause != "etcd" || got[0].GroupLabels["node"] != "master3-vm" ||
-		got[0].Subjects == nil {
-		t.Fatalf("%+v %v", got, err)
-	}
-	if got, _ := s.ResolvedRecently(ctx, "NodeMem", 24, &Scope{sp("stg"), sp("dev")}); len(got) != 1 || got[0].Subjects[0] != "svc/a" {
-		t.Fatalf("%+v", got)
-	}
-	if got, _ := s.ResolvedRecently(ctx, "NodeMem", 24, nil); len(got) != 2 {
-		t.Fatalf("unscoped: %+v", got)
-	}
-	if err := s.MarkRepeat(ctx, dev, dev); err != nil {
-		t.Fatal(err)
-	}
-	var of int64
-	if err := pool.QueryRow(ctx, `SELECT repeat_of FROM incidents WHERE id=$1`, dev).Scan(&of); err != nil || of != dev {
-		t.Fatal(of, err)
-	}
-}
-
-func TestReconcilerReadsAndClaims(t *testing.T) {
-	pool := newDB(t)
-	s := New(pool, multi)
-	ctx := context.Background()
-	ins := `INSERT INTO incidents (alertname, namespace, rca, channel, thread_ts, group_labels, cluster, created_at)
-		VALUES ('X',$1,'rca','C',$2,$3::jsonb,$4, now() - $5::int * interval '1 second') RETURNING id`
-	old := seed(t, pool, ins, "ns", "old.1", `{"alertname":"X"}`, "stg", 900)
-	fresh := seed(t, pool, ins, nil, "fresh.1", nil, nil, 10)
-	older := seed(t, pool, ins, "ns", "older.1", nil, nil, 1200)
-	rows, err := s.ListUnresolved(ctx, 600, 50)
-	if err != nil || len(rows) != 2 || rows[0].ID != older || rows[1].ID != old {
-		t.Fatalf("oldest first, freshly opened out of reach: %+v %v", rows, err)
-	}
-	if u := rows[1]; u.Cluster == nil || *u.Cluster != "stg" || u.Channel != "C" || u.ThreadTs != "old.1" || *u.Namespace != "ns" ||
-		u.GroupLabels["alertname"] != "X" || u.ClearedSeenAt != nil || rows[0].Cluster != nil || rows[0].GroupLabels != nil {
-		t.Fatalf("%+v", u)
-	}
-	if rows, _ := s.ListUnresolved(ctx, 600, 1); len(rows) != 1 {
-		t.Fatal("limit")
-	}
-
-	// the first sighting only ever sets the timestamp; a reset drops it
-	if err := s.NoteClearedSeen(ctx, []int64{old}); err != nil {
-		t.Fatal(err)
-	}
-	first := seenAt(t, s, old)
-	if err := s.NoteClearedSeen(ctx, []int64{old}); err != nil {
-		t.Fatal(err)
-	}
-	if !seenAt(t, s, old).Equal(first) {
-		t.Fatal("a second note must not restart the window")
-	}
-	if err := s.ResetClearedSeen(ctx, []int64{old}); err != nil || !seenAt(t, s, old).IsZero() {
-		t.Fatal("reset", err)
-	}
-	if s.NoteClearedSeen(ctx, nil) != nil || s.ResetClearedSeen(ctx, nil) != nil {
-		t.Fatal("empty ids are a no-op")
-	}
-
-	// each flip is claimed once
-	if err := s.NoteClearedSeen(ctx, []int64{old}); err != nil {
-		t.Fatal(err)
-	}
-	r, err := s.MarkResolvedByID(ctx, old, "reconciler")
-	if err != nil || r == nil || r.Channel != "C" || r.ThreadTs != "old.1" || r.Alertname != "X" || *r.Namespace != "ns" || r.GroupLabels["alertname"] != "X" {
-		t.Fatalf("%+v %v", r, err)
-	}
-	if !seenAt(t, s, old).IsZero() {
-		t.Fatal("resolving clears the sighting")
-	}
-	if r, _ := s.MarkResolvedByID(ctx, old, "reconciler"); r != nil {
-		t.Fatalf("second resolve claimed it again: %+v", r)
-	}
-	if r, _ := s.ReopenByID(ctx, fresh, "U1"); r != nil {
-		t.Fatalf("reopening an open incident: %+v", r)
-	}
-	if r, err := s.ReopenByID(ctx, old, "U1"); err != nil || r == nil || r.ThreadTs != "old.1" {
-		t.Fatalf("%+v %v", r, err)
-	}
-	if r, _ := s.ReopenByID(ctx, old, "U1"); r != nil {
-		t.Fatalf("second reopen: %+v", r)
-	}
-	var by string
-	if err := pool.QueryRow(ctx, `SELECT resolved_by FROM incidents WHERE id=$1`, old).Scan(&by); err != nil || by != "U1" {
-		t.Fatal(by, err)
-	}
-}
-
-func seenAt(t *testing.T, s *Store, id int64) (at time.Time) {
+func lcGold(t *testing.T) lcGolden {
 	t.Helper()
-	var p *time.Time
-	if err := s.pool.QueryRow(context.Background(), `SELECT cleared_seen_at FROM incidents WHERE id=$1`, id).Scan(&p); err != nil {
+	b, _ := os.ReadFile("testdata/lifecycle_ts.json")
+	var g lcGolden
+	if err := json.Unmarshal(b, &g); err != nil {
 		t.Fatal(err)
 	}
-	if p != nil {
-		at = *p
+	return g
+}
+
+func TestReconcileMessageAndClaimsEqualTS(t *testing.T) {
+	g := lcGold(t)
+	seen1 := time.Date(2026, 8, 24, 10, 0, 0, 123_456_000, time.UTC) // µs from Postgres: the ISO form truncates to ms
+	seen2 := time.Date(2026, 8, 24, 10, 0, 0, 0, time.UTC)
+	node := "payments"
+	m := &fakeMem{
+		cands: []UnresolvedIncident{inc(1, &node, nil, &seen1), {ID: 2, Alertname: "NodeDown", Channel: "C2", ThreadTs: "2.2", ClearedSeenAt: &seen2}},
+		resolve: map[int64]*ResolvedIncident{
+			1: {Channel: "C1", ThreadTs: "1.1", Alertname: "KubePodCrashLooping", Namespace: &node},
+			2: {Channel: "C2", ThreadTs: "2.2", Alertname: "NodeDown", GroupLabels: map[string]string{"alertname": "NodeDown"}},
+		},
 	}
-	return at
+	out, err := lc(m, &fakeAM{raw: `{"groups":[]}`}, cluster.Registry{}).RunReconcile(context.Background())
+	if err != nil || len(out) != 2 {
+		t.Fatal(out, err)
+	}
+	for i, w := range g.Reconcile {
+		got := out[i]
+		if got.Text != w.Text || got.Channel != w.Channel || got.ThreadTs != w.ThreadTs || !reflect.DeepEqual(got.GroupLabels, w.GroupLabels) {
+			t.Errorf("%d:\n%+v\nwant\n%+v", i, got, w)
+		}
+	}
+}
+
+func TestReconcileOnePassConfirmsFiringResetsDisabledAndUnreadable(t *testing.T) {
+	ns := "p"
+	seen := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)
+	am := `{"groups":[{"alerts":[{"name":"KubePodCrashLooping","status":"suppressed","labels":{"namespace":"p"}}]}]}`
+	m := &fakeMem{cands: []UnresolvedIncident{inc(1, &ns, nil, &seen), inc(2, &ns, nil, nil)}}
+	if out, err := lc(m, &fakeAM{raw: am}, cluster.Registry{}).RunReconcile(context.Background()); err != nil || len(out) != 0 {
+		t.Fatal(out, err)
+	}
+	if !reflect.DeepEqual(m.reset, []int64{1}) || len(m.noted) != 0 {
+		t.Fatalf("silenced is still firing: reset %v noted %v", m.reset, m.noted)
+	}
+	m = &fakeMem{cands: []UnresolvedIncident{inc(1, &ns, nil, nil)}}
+	if out, _ := lc(m, &fakeAM{raw: `{"groups":[]}`}, cluster.Registry{}).RunReconcile(context.Background()); len(out) != 0 || !reflect.DeepEqual(m.noted, []int64{1}) {
+		t.Fatalf("first clear sighting only notes it: %v %v", out, m.noted)
+	}
+	for name, am := range map[string]*fakeAM{
+		"truncated":  {raw: `{"groups":[],"omitted":4}`},
+		"unparsable": {raw: `x`},
+		"error":      {err: errors.New("down")},
+	} {
+		m = &fakeMem{cands: []UnresolvedIncident{inc(1, &ns, nil, &seen)}}
+		out, err := lc(m, am, cluster.Registry{}).RunReconcile(context.Background())
+		if err != nil || len(out) != 0 || len(m.noted)+len(m.reset) != 0 {
+			t.Errorf("%s: an unreadable read touches nothing: %v %v", name, out, err)
+		}
+	}
+	l := lc(&fakeMem{cands: []UnresolvedIncident{inc(1, &ns, nil, &seen)}}, &fakeAM{raw: `{"groups":[]}`}, cluster.Registry{})
+	l.Cfg.Enabled = false
+	if out, _ := l.RunReconcile(context.Background()); out != nil {
+		t.Fatal("disabled")
+	}
+}
+
+func TestReconcileFiltersCombinedViewByEachIncidentsOwnCluster(t *testing.T) {
+	reg := cluster.Registry{Local: "dev", Strict: true, Names: []string{"dev", "stg"}}
+	ns, stg := "kube-system", "stg"
+	am := `{"groups":[{"alerts":[{"name":"KubePodCrashLooping","status":"active","labels":{"namespace":"kube-system","cluster":"dev"}}]}]}`
+	m := &fakeMem{cands: []UnresolvedIncident{inc(1, &ns, nil, nil), inc(2, &ns, &stg, nil)}}
+	if _, err := lc(m, &fakeAM{raw: am}, reg).RunReconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(m.noted, []int64{2}) {
+		t.Fatalf("NULL reads as dev (still firing there); only stg's reads cleared: %v", m.noted)
+	}
+}
+
+func TestReconcileEmptyNamespaceFallsBackToAlertnameOnly(t *testing.T) {
+	empty := ""
+	seen := time.Date(2026, 8, 24, 10, 0, 0, 0, time.UTC)
+	m := &fakeMem{cands: []UnresolvedIncident{inc(1, &empty, nil, &seen)},
+		resolve: map[int64]*ResolvedIncident{1: {Alertname: "A", Namespace: &empty}}}
+	out, err := lc(m, &fakeAM{raw: `{"groups":[]}`}, cluster.Registry{}).RunReconcile(context.Background())
+	if err != nil || len(out) != 1 {
+		t.Fatal(out, err)
+	}
+	if want := map[string]string{"alertname": "A"}; !reflect.DeepEqual(out[0].GroupLabels, want) {
+		t.Fatalf("a stored '' namespace is dropped as TS drops it, or the claim fingerprint differs: %v", out[0].GroupLabels)
+	}
+	if want := "✅ *Alert resolved* — `A`. "; out[0].Text[:len(want)] != want {
+		t.Fatal(out[0].Text)
+	}
+}
+
+func TestReconcileLostRaceStaysSilent(t *testing.T) {
+	ns := "p"
+	seen := time.Date(2026, 8, 24, 10, 0, 0, 0, time.UTC)
+	m := &fakeMem{cands: []UnresolvedIncident{inc(1, &ns, nil, &seen)}}
+	if out, err := lc(m, &fakeAM{raw: `{"groups":[]}`}, cluster.Registry{}).RunReconcile(context.Background()); err != nil || len(out) != 0 {
+		t.Fatal("another replica claimed it, it posts", out, err)
+	}
+}
+
+func TestSetStatusTextsEqualTS(t *testing.T) {
+	g := lcGold(t)
+	ctx := context.Background()
+	nodeDown := &ResolvedIncident{Alertname: "NodeDown", GroupLabels: map[string]string{"alertname": "NodeDown"}}
+	crash := &ResolvedIncident{Alertname: "KubePodCrashLooping"}
+	run := func(m *fakeMem, cmd StatusCommand) StatusReply {
+		r, err := lc(m, nil, cluster.Registry{}).SetStatus(ctx, "C1", "1.1", "U9", cmd)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	same := func(name string, got StatusReply, want struct {
+		Text       string
+		ClearDedup map[string]string
+	}) {
+		if got.Text != want.Text || !reflect.DeepEqual(got.ClearDedup, want.ClearDedup) {
+			t.Errorf("%s: %+v want %+v", name, got, want)
+		}
+	}
+	same("resolved", run(&fakeMem{byThread: 7, resolve: map[int64]*ResolvedIncident{7: nodeDown}}, CmdResolved), g.Resolved)
+	same("reopen", run(&fakeMem{byThread: 7, reopen: map[int64]*ResolvedIncident{7: crash}}, CmdReopen), g.Reopen)
+	same("unlinked", run(&fakeMem{}, CmdResolved), g.Unlinked)
+	same("alreadyResolved", run(&fakeMem{byThread: 7}, CmdResolved), g.AlreadyResolved)
+	same("alreadyOpen", run(&fakeMem{byThread: 7}, CmdReopen), g.AlreadyOpen)
 }

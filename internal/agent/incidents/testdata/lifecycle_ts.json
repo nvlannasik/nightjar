@@ -1,0 +1,126 @@
+{
+ "reconcile": [
+  {
+   "channel": "C1",
+   "threadTs": "1.1",
+   "groupLabels": {
+    "alertname": "KubePodCrashLooping",
+    "namespace": "payments"
+   },
+   "text": "✅ *Alert resolved* — `KubePodCrashLooping` in `payments`. Alertmanager has not been holding it since `2026-08-24T10:00:00.123Z`; its resolved notification never reached me, so I reconciled this from Alertmanager's current state. Wrong? Mention me with `reopen` in this thread. If a manual fix did it, react :white_check_mark: on the message describing it (or mention me with `learn`) so I remember."
+  },
+  {
+   "channel": "C2",
+   "threadTs": "2.2",
+   "groupLabels": {
+    "alertname": "NodeDown"
+   },
+   "text": "✅ *Alert resolved* — `NodeDown`. Alertmanager has not been holding it since `2026-08-24T10:00:00.000Z`; its resolved notification never reached me, so I reconciled this from Alertmanager's current state. Wrong? Mention me with `reopen` in this thread. If a manual fix did it, react :white_check_mark: on the message describing it (or mention me with `learn`) so I remember."
+  }
+ ],
+ "resolved": {
+  "text": "✅ *Marked resolved* by <@U9> — `NodeDown`. The dedup claim is released, so the next firing of this alert gets a fresh investigation. Mention me with `reopen` if it comes back. If a manual fix did it, mention me with `learn` so I remember what worked.",
+  "clearDedup": {
+   "alertname": "NodeDown"
+  }
+ },
+ "reopen": {
+  "text": "🚨 *Reopened* — `KubePodCrashLooping` is marked firing again on <@U9>'s call. Alertmanager may still consider it resolved, so the automatic sweeper will not close it again until it sees the alert clear twice on its own."
+ },
+ "unlinked": {
+  "text": "🤷 This thread isn't linked to a stored incident — I can only change the status of alert threads I investigated (and stored)."
+ },
+ "alreadyResolved": {
+  "text": "ℹ️ This incident is already marked resolved."
+ },
+ "alreadyOpen": {
+  "text": "ℹ️ This incident is already open (firing) — nothing to reopen."
+ },
+ "notice": "[RECURRENCE — this alert, on the same subject, was investigated 7 h ago (incident #42) and resolved 2 h ago. That investigation concluded:\n«Node memory pressure caused by xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx»\nIt is a hypothesis from an earlier run, not evidence about now. Start from it: check with the fewest tool calls whether the same cause holds — the same component, the same kind of numbers — and cite what you read now. If it holds, say so plainly in Root Cause (\"same cause as incident #42\"); if what you read contradicts it, say what changed. This run has at most 2 rounds of tool calls.]",
+ "line": "♻️ *Recurrence* — the same alert on the same subject resolved 2 h ago (incident #42). Starting from that root cause and checking it still holds — at most 2 tool rounds instead of a full investigation.",
+ "noticeFresh": "[RECURRENCE — this alert, on the same subject, was investigated 1 h ago (incident #42) and resolved 1 h ago. That investigation concluded:\n«short»\nIt is a hypothesis from an earlier run, not evidence about now. Start from it: check with the fewest tool calls whether the same cause holds — the same component, the same kind of numbers — and cite what you read now. If it holds, say so plainly in Root Cause (\"same cause as incident #42\"); if what you read contradicts it, say what changed. This run has at most 1 rounds of tool calls.]",
+ "workloads": [
+  [
+   "node-exporter-4hq4p",
+   "node-exporter"
+  ],
+  [
+   "checkout-7d9f8b6c5d-x2x4z",
+   "checkout"
+  ],
+  [
+   "db-0",
+   "db"
+  ],
+  [
+   "db-12",
+   "db"
+  ],
+  [
+   "plain",
+   "plain"
+  ],
+  [
+   "a-b-c",
+   "a-b-c"
+  ],
+  [
+   "my-app-bcdfg-hjklm",
+   "my-app-bcdfg"
+  ]
+ ],
+ "keys": [
+  [
+   {
+    "node": "w1"
+   },
+   [],
+   "node:w1"
+  ],
+  [
+   {
+    "node": "w1",
+    "pod": "p-bcdfg"
+   },
+   [],
+   "workload:/p"
+  ],
+  [
+   {
+    "namespace": "ns",
+    "pod": "checkout-7d9f8b6c5d-x2x4z"
+   },
+   [],
+   "workload:ns/checkout"
+  ],
+  [
+   {
+    "namespace": "ns"
+   },
+   [
+    "b",
+    "a"
+   ],
+   "svc:ns/a,b"
+  ],
+  [
+   {
+    "namespace": "ns"
+   },
+   [],
+   "ns:ns"
+  ],
+  [
+   {},
+   [],
+   null
+  ],
+  [
+   {
+    "pod": "db-0"
+   },
+   [],
+   "workload:/db"
+  ]
+ ]
+}

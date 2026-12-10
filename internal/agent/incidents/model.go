@@ -73,7 +73,6 @@ type Incident struct {
 	Subjects       []string   // the service-level identity; nil stores NULL
 	Child          bool       // a merge into an open incident on the same thread
 	AlertStartedAt *time.Time // the alert's own start (Alertmanager startsAt)
-	Cluster        string     // "" stores NULL
 }
 
 // ResolvedThread is what a resolve hands back: the thread to tell and what the message offers.

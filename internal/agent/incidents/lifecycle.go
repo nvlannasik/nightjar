@@ -2,210 +2,205 @@ package incidents
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
+	"fmt"
+	"log/slog"
+	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/internal/agent/cluster"
+	"github.com/nvlannasik/nightjar/internal/agent/config"
 )
 
-// The rest of IncidentMemory: lookups by thread or id, feedback, the recurrence candidates and the
-// reconciler's reads and claims. Each statement is the TS one.
-
-// FindIncidentByThread is the id of the thread's top-level incident (the parent's, when the thread
-// also holds children), 0 when there is none.
-func (s *Store) FindIncidentByThread(ctx context.Context, channel, threadTs string) (int64, error) {
-	if s.pool == nil {
-		return 0, nil
-	}
-	var id int64
-	err := s.pool.QueryRow(ctx,
-		`SELECT id FROM incidents WHERE channel = $1 AND thread_ts = $2 AND `+topLevel+` ORDER BY created_at DESC LIMIT 1`,
-		channel, threadTs).Scan(&id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, nil
-	}
-	return id, err
+// Memory is the slice of the incident store the lifecycle uses (*Store satisfies it).
+type Memory interface {
+	ListUnresolved(ctx context.Context, minAgeSeconds, limit int) ([]UnresolvedIncident, error)
+	NoteClearedSeen(ctx context.Context, ids []int64) error
+	ResetClearedSeen(ctx context.Context, ids []int64) error
+	MarkResolvedByID(ctx context.Context, id int64, by string) (*ResolvedIncident, error)
+	ReopenByID(ctx context.Context, id int64, by string) (*ResolvedIncident, error)
+	FindIncidentByThread(ctx context.Context, channel, threadTs string) (int64, error)
 }
 
-// RootCauseOf is what a one-click "the RCA was right" confirms: the stored root cause ("" = none).
-// found is false when there is no such incident.
-func (s *Store) RootCauseOf(ctx context.Context, id int64) (alertname, rootCause string, found bool, err error) {
-	if s.pool == nil {
-		return "", "", false, nil
-	}
-	var rc *string
-	err = s.pool.QueryRow(ctx, `SELECT alertname, root_cause FROM incidents WHERE id = $1`, id).Scan(&alertname, &rc)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return "", "", false, nil
-	}
-	return alertname, str(rc), err == nil, err
+// AlertSource is the one MCP read the sweeper makes (pkg/mcpclient.Tools satisfies it).
+type AlertSource interface {
+	CallTool(ctx context.Context, name string, args map[string]any) (string, error)
 }
 
-// StoreFeedback stores human-confirmed feedback, idempotent per (incident_id, trigger_key) through
-// the unique index: a duplicate trigger is FeedbackDuplicate, not an error.
-func (s *Store) StoreFeedback(ctx context.Context, incidentID int64, fb Feedback) (FeedbackResult, error) {
-	if s.pool == nil {
-		return FeedbackFailed, nil
-	}
-	_, err := s.pool.Exec(ctx,
-		`INSERT INTO incident_feedback
-           (incident_id, slack_user, confirmed_root_cause, action_taken, outcome, raw_excerpt, trigger_key)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		incidentID, fb.SlackUser, fb.ConfirmedRootCause, fb.ActionTaken, fb.Outcome, fb.RawExcerpt, fb.TriggerKey)
-	var pgErr *pgconn.PgError
-	switch {
-	case err == nil:
-		return FeedbackStored, nil
-	case errors.As(err, &pgErr) && pgErr.Code == "23505": // unique_violation
-		return FeedbackDuplicate, nil
-	}
-	return FeedbackFailed, err
+// IncidentLifecycle is the incident's life after the RCA: the missed-resolved sweeper and on-call's
+// explicit status commands. (`@agent learn` is the feedback port's.)
+type IncidentLifecycle struct {
+	Mem           Memory
+	MCP           AlertSource
+	Reg           cluster.Registry
+	Cfg           config.Reconcile
+	LearnReaction string           // SLACK_LEARN_REACTION, named in the resolved message
+	Now           func() time.Time // nil = time.Now
 }
 
-// ChangesForThread is the newest change timeline stored for a Slack thread (the rollback gate's
-// fallback when this process did not collect it). nil when none.
-func (s *Store) ChangesForThread(ctx context.Context, threadTs string) (json.RawMessage, error) {
-	if s.pool == nil {
+// Reconciled is one incident the sweeper closed: what to say, and the label set whose dedup claim
+// has to be released. Channel and ThreadTs are empty on a row with no Slack link: there is nothing
+// to post, the claim still has to go.
+type Reconciled struct {
+	Channel, ThreadTs string
+	GroupLabels       map[string]string
+	Text              string
+}
+
+// fallbackLabels is the dedup identity of a row stored before migrations/007 (no group_labels):
+// alertname plus a non-empty namespace, which hashes differently from the claim, so releasing it is
+// best-effort there. A stored ” namespace is dropped exactly as TS drops it.
+func fallbackLabels(alertname string, ns *string) map[string]string {
+	l := map[string]string{"alertname": alertname}
+	if ns != nil && *ns != "" {
+		l["namespace"] = *ns
+	}
+	return l
+}
+
+func labelsOf(r *ResolvedIncident) map[string]string {
+	if r.GroupLabels != nil {
+		return r.GroupLabels
+	}
+	return fallbackLabels(r.Alertname, r.Namespace)
+}
+
+func inNS(prefix string, ns *string) string {
+	if ns == nil || *ns == "" {
+		return ""
+	}
+	return prefix + "`" + *ns + "`"
+}
+
+// isoMillis is JS toISOString.
+func isoMillis(t *time.Time) string {
+	if t == nil {
+		return "null"
+	}
+	return t.UTC().Format("2006-01-02T15:04:05.000Z")
+}
+
+// RunReconcile is the missed-resolved sweeper. Alertmanager's resolved webhook fires once and is
+// acked before it is processed, so one failure strands the incident as firing and never releases its
+// dedup claim, which suppresses the next real firing for the claim's whole TTL. This asks Alertmanager
+// instead. It returns what to post and which claims to release; Slack stays with the caller. A store
+// error mid-way returns what was closed so far with the error, so those claims are still released.
+func (l *IncidentLifecycle) RunReconcile(ctx context.Context) ([]Reconciled, error) {
+	if !l.Cfg.Enabled {
 		return nil, nil
 	}
-	var raw []byte
-	err := s.pool.QueryRow(ctx,
-		`SELECT changes FROM incidents WHERE thread_ts = $1 AND changes IS NOT NULL AND `+topLevel+` ORDER BY id DESC LIMIT 1`,
-		threadTs).Scan(&raw)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
-	}
-	return raw, err
-}
-
-// ResolvedRecently is the top-level incidents of alertname resolved in the last `hours` that
-// concluded something: the candidates for a recurrence. The caller matches the subject.
-func (s *Store) ResolvedRecently(ctx context.Context, alertname string, hours int, scope *Scope) ([]RecentResolved, error) {
-	if s.pool == nil {
-		return nil, nil
-	}
-	sql := `SELECT id, created_at, resolved_at, root_cause, group_labels, subjects FROM incidents
-          WHERE alertname = $1 AND ` + topLevel + ` AND resolved_at IS NOT NULL AND root_cause IS NOT NULL
-            AND group_labels IS NOT NULL AND resolved_at > now() - make_interval(hours => $2)`
-	args := []any{alertname, hours}
-	if scope != nil {
-		sql += `
-            AND COALESCE(cluster, $3::text) IS NOT DISTINCT FROM $4::text`
-		args = append(args, scope.Local, scope.Cluster)
-	}
-	rows, err := s.pool.Query(ctx, sql+`
-          ORDER BY resolved_at DESC LIMIT 20`, args...)
-	if err != nil {
+	cands, err := l.Mem.ListUnresolved(ctx, l.Cfg.MinAgeSeconds, l.Cfg.BatchLimit)
+	if err != nil || len(cands) == 0 {
 		return nil, err
 	}
-	defer rows.Close()
-	var out []RecentResolved
-	for rows.Next() {
-		var r RecentResolved
-		if err := rows.Scan(&r.ID, &r.CreatedAt, &r.ResolvedAt, &r.RootCause, &r.GroupLabels, &r.Subjects); err != nil {
-			return nil, err
-		}
-		if r.Subjects == nil {
-			r.Subjects = []string{}
-		}
-		out = append(out, r)
-	}
-	return out, rows.Err()
-}
-
-// MarkRepeat marks id as a recurrence of `of` (migrations/024).
-func (s *Store) MarkRepeat(ctx context.Context, id, of int64) error {
-	if s.pool == nil {
-		return nil
-	}
-	_, err := s.pool.Exec(ctx, `UPDATE incidents SET repeat_of = $2 WHERE id = $1`, id, of)
-	return err
-}
-
-// ListUnresolved is the sweeper's candidates, oldest first. minAgeSeconds keeps freshly opened
-// incidents out of reach: Alertmanager's view of an alert needs time to settle before absence reads
-// as recovery.
-func (s *Store) ListUnresolved(ctx context.Context, minAgeSeconds, limit int) ([]UnresolvedIncident, error) {
-	if s.pool == nil {
+	// One read for the batch. An unreadable response is no evidence at all: the pass ends.
+	raw, err := l.MCP.CallTool(ctx, "alertmanager_get_alerts", map[string]any{})
+	if err != nil {
+		slog.WarnContext(ctx, "reconcile: Alertmanager unreadable, unresolved incidents left untouched", "candidates", len(cands), "err", err)
 		return nil, nil
 	}
-	rows, err := s.pool.Query(ctx,
-		`SELECT id, alertname, namespace, channel, thread_ts, group_labels, cleared_seen_at, cluster
-           FROM incidents
-          WHERE resolved_at IS NULL
-            AND alertname IS NOT NULL
-            AND created_at < now() - ($1::int * interval '1 second')
-          ORDER BY created_at
-          LIMIT $2`, minAgeSeconds, limit)
-	if err != nil {
+	if !AlertsReadable(raw) {
+		slog.WarnContext(ctx, "reconcile: Alertmanager response truncated or unparseable, pass skipped", "candidates", len(cands))
+		return nil, nil
+	}
+	now := time.Now()
+	if l.Now != nil {
+		now = l.Now()
+	}
+	confirm := time.Duration(l.Cfg.ConfirmSeconds) * time.Second
+	var confirming, reset []int64
+	var closing []UnresolvedIncident
+	for _, inc := range cands {
+		// dev and stg can share an alertname+namespace, so the combined response is filtered by the
+		// incident's own cluster, never the thread's.
+		cl := ""
+		if l.Reg.Strict {
+			cl = cluster.StoredCluster(str(inc.Cluster), l.Reg)
+		}
+		state := alerts.StateOf(raw, inc.Alertname, str(inc.Namespace), cl)
+		switch DecideReconcile(state, inc.ClearedSeenAt, confirm, now) {
+		case ActConfirming:
+			confirming = append(confirming, inc.ID)
+		case ActReset:
+			reset = append(reset, inc.ID)
+		case ActResolve:
+			closing = append(closing, inc)
+		}
+	}
+	if err := l.Mem.NoteClearedSeen(ctx, confirming); err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	var out []UnresolvedIncident
-	for rows.Next() {
-		var u UnresolvedIncident
-		var channel, thread *string
-		if err := rows.Scan(&u.ID, &u.Alertname, &u.Namespace, &channel, &thread, &u.GroupLabels, &u.ClearedSeenAt, &u.Cluster); err != nil {
-			return nil, err
-		}
-		u.Channel, u.ThreadTs = str(channel), str(thread)
-		out = append(out, u)
-	}
-	return out, rows.Err()
-}
-
-// NoteClearedSeen records the first pass that saw the alert gone. It only ever sets the timestamp:
-// overwriting it would restart the confirmation window forever.
-func (s *Store) NoteClearedSeen(ctx context.Context, ids []int64) error {
-	return s.updateCleared(ctx, ids, `UPDATE incidents SET cleared_seen_at = now() WHERE id = ANY($1::bigint[]) AND cleared_seen_at IS NULL`)
-}
-
-// ResetClearedSeen drops the sighting (the alert is back before the window elapsed): it has to be
-// seen clear twice again from scratch.
-func (s *Store) ResetClearedSeen(ctx context.Context, ids []int64) error {
-	return s.updateCleared(ctx, ids, `UPDATE incidents SET cleared_seen_at = NULL WHERE id = ANY($1::bigint[])`)
-}
-
-func (s *Store) updateCleared(ctx context.Context, ids []int64, sql string) error {
-	if s.pool == nil || len(ids) == 0 {
-		return nil
-	}
-	_, err := s.pool.Exec(ctx, sql, ids)
-	return err
-}
-
-// MarkResolvedByID closes one incident by id. `resolved_at IS NULL` in the WHERE is the concurrency
-// guard: with several replicas sweeping, exactly one UPDATE returns a row, so exactly one pod posts
-// the checkmark. nil when it was already resolved (or does not exist).
-func (s *Store) MarkResolvedByID(ctx context.Context, id int64, by string) (*ResolvedIncident, error) {
-	return s.flip(ctx, `UPDATE incidents SET resolved_at = now(), resolved_by = $2, cleared_seen_at = NULL
-          WHERE id = $1 AND resolved_at IS NULL
-          RETURNING channel, thread_ts, alertname, namespace, group_labels`, id, by)
-}
-
-// ReopenByID is on-call saying it is not over: the same guard in reverse, so a second `reopen` is
-// reported as "already firing" (nil) instead of silently doing nothing. The cleared sighting goes
-// too: the sweeper must re-earn its two passes.
-func (s *Store) ReopenByID(ctx context.Context, id int64, by string) (*ResolvedIncident, error) {
-	return s.flip(ctx, `UPDATE incidents SET resolved_at = NULL, resolved_by = $2, cleared_seen_at = NULL
-          WHERE id = $1 AND resolved_at IS NOT NULL
-          RETURNING channel, thread_ts, alertname, namespace, group_labels`, id, by)
-}
-
-func (s *Store) flip(ctx context.Context, sql string, id int64, by string) (*ResolvedIncident, error) {
-	if s.pool == nil {
-		return nil, nil
-	}
-	var r ResolvedIncident
-	var channel, thread *string
-	err := s.pool.QueryRow(ctx, sql, id, by).Scan(&channel, &thread, &r.Alertname, &r.Namespace, &r.GroupLabels)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
-	}
-	if err != nil {
+	if err := l.Mem.ResetClearedSeen(ctx, reset); err != nil {
 		return nil, err
 	}
-	r.Channel, r.ThreadTs = str(channel), str(thread)
-	return &r, nil
+	if len(confirming) > 0 {
+		slog.InfoContext(ctx, "reconcile: incidents seen cleared, confirming", "count", len(confirming), "seconds", l.Cfg.ConfirmSeconds)
+	}
+	return l.close(ctx, closing)
 }
+
+func (l *IncidentLifecycle) close(ctx context.Context, closing []UnresolvedIncident) ([]Reconciled, error) {
+	var out []Reconciled
+	for _, inc := range closing {
+		// Losing the race against another replica returns no row: that replica posts, not us.
+		row, err := l.Mem.MarkResolvedByID(ctx, inc.ID, "reconciler")
+		if err != nil {
+			return out, err
+		}
+		if row == nil {
+			continue
+		}
+		since := isoMillis(inc.ClearedSeenAt)
+		slog.InfoContext(ctx, "reconcile: incident closed, the resolved webhook never arrived",
+			"incident", inc.ID, "alertname", row.Alertname, "namespace", str(row.Namespace), "clearedSeenAt", since)
+		out = append(out, Reconciled{
+			Channel: row.Channel, ThreadTs: row.ThreadTs, GroupLabels: labelsOf(row),
+			Text: fmt.Sprintf("✅ *Alert resolved* — `%s`%s. Alertmanager has not been holding it since `%s`; its resolved notification never reached me, "+
+				"so I reconciled this from Alertmanager's current state. Wrong? Mention me with `reopen` in this thread. "+
+				"If a manual fix did it, react :%s: on the message describing it (or mention me with `learn`) so I remember.",
+				row.Alertname, inNS(" in ", row.Namespace), since, l.LearnReaction),
+		})
+	}
+	return out, nil
+}
+
+// StatusReply is the thread reply to a status command, plus on a close the dedup claim to release:
+// leaving it held is what would suppress the alert's next firing.
+type StatusReply struct {
+	Text       string
+	ClearDedup map[string]string
+}
+
+// SetStatus applies on-call's word, which overrides both the webhook and the sweeper: the engineer in
+// the thread knows what neither can see. Deterministic, no LLM call.
+func (l *IncidentLifecycle) SetStatus(ctx context.Context, channel, threadTs, by string, cmd StatusCommand) (StatusReply, error) {
+	id, err := l.Mem.FindIncidentByThread(ctx, channel, threadTs)
+	if err != nil {
+		return StatusReply{}, err
+	}
+	if id == 0 {
+		return StatusReply{Text: "🤷 This thread isn't linked to a stored incident — I can only change the status of alert threads I investigated (and stored)."}, nil
+	}
+	if cmd == CmdReopen {
+		row, err := l.Mem.ReopenByID(ctx, id, by)
+		if err != nil || row == nil {
+			return StatusReply{Text: "ℹ️ This incident is already open (firing) — nothing to reopen."}, err
+		}
+		slog.InfoContext(ctx, "status: incident reopened", "incident", id, "alertname", row.Alertname, "by", by)
+		return StatusReply{Text: fmt.Sprintf("🚨 *Reopened* — `%s` is marked firing again on <@%s>'s call. "+
+			"Alertmanager may still consider it resolved, so the automatic sweeper will not close it again until it sees the alert clear twice on its own.",
+			row.Alertname, by)}, nil
+	}
+	row, err := l.Mem.MarkResolvedByID(ctx, id, by)
+	if err != nil || row == nil {
+		return StatusReply{Text: "ℹ️ This incident is already marked resolved."}, err
+	}
+	slog.InfoContext(ctx, "status: incident resolved", "incident", id, "alertname", row.Alertname, "by", by)
+	return StatusReply{
+		Text: fmt.Sprintf("✅ *Marked resolved* by <@%s> — `%s`%s. The dedup claim is released, so the next firing of this alert gets a fresh investigation. "+
+			"Mention me with `reopen` if it comes back. If a manual fix did it, mention me with `learn` so I remember what worked.",
+			by, row.Alertname, inNS(" in ", row.Namespace)),
+		ClearDedup: labelsOf(row),
+	}, nil
+}
+
+var _ Memory = (*Store)(nil)
