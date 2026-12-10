@@ -1,6 +1,7 @@
 package guards
 
 import (
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"slices"
 	"strings"
 	"testing"
@@ -114,7 +115,7 @@ func TestAOneLineFenceHoldingAMutatingCommandIsDroppedAndFencesStayBalanced(t *t
 	if len(dropped) != 1 || strings.Contains(text, "rollout restart") {
 		t.Errorf("%q %q", dropped, text)
 	}
-	if n := strings.Count(extractSection(text, "Runbook"), "```"); n%2 != 0 {
+	if n := strings.Count(rcatext.Section(text, "Runbook"), "```"); n%2 != 0 {
 		t.Errorf("%d fences", n)
 	}
 }
@@ -166,7 +167,7 @@ func TestTheAgentsOwnToolCallsAreNotRunbookCommands(t *testing.T) {
 	if len(dropped) != 2 {
 		t.Error(dropped)
 	}
-	rb := extractSection(text, "Runbook")
+	rb := rcatext.Section(text, "Runbook")
 	if strings.Contains(rb, "k8s_get_") || !strings.Contains(rb, "kubectl get endpoints orders-api -n sample-apps") {
 		t.Error(rb)
 	}
@@ -199,7 +200,7 @@ func TestStepsJoinedWithAPipeAreSplitJudgedOneByOneAndShownOnePerLine(t *testing
 		"kubectl delete pod kube-vip-master2-vm -n kube-system"
 	text, dropped := StripMutatingCommands(rca(lines("```", joined, "```")))
 	eq(t, dropped, []string{"kubectl delete pod kube-vip-master2-vm -n kube-system"})
-	rb := strings.Split(extractSection(text, "Runbook"), "\n")
+	rb := strings.Split(rcatext.Section(text, "Runbook"), "\n")
 	for _, want := range []string{
 		"kubectl get pods -n kube-system | grep -E 'kube-controller-manager|kube-scheduler|kube-vip'",
 		"kubectl get pods -n flux-system | grep -E 'helm-controller|source-controller'",
@@ -215,7 +216,7 @@ func TestACommandAndTheNextStepOnOneLineComeApartAndTheStepsProseStays(t *testin
 		"2. *Fix:* on the `master1-raspi` host (SSH, not kubectl): find what fills the etcd disk"
 	text, dropped := StripMutatingCommands(rca(line))
 	eq(t, dropped, nil)
-	rb := strings.Split(extractSection(text, "Runbook"), "\n")
+	rb := strings.Split(rcatext.Section(text, "Runbook"), "\n")
 	if !slices.Contains(rb, "kubectl get pods -n kube-system -o wide | grep -E 'kube-vip|kube-scheduler'") {
 		t.Error(rb)
 	}
@@ -227,7 +228,7 @@ func TestACommandAndTheNextStepOnOneLineComeApartAndTheStepsProseStays(t *testin
 func TestAnAllReadJoinedLineIsStillSplitThoughNothingIsDropped(t *testing.T) {
 	text, dropped := StripMutatingCommands(rca("kubectl get nodes -o wide | kubectl get pods -A | grep -v Running"))
 	eq(t, dropped, nil)
-	rb := strings.Split(extractSection(text, "Runbook"), "\n")
+	rb := strings.Split(rcatext.Section(text, "Runbook"), "\n")
 	if !slices.Contains(rb, "kubectl get nodes -o wide") || !slices.Contains(rb, "kubectl get pods -A | grep -v Running") {
 		t.Error(rb)
 	}
@@ -276,7 +277,7 @@ func TestInARunbookAFencedHostReadStaysAHostChangeGoes(t *testing.T) {
 		"sudo systemctl restart etcd", "sudo systemctl stop kubelet",
 		"2. *Fix:* on the host, `sudo systemctl restart kubelet` once the disk is replaced",
 	})
-	rb := extractSection(text, "Runbook")
+	rb := rcatext.Section(text, "Runbook")
 	for _, want := range []string{"journalctl -u etcd.service", "df -h /var/lib/etcd", "`systemctl status etcd` shows it active"} {
 		if !strings.Contains(rb, want) {
 			t.Errorf("lost %q", want)

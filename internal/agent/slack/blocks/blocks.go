@@ -55,6 +55,17 @@ func (b Block) Type() string {
 	return ""
 }
 
+// BlockID is the block's "block_id", or "".
+func (b Block) BlockID() string {
+	for _, f := range b {
+		if f.Key == "block_id" {
+			s, _ := f.Val.(string)
+			return s
+		}
+	}
+	return ""
+}
+
 // JSON is JSON.stringify of v: no HTML escaping, U+2028/9 raw.
 func JSON(v any) (string, error) {
 	j, err := response.Marshal(v)

@@ -93,11 +93,6 @@ func TestImmediateLineStatesTheProposalRequirements(t *testing.T) {
 // check the template; severity and sections come from rcatext, the one shared parser.
 var confidenceRE = regexp.MustCompile("(?i)(?:📈\\s*)?confidence(?:\\s+level)?[^a-z\\n]{0,10}[:`]\\s*(?:[`*]\\s*){0,2}\\[?(high|medium|low)\\]?\\b")
 
-func extractSection(text, label string) string {
-	body, _ := rcatext.ExtractSection(text, label)
-	return body
-}
-
 func TestEverySectionHeaderIsOneTheRendererCanIsolate(t *testing.T) {
 	body := skillBody(t, "rca-format")
 	template := body[strings.Index(body, "Output EXACTLY this structure"):]
@@ -116,12 +111,12 @@ func TestEverySectionHeaderIsOneTheRendererCanIsolate(t *testing.T) {
 		parts = append(parts, fmt.Sprintf("*%s*\nbody-%d", h, i))
 	}
 	doc := strings.Join(parts, "\n\n")
-	if got := extractSection(doc, "SENTINEL"); got != "body-sentinel" {
+	if got := rcatext.Section(doc, "SENTINEL"); got != "body-sentinel" {
 		t.Errorf("%q does not end the section above it: %q", headings[0], got)
 	}
 	for i, h := range headings {
 		label := strings.TrimSpace(regexp.MustCompile(`^[^\p{L}]+`).ReplaceAllString(h, ""))
-		if got := extractSection(doc, label); got != fmt.Sprintf("body-%d", i) {
+		if got := rcatext.Section(doc, label); got != fmt.Sprintf("body-%d", i) {
 			t.Errorf("%q is not a section boundary the renderer knows (got %q)", h, got)
 		}
 	}

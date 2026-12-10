@@ -1,6 +1,7 @@
 package guards
 
 import (
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"regexp"
 	"strings"
@@ -157,7 +158,7 @@ func headingIndex(text string) int {
 }
 
 func locate(text string) (location, bool) {
-	body := extractSection(text, runbookLabel)
+	body := rcatext.Section(text, runbookLabel)
 	heading := headingIndex(text)
 	if body == "" || heading < 0 {
 		return location{}, false

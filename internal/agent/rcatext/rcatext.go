@@ -73,6 +73,13 @@ func ExtractSection(text, label string) (string, bool) {
 	return body, body != ""
 }
 
+// Section is ExtractSection with TS truthiness: "" when the section is absent or empty. The one copy:
+// the guards and the alert path read sections through it.
+func Section(text, label string) string {
+	body, _ := ExtractSection(text, label)
+	return body
+}
+
 // IsRCAResponse is isRcaResponse: does this answer want the RCA card? Root Cause is required, and
 // the severity line or any second template heading must stand beside it, so prose that merely
 // mentions a root cause is not dragged into the template.

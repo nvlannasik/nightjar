@@ -13,7 +13,7 @@ type requiredSection struct {
 
 var required = []requiredSection{
 	{"Severity", "the card header and `incidents.severity`", func(r string) bool { return rcatext.HasSeverity(r) }},
-	{"Recommended Actions", "the remediation step, which reads the Immediate line and nothing else", func(r string) bool { return extractSection(r, "Recommended Actions") != "" }},
+	{"Recommended Actions", "the remediation step, which reads the Immediate line and nothing else", func(r string) bool { return rcatext.Section(r, "Recommended Actions") != "" }},
 	{"Confidence", "the on-call notification on a Low rating, and `incidents.confidence`", func(r string) bool { return ParseConfidence(r) != "unknown" }},
 }
 

@@ -3,6 +3,7 @@ package intake
 import (
 	"math"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/nvlannasik/nightjar/pkg/slackx"
@@ -21,3 +22,5 @@ func isoMillis(ms int64) string { return time.UnixMilli(ms).UTC().Format("2006-0
 func roundUnits(d time.Duration, unit time.Duration) int {
 	return max(1, int(math.Floor(float64(d)/float64(unit)+0.5)))
 }
+
+func itoa(n int) string { return strconv.Itoa(n) }
