@@ -24,8 +24,14 @@ func TestResolveIsScopedToTheAlertsCluster(t *testing.T) {
 	st := incidents.New(pool, reg)
 	base := map[string]string{"alertname": "KubePodCrashLooping", "namespace": "kube-system"}
 	stg := map[string]string{"alertname": "KubePodCrashLooping", "namespace": "kube-system", "cluster": "stg"}
-	for labels, ts := range map[*map[string]string]string{&base: "null.1", &stg: "stg.1"} {
-		if _, err := st.Store(ctx, incidents.Incident{Labels: *labels, RCA: "rca", Channel: "C1", ThreadTs: ts}); err != nil {
+	// In this order, so stg is the NEWEST row: an unscoped unlabelled resolve (ORDER BY created_at
+	// DESC LIMIT 1) would close stg, and this test fails on it every time. Separate statements,
+	// so the created_at values differ.
+	for _, row := range []struct {
+		labels map[string]string
+		ts     string
+	}{{base, "null.1"}, {stg, "stg.1"}} {
+		if _, err := st.Store(ctx, incidents.Incident{Labels: row.labels, RCA: "rca", Channel: "C1", ThreadTs: row.ts}); err != nil {
 			t.Fatal(err)
 		}
 	}

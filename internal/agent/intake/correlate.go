@@ -209,7 +209,7 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 	if r.Followup == nil {
 		return
 	}
-	ctx, stop := r.turnCtx(ctx) // cancelled at the end of the drain: a cut turn answers nothing
+	ctx, stop := r.TurnCtx(ctx) // cancelled at the end of the drain: a cut turn answers nothing
 	var done func()
 	if r.Track != nil {
 		done = r.Track.Track(channel, threadTs, "mention")

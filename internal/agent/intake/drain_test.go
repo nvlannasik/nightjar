@@ -111,7 +111,7 @@ func TestRequestContextEndDoesNotCancelButTheDrainDoes(t *testing.T) {
 	work := slack.NewInFlightWork[slack.Accepted]()
 	r.Track = WorkTracker{work}
 	req, cancelReq := context.WithCancel(ctx)
-	c, stop := r.turnCtx(req)
+	c, stop := r.TurnCtx(req)
 	defer stop()
 	cancelReq()
 	if c.Err() != nil {
@@ -191,5 +191,97 @@ func TestFinishStoredClosesAHeldResolveThenUnregisters(t *testing.T) {
 	}
 	if _, _, ok := r.Unstored().Find(IncidentKey(crash)); ok || len(r.InFlight.Remote(ctx)) != 0 {
 		t.Fatal("unregistered")
+	}
+}
+
+// ctxInvestigator is Task 12's shape: it returns at once, and its queued goroutine builds its own
+// turn ctx from the values-only ctx it was given.
+type ctxInvestigator struct {
+	r      *Router
+	got    chan context.Context
+	routed context.Context
+}
+
+func (c *ctxInvestigator) Investigate(ctx context.Context, _ Job) {
+	c.routed = ctx
+	turn, _ := c.r.TurnCtx(ctx)
+	c.got <- turn
+}
+
+// The investigation's turn outlives the request and the routing that started it; only the drain
+// cuts it. (Round 1 gave Investigate the routing ctx, cancelled the moment routing returned.)
+func TestInvestigationTurnOutlivesRoutingAndEndsWithTheDrain(t *testing.T) {
+	w := newWorld(t)
+	r := w.router()
+	work := slack.NewInFlightWork[slack.Accepted]()
+	r.Track = WorkTracker{work}
+	inv := &ctxInvestigator{r: r, got: make(chan context.Context, 1)}
+	r.Investigator = inv
+	if rec := post(r.Handler(), "", body); rec.Code != 200 {
+		t.Fatal(rec.Code)
+	}
+	r.Wait() // routing is over
+	turn := <-inv.got
+	if turn.Err() != nil || inv.routed.Err() != nil {
+		t.Fatalf("after routing: turn %v, routed %v", turn.Err(), inv.routed.Err())
+	}
+	work.Drain(0)
+	if !ended(turn) {
+		t.Fatal("the drain must cut the turn")
+	}
+}
+
+// ctxPoster fires the drain from inside the thread post and waits briefly for the routing ctx.
+type ctxPoster struct {
+	slackx.Poster
+	work *slack.InFlightWork[slack.Accepted]
+	once bool
+}
+
+func (p *ctxPoster) Post(c context.Context, m slackx.Message) (string, error) {
+	if !p.once {
+		p.once = true
+		p.work.Drain(0)
+		select { // a routing ctx that is a drain ctx ends here
+		case <-c.Done():
+		case <-time.After(100 * time.Millisecond):
+		}
+		return "", &slackx.Error{Code: "channel_not_found"}
+	}
+	return p.Poster.Post(c, m)
+}
+
+// Routing is not a turn: a drain fired mid-routing must not stop the cleanup of a failed thread
+// post, or the dedup claim stays held for 12 h and the alert is never investigated.
+func TestDrainMidRoutingDoesNotLeaveTheClaimHeld(t *testing.T) {
+	w := newWorld(t)
+	r := w.router()
+	work := slack.NewInFlightWork[slack.Accepted]()
+	r.Track = WorkTracker{work}
+	r.Poster = &ctxPoster{Poster: w.poster, work: work}
+	post(r.Handler(), "", body)
+	r.Wait()
+	for _, k := range w.mr.Keys() {
+		if strings.HasPrefix(k, "dedup:") {
+			t.Fatalf("the dedup claim %q is still held", k)
+		}
+	}
+}
+
+// The documented Finish form reads `stored` when the turn ends.
+func TestFinishDeferredInAClosureSeesStoredAtExit(t *testing.T) {
+	w := newWorld(t)
+	r := w.router()
+	r.HandleAlert(ctx, payload(crash, "firing"))
+	ts := alertThread(t, w, r, 0)
+	r.HandleResolved(ctx, crash, resolvedItems())
+	func() {
+		stored := false
+		defer func() { r.Finish(ctx, ts, crash, stored) }()
+		w.store.addRow(crash, ts)
+		stored = true
+	}()
+	if len(closedPosts(w)) != 1 {
+		t.Fatal("the early resolve was not closed")
 	}
 }

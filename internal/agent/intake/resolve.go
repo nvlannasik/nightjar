@@ -112,7 +112,7 @@ func (r *Router) postResolved(ctx context.Context, t incidents.ResolvedThread, l
 	}
 	// D2: a severe incident gets its postmortem draft now, queued behind anything in the thread.
 	if sev, ok := feedback.AutoPostmortem(t.ID, t.AssessedSeverity, r.AutoSeverities); ok && r.Postmortem != nil {
-		bg, stop := r.turnCtx(ctx) // the draft is thread work: tracked, and cut by the drain
+		bg, stop := r.TurnCtx(ctx) // the draft is thread work: tracked, and cut by the drain
 		var done func()
 		if r.Track != nil {
 			done = r.Track.Track(t.Channel, t.ThreadTs, "mention")

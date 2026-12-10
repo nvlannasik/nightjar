@@ -177,7 +177,7 @@ func (r *Router) startInvestigation(ctx context.Context, labels map[string]strin
 		},
 	}
 	r.Register(ctx, job)
-	r.Investigator.Investigate(ctx, job)
+	r.Investigator.Investigate(context.WithoutCancel(ctx), job)
 }
 
 func (r *Router) postThread(ctx context.Context, text string) (threadTs, noticeTs string, err error) {

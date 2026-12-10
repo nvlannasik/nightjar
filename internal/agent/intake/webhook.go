@@ -1,6 +1,7 @@
 package intake
 
 import (
+	"context"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
@@ -71,11 +72,13 @@ func (r *Router) Handler() http.Handler {
 			return
 		}
 		writeJSON(rw, http.StatusOK, `{"ok":true}`)
-		ctx, stop := r.turnCtx(req.Context()) // outlives the request, not the drain
+		// Routing is not a turn: it outlives the request and also the drain, or its cleanup (the
+		// dedup claim released after a failed post) fails on a cancelled ctx and leaves the claim
+		// held for 12 h. Only the turns it starts take the drain ctx (TurnCtx).
+		ctx := context.WithoutCancel(req.Context())
 		r.bg.Add(1)
 		go func() {
 			defer r.bg.Done()
-			defer stop()
 			r.HandleAlert(ctx, p)
 		}()
 	})

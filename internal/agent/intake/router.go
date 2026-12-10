@@ -30,14 +30,23 @@ type Job = alerts.ResumeJob
 //
 // Investigate registers nothing: the router has already called Register. It must return once the
 // work is queued on the thread (ThreadQueue.Run, tracked with its resume job, semaphore inside),
-// never when it is done. ctx is the drain-cancellable turn context: it is cancelled at the END of
-// the shutdown drain, so run the queued turn on it and apply slack.TurnCut(turnCtx, err) to what the
-// turn returns (a cut turn posts no error of its own; the drain's notice or resume job is the
-// thread's one message).
+// never when it is done. The ctx it receives carries values only: routing ends, and its ctx with
+// it, long before the investigation does. The queued goroutine builds its own turn ctx:
 //
-// The queued turn must `defer r.Finish(ctx, threadTs, labels, stored)` on EVERY exit (success,
-// failure, cut): a local Unstored entry has no TTL, and one left behind makes every later firing of
-// the group join a thread nobody answers.
+//	turn, stop := r.TurnCtx(ctx) // cancelled at the END of the shutdown drain
+//	defer stop()
+//
+// runs the turn on it (ThreadQueue.Run) and applies slack.TurnCut(turn, err) to what it returns
+// (a cut turn posts no error of its own; the drain's notice or resume job is the thread's one
+// message).
+//
+// The queued turn must defer Finish on EVERY exit (success, failure, cut), with a closure so that
+// `stored` is read when the turn ends, not when the defer runs:
+//
+//	defer func() { r.Finish(ctx, threadTs, labels, stored) }()
+//
+// A local Unstored entry has no TTL, and one left behind makes every later firing of the group join
+// a thread nobody answers.
 type Investigator interface {
 	Investigate(ctx context.Context, job Job)
 }
@@ -155,9 +164,10 @@ func (r *Router) Finish(ctx context.Context, threadTs string, labels map[string]
 // notifier removes the inflight: entry itself).
 func (r *Router) Forget(threadTs string) { r.unstored.Delete(threadTs) }
 
-// turnCtx is ctx's values on the drain's cancellation: work that must outlive the HTTP request but
-// not the shutdown. The returned stop releases the link.
-func (r *Router) turnCtx(ctx context.Context) (context.Context, context.CancelFunc) {
+// TurnCtx is ctx's values on the drain's cancellation: a turn (an investigation, a follow-up, a
+// postmortem draft) must outlive the request and the routing that started it, but not the
+// shutdown. Call stop when the turn is over.
+func (r *Router) TurnCtx(ctx context.Context) (context.Context, context.CancelFunc) {
 	c, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	if r.Track == nil {
 		return c, cancel
