@@ -6,7 +6,6 @@ package budget
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
@@ -43,7 +42,7 @@ func jsonUnits(v any) string {
 	if err != nil {
 		return ""
 	}
-	return strings.NewReplacer(` `, " ", ` `, " ").Replace(string(b))
+	return jsstr.RawLineSeps(string(b))
 }
 
 func blockText(b llm.ContentBlock) string {

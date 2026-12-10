@@ -52,8 +52,30 @@ func Quote(s string) string {
 	enc := json.NewEncoder(&b)
 	enc.SetEscapeHTML(false)
 	_ = enc.Encode(s)
-	out := strings.TrimSuffix(b.String(), "\n")
-	return strings.NewReplacer("\\u2028", " ", "\\u2029", " ").Replace(out)
+	return RawLineSeps(strings.TrimSuffix(b.String(), "\n"))
+}
+
+// RawLineSeps puts back the U+2028/U+2029 that Go's JSON encoder escapes and JSON.stringify leaves raw.
+// A backslash pair is skipped whole, so the text `\u2028` in a string (encoded `\\u2028`) stays as is.
+func RawLineSeps(j string) string {
+	var b strings.Builder
+	for i := 0; i < len(j); {
+		switch {
+		case strings.HasPrefix(j[i:], `\\`):
+			b.WriteString(`\\`)
+			i += 2
+		case strings.HasPrefix(j[i:], `\u2028`):
+			b.WriteString("\u2028")
+			i += 6
+		case strings.HasPrefix(j[i:], `\u2029`):
+			b.WriteString("\u2029")
+			i += 6
+		default:
+			b.WriteByte(j[i])
+			i++
+		}
+	}
+	return b.String()
 }
 
 // NumberString is JS String(number): shortest round-trip digits, decimal form for exponents in

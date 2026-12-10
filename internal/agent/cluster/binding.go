@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 // Which cluster a Slack message is about. A registry name counts only as a whole word:
@@ -12,16 +14,6 @@ import (
 
 func isNameChar(c byte) bool {
 	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '-'
-}
-
-func asciiLower(s string) string {
-	b := []byte(s)
-	for i, c := range b {
-		if c >= 'A' && c <= 'Z' {
-			b[i] = c + 32
-		}
-	}
-	return string(b)
 }
 
 // namedAsWord is TS word(name).test(text): name, case-insensitively, not touching a name character.
@@ -47,7 +39,7 @@ func switchRe(name string) *regexp.Regexp {
 // ParseMention is the cluster a message names. Two different clusters named ("bandingkan dev dan
 // stg") bind neither: guessing one would answer about the cluster the reader did not mean.
 func ParseMention(text string, names []string) (cluster string, switched, ok bool) {
-	lower := asciiLower(text)
+	lower := jsstr.LowerASCII(text)
 	var named []string
 	for _, n := range names {
 		if namedAsWord(lower, n) {

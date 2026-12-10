@@ -37,7 +37,8 @@ func Cut16(s string, n int) string {
 }
 
 // Tail16 is JS `s.slice(-n)`, with the same rule: a pair JS would split is dropped whole, so the
-// result may be one unit shorter than n.
+// result may be one unit shorter than n. Unlike JS, whose `slice(-0)` is the whole string, Tail16(s, 0)
+// is "".
 func Tail16(s string, n int) string {
 	used := 0
 	for i := len(s); i > 0; {

@@ -160,3 +160,16 @@ func TestSingleMessageHistory(t *testing.T) {
 	eq(t, len(r.History), 1, "len")
 	eq(t, r.MessagesDropped, 0, "dropped")
 }
+
+// JSON.stringify leaves U+2028/9 raw (one unit each); Go writes ` ` (six). A literal backslash-u
+// text is not one of them.
+func TestJSONUnitsKeepsLineSeparatorsRaw(t *testing.T) {
+	for _, c := range []string{"\u2028", "\u2029"} {
+		if got := jsonUnits(map[string]any{"k": "a" + c}); got != `{"k":"a`+c+`"}` {
+			t.Errorf("%q: got %q", c, got)
+		}
+	}
+	if got := jsonUnits(map[string]any{"k": `\u2028`}); got != `{"k":"\\u2028"}` {
+		t.Errorf("literal text changed: %q", got)
+	}
+}

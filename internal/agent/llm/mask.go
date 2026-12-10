@@ -25,19 +25,8 @@ import (
 // reSpace is JS `\s` (Go's is ASCII only).
 const reSpace = jsstr.SpaceClass
 
-// ci spells a literal case-insensitively in ASCII only, as JS /i does without the u flag (Go's (?i)
-// would also fold U+212A and U+017F into k and s).
-func ci(lit string) string {
-	var b strings.Builder
-	for _, r := range lit {
-		if r >= 'a' && r <= 'z' {
-			b.WriteString("[" + string(r) + string(r-32) + "]")
-		} else {
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
-}
+// ci spells a literal case-insensitively in ASCII only (see jsstr.CaseFoldASCII).
+var ci = jsstr.CaseFoldASCII
 
 var (
 	tokenRE = regexp.MustCompile(`\b(?:ip|email|arn|acct|host)-[0-9a-f]{6}\b`)

@@ -77,3 +77,12 @@ func TestIsSpaceIsTheJSSet(t *testing.T) {
 		}
 	}
 }
+
+func TestQuoteLineSeparatorsRaw(t *testing.T) {
+	if got := Quote("a\u2028b\u2029"); got != "\"a\u2028b\u2029\"" {
+		t.Errorf("%q", got)
+	}
+	if got := Quote(`\u2028`); got != `"\\u2028"` {
+		t.Errorf("%q", got)
+	}
+}

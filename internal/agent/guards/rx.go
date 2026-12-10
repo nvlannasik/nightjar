@@ -19,36 +19,8 @@ var wsRun = regexp.MustCompile(sp + "+")
 // splitWS is JS `s.split(/\s+/)`: an empty string is [""], leading and trailing space give "".
 func splitWS(s string) []string { return wsRun.Split(s, -1) }
 
-// ci makes the letters of a pattern case-insensitive in ASCII only, as JS /i does without the u
-// flag: Go's (?i) would also fold U+212A into k and U+017F into s. Escapes (`\b`) and character
-// classes are copied as written, so a class that needs both cases spells them.
-func ci(pattern string) string {
-	var b strings.Builder
-	inClass := false
-	rs := []rune(pattern)
-	for i := 0; i < len(rs); i++ {
-		r := rs[i]
-		switch {
-		case r == '\\' && i+1 < len(rs):
-			b.WriteRune(r)
-			i++
-			b.WriteRune(rs[i])
-		case inClass:
-			inClass = r != ']'
-			b.WriteRune(r)
-		case r == '[':
-			inClass = true
-			b.WriteRune(r)
-		case r >= 'a' && r <= 'z':
-			b.WriteString("[" + string(r) + string(r-32) + "]")
-		case r >= 'A' && r <= 'Z':
-			b.WriteString("[" + string(r+32) + string(r) + "]")
-		default:
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
-}
+// ci is jsstr.CaseFoldASCII under the name the patterns use.
+var ci = jsstr.CaseFoldASCII
 
 func isWordByte(c byte) bool {
 	return c == '_' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
