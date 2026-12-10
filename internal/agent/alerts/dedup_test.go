@@ -65,11 +65,21 @@ func TestDedupTwoReplicasOneClaim(t *testing.T) {
 	}
 }
 
-func TestDedupFailsOpenWhenValkeyErrors(t *testing.T) {
+// Task 4 carry: a Valkey error falls back to this pod's own claim, so a long outage processes a group
+// once, not at every Alertmanager repeat.
+func TestDedupFallsBackToOwnMapWhenValkeyErrors(t *testing.T) {
 	c, mr := setup(t)
 	d := NewDedup(c)
 	mr.Close()
-	if !d.ShouldProcess(ctx, map[string]string{"alertname": "X"}) {
-		t.Fatal("an unreachable Valkey must never drop an alert")
+	l := map[string]string{"alertname": "X"}
+	if !d.ShouldProcess(ctx, l) {
+		t.Fatal("an unreachable Valkey must never drop the first alert")
+	}
+	if d.ShouldProcess(ctx, l) {
+		t.Fatal("the repeat during the outage must be suppressed by the per-pod claim")
+	}
+	d.Clear(ctx, l)
+	if !d.ShouldProcess(ctx, l) {
+		t.Fatal("a resolve still releases the fallback claim")
 	}
 }

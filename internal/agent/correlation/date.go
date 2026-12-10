@@ -53,3 +53,6 @@ func primary(c byte) int {
 	}
 	return int(c) + 100
 }
+
+// ParseDate is Date.parse (ms) for callers outside the package.
+func ParseDate(s string) (int64, bool) { return parseDate(s) }

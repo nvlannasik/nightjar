@@ -18,7 +18,7 @@ const DedupTTL = 12 * time.Hour
 const dedupPrefix = "dedup"
 
 // Dedup is the alert claim: atomic across replicas through Valkey SET NX, a per-pod map when there is
-// no Valkey. A Valkey error processes the alert (fail open): a duplicate beats a lost alert.
+// no Valkey. A Valkey error falls back to the per-pod map: at worst one duplicate per replica, never one per repeat.
 type Dedup struct {
 	c    cache.Client
 	now  func() time.Time
@@ -53,11 +53,12 @@ func (d *Dedup) ShouldProcessTTL(ctx context.Context, labels map[string]string, 
 	fp := fingerprint(labels)
 	if d.c != nil {
 		ok, err := d.c.SetNX(ctx, dedupPrefix+":"+fp, "1", ttl)
-		if err != nil {
-			slog.WarnContext(ctx, "dedup claim failed, processing the alert", "err", err)
-			return true
+		if err == nil {
+			return ok
 		}
-		return ok
+		// A Valkey error falls back to this pod's own map, never to "process it": a long outage
+		// would otherwise re-investigate every group at every Alertmanager repeat.
+		slog.WarnContext(ctx, "dedup claim failed, using this pod's own claim", "err", err)
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -81,7 +82,6 @@ func (d *Dedup) Clear(ctx context.Context, labels map[string]string) {
 		if _, err := d.c.Del(ctx, dedupPrefix+":"+fp); err != nil {
 			slog.WarnContext(ctx, "dedup release failed", "err", err)
 		}
-		return
 	}
 	d.mu.Lock()
 	delete(d.seen, fp)

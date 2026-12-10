@@ -1,0 +1,17 @@
+[
+  {"kind":"continue","name":"continue-13h","alertname":"FluxControllerDown","agoMs":46800000},
+  {"kind":"continue","name":"continue-20min-floors-to-1h","alertname":"FluxControllerDown","agoMs":1200000},
+  {"kind":"continue","name":"continue-90min-rounds-up","alertname":"X","agoMs":5400000},
+  {"kind":"flap","name":"flap-7min","alertname":"KubernetesNodeMemoryPressure","agoMs":420000},
+  {"kind":"flap","name":"flap-now-floors-to-1","alertname":"KubernetesNodeMemoryPressure","agoMs":0},
+  {"kind":"flap","name":"flap-90s-rounds-up","alertname":"A","agoMs":90000},
+  {"kind":"join","name":"join-two-pods-dropped","alertname":"KubernetesPodCrashLooping","pods":["kube-vip-master2-vm","kube-scheduler-master3-vm"],"held":true},
+  {"kind":"join","name":"join-no-pods","alertname":"KubernetesPodCrashLooping","pods":[],"held":false},
+  {"kind":"join","name":"join-eight-pods","alertname":"KubernetesPodCrashLooping","pods":["p1","p2","p3","p4","p5","p6","p7","p8"],"held":false},
+  {"kind":"join","name":"join-six-pods-and-a-duplicate","alertname":"A","pods":["p1","p2","p3","p4","p5","p6","p1"],"held":false},
+  {"kind":"related","name":"related-graph","alertname":"SampleAppHighErrorRate","issueText":"issue `text` body\nline 2"},
+  {"kind":"subjects","name":"subject-cert-storm","issueText":"*CertificateExpiringSoon*"},
+  {"kind":"resolved","name":"resolved-ns-and-two-ends","labels":{"alertname":"SampleAppHighErrorRate","namespace":"sample-apps"},"ends":["2026-11-30T03:00:00Z","2026-11-30T03:05:30.250Z","not a date",""]},
+  {"kind":"resolved","name":"resolved-no-ns-no-ends","labels":{"alertname":"NodeDown"},"ends":[]},
+  {"kind":"resolved","name":"resolved-no-alertname","labels":{"namespace":"x"},"ends":["2026-11-30T03:00:00+07:00"]}
+]
