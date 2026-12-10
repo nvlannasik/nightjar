@@ -3,6 +3,7 @@ package postmortem
 import (
 	"regexp"
 
+	"github.com/nvlannasik/nightjar/internal/agent/feedback"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
@@ -30,13 +31,12 @@ const (
 func ci(p string) *regexp.Regexp { return regexp.MustCompile(jsstr.CaseFoldASCII(p)) }
 
 var (
-	askAnchor      = ci(`^` + sp + `*(?:` + leadin + `)?(?:` + verb + `)?(?:` + article + `)?` + ask)
-	janganAnchor   = ci(`^` + sp + `*jangan` + sp + `+(?:` + verb + `)?(?:` + article + `)?` + ask)
-	skipAnchor     = ci(`^` + sp + `*skip` + sp + `+(?:` + article + `)?` + ask)
-	noPostmortem   = ci(`^` + sp + `*no` + sp + `+post[- ]?mortem\b`)
-	declineRest    = ci(`\b(nanti|later|skip|not now|ga usah|gak usah|nggak usah)\b`)
-	whWord         = ci(`^` + sp + `+(?:why|what|when|where|who|how)\b`)
-	negatedDecline = ci(`\b(jangan` + sp + `+lupa|don['’]?t` + sp + `+forget|don['’]?t` + sp + `+skip)\b`)
+	askAnchor    = ci(`^` + sp + `*(?:` + leadin + `)?(?:` + verb + `)?(?:` + article + `)?` + ask)
+	janganAnchor = ci(`^` + sp + `*jangan` + sp + `+(?:` + verb + `)?(?:` + article + `)?` + ask)
+	skipAnchor   = ci(`^` + sp + `*skip` + sp + `+(?:` + article + `)?` + ask)
+	noPostmortem = ci(`^` + sp + `*no` + sp + `+post[- ]?mortem\b`)
+	declineRest  = ci(`\b(nanti|later|skip|not now|ga usah|gak usah|nggak usah)\b`)
+	whWord       = ci(`^` + sp + `+(?:why|what|when|where|who|how)\b`)
 )
 
 // askAt is whether re matches at the start, with "write up" counting only when it is NOT followed by
@@ -53,7 +53,7 @@ func askAt(re *regexp.Regexp, s string) bool {
 // Intent reads a mention as "postmortem", "declined" (a deferral or refusal: "postmortem nanti aja"
 // is not a request, the incident-208 lesson) or "" (not about a postmortem).
 func Intent(text string) string {
-	stripped := jsstr.Trim(negatedDecline.ReplaceAllString(text, ""))
+	stripped := jsstr.Trim(feedback.NegatedDecline.ReplaceAllString(text, ""))
 	if askAt(janganAnchor, stripped) || askAt(skipAnchor, stripped) || noPostmortem.MatchString(stripped) {
 		return IntentDeclined
 	}

@@ -1,0 +1,1682 @@
+{
+ "blocks": [
+  {
+   "kind": "resolved",
+   "text": "✅ *Alert resolved*",
+   "id": 0,
+   "hasRC": true,
+   "out": null
+  },
+  {
+   "kind": "resolved",
+   "text": "✅ *Alert resolved*",
+   "id": 7,
+   "hasRC": false,
+   "out": null
+  },
+  {
+   "kind": "resolved",
+   "text": "✅ *Alert resolved*",
+   "id": 7,
+   "hasRC": true,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ *Alert resolved*\"}},{\"type\":\"actions\",\"block_id\":\"rca-feedback\",\"elements\":[{\"type\":\"button\",\"action_id\":\"rca_confirm\",\"style\":\"primary\",\"value\":\"7\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ RCA was right\",\"emoji\":true}},{\"type\":\"button\",\"action_id\":\"rca_correct\",\"value\":\"7\",\"text\":{\"type\":\"plain_text\",\"text\":\"✏️ It was something else\",\"emoji\":true}}]}]"
+  },
+  {
+   "kind": "answered",
+   "text": "✅ *Alert resolved*",
+   "verdict": "confirmed",
+   "user": "U1",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ *Alert resolved*\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"✅ <@U1> confirmed the RCA's root cause — remembered as human-confirmed for the next time this fires.\"}]}]"
+  },
+  {
+   "kind": "answered",
+   "text": "✅ *Alert resolved*",
+   "verdict": "corrected",
+   "user": "U1",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ *Alert resolved*\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"✏️ <@U1> says the cause was something else — waiting for it in this thread.\"}]}]"
+  },
+  {
+   "kind": "resolved",
+   "text": "plain",
+   "id": 0,
+   "hasRC": true,
+   "out": null
+  },
+  {
+   "kind": "resolved",
+   "text": "plain",
+   "id": 7,
+   "hasRC": false,
+   "out": null
+  },
+  {
+   "kind": "resolved",
+   "text": "plain",
+   "id": 7,
+   "hasRC": true,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"plain\"}},{\"type\":\"actions\",\"block_id\":\"rca-feedback\",\"elements\":[{\"type\":\"button\",\"action_id\":\"rca_confirm\",\"style\":\"primary\",\"value\":\"7\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ RCA was right\",\"emoji\":true}},{\"type\":\"button\",\"action_id\":\"rca_correct\",\"value\":\"7\",\"text\":{\"type\":\"plain_text\",\"text\":\"✏️ It was something else\",\"emoji\":true}}]}]"
+  },
+  {
+   "kind": "answered",
+   "text": "plain",
+   "verdict": "confirmed",
+   "user": "U1",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"plain\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"✅ <@U1> confirmed the RCA's root cause — remembered as human-confirmed for the next time this fires.\"}]}]"
+  },
+  {
+   "kind": "answered",
+   "text": "plain",
+   "verdict": "corrected",
+   "user": "U1",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"plain\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"✏️ <@U1> says the cause was something else — waiting for it in this thread.\"}]}]"
+  },
+  {
+   "kind": "resolved",
+   "text": "a <b> & \"q\"   é 🎉",
+   "id": 0,
+   "hasRC": true,
+   "out": null
+  },
+  {
+   "kind": "resolved",
+   "text": "a <b> & \"q\"   é 🎉",
+   "id": 7,
+   "hasRC": false,
+   "out": null
+  },
+  {
+   "kind": "resolved",
+   "text": "a <b> & \"q\"   é 🎉",
+   "id": 7,
+   "hasRC": true,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"a <b> & \\\"q\\\"   é 🎉\"}},{\"type\":\"actions\",\"block_id\":\"rca-feedback\",\"elements\":[{\"type\":\"button\",\"action_id\":\"rca_confirm\",\"style\":\"primary\",\"value\":\"7\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ RCA was right\",\"emoji\":true}},{\"type\":\"button\",\"action_id\":\"rca_correct\",\"value\":\"7\",\"text\":{\"type\":\"plain_text\",\"text\":\"✏️ It was something else\",\"emoji\":true}}]}]"
+  },
+  {
+   "kind": "answered",
+   "text": "a <b> & \"q\"   é 🎉",
+   "verdict": "confirmed",
+   "user": "U1",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"a <b> & \\\"q\\\"   é 🎉\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"✅ <@U1> confirmed the RCA's root cause — remembered as human-confirmed for the next time this fires.\"}]}]"
+  },
+  {
+   "kind": "answered",
+   "text": "a <b> & \"q\"   é 🎉",
+   "verdict": "corrected",
+   "user": "U1",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"a <b> & \\\"q\\\"   é 🎉\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"✏️ <@U1> says the cause was something else — waiting for it in this thread.\"}]}]"
+  }
+ ],
+ "intents": [
+  {
+   "in": "learn dihiraukan aja untuk saat ini",
+   "out": "declined"
+  },
+  {
+   "in": "learn nanti aja",
+   "out": "declined"
+  },
+  {
+   "in": "learn abaikan",
+   "out": "declined"
+  },
+  {
+   "in": "learn: ignore this one",
+   "out": "declined"
+  },
+  {
+   "in": "learn skip",
+   "out": "declined"
+  },
+  {
+   "in": "learn jangan dulu",
+   "out": "declined"
+  },
+  {
+   "in": "learn",
+   "out": "learn"
+  },
+  {
+   "in": "learn: the db pool was exhausted, we raised max_connections",
+   "out": "learn"
+  },
+  {
+   "in": "Learn — root cause was a bad image tag",
+   "out": "learn"
+  },
+  {
+   "in": "learn jangan lupa root cause-nya TIMEOUT_MS",
+   "out": "learn"
+  },
+  {
+   "in": "learn: don't forget the root cause was the TIMEOUT_MS change",
+   "out": "learn"
+  },
+  {
+   "in": "learn don’t forget it was the pool size",
+   "out": "learn"
+  },
+  {
+   "in": "learn dont forget it was x",
+   "out": "learn"
+  },
+  {
+   "in": "learn nanti aja",
+   "out": "declined"
+  },
+  {
+   "in": "learn jangan lupa tapi nanti",
+   "out": "declined"
+  },
+  {
+   "in": "<@U0AGENT> learn dihiraukan",
+   "out": "declined"
+  },
+  {
+   "in": "<@U0AGENT> <@U2> LEARN: cancel",
+   "out": "declined"
+  },
+  {
+   "in": "LEARN LATER",
+   "out": "declined"
+  },
+  {
+   "in": "learn skip",
+   "out": "declined"
+  },
+  {
+   "in": " learn not now",
+   "out": "declined"
+  },
+  {
+   "in": "learn ignore",
+   "out": "declined"
+  },
+  {
+   "in": "learn don't skip this",
+   "out": "learn"
+  },
+  {
+   "in": "learn Don’t Skip",
+   "out": "learn"
+  },
+  {
+   "in": "learnskip",
+   "out": "learn"
+  },
+  {
+   "in": "relearn skip",
+   "out": "declined"
+  },
+  {
+   "in": "learn: the pod was cancelled by the user",
+   "out": "learn"
+  },
+  {
+   "in": "learn: ignoring the noise was wrong",
+   "out": "learn"
+  },
+  {
+   "in": "learn ‪skip",
+   "out": "declined"
+  },
+  {
+   "in": "learn Kskip",
+   "out": "declined"
+  },
+  {
+   "in": "learn jangan lupa",
+   "out": "learn"
+  },
+  {
+   "in": "learn jangan   lupa x",
+   "out": "learn"
+  },
+  {
+   "in": "learn: later today we saw",
+   "out": "declined"
+  },
+  {
+   "in": "nggak usah learn",
+   "out": "declined"
+  },
+  {
+   "in": "learn ga usah",
+   "out": "declined"
+  },
+  {
+   "in": "learn gak usah",
+   "out": "learn"
+  },
+  {
+   "in": "learn tidak usah",
+   "out": "declined"
+  },
+  {
+   "in": "learn batal",
+   "out": "declined"
+  },
+  {
+   "in": "learn: the BATAL service crashed",
+   "out": "declined"
+  },
+  {
+   "in": "learn: ignore",
+   "out": "declined"
+  },
+  {
+   "in": "learn:ignore",
+   "out": "declined"
+  },
+  {
+   "in": "learn - not now",
+   "out": "declined"
+  },
+  {
+   "in": "learn — NOT NOW",
+   "out": "declined"
+  },
+  {
+   "in": "learn\n\nskip",
+   "out": "declined"
+  },
+  {
+   "in": "learn the oom: don’t forget; skip this",
+   "out": "declined"
+  },
+  {
+   "in": "",
+   "out": "learn"
+  },
+  {
+   "in": " ",
+   "out": "learn"
+  },
+  {
+   "in": "hello",
+   "out": "learn"
+  }
+ ],
+ "thread": [
+  {
+   "ts": "1",
+   "bot_id": "B1",
+   "text": "*🎯 Root Cause*\nworkload-cert was renewed but not reloaded"
+  },
+  {
+   "ts": "2",
+   "user": "U1",
+   "text": "<@U0AGENT> learn dihiraukan aja untuk saat ini"
+  },
+  {
+   "ts": "3",
+   "user": "U2",
+   "text": "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1"
+  },
+  {
+   "ts": "4",
+   "user": "U1",
+   "text": "ok"
+  },
+  {
+   "ts": "5",
+   "user": "U3",
+   "text": "<@U0AGENT> learn: the pool was exhausted, we raised max_connections"
+  },
+  {
+   "ts": "6",
+   "bot_id": "B1",
+   "text": "Restarted orders-api after raising its memory limit to 512Mi"
+  },
+  {
+   "ts": "7",
+   "user": "U4",
+   "text": "learn"
+  },
+  {
+   "ts": "8",
+   "user": "U4",
+   "text": "learn: it was the pool"
+  },
+  {
+   "ts": "9",
+   "user": "U4",
+   "text": "<@U1> <@U2>"
+  },
+  {
+   "ts": "10",
+   "user": "U4",
+   "text": "  twelve chars!  "
+  },
+  {
+   "ts": "11",
+   "user": "U4",
+   "text": "eleven char"
+  },
+  {
+   "ts": "12",
+   "user": "U4",
+   "text": "😀😀😀😀😀😀"
+  },
+  {
+   "ts": "13",
+   "text": "no user no bot, but long enough"
+  },
+  {
+   "ts": "14",
+   "user": "U5",
+   "text": "<@U0AGENT> learn: don’t forget it was the DNS"
+  }
+ ],
+ "statements": [
+  {
+   "trigger": "2",
+   "endorsed": null,
+   "out": [
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": "5",
+   "endorsed": null,
+   "out": [
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": null,
+   "endorsed": "6",
+   "out": [
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "Restarted orders-api after raising its memory limit to 512Mi",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": null,
+   "endorsed": "1",
+   "out": [
+    "*🎯 Root Cause*\nworkload-cert was renewed but not reloaded",
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": "2",
+   "endorsed": "2",
+   "out": [
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": "x",
+   "endorsed": null,
+   "out": [
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": null,
+   "endorsed": null,
+   "out": [
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": "14",
+   "endorsed": "13",
+   "out": [
+    "dihiraukan aja untuk saat ini",
+    "fixed it: the gateway had ORDER_RESPONSE_VERSION=2, set back to 1",
+    "the pool was exhausted, we raised max_connections",
+    "it was the pool",
+    "twelve chars!",
+    "😀😀😀😀😀😀",
+    "no user no bot, but long enough",
+    "don’t forget it was the DNS"
+   ]
+  },
+  {
+   "trigger": "x",
+   "endorsed": null,
+   "msgs": [
+    {
+     "ts": "4",
+     "user": "U1",
+     "text": "ok"
+    }
+   ],
+   "out": []
+  }
+ ],
+ "terms": [
+  {
+   "in": "Image pull failure for bench-probe/p1 due to misconfiguration of image tag/registry/secret.",
+   "out": [
+    {
+     "term": "bench-probe/p1",
+     "pattern": "bench-probe/p1"
+    }
+   ]
+  },
+  {
+   "in": "DATABASE_URL was missing from configmap `orders-api-config`, so orders-api pods went CrashLoopBackOff; orders-api recovered after the fix.",
+   "out": [
+    {
+     "term": "DATABASE_URL",
+     "pattern": "DATABASE_URL"
+    },
+    {
+     "term": "orders-api-config",
+     "pattern": "orders-api-config"
+    },
+    {
+     "term": "orders-api",
+     "pattern": "orders-api"
+    },
+    {
+     "term": "CrashLoopBackOff",
+     "pattern": "CrashLoopBackOff"
+    }
+   ]
+  },
+  {
+   "in": "worker was OOMKilled at the 256Mi limit",
+   "out": [
+    {
+     "term": "OOMKilled",
+     "pattern": "OOMKilled"
+    },
+    {
+     "term": "256Mi",
+     "pattern": "256Mi"
+    }
+   ]
+  },
+  {
+   "in": "The database was down, we restarted it and/or waited.",
+   "out": []
+  },
+  {
+   "in": "checkout-gateway.v1.2 (canary)",
+   "out": [
+    {
+     "term": "checkout-gateway.v1.2",
+     "pattern": "checkout-gateway\\.v1\\.2"
+    }
+   ]
+  },
+  {
+   "in": "svc-0, svc-1, svc-2, svc-3, svc-4, svc-5, svc-6, svc-7, svc-8, svc-9",
+   "out": [
+    {
+     "term": "svc-0",
+     "pattern": "svc-0"
+    },
+    {
+     "term": "svc-1",
+     "pattern": "svc-1"
+    },
+    {
+     "term": "svc-2",
+     "pattern": "svc-2"
+    },
+    {
+     "term": "svc-3",
+     "pattern": "svc-3"
+    },
+    {
+     "term": "svc-4",
+     "pattern": "svc-4"
+    },
+    {
+     "term": "svc-5",
+     "pattern": "svc-5"
+    }
+   ]
+  },
+  {
+   "in": "",
+   "out": []
+  },
+  {
+   "in": "2026-12-10 and 1.2.3 and 10.10.10.111",
+   "out": []
+  },
+  {
+   "in": "`x` `ab` `  spaced name  ` `` `tag/registry`",
+   "out": [
+    {
+     "term": "ab",
+     "pattern": "ab"
+    },
+    {
+     "term": "spaced name",
+     "pattern": "spaced name"
+    },
+    {
+     "term": "tag/registry",
+     "pattern": "tag/registry"
+    }
+   ]
+  },
+  {
+   "in": "ImagePullBackOff on `Üñï-ça` and ErrImagePull then NXDOMAIN, ORDER_RESPONSE_VERSION=2 GATEWAY_TIMEOUT_MS=50",
+   "out": [
+    {
+     "term": "ImagePullBackOff",
+     "pattern": "ImagePullBackOff"
+    },
+    {
+     "term": "Üñï-ça",
+     "pattern": "Üñï-ça"
+    },
+    {
+     "term": "ErrImagePull",
+     "pattern": "ErrImagePull"
+    },
+    {
+     "term": "ORDER_RESPONSE_VERSION",
+     "pattern": "ORDER_RESPONSE_VERSION"
+    },
+    {
+     "term": "GATEWAY_TIMEOUT_MS",
+     "pattern": "GATEWAY_TIMEOUT_MS"
+    }
+   ]
+  },
+  {
+   "in": "HTTPServer failed; HTTPServerError; OOM; ABc; ABcdef",
+   "out": [
+    {
+     "term": "HTTPServer",
+     "pattern": "HTTPServer"
+    },
+    {
+     "term": "HTTPServerError",
+     "pattern": "HTTPServerError"
+    },
+    {
+     "term": "ABcdef",
+     "pattern": "ABcdef"
+    }
+   ]
+  },
+  {
+   "in": "a-b a.b a/b 1-2 a1-b2 v1.2.3-rc.1 foo bar-baz",
+   "out": [
+    {
+     "term": "a-b",
+     "pattern": "a-b"
+    },
+    {
+     "term": "a1-b2",
+     "pattern": "a1-b2"
+    },
+    {
+     "term": "v1.2.3-rc.1",
+     "pattern": "v1\\.2\\.3-rc\\.1"
+    },
+    {
+     "term": "bar-baz",
+     "pattern": "bar-baz"
+    }
+   ]
+  },
+  {
+   "in": "8Gi 512Mi 10Ti 4Ki 12Mix 5GiB",
+   "out": [
+    {
+     "term": "8Gi",
+     "pattern": "8Gi"
+    },
+    {
+     "term": "512Mi",
+     "pattern": "512Mi"
+    },
+    {
+     "term": "10Ti",
+     "pattern": "10Ti"
+    },
+    {
+     "term": "4Ki",
+     "pattern": "4Ki"
+    }
+   ]
+  },
+  {
+   "in": "`xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`",
+   "out": [
+    {
+     "term": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "pattern": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ]
+  },
+  {
+   "in": "`yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy`",
+   "out": []
+  },
+  {
+   "in": "`two\nlines` `ok one`",
+   "out": [
+    {
+     "term": "ok one",
+     "pattern": "ok one"
+    }
+   ]
+  },
+  {
+   "in": "`😀😀`",
+   "out": [
+    {
+     "term": "😀😀",
+     "pattern": "😀😀"
+    }
+   ]
+  },
+  {
+   "in": "Ünï-code naïve-name café-1",
+   "out": [
+    {
+     "term": "ve-name",
+     "pattern": "ve-name"
+    }
+   ]
+  }
+ ],
+ "traces": [
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "Certificate workload-cert was renewed but workload-tls was not reloaded",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "workload-cert was renewed",
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   },
+   "out": {
+    "confirmed_root_cause": null,
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   }
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": null,
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "İstanbul-1 down",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "it was ORDER_RESPONSE_VERSION=2 on orders-api, set it back to 1",
+   "in": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "Certificate workload-cert was renewed but workload-tls was not reloaded",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   },
+   "out": null
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "workload-cert was renewed",
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   },
+   "out": null
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": null,
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "İstanbul-1 down",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "learn: looks fine to me",
+   "in": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "Certificate workload-cert was renewed but workload-tls was not reloaded",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   },
+   "out": null
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "workload-cert was renewed",
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   },
+   "out": null
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": null,
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "İstanbul-1 down",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "db maintenance window, it was down",
+   "in": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "Certificate workload-cert was renewed but workload-tls was not reloaded",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "workload-cert was renewed",
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   },
+   "out": {
+    "confirmed_root_cause": null,
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   }
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": null,
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "İstanbul-1 down",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "we raised memory on orders-api to 512Mi",
+   "in": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "Certificate workload-cert was renewed but workload-tls was not reloaded",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   },
+   "out": null
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "workload-cert was renewed",
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   },
+   "out": null
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": null,
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "İstanbul-1 down",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "ORDER-API with İstanbul",
+   "in": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "Certificate workload-cert was renewed but workload-tls was not reloaded",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "orders-api returned v2 bodies (ORDER_RESPONSE_VERSION=2)",
+    "action_taken": "set ORDER_RESPONSE_VERSION back to 1",
+    "outcome": "resolved"
+   },
+   "out": null
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   },
+   "out": {
+    "confirmed_root_cause": "the database was down for maintenance",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "workload-cert was renewed",
+    "action_taken": "raised orders-api memory to 512Mi",
+    "outcome": "mitigated"
+   },
+   "out": null
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": null,
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "",
+    "action_taken": "x",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "ORDER-API crash",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "İstanbul-1 down",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": null
+  },
+  {
+   "human": "KKelvin-svc-1 kelvin-svc-1",
+   "in": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   },
+   "out": {
+    "confirmed_root_cause": "`kelvin-svc-1` bad",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  }
+ ],
+ "parse": [
+  {
+   "in": "{\"confirmed_root_cause\": \"DB pool exhausted\", \"action_taken\": \"scaled to 4 replicas\", \"outcome\": \"resolved\"}",
+   "out": {
+    "confirmed_root_cause": "DB pool exhausted",
+    "action_taken": "scaled to 4 replicas",
+    "outcome": "resolved"
+   }
+  },
+  {
+   "in": "Here is the extraction:\n```json\n{\"confirmed_root_cause\": \"OOM\", \"action_taken\": null, \"outcome\": \"mitigated\"}\n```",
+   "out": {
+    "confirmed_root_cause": "OOM",
+    "action_taken": null,
+    "outcome": "mitigated"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\": \"x\", \"outcome\": \"Fixed!\"}",
+   "out": {
+    "confirmed_root_cause": "x",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"action_taken\": \"restarted\"}",
+   "out": {
+    "confirmed_root_cause": null,
+    "action_taken": "restarted",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\": null, \"action_taken\": \"\", \"outcome\": \"resolved\"}",
+   "out": null
+  },
+  {
+   "in": "no json here at all",
+   "out": null
+  },
+  {
+   "in": "{broken json",
+   "out": null
+  },
+  {
+   "in": "{\"confirmed_root_cause\": \"  padded  \", \"action_taken\": \"   \", \"outcome\": \" RESOLVED \"}",
+   "out": {
+    "confirmed_root_cause": "padded",
+    "action_taken": null,
+    "outcome": "resolved"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\": 5, \"action_taken\": \"do it\", \"outcome\": 3}",
+   "out": {
+    "confirmed_root_cause": null,
+    "action_taken": "do it",
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\"} trailing {\"b\":1}",
+   "out": null
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\"} and {oops}",
+   "out": null
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\",\"outcome\":\"Mitigated\"}",
+   "out": {
+    "confirmed_root_cause": "a",
+    "action_taken": null,
+    "outcome": "mitigated"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\\u00e9\\n\\\"q\\\"\",\"action_taken\":\"\\ud83d\\ude00\",\"outcome\":\"unresolved\"}",
+   "out": {
+    "confirmed_root_cause": "aé\n\"q\"",
+    "action_taken": "😀",
+    "outcome": "unresolved"
+   }
+  },
+  {
+   "in": "[{\"confirmed_root_cause\":\"a\"}]",
+   "out": {
+    "confirmed_root_cause": "a",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\":[\"a\"],\"action_taken\":{\"x\":1}}",
+   "out": null
+  },
+  {
+   "in": "{}",
+   "out": null
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "}{",
+   "out": null
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\",}",
+   "out": null
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\",\"confirmed_root_cause\":\"b\"}",
+   "out": {
+    "confirmed_root_cause": "b",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\" nbsp \",\"outcome\":\" unknown \"}",
+   "out": {
+    "confirmed_root_cause": "nbsp",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\",\"outcome\":\"UNKNOWN\"}",
+   "out": {
+    "confirmed_root_cause": "a",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"confirmed_root_cause\":\"a\",\"outcome\":\"Kresolved\"}",
+   "out": {
+    "confirmed_root_cause": "a",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "{\"nested\":{\"a\":1},\"confirmed_root_cause\":\"deep\"}",
+   "out": {
+    "confirmed_root_cause": "deep",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  },
+  {
+   "in": "```\n{\n \"confirmed_root_cause\": \"multi\\nline\",\n \"action_taken\": null\n}\n```",
+   "out": {
+    "confirmed_root_cause": "multi\nline",
+    "action_taken": null,
+    "outcome": "unknown"
+   }
+  }
+ ],
+ "transcript": [
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "pods are crashing"
+    },
+    {
+     "bot_id": "B1",
+     "text": "RCA: probably OOM"
+    },
+    {
+     "user": "U2",
+     "text": "real cause was the connection pool, I scaled it"
+    },
+    {
+     "user": "U3",
+     "text": "   "
+    },
+    {
+     "text": "no user"
+    },
+    {
+     "user": "U9"
+    },
+    {
+     "user": "U8",
+     "text": "  trimmed  "
+    }
+   ],
+   "max": 10000,
+   "out": "user U1: pods are crashing\nagent: RCA: probably OOM\nuser U2: real cause was the connection pool, I scaled it\nuser ?: no user\nuser U8: trimmed"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "pods are crashing"
+    },
+    {
+     "bot_id": "B1",
+     "text": "RCA: probably OOM"
+    },
+    {
+     "user": "U2",
+     "text": "real cause was the connection pool, I scaled it"
+    },
+    {
+     "user": "U3",
+     "text": "   "
+    },
+    {
+     "text": "no user"
+    },
+    {
+     "user": "U9"
+    },
+    {
+     "user": "U8",
+     "text": "  trimmed  "
+    }
+   ],
+   "max": 20,
+   "out": "ser\nuser U8: trimmed"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "pods are crashing"
+    },
+    {
+     "bot_id": "B1",
+     "text": "RCA: probably OOM"
+    },
+    {
+     "user": "U2",
+     "text": "real cause was the connection pool, I scaled it"
+    },
+    {
+     "user": "U3",
+     "text": "   "
+    },
+    {
+     "text": "no user"
+    },
+    {
+     "user": "U9"
+    },
+    {
+     "user": "U8",
+     "text": "  trimmed  "
+    }
+   ],
+   "max": 50,
+   "out": "pool, I scaled it\nuser ?: no user\nuser U8: trimmed"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "pods are crashing"
+    },
+    {
+     "bot_id": "B1",
+     "text": "RCA: probably OOM"
+    },
+    {
+     "user": "U2",
+     "text": "real cause was the connection pool, I scaled it"
+    },
+    {
+     "user": "U3",
+     "text": "   "
+    },
+    {
+     "text": "no user"
+    },
+    {
+     "user": "U9"
+    },
+    {
+     "user": "U8",
+     "text": "  trimmed  "
+    }
+   ],
+   "max": 1,
+   "out": "d"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "pods are crashing"
+    },
+    {
+     "bot_id": "B1",
+     "text": "RCA: probably OOM"
+    },
+    {
+     "user": "U2",
+     "text": "real cause was the connection pool, I scaled it"
+    },
+    {
+     "user": "U3",
+     "text": "   "
+    },
+    {
+     "text": "no user"
+    },
+    {
+     "user": "U9"
+    },
+    {
+     "user": "U8",
+     "text": "  trimmed  "
+    }
+   ],
+   "max": 0,
+   "out": "user U1: pods are crashing\nagent: RCA: probably OOM\nuser U2: real cause was the connection pool, I scaled it\nuser ?: no user\nuser U8: trimmed"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "a😀b😀c"
+    }
+   ],
+   "max": 3,
+   "out": "😀c"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "a😀b😀c"
+    }
+   ],
+   "max": 6000,
+   "out": "user U1: a😀b😀c"
+  },
+  {
+   "msgs": [
+    {
+     "user": "U1",
+     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxEND"
+    }
+   ],
+   "max": -1,
+   "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxEND"
+  }
+ ],
+ "prompts": [
+  {
+   "in": "",
+   "out": "From this incident thread transcript, extract what the on-call HUMANS confirmed. Ignore unverified bot hypotheses unless a human explicitly confirmed them. Output only JSON: {\"confirmed_root_cause\": string|null, \"action_taken\": string|null, \"outcome\": \"resolved\"|\"mitigated\"|\"unresolved\"|\"unknown\"}. If the humans did not state anything concrete, use nulls.\n\n---\n"
+  },
+  {
+   "in": "transcript line\nsecond",
+   "out": "From this incident thread transcript, extract what the on-call HUMANS confirmed. Ignore unverified bot hypotheses unless a human explicitly confirmed them. Output only JSON: {\"confirmed_root_cause\": string|null, \"action_taken\": string|null, \"outcome\": \"resolved\"|\"mitigated\"|\"unresolved\"|\"unknown\"}. If the humans did not state anything concrete, use nulls.\n\n---\ntranscript line\nsecond"
+  },
+  {
+   "in": "user U1: <@U2> `x`  ",
+   "out": "From this incident thread transcript, extract what the on-call HUMANS confirmed. Ignore unverified bot hypotheses unless a human explicitly confirmed them. Output only JSON: {\"confirmed_root_cause\": string|null, \"action_taken\": string|null, \"outcome\": \"resolved\"|\"mitigated\"|\"unresolved\"|\"unknown\"}. If the humans did not state anything concrete, use nulls.\n\n---\nuser U1: <@U2> `x`  "
+  }
+ ],
+ "system": "You extract confirmed incident knowledge from Slack thread transcripts. Output ONLY a JSON object, no prose."
+}
