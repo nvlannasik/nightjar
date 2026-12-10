@@ -154,7 +154,15 @@ type RunCtx struct {
 	MaxIterations int
 	Deadline      time.Time
 	StartedAt     time.Time
+	Now           func() time.Time // the run's clock (Deps.Now); nil = time.Now
 	Tools         []wire.ToolDefinition
 	SystemPrompt  string
 	Opts          InvestigateOptions
+}
+
+func (rc *RunCtx) now() time.Time {
+	if rc.Now != nil {
+		return rc.Now()
+	}
+	return time.Now()
 }

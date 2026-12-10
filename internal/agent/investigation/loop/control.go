@@ -92,22 +92,11 @@ func NoToolRoundLeft(toolsDisabled bool, iterations, maxIterations int) bool {
 
 var scopeDeclineRE = regexp.MustCompile(`outside what i do|di luar (?:yang saya|lingkup|cakupan|tugas|scope)`)
 
-// asciiLower lowers A-Z only, as a JS /i without the u flag folds: strings.ToLower would also turn
-// U+212A (Kelvin) into k.
-func asciiLower(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r >= 'A' && r <= 'Z' {
-			return r + 32
-		}
-		return r
-	}, s)
-}
-
 // DeclinesAlert: an alert answered with the out-of-scope line. An alert cannot be out of scope —
 // Alertmanager sent it — so the mode decides, and the length (under 600 UTF-16 units) keeps an RCA
 // that merely QUOTES the line out.
 func DeclinesAlert(mode RunMode, answer string) bool {
-	return mode == ModeAlert && jsstr.Len16(answer) < 600 && scopeDeclineRE.MatchString(asciiLower(answer))
+	return mode == ModeAlert && jsstr.Len16(answer) < 600 && scopeDeclineRE.MatchString(jsstr.LowerASCII(answer))
 }
 
 // AlertDeclinedFallback replaces an alert answered with the decline twice.
@@ -129,7 +118,7 @@ const fenceWindow = 4000
 // fencedEvidence is /```[\s\S]{0,4000}?(evidence)/i. Go's regexp caps a repeat at 1000, so each fence
 // is found by hand and the window measured in UTF-16 units.
 func fencedEvidence(answer string) bool {
-	low := asciiLower(answer)
+	low := jsstr.LowerASCII(answer)
 	for from := 0; ; {
 		i := strings.Index(low[from:], "```")
 		if i < 0 {

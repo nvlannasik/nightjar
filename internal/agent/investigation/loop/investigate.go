@@ -3,6 +3,7 @@ package loop
 import (
 	"context"
 	"fmt"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 )
@@ -24,6 +26,7 @@ func (i *Investigator) Investigate(ctx context.Context, threadID, userMessage st
 	ctx = logger.WithCorrelationID(ctx, threadID)
 	ctx = routed(ctx, o)
 	defer func() { i.d.Recorder.Finish(ctx, threadID) }() // a run that throws is exactly the run someone will want to look at
+	defer i.recoverRun(ctx, threadID, &err)
 
 	ctx, message, err := i.bind(ctx, threadID, userMessage, o)
 	if err != nil {
@@ -32,7 +35,42 @@ func (i *Investigator) Investigate(ctx context.Context, threadID, userMessage st
 	ctx, end := trace.InvestigateSpan(ctx, threadID, trace.SpanOpts{Mode: string(o.EffectiveMode()), Namespace: o.Namespace,
 		Source: i.d.Recorder.Source(), Depth: o.Depth})
 	defer func() { end(err) }()
+	defer i.recoverRun(ctx, threadID, &err) // before end: the span records the failure
 	return i.run(ctx, threadID, message, o)
+}
+
+// recoverRun is the panic contract of the Investigate seam: a panic anywhere in a run is logged with its
+// stack, the thread's memory is left without an unanswered tool_use (the next turn would 400 on it),
+// and the caller gets an error — never a crash. Deferred; the recorder's Finish still runs after it.
+func (i *Investigator) recoverRun(ctx context.Context, threadID string, err *error) {
+	r := recover()
+	if r == nil {
+		return
+	}
+	logger.FromContext(ctx).Error(fmt.Sprintf("investigation panicked: %v\n%s", r, debug.Stack()))
+	i.closeOpenToolUse(ctx, threadID)
+	*err = fmt.Errorf("investigation panicked: %v", r)
+}
+
+// closeOpenToolUse answers the tool_use blocks the thread ends on, if any, with error results. The read
+// and the write are bounded and detached from a cancelled run.
+func (i *Investigator) closeOpenToolUse(ctx context.Context, threadID string) {
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	hist, err := i.d.Memory.Get(rctx, threadID)
+	if err != nil || len(hist) == 0 || hist[len(hist)-1].Role != "assistant" {
+		return
+	}
+	var synth []wire.ContentBlock
+	for _, t := range toolUses(hist[len(hist)-1].Content.Blocks) {
+		synth = append(synth, toolResult(t.ID, "Error: the investigation failed unexpectedly before this call was answered."))
+	}
+	if len(synth) == 0 {
+		return
+	}
+	if err := i.appendClosing(ctx, threadID, synth); err != nil {
+		logger.FromContext(ctx).Warn("could not close open tool_use after a panic: " + err.Error())
+	}
 }
 
 // routed puts the run on its LLM route. A delegate inherits its lead's (the escalation flag is shared:
@@ -68,7 +106,7 @@ func (i *Investigator) bind(ctx context.Context, threadID, msg string, o Investi
 			name = inherited
 		}
 	default:
-		name = i.threadCluster(ctx, threadID)
+		name = i.ThreadCluster(ctx, threadID)
 	}
 	reason := "unbound"
 	if name == "" && o.EffectiveMode() == ModeAlert {
@@ -82,9 +120,10 @@ func (i *Investigator) bind(ctx context.Context, threadID, msg string, o Investi
 	return cluster.WithCluster(ctx, bind), note + "\n\n" + msg, nil
 }
 
-// threadCluster is the cluster a thread is bound to, "" for none. A memory error reads as none; past the
+// ThreadCluster is the cluster a thread is bound to, "" for none (exported: 3d's mention handling and
+// askForCluster read the same lookup). A memory error reads as none; past the
 // conversation's TTL Deps.ThreadClusterFallback (the incident row, 3d's) is asked.
-func (i *Investigator) threadCluster(ctx context.Context, threadID string) string {
+func (i *Investigator) ThreadCluster(ctx context.Context, threadID string) string {
 	if name, _ := i.d.Memory.GetCluster(ctx, threadID); name != "" {
 		return name
 	}
@@ -137,7 +176,7 @@ func (i *Investigator) run(ctx context.Context, threadID, msg string, o Investig
 	}
 	log.Info("Investigation started")
 	i.d.Recorder.Start(threadID, startPayload(ctx, msg, o, all))
-	log.Debug("Issue: " + truncate(msg, 120))
+	log.Debug("Issue: " + jsstr.Truncate(msg, 120))
 
 	// A fresh memo per investigation: a follow-up an hour later must be allowed to re-query.
 	i.memos.reset(threadID)
@@ -174,7 +213,7 @@ func (i *Investigator) run(ctx context.Context, threadID, msg string, o Investig
 		names[n] = t.Name
 	}
 	rc := &RunCtx{ThreadID: threadID, Mode: mode, Depth: o.Depth, MaxToolRounds: maxRounds, MaxIterations: o.EffectiveMaxIterations(),
-		Deadline: deadline, StartedAt: startedAt, Tools: visible, SystemPrompt: i.system, Opts: o}
+		Deadline: deadline, StartedAt: startedAt, Now: i.d.Now, Tools: visible, SystemPrompt: i.system, Opts: o}
 	return i.loop(ctx, &runEnv{rc: rc, s: s, all: all, toolNames: names})
 }
 

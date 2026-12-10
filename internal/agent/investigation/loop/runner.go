@@ -22,7 +22,9 @@ import (
 )
 
 // Deps is everything one Investigator needs. LLM and MCP are the RAW clients: New wraps them with the
-// trace recorders itself, exactly once, so a caller that wraps too records every call twice.
+// trace recorders itself. The wrap is idempotent, so a caller that wraps too still records each call once.
+// Other LLM calls of the app (3e's proposal, reformat and postmortem calls) get an instrumented client
+// the same way: wrap the raw client with trace.InstrumentLLM.
 type Deps struct {
 	LLM      llm.Client
 	MCP      mcpclient.Tools
@@ -46,8 +48,8 @@ type Deps struct {
 type DelegateRunner interface {
 	// Offer returns tools with the delegate tool added when this run is offered delegation.
 	Offer(tools []wire.ToolDefinition, depth, maxToolRounds int) []wire.ToolDefinition
-	// Run runs the (already fan-out-capped) delegate calls and answers every one, plus any overflow
-	// refusals it makes; sawLogLines is whether a delegate's log call returned lines.
+	// Run runs the delegate calls and answers every one. It caps the fan-out itself and answers the
+	// overflow with refusals; sawLogLines is whether a delegate's log call returned lines.
 	Run(ctx context.Context, rc *RunCtx, calls []wire.ContentBlock) (results []wire.ContentBlock, sawLogLines bool)
 }
 
@@ -59,6 +61,7 @@ type Investigator struct {
 	system    string
 	delegates DelegateRunner
 	testGuard func(raw string) // test seam: runs inside guard
+	testRound func()           // test seam: runs at the top of a tool round, outside every per-call recover
 }
 
 // New wires the loop. It validates the context budget against the system prompt alone (the only

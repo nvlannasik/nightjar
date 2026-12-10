@@ -55,6 +55,12 @@ func (i *Investigator) executeToolCalls(ctx context.Context, run *runEnv, calls 
 		go func() {
 			defer wg.Done()
 			s, c := &slots[n], calls[n]
+			defer func() {
+				if r := recover(); r != nil { // await's memo bookkeeping; callOwned has its own
+					s.err = fmt.Errorf("the tool call failed unexpectedly (%v)", r)
+					s.served, s.owner = false, false
+				}
+			}()
 			if !s.owner {
 				i.await(ctx, run, c, s)
 			}
@@ -156,7 +162,7 @@ func (i *Investigator) callOwned(ctx context.Context, run *runEnv, c wire.Conten
 		}
 		log.Info(fmt.Sprintf("← tool: %s ok (%dms, %d chars)", c.Name, s.ms, jsstr.Len16(s.text)))
 	}()
-	log.Info(fmt.Sprintf("→ tool: %s input: %s", c.Name, truncate(inputJSON(c.Input), 500)))
+	log.Info(fmt.Sprintf("→ tool: %s input: %s", c.Name, jsstr.Truncate(inputJSON(c.Input), 500)))
 	s.text, s.err = i.d.MCP.CallTool(ctx, c.Name, c.Input)
 }
 

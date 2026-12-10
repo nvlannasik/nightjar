@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
@@ -89,7 +88,7 @@ func SettleAnswer(ctx context.Context, h GateHost, rc *RunCtx, s *RunState, resp
 	// out-of-scope line never leaves under an alert. Not while the grounding gate holds an RCA.
 	if s.GroundingHeld == nil && DeclinesAlert(rc.Mode, text) {
 		logger.FromContext(ctx).Warn("the alert was answered with the out-of-scope line again — replacing it with a visible failure")
-		g.gate("scope-decline", "replaced", truncate(text, 200))
+		g.gate("scope-decline", "replaced", jsstr.Truncate(text, 200))
 		return AlertDeclinedFallback(s.ToolRounds), true, nil
 	}
 	grounded, ok, err := g.groundedAnswer(text)
@@ -130,7 +129,7 @@ func (g *gateEnv) emptyAnswer(stop string) string {
 func (g *gateEnv) warnBroken(summary string) {
 	log := logger.FromContext(g.ctx)
 	if llm.SerializedBlocks.MatchString(summary) || llm.TextToolCalls.MatchString(summary) {
-		log.Warn("final answer looks like a serialized content array — the backend is likely not emitting native tool_calls (check the LLM tool-call parser). Preview: " + truncate(summary, 200))
+		log.Warn("final answer looks like a serialized content array — the backend is likely not emitting native tool_calls (check the LLM tool-call parser). Preview: " + jsstr.Truncate(summary, 200))
 	}
 	tools := g.rc.Tools
 	if g.s.ToolsDisabled {
@@ -203,8 +202,8 @@ func (g *gateEnv) lostRca(summary string) (verdict, string, error) {
 	if !NudgeLostRca(NudgeState{Mode: g.rc.Mode, HeldBy: s.HeldBy, Before: s.PreNudgeSummary, After: summary}) {
 		return pass, "", nil
 	}
-	logger.FromContext(g.ctx).Warn(fmt.Sprintf("the extra round replaced an RCA with something that is not one (%q) — keeping the RCA", truncate(summary, 80)))
-	g.gate("nudge-lost-rca", "kept", truncate(summary, 200))
+	logger.FromContext(g.ctx).Warn(fmt.Sprintf("the extra round replaced an RCA with something that is not one (%q) — keeping the RCA", jsstr.Truncate(summary, 80)))
+	g.gate("nudge-lost-rca", "kept", jsstr.Truncate(summary, 200))
 	g.resolve(trace.NudgeKeptEarlier)
 	return answers, s.PreNudgeSummary, nil
 }
@@ -261,4 +260,4 @@ func (g *gateEnv) rcaWorse(summary string) (verdict, string, error) {
 
 func len16(s string) int { return jsstr.Len16(s) }
 
-func (g *gateEnv) alive() bool { return time.Now().Before(g.rc.Deadline) }
+func (g *gateEnv) alive() bool { return g.rc.now().Before(g.rc.Deadline) }

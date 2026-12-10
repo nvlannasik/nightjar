@@ -11,8 +11,9 @@ import (
 	shipped "github.com/nvlannasik/nightjar/prompts"
 )
 
-// DelegationSection is appended to the core prompt only when delegation is enabled. It keys on the
-// tool list, not the flag, so one cached string per process still holds.
+// DelegationSection is appended to the core prompt only when delegation is enabled (Static takes the
+// flag, not the tool list), so there is one cached string per flag value. The text itself says the tool
+// is not offered on every turn.
 const DelegationSection = "\n\n## Parallel Investigation\n\n" +
 	"`delegate_investigation` hands ONE hypothesis to a delegate that investigates it in its own\n" +
 	"context and reports back. It is not offered on every turn — when it is not in your tool list,\n" +

@@ -8,6 +8,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/subagent"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 )
@@ -65,6 +66,13 @@ func (d *delegation) Run(ctx context.Context, rc *RunCtx, calls []wire.ContentBl
 func (d *delegation) one(ctx context.Context, rc *RunCtx, call wire.ContentBlock, n int, cutoff time.Time) (block wire.ContentBlock, saw bool) {
 	i := d.i
 	log := logger.FromContext(ctx)
+	// First: everything below, the hypothesis read, the clock and the gate write included, may panic.
+	defer func() {
+		if r := recover(); r != nil {
+			log.Error(fmt.Sprintf("← delegate %d panicked: %v", n, r))
+			block, saw = d.failed(call.ID, fmt.Sprint(r)), false
+		}
+	}()
 	hypothesis := subagent.HypothesisOf(call)
 	if hypothesis == "" {
 		return toolResult(call.ID, "Error: delegate_investigation needs a non-empty `hypothesis` — state the claim to test."), false
@@ -76,15 +84,9 @@ func (d *delegation) one(ctx context.Context, rc *RunCtx, call wire.ContentBlock
 	}
 	sub := subagent.SubThreadID(rc.ThreadID, n)
 	start := i.d.Now()
-	log.Info(fmt.Sprintf("→ delegate %s: %s", sub, truncate(hypothesis, 160)))
+	log.Info(fmt.Sprintf("→ delegate %s: %s", sub, jsstr.Truncate(hypothesis, 160)))
 	// A sub-thread is scratch space: nothing reads it after the findings come back.
 	defer i.dropSub(ctx, sub)
-	defer func() {
-		if r := recover(); r != nil {
-			log.Error(fmt.Sprintf("← delegate %s panicked: %v", sub, r))
-			block, saw = d.failed(call.ID, fmt.Sprint(r)), false
-		}
-	}()
 	findings, err := i.Investigate(ctx, sub, subagent.DelegateMarker+"\n"+hypothesis, InvestigateOptions{
 		MaxToolRounds: &d.cfg.ToolRounds, MaxIterations: &d.cfg.MaxIterations, Deadline: cutoff, Depth: 1,
 		// Playbooks are selected from the hypothesis, not from the parent's alert text.

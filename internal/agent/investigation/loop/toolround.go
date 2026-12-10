@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/budget"
@@ -43,6 +44,9 @@ func (i *Investigator) toolRound(ctx context.Context, run *runEnv, content []wir
 		return i.appendClosing(ctx, rc.ThreadID, synth)
 	}
 
+	if i.testRound != nil {
+		i.testRound()
+	}
 	executable, delegateCalls := splitDelegates(uses)
 	delegateResults := i.runDelegates(ctx, run, delegateCalls)
 	var refusals []wire.ContentBlock
@@ -148,7 +152,7 @@ func (i *Investigator) conversationGuards(ctx context.Context, run *runEnv, exec
 		s.ScopeNamespaces = guards.NamespacesOf(executable)
 	} else {
 		var drift int
-		scopeList := joinComma(s.ScopeNamespaces)
+		scopeList := strings.Join(s.ScopeNamespaces, ", ")
 		for _, t := range executable {
 			if len(guards.OutOfScope([]wire.ContentBlock{t}, s.ScopeNamespaces)) == 0 {
 				kept = append(kept, t)
@@ -195,17 +199,6 @@ func podKey(v any, input map[string]any) string {
 	return fmt.Sprintf("%T:%v", v, v)
 }
 
-func joinComma(ss []string) string {
-	out := ""
-	for n, s := range ss {
-		if n > 0 {
-			out += ", "
-		}
-		out += s
-	}
-	return out
-}
-
 // sawLogLines: did any log call of this round return lines (the log-gap gate's evidence).
 func sawLogLines(calls, results []wire.ContentBlock) bool {
 	ids := map[string]bool{}
@@ -236,7 +229,7 @@ func (i *Investigator) selectFromEvidence(ctx context.Context, run *runEnv, bloc
 				added = append(added, sk.Name)
 			}
 			i.persistSkills(ctx, run.rc.ThreadID, s.Skills)
-			logger.FromContext(ctx).Info("playbook matched from tool evidence, not the alert text: " + joinComma(added))
+			logger.FromContext(ctx).Info("playbook matched from tool evidence, not the alert text: " + strings.Join(added, ", "))
 		}
 	}
 }

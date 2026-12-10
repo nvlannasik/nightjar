@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
@@ -12,22 +11,13 @@ import (
 	"github.com/nvlannasik/nightjar/pkg/logger"
 )
 
-// truncate is TS utils/truncate: cut to max UTF-16 units and say how many went.
-func truncate(s string, max int) string {
-	n := jsstr.Len16(s)
-	if n <= max {
-		return s
-	}
-	return fmt.Sprintf("%s...[truncated %d chars]", jsstr.Cut16(s, max), n-max)
-}
-
 // FinalizeAnswer is every exit from the investigation loop, so the footer is never missing from the
 // paths that matter most. It reads s when CALLED: the counters are the run's final ones. The text
 // scrubbers run in TS order — confidence caps, template echo, fabricated note, runbook, [OFFER] —
 // each recording its gate, and the trace is ended with the answer that leaves.
 func FinalizeAnswer(ctx context.Context, rc *RunCtx, s *RunState, rec GateRecorder, text string) string {
 	log := logger.FromContext(ctx)
-	durationMs := time.Since(rc.StartedAt).Milliseconds()
+	durationMs := rc.now().Sub(rc.StartedAt).Milliseconds()
 	reportComplete(rc, s, durationMs)
 	logComplete(log.Info, s, durationMs)
 
@@ -46,8 +36,8 @@ func FinalizeAnswer(ctx context.Context, rc *RunCtx, s *RunState, rec GateRecord
 	readOnly, commands := guards.StripMutatingCommands(honest)
 	if len(commands) > 0 {
 		joined := strings.Join(commands, " | ")
-		log.Warn(fmt.Sprintf("dropped %d Runbook line(s) that are not a read-only kubectl/helm/flux command: %s", len(commands), truncate(joined, 300)))
-		rec.Gate(ctx, rc.ThreadID, "runbook", "dropped", truncate(joined, 300), map[string]any{"count": len(commands)})
+		log.Warn(fmt.Sprintf("dropped %d Runbook line(s) that are not a read-only kubectl/helm/flux command: %s", len(commands), jsstr.Truncate(joined, 300)))
+		rec.Gate(ctx, rc.ThreadID, "runbook", "dropped", jsstr.Truncate(joined, 300), map[string]any{"count": len(commands)})
 	}
 	answer := StripOffer(readOnly)
 	if answer != readOnly {
