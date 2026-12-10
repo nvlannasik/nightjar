@@ -1,0 +1,178 @@
+package slack
+
+import (
+	"context"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/pkg/slackx"
+)
+
+// Kinds of accepted work.
+const (
+	KindMention = "mention"
+	KindAlert   = "alert"
+)
+
+// Accepted is work this pod took and has not finished.
+type Accepted struct {
+	Channel  string
+	ThreadTs string
+	Kind     string
+	Resume   *alerts.ResumeJob // an alert's job, kept for the next pod when it is cut
+}
+
+// RestartNotice is said in the thread that will otherwise never hear back (TS RESTART_NOTICE).
+var RestartNotice = map[string]string{
+	KindMention: "⚠️ I restarted before I could answer this, so nothing was posted for it. Mention me again to re-run it.",
+	KindAlert:   "⚠️ I restarted before this investigation finished, so no RCA was posted. Mention me in this thread to investigate it again.",
+}
+
+// ResumeNotice is for an alert whose job was kept: the next pod picks it up (TS RESUME_NOTICE).
+const ResumeNotice = "⚠️ I restarted before this investigation finished. I will pick it up again in this thread once I am back (within 30 minutes) if the alert is still firing — after that, mention me to investigate it again."
+
+// InFlightWork tracks what this pod has accepted so a shutdown can wait for it and name what it
+// cut. Ctx is the context every tracked turn must run on: it is cancelled at the END of Drain's
+// budget, never at its start, so work that can finish inside the budget is left alone.
+type InFlightWork[T any] struct {
+	// Timer is the budget clock (nil = real time); tests inject a channel they fire by hand.
+	Timer func(d time.Duration) (fired <-chan time.Time, stop func())
+
+	ctx    context.Context
+	cancel context.CancelFunc
+
+	mu      sync.Mutex
+	work    map[*T]T
+	changed chan struct{} // closed and replaced whenever work shrinks
+}
+
+func NewInFlightWork[T any]() *InFlightWork[T] {
+	ctx, cancel := context.WithCancel(context.Background())
+	return &InFlightWork[T]{ctx: ctx, cancel: cancel, work: map[*T]T{}, changed: make(chan struct{})}
+}
+
+func (w *InFlightWork[T]) Ctx() context.Context { return w.ctx }
+
+// Track registers meta and returns done, to call (once; later calls are no-ops) when the work is
+// over, however it ended. Work Drain has already cut is not reported again by done.
+func (w *InFlightWork[T]) Track(meta T) (done func()) {
+	key := new(T)
+	w.mu.Lock()
+	w.work[key] = meta
+	w.mu.Unlock()
+	return func() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		if _, ok := w.work[key]; ok {
+			delete(w.work, key)
+			close(w.changed)
+			w.changed = make(chan struct{})
+		}
+	}
+}
+
+// Drain waits up to budget for tracked work to finish and returns what is still running, then
+// cancels Ctx. The cut list is taken under the same lock done() uses, so a turn finishing as the
+// budget expires is either finished or cut, exactly one.
+func (w *InFlightWork[T]) Drain(budget time.Duration) []T {
+	defer w.cancel()
+	fired, stop := w.timer(budget)
+	defer stop()
+	for {
+		w.mu.Lock()
+		if len(w.work) == 0 {
+			w.mu.Unlock()
+			return nil
+		}
+		ch := w.changed
+		w.mu.Unlock()
+		select {
+		case <-ch:
+		case <-fired:
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			cut := make([]T, 0, len(w.work))
+			for k, v := range w.work {
+				cut = append(cut, v)
+				delete(w.work, k)
+			}
+			return cut
+		}
+	}
+}
+
+func (w *InFlightWork[T]) timer(d time.Duration) (<-chan time.Time, func()) {
+	if w.Timer != nil {
+		return w.Timer(d)
+	}
+	t := time.NewTimer(d)
+	return t.C, func() { t.Stop() }
+}
+
+// CutNotifier says what happened to cut work: one notice per thread, an alert's job kept first.
+type CutNotifier struct {
+	Poster   slackx.Poster
+	Resume   *alerts.ResumeQueue
+	InFlight *alerts.InFlight
+	Forget   func(threadTs string) // drops this pod's own record of the unstored alert (nil = none)
+	Now      func() time.Time      // nil = time.Now
+}
+
+// Notify handles the work Drain returned (TS SlackApp.drain after the wait). A follow-up queued
+// behind a cut turn shares its thread's single notice. It posts only the notice, never an error.
+func (n *CutNotifier) Notify(ctx context.Context, cut []Accepted) {
+	if len(cut) == 0 {
+		return
+	}
+	threads := map[string]Accepted{}
+	var order []string
+	for _, w := range cut {
+		k := w.Channel + "/" + w.ThreadTs
+		if _, ok := threads[k]; !ok {
+			order = append(order, k)
+		}
+		threads[k] = w // the last one wins, as in the TS Map
+	}
+	slog.Warn("[slack] shutting down with investigations unfinished", "unfinished", len(cut), "threads", len(threads))
+	var wg sync.WaitGroup
+	for _, k := range order {
+		wg.Add(1)
+		go func(w Accepted) {
+			defer wg.Done()
+			n.one(ctx, w)
+		}(threads[k])
+	}
+	wg.Wait()
+}
+
+func (n *CutNotifier) one(ctx context.Context, w Accepted) {
+	kept := false
+	if w.Kind == KindAlert {
+		if w.Resume != nil {
+			now := time.Now
+			if n.Now != nil {
+				now = n.Now
+			}
+			j := *w.Resume
+			j.CutAt = now().UnixMilli()
+			kept = n.Resume.Save(ctx, j)
+		}
+		if n.Forget != nil {
+			n.Forget(w.ThreadTs)
+		}
+		n.InFlight.Remove(ctx, w.ThreadTs)
+	}
+	text := RestartNotice[w.Kind]
+	if kept {
+		text = ResumeNotice
+	}
+	if _, err := n.Poster.Post(ctx, slackx.Message{Channel: w.Channel, ThreadTS: w.ThreadTs, Text: text}); err != nil {
+		slog.Error("[slack] restart notice not posted", "thread", w.ThreadTs, "error", err)
+		return
+	}
+	if kept {
+		slog.Info("[resume] thread kept for the next pod", "thread", w.ThreadTs)
+	}
+}

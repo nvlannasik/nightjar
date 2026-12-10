@@ -3,7 +3,9 @@ package slack
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -244,5 +246,34 @@ func TestRenewSurvivesCancelledCtx(t *testing.T) {
 	})
 	if err != nil || mr.Exists("threadlock:T1") {
 		t.Fatal("release after Run", err)
+	}
+}
+
+type logBuf struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (l *logBuf) Write(p []byte) (int, error) { l.mu.Lock(); defer l.mu.Unlock(); return l.b.Write(p) }
+func (l *logBuf) String() string              { l.mu.Lock(); defer l.mu.Unlock(); return l.b.String() }
+
+// A RENEW that returns 0 means the lease is gone (expired or taken): it is logged, not silent.
+func TestRenewZeroWarns(t *testing.T) {
+	c, mr, clk := newEnv(t)
+	var logs logBuf
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(old) })
+	l := NewLock(c, clk.opts(Options{Lease: time.Hour}))
+	err := l.Run(ctx, "T1", func(context.Context) error {
+		mr.Del("threadlock:T1")
+		clk.tick <- time.Time{}
+		for i := 0; i < 400 && !strings.Contains(logs.String(), "lease already gone"); i++ {
+			time.Sleep(5 * time.Millisecond)
+		}
+		return nil
+	})
+	if err != nil || !strings.Contains(logs.String(), `"level":"WARN"`) || !strings.Contains(logs.String(), "lease already gone") {
+		t.Fatalf("err=%v logs=%s", err, logs.String())
 	}
 }

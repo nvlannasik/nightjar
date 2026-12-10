@@ -127,8 +127,11 @@ func (l *Lock) hold(ctx context.Context, thread, key, token string) func() {
 			case <-quit:
 				return
 			case <-tick:
-				if _, err := l.c.Eval(rctx, renew, []string{key}, token, durMs(l.o.Lease)); err != nil {
+				n, err := l.c.Eval(rctx, renew, []string{key}, token, durMs(l.o.Lease))
+				if err != nil {
 					slog.Warn("[threadlock] lease renewal failed", "thread", thread, "error", err)
+				} else if n == 0 {
+					slog.Warn("[threadlock] lease already gone at renewal — another pod may now hold the thread", "thread", thread)
 				}
 			}
 		}
