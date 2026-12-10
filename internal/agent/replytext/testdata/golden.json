@@ -1,0 +1,159 @@
+{
+ "drop": [
+  {
+   "in": "The deletion of `devops-tools/devops-agent-redis` cannot be executed directly — it requires approval through the remediation workflow. An action card to remove this orphaned Service will be posted for your approval shortly.",
+   "out": {
+    "text": "The deletion of `devops-tools/devops-agent-redis` cannot be executed directly — it requires approval through the remediation workflow.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "No approval card was posted for the deletion of `devops-tools/devops-agent-redis`. This typically happens when the action requires manual initiation or there's a system delay.",
+   "out": {
+    "text": "No approval card was posted for the deletion of `devops-tools/devops-agent-redis`.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "The approval card should appear momentarily — sometimes there's a brief delay in rendering the card after the action is triggered.\n\nOk.",
+   "out": {
+    "text": "Ok.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "• `payments/api` — 3/3 ready.\n• No restarts in the last hour.",
+   "out": {
+    "text": "• `payments/api` — 3/3 ready.\n• No restarts in the last hour.",
+    "dropped": 0
+   }
+  },
+  {
+   "in": "I'll open an approval card for this.",
+   "out": {
+    "text": "I'll open an approval card for this.",
+    "dropped": 0
+   }
+  },
+  {
+   "in": "I'll open an approval card for this. Nothing else.",
+   "out": {
+    "text": "Nothing else.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "The card will be posted shortly!  Then the pod restarts.\n\n\n\nDone.",
+   "out": {
+    "text": "Then the pod restarts.\n\nDone.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "No card was posted. A card WILL FOLLOW in a moment.\nThe workload is healthy.   \nThanks",
+   "out": {
+    "text": "No card was posted.\nThe workload is healthy.\nThanks",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "Let me create a remediation workflow request. Next line is fine.",
+   "out": {
+    "text": "Next line is fine.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "The approval workflow should arrive shortly. Slight delay expected.",
+   "out": {
+    "text": "The approval workflow should arrive shortly. Slight delay expected.",
+    "dropped": 0
+   }
+  },
+  {
+   "in": "Café déjà vu — the card will appear shortly. Ünïcode stays.",
+   "out": {
+    "text": "Ünïcode stays.",
+    "dropped": 1
+   }
+  },
+  {
+   "in": "Same cause as incident #7. Restart does not help; the card is not needed.",
+   "out": {
+    "text": "Same cause as incident #7. Restart does not help; the card is not needed.",
+    "dropped": 0
+   }
+  },
+  {
+   "in": "",
+   "out": {
+    "text": "",
+    "dropped": 0
+   }
+  },
+  {
+   "in": "   ",
+   "out": {
+    "text": "   ",
+    "dropped": 0
+   }
+  },
+  {
+   "in": "the CARD will be posted. Fine.\n",
+   "out": {
+    "text": "Fine.",
+    "dropped": 1
+   }
+  }
+ ],
+ "ask": [
+  {
+   "in": "Could you provide the real `namespace` and `service/app` names to replace the placeholders `X` and `Y` so I can re-run the batch queries for 5xx inbound/outbound errors and Loki logs?",
+   "out": "Could you provide the real `namespace` and `service/app` names to replace the placeholders `X` and `Y` so I can re-run the batch queries for 5xx inbound/outboun"
+  },
+  {
+   "in": "*📍 Root Cause*\n1. [Symptom] `sample-apps/checkout-gateway` p99 is 1.07s — _prometheus_query_.\n2. ← [why] orders-api response shape changed.\n\nIs a contract test worth adding here?",
+   "out": null
+  },
+  {
+   "in": "No question at all, just findings about the namespace sample-apps.",
+   "out": null
+  },
+  {
+   "in": "Fine. Which workload is it? Tell me the namespace.",
+   "out": "Which workload is it?"
+  },
+  {
+   "in": "Please confirm the app name?",
+   "out": "Please confirm the app name?"
+  },
+  {
+   "in": "Done.\nWhich namespace?\nOk",
+   "out": "Which namespace?"
+  },
+  {
+   "in": "Can you share which service you mean? I need the namespace",
+   "out": "Can you share which service you mean?"
+  },
+  {
+   "in": "Provide it? xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": null
+  },
+  {
+   "in": "Tell me the service: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy?",
+   "out": "Tell me the service: yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy?"
+  },
+  {
+   "in": "Could you provide the real namespace… and the app?",
+   "out": "Could you provide the real namespace… and the app?"
+  },
+  {
+   "in": "WHICH APP?",
+   "out": "WHICH APP?"
+  },
+  {
+   "in": "Is it the 日本語 namespace? Which namespace — provide a name?",
+   "out": "Which namespace — provide a name?"
+  }
+ ]
+}

@@ -177,6 +177,11 @@ func newWorld(t *testing.T, opts ...worldOpt) *world {
 func (w *world) router() *Router {
 	inv := &fakeInv{}
 	w.invs = append(w.invs, inv)
+	return w.routerFor(inv)
+}
+
+// routerFor is a replica whose investigations go to inv.
+func (w *world) routerFor(inv Investigator) *Router {
 	r := New(Deps{
 		Channel: "C-ALERTS", Reg: w.reg, Poster: w.poster, Dedup: alerts.NewDedup(w.cache), InFlight: alerts.NewInFlight(w.cache),
 		Store: w.store, Tools: w.tools, Graphs: correlation.NewGraphs(w.tools, w.reg), Queue: slack.NewThreadQueue(nil),

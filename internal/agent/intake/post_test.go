@@ -18,7 +18,9 @@ func answerOf(t *testing.T, name string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var g struct{ Cases []struct{ Name, Answer string } }
+	var g struct {
+		Cases []struct{ Name, Answer string }
+	}
 	if err := json.Unmarshal(raw, &g); err != nil {
 		t.Fatal(err)
 	}
