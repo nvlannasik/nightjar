@@ -110,7 +110,7 @@ func (r *Recorder) Start(thread string, start map[string]any) {
 	}
 }
 
-// Drain waits for background flushes started by Start (shutdown, tests).
+// Drain waits for background writes: evicted runs, and gates that arrive after Finish (shutdown, tests).
 func (r *Recorder) Drain() {
 	if r != nil {
 		r.wg.Wait()
@@ -207,9 +207,15 @@ func (r *Recorder) Gate(ctx context.Context, thread, name, outcome, detail strin
 		return
 	}
 	r.mu.Unlock()
-	// After the run was flushed (the app posts the RCA later): a row of its own, no run id.
+	// After the run was flushed (the app posts the RCA later): a row of its own, no run id. Written in
+	// the background, as TS did (fire and forget): the caller is the Slack post. Drain waits for it.
 	p["run"] = nil
-	r.write(ctx, thread, []Row{{ThreadTs: thread, Kind: "gate", Name: &name, Outcome: &outcome, Payload: normalize(p)}})
+	rows := []Row{{ThreadTs: thread, Kind: "gate", Name: &name, Outcome: &outcome, Payload: normalize(p)}}
+	r.wg.Add(1)
+	go func() {
+		defer r.wg.Done()
+		r.write(ctx, thread, rows)
+	}()
 }
 
 func ptrS(s string) *string { return &s }

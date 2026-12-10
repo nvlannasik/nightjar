@@ -225,3 +225,36 @@ func TestReplayMCPServesInOrderLastRepeats(t *testing.T) {
 		t.Errorf("unrecorded: %q %v, divergedAt %q", s, err, m.DivergedAt())
 	}
 }
+
+// The gate list is per thread in a fixed order whatever order the sub-runs' Finish landed in.
+func TestSinkGatesAreLeadThenSubsInOrder(t *testing.T) {
+	row := func(th, name string) trace.Row {
+		n, o := name, "x"
+		return trace.Row{ThreadTs: th, Kind: "gate", Name: &n, Outcome: &o}
+	}
+	s := &sink{}
+	_ = s.Insert(context.Background(), []trace.Row{row("t/sub-2", "c"), row("t/sub-10", "d")})
+	_ = s.Insert(context.Background(), []trace.Row{row("t/sub-1", "b1"), row("t/sub-1", "b2")})
+	_ = s.Insert(context.Background(), []trace.Row{row("t", "a1"), row("t", "a2")})
+	if got := s.gates(); !slices.Equal(got, []string{"a1:x", "a2:x", "b1:x", "b2:x", "c:x", "d:x"}) {
+		t.Errorf("%v", got)
+	}
+}
+
+func TestRoundTripWithDelegateGatesAreStable(t *testing.T) {
+	local := hermeticConfig(t)
+	prod := local
+	prod.Subagents.Enabled, prod.Subagents.ToolRounds = true, 1
+	_, events := record(t, prod, []wire.Response{
+		use("d0", "delegate_investigation", map[string]any{"hypothesis": "worker exits on a missing env var in namespace sample-apps"}),
+		use("s1", "k8s_get_pod_logs", map[string]any{"namespace": "sample-apps", "pod_name": pod, "tail_lines": 200}),
+		say("SUPPORTED — the logs say DATABASE_URL is missing"),
+		say(rca),
+	})
+	first := replayOf(t, local, events).Gates
+	for range 50 {
+		if got := replayOf(t, local, events).Gates; !slices.Equal(got, first) {
+			t.Fatalf("gates changed between replays: %v vs %v", got, first)
+		}
+	}
+}

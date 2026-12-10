@@ -8,6 +8,8 @@ import (
 	"os"
 	"runtime/debug"
 	"slices"
+	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
@@ -53,16 +55,31 @@ func (s *sink) Insert(_ context.Context, rows []trace.Row) error {
 	return nil
 }
 
+// gates lists the replay's gate decisions per thread in a fixed order: the lead's, then each sub-N by N,
+// each in write order. Each delegate's Finish inserts from its own goroutine, so the sink's insertion
+// order across threads is not stable; within a thread it is (one Insert per run, in seq order).
 func (s *sink) gates() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	rows := slices.Clone(s.rows)
+	slices.SortStableFunc(rows, func(a, b trace.Row) int { return cmp.Compare(subIndex(a.ThreadTs), subIndex(b.ThreadTs)) })
 	out := []string{}
-	for _, r := range s.rows {
+	for _, r := range rows {
 		if r.Kind == "gate" {
 			out = append(out, deref(r.Name)+":"+deref(r.Outcome))
 		}
 	}
 	return out
+}
+
+// subIndex is N of a `<thread>/sub-N` id, 0 for the lead's own.
+func subIndex(thread string) int {
+	_, n, ok := strings.Cut(thread, "/sub-")
+	if !ok {
+		return 0
+	}
+	v, _ := strconv.Atoi(n)
+	return v
 }
 
 // recordedOpts is the start event's opts.

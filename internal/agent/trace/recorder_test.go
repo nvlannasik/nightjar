@@ -115,6 +115,7 @@ func TestSecondNudgeResolvesFirstAsAccepted(t *testing.T) {
 func TestGateWithoutRunIsWrittenOnItsOwn(t *testing.T) {
 	s, r := rec()
 	r.Gate(context.Background(), "9.9", "rca-structure", "card", "", nil)
+	r.Drain()
 	if len(s.rows) != 1 || s.rows[0].Seq != 0 {
 		t.Fatalf("%+v", s.rows)
 	}
@@ -305,6 +306,7 @@ func TestGateRacingFinishIsNeverLost(t *testing.T) {
 		go func() { defer wg.Done(); r.Gate(ctx, "1.1", "log-gap", "refused", "", nil) }()
 		go func() { defer wg.Done(); r.Finish(ctx, "1.1") }()
 		wg.Wait()
+		r.Drain()
 		if got := gates(s.rows); len(got) != 1 {
 			t.Fatalf("iteration %d: gate rows %v", i, got)
 		}
@@ -335,4 +337,28 @@ func TestNilRecorderIsNoOp(t *testing.T) {
 	r.ResolveNudge("1", NudgeAccepted)
 	r.Finish(context.Background(), "1")
 	r.Drain()
+}
+
+func TestGateAfterFinishIsWrittenInTheBackground(t *testing.T) {
+	b := &blockSink{gate: make(chan struct{})}
+	r := New(b, "prod", "x")
+	done := make(chan struct{})
+	go func() { r.Gate(context.Background(), "1.1", "grounding", "nudge", "", nil); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("a post-Finish Gate waited on the sink")
+	}
+	drained := make(chan struct{})
+	go func() { r.Drain(); close(drained) }()
+	select {
+	case <-drained:
+		t.Fatal("Drain did not wait for the gate write")
+	case <-time.After(50 * time.Millisecond):
+	}
+	close(b.gate)
+	<-drained
+	if len(b.rows) != 1 {
+		t.Fatalf("rows %d", len(b.rows))
+	}
 }
