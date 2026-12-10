@@ -85,12 +85,8 @@ func lostRCA() []wire.Response {
 
 // record runs the scripted investigation with the app's wiring and returns what was recorded, as
 // /api/trace would (the payload through JSON, as the store writes it).
-func record(t *testing.T, script []wire.Response) (answer string, events []Event) {
+func record(t *testing.T, cfg config.Config, script []wire.Response) (answer string, events []Event) {
 	t.Helper()
-	cfg, err := config.Load()
-	if err != nil {
-		t.Fatal(err)
-	}
 	out := &sink{}
 	rec := trace.New(out, "bench", "test")
 	i, err := newInvestigator(cfg, &scripted{steps: script}, fakeCluster{}, rec)
@@ -128,18 +124,19 @@ func gatesOf(events []Event) []string {
 	return out
 }
 
-func replayOf(t *testing.T, events []Event) Result {
+func replayOf(t *testing.T, cfg config.Config, events []Event) Result {
 	t.Helper()
 	tr, err := SelectRun(events, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Replay(context.Background(), Case{Trace: tr})
+	return Replay(context.Background(), Case{Trace: tr}, cfg)
 }
 
 func TestRoundTripSameAnswerSameGates(t *testing.T) {
-	answer, events := record(t, lostRCA())
-	r := replayOf(t, events)
+	cfg := hermeticConfig(t)
+	answer, events := record(t, cfg, lostRCA())
+	r := replayOf(t, cfg, events)
 	if r.Outcome != OutcomeCompleted {
 		t.Fatalf("%s: %s", r.Outcome, r.Where)
 	}
@@ -157,9 +154,10 @@ func TestRoundTripSameAnswerSameGates(t *testing.T) {
 // A delegate's turns and tool calls replay from its own sub-thread, with the budgets and the
 // delegation flag production recorded — not the local ones.
 func TestRoundTripWithDelegate(t *testing.T) {
-	t.Setenv("SUBAGENT_ENABLED", "true")
-	t.Setenv("SUBAGENT_TOOL_ROUNDS", "1")
-	answer, events := record(t, []wire.Response{
+	local := hermeticConfig(t)
+	prod := local
+	prod.Subagents.Enabled, prod.Subagents.ToolRounds = true, 1
+	answer, events := record(t, prod, []wire.Response{
 		use("d0", "delegate_investigation", map[string]any{"hypothesis": "worker exits on a missing env var in namespace sample-apps"}),
 		// the delegate: one log read, then its verdict
 		use("s1", "k8s_get_pod_logs", map[string]any{"namespace": "sample-apps", "pod_name": pod, "tail_lines": 200}),
@@ -169,9 +167,7 @@ func TestRoundTripWithDelegate(t *testing.T) {
 	if !slices.ContainsFunc(events, func(e Event) bool { return e.ThreadTs == "300.1/sub-1" }) {
 		t.Fatal("the fixture must record a delegate")
 	}
-	t.Setenv("SUBAGENT_ENABLED", "false")
-	t.Setenv("SUBAGENT_TOOL_ROUNDS", "3")
-	r := replayOf(t, events)
+	r := replayOf(t, local, events)
 	if r.Outcome != OutcomeCompleted {
 		t.Fatalf("%s: %s", r.Outcome, r.Where)
 	}
@@ -181,15 +177,21 @@ func TestRoundTripWithDelegate(t *testing.T) {
 }
 
 func TestReplayDivergesAndSaysWhere(t *testing.T) {
-	_, events := record(t, lostRCA())
+	cfg := hermeticConfig(t)
+	_, events := record(t, cfg, lostRCA())
 	last := -1
 	for n, e := range events {
 		if e.Kind == "llm" {
 			last = n
 		}
 	}
-	r := replayOf(t, slices.Delete(events, last, last+1))
+	r := replayOf(t, cfg, slices.Delete(slices.Clone(events), last, last+1))
 	if r.Outcome != OutcomeDiverged || !strings.Contains(r.Where, "LLM #4 on 300.1") {
+		t.Errorf("%s: %q", r.Outcome, r.Where)
+	}
+	// and the other way: a recorded turn the run never asks for (it stopped early)
+	r = replayOf(t, cfg, slices.Insert(slices.Clone(events), last+1, events[last]))
+	if r.Outcome != OutcomeDiverged || !strings.Contains(r.Where, "recorded LLM #5 on 300.1 (investigate) never asked for") {
 		t.Errorf("%s: %q", r.Outcome, r.Where)
 	}
 }

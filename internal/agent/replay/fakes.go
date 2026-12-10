@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 	"sync"
 
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
@@ -97,6 +99,32 @@ func (r *ReplayLLM) DivergedAt() string {
 	return r.divergedAt
 }
 
+// Unserved is the first recorded investigate-phase turn the run never asked for, "" for none: a run
+// that stops early is a divergence too, not a pass.
+func (r *ReplayLLM) Unserved() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, k := range investigateKeys(r.queues) {
+		if n := r.served[k]; n < len(r.queues[k]) {
+			_, thread, _ := strings.Cut(k, "|")
+			return fmt.Sprintf("recorded LLM #%d on %s (%s) never asked for", n+1, thread, PhaseInvestigate)
+		}
+	}
+	return ""
+}
+
+// investigateKeys is m's investigate-phase keys, sorted: the 3c harness runs no proposal phase.
+func investigateKeys[V any](m map[string]V) []string {
+	var ks []string
+	for k := range m {
+		if strings.HasPrefix(k, PhaseInvestigate+"|") {
+			ks = append(ks, k)
+		}
+	}
+	slices.Sort(ks)
+	return ks
+}
+
 type recordedTool struct{ result, err *string }
 
 // ReplayMCP is the cluster, played back. Results are matched by phase, thread and loop.ToolCallKey —
@@ -185,4 +213,20 @@ func (m *ReplayMCP) DivergedAt() string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.divergedAt
+}
+
+// Unserved is the first recorded investigate-phase tool call the run made fewer times than recorded,
+// "" for none. The recording holds only calls that reached the server, so each one is owed.
+func (m *ReplayMCP) Unserved() string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, k := range investigateKeys(m.results) {
+		if n := m.served[k]; n < len(m.results[k]) {
+			_, rest, _ := strings.Cut(k, "|")
+			thread, call, _ := strings.Cut(rest, "|")
+			name, in, _ := strings.Cut(call, "\x00")
+			return fmt.Sprintf("recorded tool %s %s on %s (%s) never called (%d of %d)", name, in, thread, PhaseInvestigate, n, len(m.results[k]))
+		}
+	}
+	return ""
 }

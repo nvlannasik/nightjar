@@ -5,6 +5,7 @@
 package replay
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -60,16 +61,25 @@ type Case struct {
 	Expect Expect
 }
 
-// ReadCase reads the case directory name from fsys (replay/cases.FS in tests).
+// ReadCase reads the case directory name from fsys (replay/cases.FS in tests). expect.json is decoded
+// strictly: a field TS starts scoring must fail here loudly, not be ignored.
 func ReadCase(fsys fs.FS, name string) (Case, error) {
 	c := Case{Name: name}
-	for file, out := range map[string]any{"trace.json": &c.Trace, "expect.json": &c.Expect} {
-		b, err := fs.ReadFile(fsys, path.Join(name, file))
+	for _, f := range []struct {
+		file   string
+		out    any
+		strict bool
+	}{{"trace.json", &c.Trace, false}, {"expect.json", &c.Expect, true}} {
+		b, err := fs.ReadFile(fsys, path.Join(name, f.file))
 		if err != nil {
 			return Case{}, err
 		}
-		if err := json.Unmarshal(b, out); err != nil {
-			return Case{}, fmt.Errorf("%s/%s: %w", name, file, err)
+		dec := json.NewDecoder(bytes.NewReader(b))
+		if f.strict {
+			dec.DisallowUnknownFields()
+		}
+		if err := dec.Decode(f.out); err != nil {
+			return Case{}, fmt.Errorf("%s/%s: %w", name, f.file, err)
 		}
 	}
 	return c, nil

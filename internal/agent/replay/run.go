@@ -1,6 +1,7 @@
 package replay
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -73,10 +74,13 @@ type recordedOpts struct {
 	MaxIterations *int   `json:"maxIterations"`
 }
 
-// Replay plays c's investigation run back through a real Investigator, in gates mode. A run starts
-// from an empty thread: a follow-up mention's earlier turns are not restored, so a gate that reads
-// the thread's history can decide differently than it did live (TS has the same limit).
-func Replay(ctx context.Context, c Case) (res Result) {
+// Replay plays c's investigation run back through a real Investigator, in gates mode, under cfg.
+// cfg is the caller's, so a test can make the replay hermetic (the app passes config.Load()'s); only
+// delegation is taken from the recording. A run starts from an empty thread: a follow-up mention's
+// earlier turns are not restored, so a gate that reads the thread's history can decide differently
+// than it did live (TS has the same limit). A run that asks for a turn or a call the recording does
+// not have, or leaves a recorded one unasked, is diverged.
+func Replay(ctx context.Context, c Case, cfg config.Config) (res Result) {
 	rl, rm, start, err := fakes(c.Trace)
 	if err != nil {
 		return Result{Outcome: OutcomeCrashed, Where: err.Error()}
@@ -85,10 +89,7 @@ func Replay(ctx context.Context, c Case) (res Result) {
 	if err := start.decode("opts", &o); err != nil {
 		return Result{Outcome: OutcomeCrashed, Where: "start opts: " + err.Error()}
 	}
-	cfg, err := config.Load()
-	if err == nil {
-		err = delegateBudgets(c.Trace, &cfg.Subagents)
-	}
+	err = delegateBudgets(c.Trace, &cfg.Subagents)
 	out := &sink{}
 	rec := trace.New(out, "replay", "replay")
 	var inv *loop.Investigator
@@ -100,6 +101,7 @@ func Replay(ctx context.Context, c Case) (res Result) {
 	}
 	defer func() {
 		if p := recover(); p != nil {
+			rec.Drain()
 			res = Result{Outcome: OutcomeCrashed, Gates: out.gates(), Where: fmt.Sprintf("panic: %v\n%s", p, debug.Stack())}
 		}
 	}()
@@ -107,18 +109,18 @@ func Replay(ctx context.Context, c Case) (res Result) {
 		Trigger: o.Trigger, Namespace: o.Namespace, MaxToolRounds: o.MaxToolRounds, MaxIterations: o.MaxIterations})
 	rec.Drain()
 	res = Result{Outcome: OutcomeCompleted, Answer: answer, Gates: out.gates()}
-	where := rl.DivergedAt()
-	if where == "" {
-		where = rm.DivergedAt()
-	}
 	var d *Diverged
-	switch {
+	switch where := cmp.Or(rl.DivergedAt(), rm.DivergedAt()); {
 	case where != "":
 		res.Outcome, res.Where = OutcomeDiverged, where
 	case errors.As(err, &d):
 		res.Outcome, res.Where = OutcomeDiverged, d.Where
 	case err != nil:
 		res.Outcome, res.Where = OutcomeCrashed, err.Error()
+	default:
+		if unused := cmp.Or(rl.Unserved(), rm.Unserved()); unused != "" {
+			res.Outcome, res.Where = OutcomeDiverged, unused
+		}
 	}
 	return res
 }

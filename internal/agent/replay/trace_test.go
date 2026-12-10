@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 // ev is one row as /api/trace returns it; run "" is a row with no run (null).
@@ -78,5 +79,20 @@ func TestSelectRunUnknownOrNoInvestigationIsAnError(t *testing.T) {
 	only := []Event{ev(T, "p", "start", map[string]any{"phase": "proposal"})}
 	if _, err := SelectRun(only, ""); err == nil || !strings.Contains(err.Error(), "no investigation") {
 		t.Errorf("no investigation: %v", err)
+	}
+}
+
+// A field TS starts scoring must fail loudly here, not be silently ignored.
+func TestReadCaseDecodesExpectStrictly(t *testing.T) {
+	fsys := fstest.MapFS{
+		"c/trace.json":  {Data: []byte(`{"thread":"1.1","events":[],"recordedBy":"ts"}`)},
+		"c/expect.json": {Data: []byte(`{"answer":{"must":["x"]},"proposal":{"action":null}}`)},
+	}
+	if _, err := ReadCase(fsys, "c"); err != nil {
+		t.Fatalf("known fields: %v", err)
+	}
+	fsys["c/expect.json"] = &fstest.MapFile{Data: []byte(`{"answer":{"must":["x"]},"severity":"High"}`)}
+	if _, err := ReadCase(fsys, "c"); err == nil || !strings.Contains(err.Error(), "severity") {
+		t.Errorf("unknown expect field: %v", err)
 	}
 }
