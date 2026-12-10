@@ -2,6 +2,7 @@ package slackx
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"sync"
 
@@ -15,6 +16,15 @@ const (
 	MethodUpdate = "update"
 	MethodReact  = "react"
 	MethodUpload = "upload"
+	MethodDelete = "delete"
+	MethodEphem  = "ephemeral"
+)
+
+// Slack refuses a whole message, with invalid_blocks, for a section text over 3000 characters or a
+// header over 150 (the class that costs a card). The Fake refuses them too, in UTF-16 units.
+const (
+	maxSectionText = 3000
+	maxHeaderText  = 150
 )
 
 // Call is one recorded request. A refused call is recorded too, with Err set.
@@ -26,6 +36,7 @@ type Call struct {
 	Text     string
 	Blocks   string // the blocks as JSON.stringify would write them; "" when there are none
 	Emoji    string
+	User     string // Ephemeral: the viewer
 	File     *File
 	Err      error
 }
@@ -37,8 +48,53 @@ type Fake struct {
 	calls []Call
 	n     int
 	fails []fail
-	// FailIf, when set, is asked first and may refuse any call: return nil to let it through.
-	FailIf func(Call) error
+	// FailIf, when set, is asked first and may refuse any call: return nil to let it through. It runs
+	// outside the Fake's lock, so it may call Calls() and Of().
+	FailIf  func(Call) error
+	replies map[string][]Reply
+	users   map[string]User
+}
+
+// SeedReplies sets what Replies returns for a thread.
+func (f *Fake) SeedReplies(channel, threadTS string, r ...Reply) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.replies == nil {
+		f.replies = map[string][]Reply{}
+	}
+	f.replies[channel+"/"+threadTS] = r
+}
+
+// SeedUser sets what UserInfo returns for u.ID.
+func (f *Fake) SeedUser(u User) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.users == nil {
+		f.users = map[string]User{}
+	}
+	f.users[u.ID] = u
+}
+
+// Replies answers from SeedReplies; an unseeded thread is Slack's thread_not_found.
+func (f *Fake) Replies(_ context.Context, channel, threadTS string) ([]Reply, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	r, ok := f.replies[channel+"/"+threadTS]
+	if !ok {
+		return nil, &Error{Code: "thread_not_found"}
+	}
+	return append([]Reply(nil), r...), nil
+}
+
+// UserInfo answers from SeedUser; an unseeded id is Slack's user_not_found.
+func (f *Fake) UserInfo(_ context.Context, id string) (User, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	u, ok := f.users[id]
+	if !ok {
+		return User{}, &Error{Code: "user_not_found"}
+	}
+	return u, nil
 }
 
 type fail struct {
@@ -80,15 +136,17 @@ func (f *Fake) Of(method string) []Call {
 }
 
 func (f *Fake) record(c Call, newTS bool) (Call, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
 	if newTS {
+		f.mu.Lock()
 		f.n++
 		c.TS = fmt.Sprintf("1700000000.%06d", f.n)
+		f.mu.Unlock()
 	}
-	if f.FailIf != nil {
-		c.Err = f.FailIf(c)
+	if c.Err = invalidBlocks(c.Blocks); c.Err == nil && f.FailIf != nil {
+		c.Err = f.FailIf(c) // outside the lock: the callback may read Calls()
 	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if c.Err == nil {
 		for i := range f.fails {
 			if x := &f.fails[i]; x.method == c.Method && x.left != 0 {
@@ -104,6 +162,32 @@ func (f *Fake) record(c Call, newTS bool) (Call, error) {
 	return c, c.Err
 }
 
+// invalidBlocks is the refusal Slack gives for a block over its limits, or nil.
+func invalidBlocks(blocksJSON string) error {
+	if blocksJSON == "" {
+		return nil
+	}
+	var bs []struct {
+		Type string `json:"type"`
+		Text *struct {
+			Text string `json:"text"`
+		} `json:"text"`
+	}
+	if json.Unmarshal([]byte(blocksJSON), &bs) != nil {
+		return nil
+	}
+	for _, b := range bs {
+		if b.Text == nil {
+			continue
+		}
+		n := jsstr.Len16(b.Text.Text)
+		if b.Type == "section" && n > maxSectionText || b.Type == "header" && n > maxHeaderText {
+			return &Error{Code: "invalid_blocks"}
+		}
+	}
+	return nil
+}
+
 func blocksJSON(b any) (string, error) {
 	if b == nil {
 		return "", nil
@@ -117,7 +201,7 @@ func (f *Fake) message(method string, m Message, newTS bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	c, err := f.record(Call{Method: method, Channel: m.Channel, ThreadTS: m.ThreadTS, TS: m.TS, Text: m.Text, Blocks: bj}, newTS)
+	c, err := f.record(Call{Method: method, Channel: m.Channel, ThreadTS: m.ThreadTS, TS: m.TS, User: m.User, Text: m.Text, Blocks: bj}, newTS)
 	if err != nil {
 		return "", err
 	}
@@ -147,4 +231,19 @@ func (f *Fake) Upload(_ context.Context, file File) error {
 	return err
 }
 
-var _ Poster = (*Fake)(nil)
+// Delete records the removal.
+func (f *Fake) Delete(_ context.Context, channel, ts string) error {
+	_, err := f.record(Call{Method: MethodDelete, Channel: channel, TS: ts}, false)
+	return err
+}
+
+// Ephemeral records the viewer-only message.
+func (f *Fake) Ephemeral(_ context.Context, m Message) error {
+	_, err := f.message(MethodEphem, m, false)
+	return err
+}
+
+var (
+	_ Poster = (*Fake)(nil)
+	_ Reader = (*Fake)(nil)
+)

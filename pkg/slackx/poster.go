@@ -20,6 +20,33 @@ type Poster interface {
 	React(ctx context.Context, channel, ts, emoji string) error
 	// Upload attaches a file to a channel or thread.
 	Upload(ctx context.Context, f File) error
+	// Delete removes a message (chat.delete).
+	Delete(ctx context.Context, channel, ts string) error
+	// Ephemeral shows a message only to Message.User (chat.postEphemeral); ThreadTS only for a thread
+	// that already has replies, or Slack never shows it.
+	Ephemeral(ctx context.Context, m Message) error
+}
+
+// Reader is the read side (conversations.replies, users.info), kept apart so a component that only
+// posts does not need it.
+type Reader interface {
+	// Replies is the thread rooted at threadTS, root first, every page up to the client's ceiling.
+	// With a message ts that is not a root it returns that message (TS reads Replies[0].ThreadTS).
+	Replies(ctx context.Context, channel, threadTS string) ([]Reply, error)
+	// UserInfo is users.info; the caller picks the display name (real name, display name, name).
+	UserInfo(ctx context.Context, userID string) (User, error)
+}
+
+// Reply is a message as the agent reads it: the fields buildTranscript, humanStatements and the
+// reaction handler use.
+type Reply struct {
+	TS, ThreadTS, User, BotID, Text string
+}
+
+// User is the users.info fields the dashboard's people page reads.
+type User struct {
+	ID, Name, RealName, DisplayName, Title string
+	Deleted                                bool
 }
 
 // Message is a post or an update. TS is the message to replace, for Update only. Text is always set:
@@ -28,6 +55,7 @@ type Message struct {
 	Channel  string
 	ThreadTS string
 	TS       string
+	User     string // Ephemeral only: who sees it
 	Text     string
 	Blocks   any
 }

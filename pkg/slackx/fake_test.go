@@ -3,6 +3,7 @@ package slackx_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/nvlannasik/nightjar/pkg/slackx"
@@ -79,5 +80,64 @@ func TestFakeFailsAWithSlacksCode(t *testing.T) {
 	}
 	if slackx.Code(errors.New("boom")) != "" {
 		t.Error("a non-Slack error has no code")
+	}
+}
+
+func TestFakeDeleteEphemeralAndReads(t *testing.T) {
+	ctx, f := context.Background(), &slackx.Fake{}
+	_ = f.Delete(ctx, "C1", "1.1")
+	_ = f.Ephemeral(ctx, slackx.Message{Channel: "C1", User: "U1", ThreadTS: "1.0", Text: "no"})
+	if c := f.Calls(); c[0].Method != "delete" || c[0].TS != "1.1" || c[1].Method != "ephemeral" || c[1].User != "U1" || c[1].ThreadTS != "1.0" {
+		t.Errorf("recorded %+v", c)
+	}
+	f.SeedReplies("C1", "1.0", slackx.Reply{TS: "1.0", User: "U1", Text: "root"}, slackx.Reply{TS: "1.1", ThreadTS: "1.0", BotID: "B1"})
+	f.SeedUser(slackx.User{ID: "U1", RealName: "Ann", Deleted: true})
+	if r, err := f.Replies(ctx, "C1", "1.0"); err != nil || len(r) != 2 || r[1].BotID != "B1" {
+		t.Errorf("replies %v %v", r, err)
+	}
+	if _, err := f.Replies(ctx, "C1", "9.9"); !slackx.Is(err, "thread_not_found") {
+		t.Errorf("unseeded thread: %v", err)
+	}
+	if u, err := f.UserInfo(ctx, "U1"); err != nil || u.RealName != "Ann" || !u.Deleted {
+		t.Errorf("user %v %v", u, err)
+	}
+	if _, err := f.UserInfo(ctx, "U2"); !slackx.Is(err, "user_not_found") {
+		t.Errorf("unseeded user: %v", err)
+	}
+}
+
+func TestFakeRefusesWhatSlackRefuses(t *testing.T) {
+	ctx, f := context.Background(), &slackx.Fake{}
+	sec := func(n int) []map[string]any {
+		return []map[string]any{{"type": "section", "text": map[string]any{"type": "mrkdwn", "text": strings.Repeat("x", n)}}}
+	}
+	hdr := func(n int) []map[string]any {
+		return []map[string]any{{"type": "header", "text": map[string]any{"type": "plain_text", "text": strings.Repeat("😀", n)}}}
+	}
+	for _, c := range []struct {
+		blocks any
+		bad    bool
+	}{{sec(3000), false}, {sec(3001), true}, {hdr(75), false}, {hdr(76), true}} { // an emoji is 2 units
+		_, err := f.Post(ctx, slackx.Message{Channel: "C", Text: "t", Blocks: c.blocks})
+		if slackx.Is(err, "invalid_blocks") != c.bad {
+			t.Errorf("%v: err = %v", c.bad, err)
+		}
+	}
+}
+
+// FailIf may read the recorded calls: it runs outside the lock.
+func TestFakeFailIfMayReadCalls(t *testing.T) {
+	ctx, f := context.Background(), &slackx.Fake{}
+	f.FailIf = func(slackx.Call) error {
+		if len(f.Calls()) >= 1 {
+			return &slackx.Error{Code: "ratelimited"}
+		}
+		return nil
+	}
+	if _, err := f.Post(ctx, slackx.Message{Channel: "C", Text: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Post(ctx, slackx.Message{Channel: "C", Text: "2"}); !slackx.Is(err, "ratelimited") {
+		t.Errorf("second post: %v", err)
 	}
 }

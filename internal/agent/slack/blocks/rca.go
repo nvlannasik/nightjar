@@ -162,12 +162,12 @@ func RcaCard(answer, footer, cluster string) []Block {
 	}
 	add("TL;DR", "*⚡ TL;DR*")
 	add("Impact", "*⚠️ Impact if Unresolved*")
-	// Recommended Actions and Evidence become Block Kit tables in the next task, when the section is
-	// really a list of findings; the bullet list is the fallback they keep.
-	add("Recommended Actions", "*🔧 Recommended Actions*")
+	// Recommended Actions and Evidence become Block Kit tables when the section is really a list of
+	// findings; the bullet list is the fallback they keep.
+	add("Recommended Actions", "*🔧 Recommended Actions*") // TODO(task2): tables
 	add("Runbook", "*🧭 Runbook*")
 	add("Root Cause", "*📍 Root Cause*")
-	add("Evidence", "*📊 Evidence*")
+	add("Evidence", "*📊 Evidence*") // TODO(task2): tables
 	add("Ruled Out", "*🚫 Ruled Out*")
 
 	if m := confidenceRE.FindStringSubmatch(answer); m != nil {
