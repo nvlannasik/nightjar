@@ -9,8 +9,8 @@ import (
 // testdata/golden.json is what the TS builders (buildRcaBlocks, toMrkdwn, splitForSlack,
 // formatDuration, formatRunFooter, leaksRcaStructure) produced, by running the TS code over the six
 // replay answers plus the severity-drift, hard-break and escaping fixtures. It was generated with
-// the table builders stubbed out (rca-tables.ts is the next task's), so a card holds the bullet
-// list for Evidence and Actions. Never edited by hand.
+// the real rca-tables (Evidence and Actions become Block Kit tables); never edited by hand.
+
 type golden struct {
 	Cases []struct {
 		Name, Answer, Footer, Cluster string

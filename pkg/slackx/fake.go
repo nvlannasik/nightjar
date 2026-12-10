@@ -21,10 +21,13 @@ const (
 )
 
 // Slack refuses a whole message, with invalid_blocks, for a section text over 3000 characters or a
-// header over 150 (the class that costs a card). The Fake refuses them too, in UTF-16 units.
+// header over 150, and a malformed table (see badTable): the class that costs a card. The Fake
+// refuses them too, lengths in UTF-16 units.
 const (
 	maxSectionText = 3000
 	maxHeaderText  = 150
+	maxTableRows   = 100
+	maxTableCols   = 20
 )
 
 // Call is one recorded request. A refused call is recorded too, with Err set.
@@ -172,11 +175,15 @@ func invalidBlocks(blocksJSON string) error {
 		Text *struct {
 			Text string `json:"text"`
 		} `json:"text"`
+		Rows [][]json.RawMessage `json:"rows"`
 	}
 	if json.Unmarshal([]byte(blocksJSON), &bs) != nil {
 		return nil
 	}
 	for _, b := range bs {
+		if b.Type == "table" && badTable(b.Rows) {
+			return &Error{Code: "invalid_blocks"}
+		}
 		if b.Text == nil {
 			continue
 		}
@@ -186,6 +193,52 @@ func invalidBlocks(blocksJSON string) error {
 		}
 	}
 	return nil
+}
+
+// badTable is the table failure class that cost two RCAs their card (2026-09-25): a cell with no
+// text, a row of another width than the header, and Slack's own ceilings (100 rows, 20 columns).
+func badTable(rows [][]json.RawMessage) bool {
+	if len(rows) == 0 || len(rows) > maxTableRows || len(rows[0]) == 0 || len(rows[0]) > maxTableCols {
+		return true
+	}
+	for _, row := range rows {
+		if len(row) != len(rows[0]) {
+			return true
+		}
+		for _, c := range row {
+			var v any
+			if json.Unmarshal(c, &v) != nil || emptyCell(v) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// emptyCell: a raw_text with no text, a rich_text with no element, or any span anywhere inside
+// that carries an empty "text".
+func emptyCell(v any) bool {
+	switch x := v.(type) {
+	case map[string]any:
+		if s, ok := x["text"].(string); ok && s == "" {
+			return true
+		}
+		if els, ok := x["elements"].([]any); ok {
+			if len(els) == 0 {
+				return true
+			}
+			for _, e := range els {
+				if emptyCell(e) {
+					return true
+				}
+			}
+		}
+		_, hasText := x["text"]
+		_, hasEls := x["elements"]
+		return !hasText && !hasEls
+	default:
+		return true
+	}
 }
 
 func blocksJSON(b any) (string, error) {

@@ -152,23 +152,30 @@ func RcaCard(answer, footer, cluster string) []Block {
 	}
 	blocks := []Block{Header(title), Divider()}
 
-	add := func(label, heading string) {
+	add := func(label, heading string, asTable func(string) (Block, bool)) {
 		body, ok := rcatext.ExtractSection(answer, label)
 		if !ok {
 			return
 		}
+		if asTable != nil {
+			if t, ok := asTable(body); ok {
+				blocks = append(blocks, Section(heading)...)
+				blocks = append(blocks, t, Divider())
+				return
+			}
+		}
 		blocks = append(blocks, Section(heading+"\n"+body)...)
 		blocks = append(blocks, Divider())
 	}
-	add("TL;DR", "*⚡ TL;DR*")
-	add("Impact", "*⚠️ Impact if Unresolved*")
+	add("TL;DR", "*⚡ TL;DR*", nil)
+	add("Impact", "*⚠️ Impact if Unresolved*", nil)
 	// Recommended Actions and Evidence become Block Kit tables when the section is really a list of
 	// findings; the bullet list is the fallback they keep.
-	add("Recommended Actions", "*🔧 Recommended Actions*") // TODO(task2): tables
-	add("Runbook", "*🧭 Runbook*")
-	add("Root Cause", "*📍 Root Cause*")
-	add("Evidence", "*📊 Evidence*") // TODO(task2): tables
-	add("Ruled Out", "*🚫 Ruled Out*")
+	add("Recommended Actions", "*🔧 Recommended Actions*", ActionsTable)
+	add("Runbook", "*🧭 Runbook*", nil)
+	add("Root Cause", "*📍 Root Cause*", nil)
+	add("Evidence", "*📊 Evidence*", EvidenceTable)
+	add("Ruled Out", "*🚫 Ruled Out*", nil)
 
 	if m := confidenceRE.FindStringSubmatch(answer); m != nil {
 		text := "*📈 Confidence:* `" + jsstr.Trim(m[1]) + "`"
