@@ -127,6 +127,7 @@ func TestNamespaceNamedGolden(t *testing.T) {
 }
 
 type fakeTools struct {
+	mu    sync.Mutex
 	inv   string
 	err   error
 	calls []map[string]any
@@ -137,7 +138,9 @@ func (f *fakeTools) Close() error                                            { r
 func (f *fakeTools) Ping(context.Context) error                              { return nil }
 func (f *fakeTools) ListTools(context.Context) ([]llm.ToolDefinition, error) { return nil, nil }
 func (f *fakeTools) CallTool(_ context.Context, name string, a map[string]any) (string, error) {
+	f.mu.Lock()
 	f.calls = append(f.calls, a)
+	f.mu.Unlock()
 	if name == "prometheus_query" {
 		return `{"resultType":"vector","result":[]}`, nil
 	}
