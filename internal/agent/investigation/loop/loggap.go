@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/nvlannasik/nightjar/internal/agent/guards"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
@@ -86,7 +86,7 @@ type NudgeState struct {
 // requested" replaced a complete RCA). Not for the zero-evidence nudge (HeldByNone): the answer that
 // one interrupted had no evidence behind it.
 func NudgeLostRca(s NudgeState) bool {
-	return s.Mode == ModeAlert && s.HeldBy != HeldByNone && guards.IsRCAResponse(s.Before) && !guards.IsRCAResponse(s.After)
+	return s.Mode == ModeAlert && s.HeldBy != HeldByNone && rcatext.IsRCAResponse(s.Before) && !rcatext.IsRCAResponse(s.After)
 }
 
 // DemandsLogs reports whether any loaded playbook names a log tool, read from the body so a new

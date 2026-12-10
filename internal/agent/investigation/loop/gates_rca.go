@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 )
@@ -58,7 +59,7 @@ func (g *gateEnv) groundedAnswer(answer string) (string, bool, error) {
 		if err != nil {
 			return "", false, err
 		}
-		isRca := guards.IsRCAResponse(answer)
+		isRca := rcatext.IsRCAResponse(answer)
 		if isRca && len(guards.RcaGaps(answer)) <= len(guards.RcaGaps(held)) && len(after) < len(before) {
 			log.Info(fmt.Sprintf("the grounding round left %d of %d ungrounded name(s)", len(after), len(before)))
 			return answer, true, nil
@@ -72,7 +73,7 @@ func (g *gateEnv) groundedAnswer(answer string) (string, bool, error) {
 		return held, true, nil
 	}
 	// Two calls must be left — the look-up and the answer — or the retry can end in the apology.
-	if s.GroundingNudged || NoToolRoundLeft(s.ToolsDisabled, s.Iterations, rc.MaxIterations) || !g.alive() || !guards.IsRCAResponse(answer) {
+	if s.GroundingNudged || NoToolRoundLeft(s.ToolsDisabled, s.Iterations, rc.MaxIterations) || !g.alive() || !rcatext.IsRCAResponse(answer) {
 		return answer, true, nil
 	}
 	gaps, err := gapsOf(answer)
@@ -102,7 +103,7 @@ func (g *gateEnv) adviceChecked(answer string) (string, bool, error) {
 		held := *s.AdviceHeld
 		s.AdviceHeld, s.AdviceFallback = nil, nil
 		before, after := guards.UnsafeAdvice(held, evidence), guards.UnsafeAdvice(answer, evidence)
-		take := guards.IsRCAResponse(answer) && len(guards.RcaGaps(answer)) <= len(guards.RcaGaps(held)) && len(after) < len(before)
+		take := rcatext.IsRCAResponse(answer) && len(guards.RcaGaps(answer)) <= len(guards.RcaGaps(held)) && len(after) < len(before)
 		chosen, left, verb := held, before, "keeping the earlier RCA"
 		if take {
 			chosen, left, verb = answer, after, "taking the rewrite"
@@ -124,7 +125,7 @@ func (g *gateEnv) adviceChecked(answer string) (string, bool, error) {
 		rules[i] = f.Rule
 	}
 	joined := strings.Join(rules, ", ")
-	if !s.AdviceNudged && guards.IsRCAResponse(answer) && g.hasRoom() && g.alive() {
+	if !s.AdviceNudged && rcatext.IsRCAResponse(answer) && g.hasRoom() && g.alive() {
 		s.AdviceNudged = true
 		s.AdviceHeld = &answer
 		fallback := guards.MarkUnsafeAdvice(answer, evidence) + guards.UnsafeAdviceFooter(found)

@@ -1,4 +1,4 @@
-package guards
+package rcatext
 
 import "testing"
 
@@ -15,7 +15,7 @@ func TestSectionBoundaryEmojiRange(t *testing.T) {
 		{0x1FC00, "body\n*\U0001FC00 X*\nmore"},
 		{0x1FFFF, "body\n*\U0001FFFF X*\nmore"},
 	} {
-		if got := extractSection("*📍 Root Cause*\nbody\n*"+string(c.r)+" X*\nmore", "Root Cause"); got != c.want {
+		if got, _ := ExtractSection("*📍 Root Cause*\nbody\n*"+string(c.r)+" X*\nmore", "Root Cause"); got != c.want {
 			t.Errorf("U+%X: %q, want %q", c.r, got, c.want)
 		}
 	}

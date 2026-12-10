@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
@@ -84,4 +85,10 @@ func lineStarts(s string) []int {
 		}
 	}
 	return out
+}
+
+// extractSection is rcatext.ExtractSection with TS truthiness: "" when the section is absent or empty.
+func extractSection(text, label string) string {
+	body, _ := rcatext.ExtractSection(text, label)
+	return body
 }

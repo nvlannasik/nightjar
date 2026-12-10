@@ -7,6 +7,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
@@ -233,7 +234,7 @@ func (g *gateEnv) imageGap(summary string) (verdict, string, error) {
 // what is missing is writing. So not gated on ToolsDisabled; it still needs a call left to spend.
 func (g *gateEnv) rcaCompleteness(summary string) (verdict, string, error) {
 	s := g.s
-	if s.RcaGapNudged || !g.hasRoom() || g.rc.Mode != ModeAlert || !guards.IsRCAResponse(summary) {
+	if s.RcaGapNudged || !g.hasRoom() || g.rc.Mode != ModeAlert || !rcatext.IsRCAResponse(summary) {
 		return pass, "", nil
 	}
 	missing := guards.RcaGaps(summary)

@@ -1,14 +1,10 @@
 package guards
 
 import (
-	"regexp"
 	"strings"
-)
 
-// severityRE is SEVERITY_PATTERN (utils/slack/blocks.ts). The optional emoji prefix only moves the
-// start of a match, never decides one, so it is dropped; the lookahead `(?![|\w])` after an
-// optional `]` is "next is `]`, or not `|` / a word char", which is the consuming tail.
-var severityRE = regexp.MustCompile(ci(`severity[^a-zA-Z\n]{0,10}[:` + "`" + `]` + sp + `*[` + "`" + `*]?` + sp + `*\[?(?:critical|high|medium|low)(?:\]|[^|\w]|\z)`))
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
+)
 
 type requiredSection struct {
 	label, consumer string
@@ -16,7 +12,7 @@ type requiredSection struct {
 }
 
 var required = []requiredSection{
-	{"Severity", "the card header and `incidents.severity`", func(r string) bool { return severityRE.MatchString(units(r)) }},
+	{"Severity", "the card header and `incidents.severity`", func(r string) bool { return rcatext.HasSeverity(r) }},
 	{"Recommended Actions", "the remediation step, which reads the Immediate line and nothing else", func(r string) bool { return extractSection(r, "Recommended Actions") != "" }},
 	{"Confidence", "the on-call notification on a Low rating, and `incidents.confidence`", func(r string) bool { return ParseConfidence(r) != "unknown" }},
 }

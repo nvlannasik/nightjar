@@ -9,6 +9,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/prompts"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
+	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 )
 
 func skillBody(t testing.TB, name string) string {
@@ -88,25 +89,13 @@ func TestImmediateLineStatesTheProposalRequirements(t *testing.T) {
 	}
 }
 
-var (
-	// parseSeverity / parseConfidence / extractSection live in 3d; these are RE2 renderings of the
-	// same patterns (the JS lookaheads become a consuming tail), enough to check the template.
-	severityRE   = regexp.MustCompile("(?i)(?:[🔴🟠🟡🟢]\\s*)?severity[^a-z\\n]{0,10}[:`]\\s*[`*]?\\s*\\[?(critical|high|medium|low)\\]?(?:[^|\\w]|$)")
-	confidenceRE = regexp.MustCompile("(?i)(?:📈\\s*)?confidence(?:\\s+level)?[^a-z\\n]{0,10}[:`]\\s*(?:[`*]\\s*){0,2}\\[?(high|medium|low)\\]?\\b")
-	boundaryRE   = regexp.MustCompile(`\n[ \t]*\*[🔴🟠🟡🟢⚡📍📊🚫🔧🧭⚠️📈][^*]*\*`)
-)
+// confidenceRE is an RE2 rendering of the confidence pattern (JS lookahead becomes \b), enough to
+// check the template; severity and sections come from rcatext, the one shared parser.
+var confidenceRE = regexp.MustCompile("(?i)(?:📈\\s*)?confidence(?:\\s+level)?[^a-z\\n]{0,10}[:`]\\s*(?:[`*]\\s*){0,2}\\[?(high|medium|low)\\]?\\b")
 
-// TODO(3d): 3d exports one shared version; this test-only copy and guards/section.go go away then.
 func extractSection(text, label string) string {
-	m := regexp.MustCompile(`(?i)\*[^*]*` + regexp.QuoteMeta(label) + `[^*]*\*[ \t]*\n`).FindStringIndex(text)
-	if m == nil {
-		return ""
-	}
-	rest := text[m[1]:]
-	if b := boundaryRE.FindStringIndex(rest); b != nil {
-		rest = rest[:b[0]]
-	}
-	return strings.TrimSpace(rest)
+	body, _ := rcatext.ExtractSection(text, label)
+	return body
 }
 
 func TestEverySectionHeaderIsOneTheRendererCanIsolate(t *testing.T) {
@@ -145,7 +134,7 @@ func TestRCATemplateOffersNoCopyableSeverityOrConfidence(t *testing.T) {
 		t.Fatal("rca-format no longer says 'Output EXACTLY this structure'")
 	}
 	template := body[idx:]
-	if severityRE.MatchString(template) {
+	if rcatext.HasSeverity(template) {
 		t.Error("rca-format still names a literal severity level")
 	}
 	if confidenceRE.MatchString(template) {
