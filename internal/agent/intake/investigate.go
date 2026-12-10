@@ -112,13 +112,15 @@ func (w *Worker) Investigate(ctx context.Context, job Job) {
 	turn, stop := r.TurnCtx(ctx)
 	r.bg.Add(1)
 	done := w.track(job)
+	stored := new(bool)
+	// Linked into the thread's chain before this returns: jobs for one thread run in the order given.
+	res := r.Queue.Go(turn, job.ThreadTs, func(tc context.Context) error { return w.turn(turn, tc, job, stored) })
 	go func() {
 		defer r.bg.Done()
 		defer stop()
 		defer done()
-		stored := false
-		defer func() { r.Finish(ctx, job.ThreadTs, job.Labels, stored) }()
-		if err := r.Queue.Run(turn, job.ThreadTs, func(tc context.Context) error { return w.turn(turn, tc, job, &stored) }); err != nil {
+		defer func() { r.Finish(ctx, job.ThreadTs, job.Labels, *stored) }()
+		if err := <-res; err != nil {
 			slog.DebugContext(turn, "alert turn ended without an answer", "thread", job.ThreadTs, "err", err)
 		}
 	}()

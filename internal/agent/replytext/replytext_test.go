@@ -29,8 +29,8 @@ func TestEqualsTS(t *testing.T) {
 	if err := json.Unmarshal(raw, &g); err != nil {
 		t.Fatal(err)
 	}
-	if len(g.Drop) != 15 || len(g.Ask) != 12 {
-		t.Fatalf("golden has %d drop and %d ask cases, want 15 and 12", len(g.Drop), len(g.Ask))
+	if len(g.Drop) != 15 || len(g.Ask) != 14 {
+		t.Fatalf("golden has %d drop and %d ask cases, want 15 and 14", len(g.Drop), len(g.Ask))
 	}
 	for i, c := range g.Drop {
 		if text, n := DropCardPromises(c.In); text != c.Out.Text || n != c.Out.Dropped {

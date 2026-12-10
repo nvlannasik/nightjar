@@ -239,3 +239,34 @@ func TestTwoPodsOneThread(t *testing.T) {
 		t.Fatal("still busy")
 	}
 }
+
+// Go links the turn before it returns, so a burst of Go calls runs in call order, which goroutines each
+// calling Run cannot promise.
+func TestGoKeepsCallOrder(t *testing.T) {
+	noLeak(t)
+	q := NewThreadQueue(nil)
+	var mu sync.Mutex
+	var order []int
+	var res []<-chan error
+	for i := range 50 {
+		res = append(res, q.Go(ctx, "T1", func(context.Context) error {
+			mu.Lock()
+			order = append(order, i)
+			mu.Unlock()
+			return nil
+		}))
+	}
+	for _, r := range res {
+		if err := <-r; err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, v := range order {
+		if v != i {
+			t.Fatalf("order %v", order)
+		}
+	}
+	if q.Busy(ctx, "T1") {
+		t.Fatal("thread still busy")
+	}
+}

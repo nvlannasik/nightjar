@@ -58,12 +58,30 @@ func (q *ThreadQueue) Busy(ctx context.Context, thread string) bool {
 // error is returned as is: a cut turn is fn's ctx.Err(). The caller takes the Semaphore inside fn
 // when the work needs one.
 func (q *ThreadQueue) Run(ctx context.Context, thread string, fn func(context.Context) error) error {
-	me := &turn{done: make(chan struct{})}
+	me, prev := q.link(thread)
+	return q.run(ctx, thread, me, prev, fn)
+}
+
+// Go is Run on its own goroutine, with the turn linked into the thread's chain before it returns: two
+// Go calls in sequence run in that sequence, which two goroutines each calling Run would not promise.
+// The result arrives on the returned channel, once.
+func (q *ThreadQueue) Go(ctx context.Context, thread string, fn func(context.Context) error) <-chan error {
+	me, prev := q.link(thread)
+	res := make(chan error, 1)
+	go func() { res <- q.run(ctx, thread, me, prev, fn) }()
+	return res
+}
+
+func (q *ThreadQueue) link(thread string) (me, prev *turn) {
+	me = &turn{done: make(chan struct{})}
 	q.mu.Lock()
-	prev := q.tails[thread]
+	prev = q.tails[thread]
 	q.tails[thread] = me
 	q.mu.Unlock()
+	return me, prev
+}
 
+func (q *ThreadQueue) run(ctx context.Context, thread string, me, prev *turn, fn func(context.Context) error) error {
 	if prev != nil {
 		select {
 		case <-prev.done:
