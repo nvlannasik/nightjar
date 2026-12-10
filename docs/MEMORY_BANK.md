@@ -17,7 +17,7 @@ Facts and decisions that the code and git history do not say on their own. Newes
   - a hallucinated delegate call is refused when `SUBAGENT_ENABLED` is off and at depth 1 (TS ran it);
   - a parallel round's refusals, memo claims and gates run in call order, as TS;
   - `Investigate` recovers a panic, closes open tool_use pairs with error results, and returns an error;
-  - `[0-9]{0,N}`-style skill windows count runes.
+  - the skills' `[^\n]{0,N}` `when` windows count runes, not UTF-16 units.
 
 Carried forward:
 - **3d:**
