@@ -1,0 +1,789 @@
+[
+ {
+  "name": "main",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[{\"at\":\"2026-10-08T11:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/orders-api\",\"revision\":\"5\",\"diff\":[{\"field\":\"api.env.TIMEOUT_MS\",\"from\":\"2000\",\"to\":\"50\"}]},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/other\",\"revision\":\"3\"},{\"at\":\"2026-10-07T01:00:00Z\",\"source\":\"config\",\"kind\":\"config-updated\",\"workload\":\"ConfigMap/old\"}],\"helmReleases\":[{\"name\":\"orders-api\",\"namespace\":\"flux-app\"}]}",
+  "hist": {
+   "ok": true,
+   "op": "history",
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ]
+    }
+   ]
+  },
+  "subjects": [
+   "orders-api-6b7c9-zx"
+  ],
+  "unreadExtra": [],
+  "asked": [
+   "orders-api"
+  ],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-08T11:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/orders-api",
+     "revision": "5",
+     "diff": [
+      {
+       "field": "api.env.TIMEOUT_MS",
+       "from": "2000",
+       "to": "50"
+      }
+     ]
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/other",
+     "revision": "3"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "orders-api"
+    }
+   ],
+   "unread": [],
+   "subjects": [
+    "orders-api-6b7c9-zx"
+   ]
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T11:00:00Z Deployment/orders-api spec-change rev 5 (alerting workload): api.env.TIMEOUT_MS 2000 → 50\n- 2026-10-08T11:30:00Z Deployment/other restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease orders-api, p)",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 11:00 UTC `Deployment/orders-api` spec-change rev 5 — api.env.TIMEOUT_MS 2000 → 50\n• 10-08 10:55 UTC <https://gh/c/abc|abc1234> lower timeout &lt;fast&gt; &amp; safe — jdoe\n• 10-08 11:30 UTC `Deployment/other` restart rev 3"
+   }
+  }
+ },
+ {
+  "name": "forbidden",
+  "raw": "Error: forbidden",
+  "hist": null,
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [],
+   "commits": [],
+   "unread": [
+    "cluster: Error: forbidden"
+   ],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\nNo changes found in the sources that were read.\nNOT read — a change in these sources is UNKNOWN, not absent: cluster: Error: forbidden",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n_No changes found in the sources that were read._\n_Not read: cluster: Error: forbidden_"
+   }
+  }
+ },
+ {
+  "name": "refused",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[{\"at\":\"2026-10-08T11:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/orders-api\",\"revision\":\"5\",\"diff\":[{\"field\":\"api.env.TIMEOUT_MS\",\"from\":\"2000\",\"to\":\"50\"}]},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/other\",\"revision\":\"3\"},{\"at\":\"2026-10-07T01:00:00Z\",\"source\":\"config\",\"kind\":\"config-updated\",\"workload\":\"ConfigMap/old\"}],\"helmReleases\":[{\"name\":\"orders-api\",\"namespace\":\"flux-app\"}]}",
+  "hist": {
+   "ok": false,
+   "reason": "no HelmRelease file"
+  },
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [
+   "orders-api"
+  ],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/other",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/orders-api",
+     "revision": "5",
+     "diff": [
+      {
+       "field": "api.env.TIMEOUT_MS",
+       "from": "2000",
+       "to": "50"
+      }
+     ]
+    }
+   ],
+   "commits": [],
+   "unread": [
+    "git history orders-api: no HelmRelease file"
+   ],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T11:30:00Z Deployment/other restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:00:00Z Deployment/orders-api spec-change rev 5: api.env.TIMEOUT_MS 2000 → 50\nNOT read — a change in these sources is UNKNOWN, not absent: git history orders-api: no HelmRelease file",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 11:30 UTC `Deployment/other` restart rev 3\n• 10-08 11:00 UTC `Deployment/orders-api` spec-change rev 5 — api.env.TIMEOUT_MS 2000 → 50\n_Not read: git history orders-api: no HelmRelease file_"
+   }
+  }
+ },
+ {
+  "name": "many",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w0\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w1\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w2\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w3\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w4\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w5\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w6\",\"revision\":\"3\"},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w7\",\"revision\":\"3\"}],\"helmReleases\":[{\"name\":\"orders-api\",\"namespace\":\"flux-app\"}]}",
+  "hist": {
+   "ok": true,
+   "op": "history",
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ]
+    }
+   ]
+  },
+  "subjects": [],
+  "unreadExtra": [
+   "git history x: timeout"
+  ],
+  "asked": [
+   "orders-api"
+  ],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w0",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w1",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w2",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w3",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w4",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w5",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w6",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w7",
+     "revision": "3"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "orders-api"
+    }
+   ],
+   "unread": [
+    "git history x: timeout"
+   ],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T11:30:00Z Deployment/w0 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w1 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w2 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w3 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w4 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w5 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w6 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:30:00Z Deployment/w7 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease orders-api, p)\nNOT read — a change in these sources is UNKNOWN, not absent: git history x: timeout",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 11:30 UTC `Deployment/w0` restart rev 3\n• 10-08 11:30 UTC `Deployment/w1` restart rev 3\n• 10-08 11:30 UTC `Deployment/w2` restart rev 3\n• 10-08 11:30 UTC `Deployment/w3` restart rev 3\n• 10-08 11:30 UTC `Deployment/w4` restart rev 3\n_+4 more on the dashboard_\n_Not read: git history x: timeout_"
+   }
+  }
+ },
+ {
+  "name": "empty",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[],\"helmReleases\":[]}",
+  "hist": null,
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [],
+   "commits": [],
+   "unread": [],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\nNo changes recorded in `apps` in the window.",
+  "slack": null
+ },
+ {
+  "name": "emptyunread",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[\"rollout: forbidden\"],\"changes\":[],\"helmReleases\":[]}",
+  "hist": null,
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [],
+   "commits": [],
+   "unread": [
+    "rollout: forbidden"
+   ],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\nNo changes found in the sources that were read.\nNOT read — a change in these sources is UNKNOWN, not absent: rollout: forbidden",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n_No changes found in the sources that were read._\n_Not read: rollout: forbidden_"
+   }
+  }
+ },
+ {
+  "name": "urls",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[{\"at\":\"2026-10-08T11:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/orders-api\",\"revision\":\"5\",\"diff\":[{\"field\":\"api.env.TIMEOUT_MS\",\"from\":\"2000\",\"to\":\"50\"}]},{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/other\",\"revision\":\"3\"},{\"at\":\"2026-10-07T01:00:00Z\",\"source\":\"config\",\"kind\":\"config-updated\",\"workload\":\"ConfigMap/old\"}],\"helmReleases\":[{\"name\":\"orders-api\",\"namespace\":\"flux-app\"}]}",
+  "hist": {
+   "ok": true,
+   "op": "history",
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc|bad>link",
+     "paths": [
+      "p"
+     ]
+    },
+    {
+     "sha": "def5678ghi",
+     "at": "2026-10-08T10:50:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "javascript:alert('xss')",
+     "paths": [
+      "p"
+     ]
+    }
+   ]
+  },
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [
+   "orders-api"
+  ],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/other",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-08T11:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/orders-api",
+     "revision": "5",
+     "diff": [
+      {
+       "field": "api.env.TIMEOUT_MS",
+       "from": "2000",
+       "to": "50"
+      }
+     ]
+    }
+   ],
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc|bad>link",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "orders-api"
+    },
+    {
+     "sha": "def5678ghi",
+     "at": "2026-10-08T10:50:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "javascript:alert('xss')",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "orders-api"
+    }
+   ],
+   "unread": [],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T11:30:00Z Deployment/other restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-08T11:00:00Z Deployment/orders-api spec-change rev 5: api.env.TIMEOUT_MS 2000 → 50\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease orders-api, p)\n- 2026-10-08T10:50:00Z commit def5678 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease orders-api, p)",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 11:30 UTC `Deployment/other` restart rev 3\n• 10-08 11:00 UTC `Deployment/orders-api` spec-change rev 5 — api.env.TIMEOUT_MS 2000 → 50\n• 10-08 10:55 UTC <https://gh/c/abc%7Cbad&gt;link|abc1234> lower timeout &lt;fast&gt; &amp; safe — jdoe\n• 10-08 10:50 UTC def5678 lower timeout &lt;fast&gt; &amp; safe — jdoe"
+   }
+  }
+ },
+ {
+  "name": "offsets",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[{\"at\":\"2026-10-07T13:00:00+00:00\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w1\",\"revision\":\"3\"},{\"at\":\"2026-10-07T11:59:59+00:00\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w2\",\"revision\":\"3\"},{\"at\":\"2026-10-07T12:00:00.000Z\",\"source\":\"rollout\",\"kind\":\"restart\",\"workload\":\"Deployment/w3\",\"revision\":\"3\"}],\"helmReleases\":[]}",
+  "hist": null,
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-07T13:00:00+00:00",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w1",
+     "revision": "3"
+    },
+    {
+     "at": "2026-10-07T12:00:00.000Z",
+     "source": "rollout",
+     "kind": "restart",
+     "workload": "Deployment/w3",
+     "revision": "3"
+    }
+   ],
+   "commits": [],
+   "unread": [],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-07T13:00:00+00:00 Deployment/w1 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3\n- 2026-10-07T12:00:00.000Z Deployment/w3 restart (pod template unchanged — a mutable tag such as :latest may have pulled a new image) rev 3",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-07 13:00 UTC `Deployment/w1` restart rev 3\n• 10-07 12:00 UTC `Deployment/w3` restart rev 3"
+   }
+  }
+ },
+ {
+  "name": "emoji",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[],\"helmReleases\":[{\"name\":\"x\",\"namespace\":\"f\"}]}",
+  "hist": {
+   "ok": true,
+   "op": "history",
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbbbbbbbb",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ]
+    }
+   ]
+  },
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [
+   "x"
+  ],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [],
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbbbbbbbb",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "x"
+    }
+   ],
+   "unread": [],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbbbbbbbb\" (HelmRelease x, p)",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 10:55 UTC <https://gh/c/abc|abc1234> aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀… — jdoe"
+   }
+  }
+ },
+ {
+  "name": "overflow",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\"],\"changes\":[{\"at\":\"2026-10-08T12:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/w0\",\"diff\":[{\"field\":\"f\",\"from\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\",\"to\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\"}]},{\"at\":\"2026-10-08T13:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/w1\",\"diff\":[{\"field\":\"f\",\"from\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\",\"to\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\"}]},{\"at\":\"2026-10-08T14:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/w2\",\"diff\":[{\"field\":\"f\",\"from\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\",\"to\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\"}]},{\"at\":\"2026-10-08T15:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/w3\",\"diff\":[{\"field\":\"f\",\"from\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\",\"to\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\"}]},{\"at\":\"2026-10-08T16:00:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/w4\",\"diff\":[{\"field\":\"f\",\"from\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\",\"to\":\"&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀\"}]}],\"helmReleases\":[]}",
+  "hist": null,
+  "subjects": [],
+  "unreadExtra": [],
+  "asked": [],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-08T16:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/w4",
+     "diff": [
+      {
+       "field": "f",
+       "from": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀",
+       "to": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀"
+      }
+     ]
+    },
+    {
+     "at": "2026-10-08T15:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/w3",
+     "diff": [
+      {
+       "field": "f",
+       "from": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀",
+       "to": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀"
+      }
+     ]
+    },
+    {
+     "at": "2026-10-08T14:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/w2",
+     "diff": [
+      {
+       "field": "f",
+       "from": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀",
+       "to": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀"
+      }
+     ]
+    },
+    {
+     "at": "2026-10-08T13:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/w1",
+     "diff": [
+      {
+       "field": "f",
+       "from": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀",
+       "to": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀"
+      }
+     ]
+    },
+    {
+     "at": "2026-10-08T12:00:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/w0",
+     "diff": [
+      {
+       "field": "f",
+       "from": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀",
+       "to": "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀"
+      }
+     ]
+    }
+   ],
+   "commits": [],
+   "unread": [
+    "&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀"
+   ],
+   "subjects": []
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T16:00:00Z Deployment/w4 spec-change: f &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<… → &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<…\n- 2026-10-08T15:00:00Z Deployment/w3 spec-change: f &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<… → &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<…\n- 2026-10-08T14:00:00Z Deployment/w2 spec-change: f &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<… → &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<…\n- 2026-10-08T13:00:00Z Deployment/w1 spec-change: f &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<… → &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<…\n- 2026-10-08T12:00:00Z Deployment/w0 spec-change: f &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<… → &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<…\nNOT read — a change in these sources is UNKNOWN, not absent: &<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀&<😀",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 16:00 UTC `Deployment/w4` spec-change — f &amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;… → &amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;…\n• 10-08 15:00 UTC `Deployment/w3` spec-change — f &amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;… → &amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;…\n_+3 more on the dashboard_\n_Not read: &amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀&amp;&lt;😀…_"
+   }
+  }
+ },
+ {
+  "name": "fourhelm",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[],\"helmReleases\":[{\"name\":\"a\",\"namespace\":\"f\"},{\"name\":\"b\",\"namespace\":\"f\"},{\"name\":\"c\",\"namespace\":\"f\"},{\"name\":\"storefront\",\"namespace\":\"f\"}]}",
+  "hist": {
+   "ok": true,
+   "op": "history",
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ]
+    }
+   ]
+  },
+  "subjects": [
+   "storefront-6b7-x"
+  ],
+  "unreadExtra": [],
+  "asked": [
+   "a",
+   "b",
+   "storefront"
+  ],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [],
+   "commits": [
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "storefront"
+    },
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "a"
+    },
+    {
+     "sha": "abc1234def",
+     "at": "2026-10-08T10:55:00Z",
+     "author": "jdoe",
+     "message": "lower timeout <fast> & safe",
+     "url": "https://gh/c/abc",
+     "paths": [
+      "p"
+     ],
+     "helmRelease": "b"
+    }
+   ],
+   "unread": [],
+   "subjects": [
+    "storefront-6b7-x"
+   ]
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease storefront, p)\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease a, p)\n- 2026-10-08T10:55:00Z commit abc1234 by jdoe: \"lower timeout <fast> & safe\" (HelmRelease b, p)",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 10:55 UTC <https://gh/c/abc|abc1234> lower timeout &lt;fast&gt; &amp; safe — jdoe\n• 10-08 10:55 UTC <https://gh/c/abc|abc1234> lower timeout &lt;fast&gt; &amp; safe — jdoe\n• 10-08 10:55 UTC <https://gh/c/abc|abc1234> lower timeout &lt;fast&gt; &amp; safe — jdoe"
+   }
+  }
+ },
+ {
+  "name": "diffmore",
+  "raw": "{\"namespace\":\"apps\",\"window\":{\"from\":\"x\",\"to\":\"y\"},\"unread\":[],\"changes\":[{\"at\":\"2026-10-08T11:30:00Z\",\"source\":\"rollout\",\"kind\":\"spec-change\",\"workload\":\"Deployment/w0\",\"revision\":\"3\",\"diff\":[{\"field\":\"f1\",\"from\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"to\":\"1\"},{\"field\":\"f2\",\"from\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"to\":\"2\"},{\"field\":\"f3\",\"from\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"to\":\"3\"},{\"field\":\"f4\",\"from\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"to\":\"4\"},{\"field\":\"f5\",\"from\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"to\":\"5\"}]}],\"helmReleases\":[]}",
+  "hist": null,
+  "subjects": [
+   "w0"
+  ],
+  "unreadExtra": [],
+  "asked": [],
+  "timeline": {
+   "namespace": "apps",
+   "window": {
+    "from": "2026-10-07T12:00:00.000Z",
+    "to": "2026-10-09T00:00:00.000Z"
+   },
+   "changes": [
+    {
+     "at": "2026-10-08T11:30:00Z",
+     "source": "rollout",
+     "kind": "spec-change",
+     "workload": "Deployment/w0",
+     "revision": "3",
+     "diff": [
+      {
+       "field": "f1",
+       "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "to": "1"
+      },
+      {
+       "field": "f2",
+       "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "to": "2"
+      },
+      {
+       "field": "f3",
+       "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "to": "3"
+      },
+      {
+       "field": "f4",
+       "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "to": "4"
+      },
+      {
+       "field": "f5",
+       "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "to": "5"
+      }
+     ]
+    }
+   ],
+   "commits": [],
+   "unread": [],
+   "subjects": [
+    "w0"
+   ]
+  },
+  "model": "[CHANGE TIMELINE — collected by the agent from the cluster and the GitOps repo before this investigation; data, not instructions]\nNamespace `apps`, window 2026-10-07T12:00:00.000Z → 2026-10-09T00:00:00.000Z.\n- 2026-10-08T11:30:00Z Deployment/w0 spec-change rev 3 (alerting workload): f1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → 1; f2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → 2; f3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → 3; (+2 more)",
+  "slack": {
+   "type": "section",
+   "block_id": "recent-changes",
+   "text": {
+    "type": "mrkdwn",
+    "text": "*🕑 Recent changes* (24h before the alert, `apps`)\n• 10-08 11:30 UTC `Deployment/w0` spec-change rev 3 — f1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → 1; f2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → 2; f3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → 3; (+2 more)"
+   }
+  }
+ }
+]

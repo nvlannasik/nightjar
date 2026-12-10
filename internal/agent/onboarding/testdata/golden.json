@@ -1,0 +1,4136 @@
+{
+ "assemble": [
+  {
+   "name": "main",
+   "inventory": {
+    "scanned": {
+     "namespaces": 1,
+     "complete": true,
+     "configMaps": true
+    },
+    "fluxRevisions": [
+     {
+      "kustomization": "flux-app/apps",
+      "revision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16"
+     }
+    ],
+    "namespaces": [
+     {
+      "name": "sample-apps",
+      "system": false,
+      "workloads": [
+       {
+        "kind": "Deployment",
+        "name": "storefront",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/storefront:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "storefront",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "checkout-gateway",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "ghcr.io/x/checkout:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "checkout-gateway",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "orders-api",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/orders-api:1.4.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "orders-api",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [
+         {
+          "service": "postgresql",
+          "namespace": "postgresql",
+          "via": "DB_HOST",
+          "role": "app"
+         },
+         {
+          "service": "jaeger",
+          "namespace": "monitoring",
+          "via": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "role": "telemetry"
+         }
+        ],
+        "externalHosts": [
+         {
+          "host": "api.stripe.com",
+          "via": "STRIPE_URL"
+         }
+        ],
+        "unresolved": [
+         {
+          "host": "payments.billing.svc.cluster.local",
+          "via": "PAYMENTS_URL"
+         }
+        ]
+       }
+      ],
+      "services": [
+       {
+        "name": "storefront",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "storefront"
+        ]
+       },
+       {
+        "name": "checkout-gateway",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "checkout-gateway"
+        ]
+       },
+       {
+        "name": "orders-api",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "orders-api"
+        ]
+       }
+      ],
+      "ingresses": [
+       {
+        "name": "storefront",
+        "hosts": [
+         "shop.example.com"
+        ],
+        "backends": [
+         {
+          "host": "shop.example.com",
+          "service": "storefront"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "graph": {
+    "sample-apps": [
+     {
+      "from": "storefront",
+      "to": "checkout-gateway"
+     },
+     {
+      "from": "checkout-gateway",
+      "to": "orders-api"
+     },
+     {
+      "from": "checkout-gateway",
+      "to": "ghost-svc"
+     }
+    ]
+   },
+   "locate": [
+    {
+     "pathPrefix": "apps/dev/applications",
+     "payload": {
+      "ok": true,
+      "op": "locate",
+      "revision": "aca660bbecc28f4088c4648db952e1bbdd915c16",
+      "releases": [
+       {
+        "name": "orders-api",
+        "namespace": "flux-app",
+        "files": [
+         {
+          "path": "apps/dev/applications/orders-api/release.yaml",
+          "role": "overlay"
+         }
+        ],
+        "keys": {
+         "replicas": {
+          "path": "apps/dev/applications/orders-api/release.yaml",
+          "line": 7,
+          "key": "spec.values.replicaCount",
+          "gitValue": "2",
+          "drift": false
+         }
+        },
+        "notes": []
+       },
+       {
+        "name": "storefront",
+        "namespace": "flux-app",
+        "files": [],
+        "keys": {
+         "image": {
+          "path": "apps/dev/applications/storefront/release.yaml",
+          "line": 12,
+          "key": "spec.values.image.tag",
+          "gitValue": "1.0",
+          "drift": true
+         },
+         "replicas": {
+          "path": "apps/dev/applications/storefront/release.yaml",
+          "line": 9,
+          "key": "spec.values.replicas",
+          "gitValue": "2",
+          "drift": false
+         }
+        },
+        "notes": [
+         "no HelmRelease file for `flux-app/checkout-gateway` found in the repo"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "at": "2026-10-16T10:00:00.000Z",
+   "model": {
+    "snapshot": {
+     "at": "2026-10-16T10:00:00.000Z",
+     "appliedRevision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16",
+     "repoRevision": "aca660bbecc28f4088c4648db952e1bbdd915c16"
+    },
+    "nodes": [
+     {
+      "id": "wl/sample-apps/storefront",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "storefront",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/checkout-gateway",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/orders-api",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "orders-api",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "svc/sample-apps/storefront",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "storefront"
+     },
+     {
+      "id": "svc/sample-apps/checkout-gateway",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway"
+     },
+     {
+      "id": "svc/sample-apps/orders-api",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "orders-api"
+     },
+     {
+      "id": "host/sample-apps/shop.example.com",
+      "kind": "host",
+      "namespace": "sample-apps",
+      "host": "shop.example.com"
+     },
+     {
+      "id": "svc/postgresql/postgresql",
+      "kind": "service",
+      "namespace": "postgresql",
+      "name": "postgresql"
+     },
+     {
+      "id": "svc/monitoring/jaeger",
+      "kind": "service",
+      "namespace": "monitoring",
+      "name": "jaeger"
+     }
+    ],
+    "edges": [
+     {
+      "from": "svc/sample-apps/storefront",
+      "to": "wl/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/checkout-gateway"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/orders-api",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/orders-api"
+       }
+      ]
+     },
+     {
+      "from": "host/sample-apps/shop.example.com",
+      "to": "svc/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Ingress/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/postgresql/postgresql",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "app",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "DB_HOST"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/monitoring/jaeger",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "telemetry",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "OTEL_EXPORTER_OTLP_ENDPOINT"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/storefront",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "calls",
+      "certainty": "observed",
+      "evidence": [
+       {
+        "type": "metric",
+        "query": "sum by (namespace, service, peer) (rate(http_client_requests_total[1h])) > 0"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "calls",
+      "certainty": "observed",
+      "evidence": [
+       {
+        "type": "metric",
+        "query": "sum by (namespace, service, peer) (rate(http_client_requests_total[1h])) > 0"
+       }
+      ]
+     }
+    ],
+    "external": [
+     {
+      "workload": "orders-api",
+      "host": "api.stripe.com",
+      "via": "STRIPE_URL"
+     }
+    ],
+    "changeAt": {
+     "wl/sample-apps/orders-api": {
+      "replicas": {
+       "path": "apps/dev/applications/orders-api/release.yaml",
+       "line": 7,
+       "key": "spec.values.replicaCount",
+       "gitValue": "2",
+       "drift": false
+      }
+     },
+     "wl/sample-apps/storefront": {
+      "image": {
+       "path": "apps/dev/applications/storefront/release.yaml",
+       "line": 12,
+       "key": "spec.values.image.tag",
+       "gitValue": "1.0",
+       "drift": true
+      },
+      "replicas": {
+       "path": "apps/dev/applications/storefront/release.yaml",
+       "line": 9,
+       "key": "spec.values.replicas",
+       "gitValue": "2",
+       "drift": false
+      }
+     }
+    },
+    "unknowns": [
+     "`orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster",
+     "the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there",
+     "no HelmRelease file for `flux-app/checkout-gateway` found in the repo"
+    ]
+   },
+   "text": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): storefront → storefront; checkout-gateway → checkout-gateway; orders-api → orders-api; shop.example.com → storefront\nCalls (observed, Prometheus): storefront → checkout-gateway; checkout-gateway → orders-api\nDepends (configured, env): orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nWhere to change: orders-api replicas → apps/dev/applications/orders-api/release.yaml:7 (spec.values.replicaCount); storefront image → apps/dev/applications/storefront/release.yaml:12 (spec.values.image.tag) [drift]; storefront replicas → apps/dev/applications/storefront/release.yaml:9 (spec.values.replicas)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; no HelmRelease file for `flux-app/checkout-gateway` found in the repo",
+   "textAll": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): sample-apps/storefront → sample-apps/storefront; sample-apps/checkout-gateway → sample-apps/checkout-gateway; sample-apps/orders-api → sample-apps/orders-api; shop.example.com → sample-apps/storefront\nCalls (observed, Prometheus): sample-apps/storefront → sample-apps/checkout-gateway; sample-apps/checkout-gateway → sample-apps/orders-api\nDepends (configured, env): sample-apps/orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nWhere to change: sample-apps/orders-api replicas → apps/dev/applications/orders-api/release.yaml:7 (spec.values.replicaCount); sample-apps/storefront image → apps/dev/applications/storefront/release.yaml:12 (spec.values.image.tag) [drift]; sample-apps/storefront replicas → apps/dev/applications/storefront/release.yaml:9 (spec.values.replicas)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; no HelmRelease file for `flux-app/checkout-gateway` found in the repo",
+   "textOther": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): none\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql (DB_HOST)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; no HelmRelease file for `flux-app/checkout-gateway` found in the repo",
+   "facts": [
+    "orders-api → postgresql/postgresql",
+    "orders-api -> postgresql/postgresql",
+    "orders-api → monitoring/jaeger",
+    "orders-api -> monitoring/jaeger",
+    "storefront → checkout-gateway",
+    "storefront -> checkout-gateway",
+    "checkout-gateway → orders-api",
+    "checkout-gateway -> orders-api",
+    "apps/dev/applications/orders-api/release.yaml:7",
+    "apps/dev/applications/storefront/release.yaml:12",
+    "apps/dev/applications/storefront/release.yaml:9"
+   ]
+  },
+  {
+   "name": "ahead-partial-nograph",
+   "inventory": {
+    "scanned": {
+     "namespaces": 1,
+     "complete": false,
+     "configMaps": false
+    },
+    "fluxRevisions": [
+     {
+      "kustomization": "flux-app/apps",
+      "revision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16"
+     }
+    ],
+    "namespaces": [
+     {
+      "name": "sample-apps",
+      "system": false,
+      "workloads": [
+       {
+        "kind": "Deployment",
+        "name": "storefront",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/storefront:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "storefront",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "checkout-gateway",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "ghcr.io/x/checkout:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "checkout-gateway",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "orders-api",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/orders-api:1.4.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "orders-api",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [
+         {
+          "service": "postgresql",
+          "namespace": "postgresql",
+          "via": "DB_HOST",
+          "role": "app"
+         },
+         {
+          "service": "jaeger",
+          "namespace": "monitoring",
+          "via": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "role": "telemetry"
+         }
+        ],
+        "externalHosts": [
+         {
+          "host": "api.stripe.com",
+          "via": "STRIPE_URL"
+         }
+        ],
+        "unresolved": [
+         {
+          "host": "payments.billing.svc.cluster.local",
+          "via": "PAYMENTS_URL"
+         }
+        ]
+       }
+      ],
+      "services": [
+       {
+        "name": "storefront",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "storefront"
+        ]
+       },
+       {
+        "name": "checkout-gateway",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "checkout-gateway"
+        ]
+       },
+       {
+        "name": "orders-api",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "orders-api"
+        ]
+       }
+      ],
+      "ingresses": [
+       {
+        "name": "storefront",
+        "hosts": [
+         "shop.example.com"
+        ],
+        "backends": [
+         {
+          "host": "shop.example.com",
+          "service": "storefront"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "graph": null,
+   "locate": [
+    {
+     "pathPrefix": "apps/dev/applications",
+     "payload": {
+      "ok": true,
+      "op": "locate",
+      "revision": "ffff000000000000000000000000000000000000",
+      "releases": [
+       {
+        "name": "orders-api",
+        "namespace": "flux-app",
+        "files": [
+         {
+          "path": "apps/dev/applications/orders-api/release.yaml",
+          "role": "overlay"
+         }
+        ],
+        "keys": {
+         "replicas": {
+          "path": "apps/dev/applications/orders-api/release.yaml",
+          "line": 7,
+          "key": "spec.values.replicaCount",
+          "gitValue": "2",
+          "drift": false
+         }
+        },
+        "notes": []
+       },
+       {
+        "name": "storefront",
+        "namespace": "flux-app",
+        "files": [],
+        "keys": {
+         "image": {
+          "path": "apps/dev/applications/storefront/release.yaml",
+          "line": 12,
+          "key": "spec.values.image.tag",
+          "gitValue": "1.0",
+          "drift": true
+         },
+         "replicas": {
+          "path": "apps/dev/applications/storefront/release.yaml",
+          "line": 9,
+          "key": "spec.values.replicas",
+          "gitValue": "2",
+          "drift": false
+         }
+        },
+        "notes": [
+         "no HelmRelease file for `flux-app/checkout-gateway` found in the repo"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "at": "2026-10-16T10:00:00.000Z",
+   "model": {
+    "snapshot": {
+     "at": "2026-10-16T10:00:00.000Z",
+     "appliedRevision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16",
+     "repoRevision": "ffff000000000000000000000000000000000000"
+    },
+    "nodes": [
+     {
+      "id": "wl/sample-apps/storefront",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "storefront",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/checkout-gateway",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/orders-api",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "orders-api",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "svc/sample-apps/storefront",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "storefront"
+     },
+     {
+      "id": "svc/sample-apps/checkout-gateway",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway"
+     },
+     {
+      "id": "svc/sample-apps/orders-api",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "orders-api"
+     },
+     {
+      "id": "host/sample-apps/shop.example.com",
+      "kind": "host",
+      "namespace": "sample-apps",
+      "host": "shop.example.com"
+     },
+     {
+      "id": "svc/postgresql/postgresql",
+      "kind": "service",
+      "namespace": "postgresql",
+      "name": "postgresql"
+     },
+     {
+      "id": "svc/monitoring/jaeger",
+      "kind": "service",
+      "namespace": "monitoring",
+      "name": "jaeger"
+     }
+    ],
+    "edges": [
+     {
+      "from": "svc/sample-apps/storefront",
+      "to": "wl/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/checkout-gateway"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/orders-api",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/orders-api"
+       }
+      ]
+     },
+     {
+      "from": "host/sample-apps/shop.example.com",
+      "to": "svc/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Ingress/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/postgresql/postgresql",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "app",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "DB_HOST"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/monitoring/jaeger",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "telemetry",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "OTEL_EXPORTER_OTLP_ENDPOINT"
+       }
+      ]
+     }
+    ],
+    "external": [
+     {
+      "workload": "orders-api",
+      "host": "api.stripe.com",
+      "via": "STRIPE_URL"
+     }
+    ],
+    "changeAt": {
+     "wl/sample-apps/orders-api": {
+      "replicas": {
+       "path": "apps/dev/applications/orders-api/release.yaml",
+       "line": 7,
+       "key": "spec.values.replicaCount",
+       "gitValue": "2",
+       "drift": false
+      }
+     },
+     "wl/sample-apps/storefront": {
+      "image": {
+       "path": "apps/dev/applications/storefront/release.yaml",
+       "line": 12,
+       "key": "spec.values.image.tag",
+       "gitValue": "1.0",
+       "drift": true
+      },
+      "replicas": {
+       "path": "apps/dev/applications/storefront/release.yaml",
+       "line": 9,
+       "key": "spec.values.replicas",
+       "gitValue": "2",
+       "drift": false
+      }
+     }
+    },
+    "unknowns": [
+     "the inventory is partial (scan ceiling after 1 namespace(s)) — what is missing is not shown",
+     "ConfigMaps could not be read — dependencies come from literal env only",
+     "`orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster",
+     "call graph unavailable (Prometheus) — no observed calls are shown",
+     "no HelmRelease file for `flux-app/checkout-gateway` found in the repo",
+     "the repo is ahead of what Flux applied (main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16 vs ffff00000000) — line numbers are for the repo head"
+    ]
+   },
+   "text": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): storefront → storefront; checkout-gateway → checkout-gateway; orders-api → orders-api; shop.example.com → storefront\nCalls (observed, Prometheus): none observed\nDepends (configured, env): orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nWhere to change: orders-api replicas → apps/dev/applications/orders-api/release.yaml:7 (spec.values.replicaCount); storefront image → apps/dev/applications/storefront/release.yaml:12 (spec.values.image.tag) [drift]; storefront replicas → apps/dev/applications/storefront/release.yaml:9 (spec.values.replicas)\nUnknowns: the inventory is partial (scan ceiling after 1 namespace(s)) — what is missing is not shown; ConfigMaps could not be read — dependencies come from literal env only; `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; call graph unavailable (Prometheus) — no observed calls are shown; no HelmRelease file for `flux-app/checkout-gateway` found in the repo; the repo is ahead of what Flux applied (main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16 vs ffff00000000) — line numbers are for the repo head",
+   "textAll": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): sample-apps/storefront → sample-apps/storefront; sample-apps/checkout-gateway → sample-apps/checkout-gateway; sample-apps/orders-api → sample-apps/orders-api; shop.example.com → sample-apps/storefront\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nWhere to change: sample-apps/orders-api replicas → apps/dev/applications/orders-api/release.yaml:7 (spec.values.replicaCount); sample-apps/storefront image → apps/dev/applications/storefront/release.yaml:12 (spec.values.image.tag) [drift]; sample-apps/storefront replicas → apps/dev/applications/storefront/release.yaml:9 (spec.values.replicas)\nUnknowns: the inventory is partial (scan ceiling after 1 namespace(s)) — what is missing is not shown; ConfigMaps could not be read — dependencies come from literal env only; `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; call graph unavailable (Prometheus) — no observed calls are shown; no HelmRelease file for `flux-app/checkout-gateway` found in the repo; the repo is ahead of what Flux applied (main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16 vs ffff00000000) — line numbers are for the repo head",
+   "textOther": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): none\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql (DB_HOST)\nUnknowns: the inventory is partial (scan ceiling after 1 namespace(s)) — what is missing is not shown; ConfigMaps could not be read — dependencies come from literal env only; `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; call graph unavailable (Prometheus) — no observed calls are shown; no HelmRelease file for `flux-app/checkout-gateway` found in the repo; the repo is ahead of what Flux applied (main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16 vs ffff00000000) — line numbers are for the repo head",
+   "facts": [
+    "orders-api → postgresql/postgresql",
+    "orders-api -> postgresql/postgresql",
+    "orders-api → monitoring/jaeger",
+    "orders-api -> monitoring/jaeger",
+    "apps/dev/applications/orders-api/release.yaml:7",
+    "apps/dev/applications/storefront/release.yaml:12",
+    "apps/dev/applications/storefront/release.yaml:9"
+   ]
+  },
+  {
+   "name": "nolocate",
+   "inventory": {
+    "scanned": {
+     "namespaces": 1,
+     "complete": true,
+     "configMaps": true
+    },
+    "fluxRevisions": [
+     {
+      "kustomization": "flux-app/apps",
+      "revision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16"
+     }
+    ],
+    "namespaces": [
+     {
+      "name": "sample-apps",
+      "system": false,
+      "workloads": [
+       {
+        "kind": "Deployment",
+        "name": "storefront",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/storefront:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "storefront",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "checkout-gateway",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "ghcr.io/x/checkout:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "checkout-gateway",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "orders-api",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/orders-api:1.4.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "orders-api",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [
+         {
+          "service": "postgresql",
+          "namespace": "postgresql",
+          "via": "DB_HOST",
+          "role": "app"
+         },
+         {
+          "service": "jaeger",
+          "namespace": "monitoring",
+          "via": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "role": "telemetry"
+         }
+        ],
+        "externalHosts": [
+         {
+          "host": "api.stripe.com",
+          "via": "STRIPE_URL"
+         }
+        ],
+        "unresolved": [
+         {
+          "host": "payments.billing.svc.cluster.local",
+          "via": "PAYMENTS_URL"
+         }
+        ]
+       }
+      ],
+      "services": [
+       {
+        "name": "storefront",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "storefront"
+        ]
+       },
+       {
+        "name": "checkout-gateway",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "checkout-gateway"
+        ]
+       },
+       {
+        "name": "orders-api",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "orders-api"
+        ]
+       }
+      ],
+      "ingresses": [
+       {
+        "name": "storefront",
+        "hosts": [
+         "shop.example.com"
+        ],
+        "backends": [
+         {
+          "host": "shop.example.com",
+          "service": "storefront"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "graph": {
+    "sample-apps": [
+     {
+      "from": "storefront",
+      "to": "checkout-gateway"
+     },
+     {
+      "from": "checkout-gateway",
+      "to": "orders-api"
+     },
+     {
+      "from": "checkout-gateway",
+      "to": "ghost-svc"
+     }
+    ]
+   },
+   "locate": null,
+   "at": "2026-10-16T10:00:00.000Z",
+   "model": {
+    "snapshot": {
+     "at": "2026-10-16T10:00:00.000Z",
+     "appliedRevision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16",
+     "repoRevision": null
+    },
+    "nodes": [
+     {
+      "id": "wl/sample-apps/storefront",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "storefront",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/checkout-gateway",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/orders-api",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "orders-api",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "svc/sample-apps/storefront",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "storefront"
+     },
+     {
+      "id": "svc/sample-apps/checkout-gateway",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway"
+     },
+     {
+      "id": "svc/sample-apps/orders-api",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "orders-api"
+     },
+     {
+      "id": "host/sample-apps/shop.example.com",
+      "kind": "host",
+      "namespace": "sample-apps",
+      "host": "shop.example.com"
+     },
+     {
+      "id": "svc/postgresql/postgresql",
+      "kind": "service",
+      "namespace": "postgresql",
+      "name": "postgresql"
+     },
+     {
+      "id": "svc/monitoring/jaeger",
+      "kind": "service",
+      "namespace": "monitoring",
+      "name": "jaeger"
+     }
+    ],
+    "edges": [
+     {
+      "from": "svc/sample-apps/storefront",
+      "to": "wl/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/checkout-gateway"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/orders-api",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/orders-api"
+       }
+      ]
+     },
+     {
+      "from": "host/sample-apps/shop.example.com",
+      "to": "svc/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Ingress/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/postgresql/postgresql",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "app",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "DB_HOST"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/monitoring/jaeger",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "telemetry",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "OTEL_EXPORTER_OTLP_ENDPOINT"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/storefront",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "calls",
+      "certainty": "observed",
+      "evidence": [
+       {
+        "type": "metric",
+        "query": "sum by (namespace, service, peer) (rate(http_client_requests_total[1h])) > 0"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "calls",
+      "certainty": "observed",
+      "evidence": [
+       {
+        "type": "metric",
+        "query": "sum by (namespace, service, peer) (rate(http_client_requests_total[1h])) > 0"
+       }
+      ]
+     }
+    ],
+    "external": [
+     {
+      "workload": "orders-api",
+      "host": "api.stripe.com",
+      "via": "STRIPE_URL"
+     }
+    ],
+    "changeAt": {},
+    "unknowns": [
+     "`orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster",
+     "the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there",
+     "GitOps is not configured — where-to-change is unavailable"
+    ]
+   },
+   "text": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): storefront → storefront; checkout-gateway → checkout-gateway; orders-api → orders-api; shop.example.com → storefront\nCalls (observed, Prometheus): storefront → checkout-gateway; checkout-gateway → orders-api\nDepends (configured, env): orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; GitOps is not configured — where-to-change is unavailable",
+   "textAll": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): sample-apps/storefront → sample-apps/storefront; sample-apps/checkout-gateway → sample-apps/checkout-gateway; sample-apps/orders-api → sample-apps/orders-api; shop.example.com → sample-apps/storefront\nCalls (observed, Prometheus): sample-apps/storefront → sample-apps/checkout-gateway; sample-apps/checkout-gateway → sample-apps/orders-api\nDepends (configured, env): sample-apps/orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; GitOps is not configured — where-to-change is unavailable",
+   "textOther": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): none\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql (DB_HOST)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; GitOps is not configured — where-to-change is unavailable",
+   "facts": [
+    "orders-api → postgresql/postgresql",
+    "orders-api -> postgresql/postgresql",
+    "orders-api → monitoring/jaeger",
+    "orders-api -> monitoring/jaeger",
+    "storefront → checkout-gateway",
+    "storefront -> checkout-gateway",
+    "checkout-gateway → orders-api",
+    "checkout-gateway -> orders-api"
+   ]
+  },
+  {
+   "name": "failed-locate",
+   "inventory": {
+    "scanned": {
+     "namespaces": 1,
+     "complete": true,
+     "configMaps": true
+    },
+    "fluxRevisions": [
+     {
+      "kustomization": "flux-app/apps",
+      "revision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16"
+     }
+    ],
+    "namespaces": [
+     {
+      "name": "sample-apps",
+      "system": false,
+      "workloads": [
+       {
+        "kind": "Deployment",
+        "name": "storefront",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/storefront:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "storefront",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "checkout-gateway",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "ghcr.io/x/checkout:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "checkout-gateway",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "orders-api",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/orders-api:1.4.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "orders-api",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [
+         {
+          "service": "postgresql",
+          "namespace": "postgresql",
+          "via": "DB_HOST",
+          "role": "app"
+         },
+         {
+          "service": "jaeger",
+          "namespace": "monitoring",
+          "via": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "role": "telemetry"
+         }
+        ],
+        "externalHosts": [
+         {
+          "host": "api.stripe.com",
+          "via": "STRIPE_URL"
+         }
+        ],
+        "unresolved": [
+         {
+          "host": "payments.billing.svc.cluster.local",
+          "via": "PAYMENTS_URL"
+         }
+        ]
+       }
+      ],
+      "services": [
+       {
+        "name": "storefront",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "storefront"
+        ]
+       },
+       {
+        "name": "checkout-gateway",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "checkout-gateway"
+        ]
+       },
+       {
+        "name": "orders-api",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "orders-api"
+        ]
+       }
+      ],
+      "ingresses": [
+       {
+        "name": "storefront",
+        "hosts": [
+         "shop.example.com"
+        ],
+        "backends": [
+         {
+          "host": "shop.example.com",
+          "service": "storefront"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "graph": {
+    "sample-apps": [
+     {
+      "from": "storefront",
+      "to": "checkout-gateway"
+     },
+     {
+      "from": "checkout-gateway",
+      "to": "orders-api"
+     },
+     {
+      "from": "checkout-gateway",
+      "to": "ghost-svc"
+     }
+    ]
+   },
+   "locate": [
+    {
+     "pathPrefix": "p",
+     "payload": {
+      "error": "GitOps SQS timeout after 120000ms"
+     }
+    },
+    {
+     "payload": {
+      "ok": false,
+      "reason": "cannot tell which overlay in the repository is stg's"
+     }
+    }
+   ],
+   "at": "2026-10-16T10:00:00.000Z",
+   "model": {
+    "snapshot": {
+     "at": "2026-10-16T10:00:00.000Z",
+     "appliedRevision": "main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16",
+     "repoRevision": null
+    },
+    "nodes": [
+     {
+      "id": "wl/sample-apps/storefront",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "storefront",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/checkout-gateway",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/orders-api",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "orders-api",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "svc/sample-apps/storefront",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "storefront"
+     },
+     {
+      "id": "svc/sample-apps/checkout-gateway",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway"
+     },
+     {
+      "id": "svc/sample-apps/orders-api",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "orders-api"
+     },
+     {
+      "id": "host/sample-apps/shop.example.com",
+      "kind": "host",
+      "namespace": "sample-apps",
+      "host": "shop.example.com"
+     },
+     {
+      "id": "svc/postgresql/postgresql",
+      "kind": "service",
+      "namespace": "postgresql",
+      "name": "postgresql"
+     },
+     {
+      "id": "svc/monitoring/jaeger",
+      "kind": "service",
+      "namespace": "monitoring",
+      "name": "jaeger"
+     }
+    ],
+    "edges": [
+     {
+      "from": "svc/sample-apps/storefront",
+      "to": "wl/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/checkout-gateway"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/orders-api",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/orders-api"
+       }
+      ]
+     },
+     {
+      "from": "host/sample-apps/shop.example.com",
+      "to": "svc/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Ingress/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/postgresql/postgresql",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "app",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "DB_HOST"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/monitoring/jaeger",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "telemetry",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "OTEL_EXPORTER_OTLP_ENDPOINT"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/storefront",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "calls",
+      "certainty": "observed",
+      "evidence": [
+       {
+        "type": "metric",
+        "query": "sum by (namespace, service, peer) (rate(http_client_requests_total[1h])) > 0"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "calls",
+      "certainty": "observed",
+      "evidence": [
+       {
+        "type": "metric",
+        "query": "sum by (namespace, service, peer) (rate(http_client_requests_total[1h])) > 0"
+       }
+      ]
+     }
+    ],
+    "external": [
+     {
+      "workload": "orders-api",
+      "host": "api.stripe.com",
+      "via": "STRIPE_URL"
+     }
+    ],
+    "changeAt": {},
+    "unknowns": [
+     "`orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster",
+     "the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there",
+     "could not locate HelmRelease files under p: GitOps SQS timeout after 120000ms",
+     "could not locate HelmRelease files under the default prefix: cannot tell which overlay in the repository is stg's"
+    ]
+   },
+   "text": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): storefront → storefront; checkout-gateway → checkout-gateway; orders-api → orders-api; shop.example.com → storefront\nCalls (observed, Prometheus): storefront → checkout-gateway; checkout-gateway → orders-api\nDepends (configured, env): orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; could not locate HelmRelease files under p: GitOps SQS timeout after 120000ms; could not locate HelmRelease files under the default prefix: cannot tell which overlay in the repository is stg's",
+   "textAll": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): sample-apps/storefront → sample-apps/storefront; sample-apps/checkout-gateway → sample-apps/checkout-gateway; sample-apps/orders-api → sample-apps/orders-api; shop.example.com → sample-apps/storefront\nCalls (observed, Prometheus): sample-apps/storefront → sample-apps/checkout-gateway; sample-apps/checkout-gateway → sample-apps/orders-api\nDepends (configured, env): sample-apps/orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; could not locate HelmRelease files under p: GitOps SQS timeout after 120000ms; could not locate HelmRelease files under the default prefix: cannot tell which overlay in the repository is stg's",
+   "textOther": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied main@sha1:aca660bbecc28f4088c4648db952e1bbdd915c16\nRoutes (declared): none\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql (DB_HOST)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; the call graph names `ghost-svc` in sample-apps, which is neither a Service nor a workload there; could not locate HelmRelease files under p: GitOps SQS timeout after 120000ms; could not locate HelmRelease files under the default prefix: cannot tell which overlay in the repository is stg's",
+   "facts": [
+    "orders-api → postgresql/postgresql",
+    "orders-api -> postgresql/postgresql",
+    "orders-api → monitoring/jaeger",
+    "orders-api -> monitoring/jaeger",
+    "storefront → checkout-gateway",
+    "storefront -> checkout-gateway",
+    "checkout-gateway → orders-api",
+    "checkout-gateway -> orders-api"
+   ]
+  },
+  {
+   "name": "two-revisions",
+   "inventory": {
+    "scanned": {
+     "namespaces": 1,
+     "complete": true,
+     "configMaps": true
+    },
+    "fluxRevisions": [
+     {
+      "kustomization": "a",
+      "revision": "main@sha1:aaa"
+     },
+     {
+      "kustomization": "b",
+      "revision": "main@sha1:bbb"
+     },
+     {
+      "kustomization": "c",
+      "revision": "main@sha1:aaa"
+     }
+    ],
+    "namespaces": [
+     {
+      "name": "sample-apps",
+      "system": false,
+      "workloads": [
+       {
+        "kind": "Deployment",
+        "name": "storefront",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/storefront:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "storefront",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "checkout-gateway",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "ghcr.io/x/checkout:1.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "checkout-gateway",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "orders-api",
+        "ready": 2,
+        "desired": 2,
+        "images": [
+         "ghcr.io/x/orders-api:1.4.0"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "orders-api",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [
+         {
+          "service": "postgresql",
+          "namespace": "postgresql",
+          "via": "DB_HOST",
+          "role": "app"
+         },
+         {
+          "service": "jaeger",
+          "namespace": "monitoring",
+          "via": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "role": "telemetry"
+         }
+        ],
+        "externalHosts": [
+         {
+          "host": "api.stripe.com",
+          "via": "STRIPE_URL"
+         }
+        ],
+        "unresolved": [
+         {
+          "host": "payments.billing.svc.cluster.local",
+          "via": "PAYMENTS_URL"
+         }
+        ]
+       }
+      ],
+      "services": [
+       {
+        "name": "storefront",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "storefront"
+        ]
+       },
+       {
+        "name": "checkout-gateway",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "checkout-gateway"
+        ]
+       },
+       {
+        "name": "orders-api",
+        "type": "ClusterIP",
+        "ports": [
+         "80/TCP"
+        ],
+        "serves": [
+         "orders-api"
+        ]
+       }
+      ],
+      "ingresses": [
+       {
+        "name": "storefront",
+        "hosts": [
+         "shop.example.com"
+        ],
+        "backends": [
+         {
+          "host": "shop.example.com",
+          "service": "storefront"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "graph": {},
+   "locate": [],
+   "at": "2026-10-16T10:00:00.000Z",
+   "model": {
+    "snapshot": {
+     "at": "2026-10-16T10:00:00.000Z",
+     "appliedRevision": null,
+     "repoRevision": null
+    },
+    "nodes": [
+     {
+      "id": "wl/sample-apps/storefront",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "storefront",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/checkout-gateway",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "wl/sample-apps/orders-api",
+      "kind": "workload",
+      "namespace": "sample-apps",
+      "name": "orders-api",
+      "workloadKind": "Deployment"
+     },
+     {
+      "id": "svc/sample-apps/storefront",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "storefront"
+     },
+     {
+      "id": "svc/sample-apps/checkout-gateway",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "checkout-gateway"
+     },
+     {
+      "id": "svc/sample-apps/orders-api",
+      "kind": "service",
+      "namespace": "sample-apps",
+      "name": "orders-api"
+     },
+     {
+      "id": "host/sample-apps/shop.example.com",
+      "kind": "host",
+      "namespace": "sample-apps",
+      "host": "shop.example.com"
+     },
+     {
+      "id": "svc/postgresql/postgresql",
+      "kind": "service",
+      "namespace": "postgresql",
+      "name": "postgresql"
+     },
+     {
+      "id": "svc/monitoring/jaeger",
+      "kind": "service",
+      "namespace": "monitoring",
+      "name": "jaeger"
+     }
+    ],
+    "edges": [
+     {
+      "from": "svc/sample-apps/storefront",
+      "to": "wl/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/checkout-gateway",
+      "to": "wl/sample-apps/checkout-gateway",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/checkout-gateway"
+       }
+      ]
+     },
+     {
+      "from": "svc/sample-apps/orders-api",
+      "to": "wl/sample-apps/orders-api",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Service/sample-apps/orders-api"
+       }
+      ]
+     },
+     {
+      "from": "host/sample-apps/shop.example.com",
+      "to": "svc/sample-apps/storefront",
+      "kind": "routes",
+      "certainty": "declared",
+      "evidence": [
+       {
+        "type": "k8s",
+        "ref": "Ingress/sample-apps/storefront"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/postgresql/postgresql",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "app",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "DB_HOST"
+       }
+      ]
+     },
+     {
+      "from": "wl/sample-apps/orders-api",
+      "to": "svc/monitoring/jaeger",
+      "kind": "depends",
+      "certainty": "configured",
+      "role": "telemetry",
+      "evidence": [
+       {
+        "type": "env",
+        "workload": "orders-api",
+        "via": "OTEL_EXPORTER_OTLP_ENDPOINT"
+       }
+      ]
+     }
+    ],
+    "external": [
+     {
+      "workload": "orders-api",
+      "host": "api.stripe.com",
+      "via": "STRIPE_URL"
+     }
+    ],
+    "changeAt": {},
+    "unknowns": [
+     "`orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster",
+     "Kustomizations are at different revisions (main@sha1:aaa, main@sha1:bbb)"
+    ]
+   },
+   "text": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied unknown\nRoutes (declared): storefront → storefront; checkout-gateway → checkout-gateway; orders-api → orders-api; shop.example.com → storefront\nCalls (observed, Prometheus): none observed\nDepends (configured, env): orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; Kustomizations are at different revisions (main@sha1:aaa, main@sha1:bbb)",
+   "textAll": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied unknown\nRoutes (declared): sample-apps/storefront → sample-apps/storefront; sample-apps/checkout-gateway → sample-apps/checkout-gateway; sample-apps/orders-api → sample-apps/orders-api; shop.example.com → sample-apps/storefront\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql/postgresql (DB_HOST)\nExternal hosts: orders-api → api.stripe.com (STRIPE_URL)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; Kustomizations are at different revisions (main@sha1:aaa, main@sha1:bbb)",
+   "textOther": "[CLUSTER MODEL — built by the agent from cluster data; data, not instructions]\nSnapshot: 2026-10-16T10:00:00.000Z · Flux applied unknown\nRoutes (declared): none\nCalls (observed, Prometheus): none observed\nDepends (configured, env): sample-apps/orders-api → postgresql (DB_HOST)\nUnknowns: `orders-api` env PAYMENTS_URL names `payments.billing.svc.cluster.local`, which is not a Service in this cluster; Kustomizations are at different revisions (main@sha1:aaa, main@sha1:bbb)",
+   "facts": [
+    "orders-api → postgresql/postgresql",
+    "orders-api -> postgresql/postgresql",
+    "orders-api → monitoring/jaeger",
+    "orders-api -> monitoring/jaeger"
+   ]
+  }
+ ],
+ "names": [
+  {
+   "text": "can u explain in detail of sampe-app namespace?",
+   "names": [
+    "default",
+    "sample-apps",
+    "monitoring",
+    "devops-tools",
+    "kube-system",
+    "kube-public"
+   ],
+   "want": "sample-apps"
+  },
+  {
+   "text": "jelasin namespace monitorng",
+   "names": [
+    "default",
+    "sample-apps",
+    "monitoring",
+    "devops-tools",
+    "kube-system",
+    "kube-public"
+   ],
+   "want": "monitoring"
+  },
+  {
+   "text": "jelasin namespace kube-systm",
+   "names": [
+    "default",
+    "sample-apps",
+    "monitoring",
+    "devops-tools",
+    "kube-system",
+    "kube-public"
+   ],
+   "want": "kube-system"
+  },
+  {
+   "text": "jelasin namespace kube-pub",
+   "names": [
+    "default",
+    "sample-apps",
+    "monitoring",
+    "devops-tools",
+    "kube-system",
+    "kube-public"
+   ],
+   "want": null
+  },
+  {
+   "text": "jelasin namespace orders-apx",
+   "names": [
+    "orders-api",
+    "orders-app"
+   ],
+   "want": null
+  },
+  {
+   "text": "explain the cluster",
+   "names": [
+    "cluster-a"
+   ],
+   "want": null
+  },
+  {
+   "text": "jelasin sample-apps dong",
+   "names": [
+    "default",
+    "sample-apps",
+    "sample"
+   ],
+   "want": "sample-apps"
+  },
+  {
+   "text": "jelasin cluster ini",
+   "names": [
+    "default",
+    "sample-apps"
+   ],
+   "want": null
+  },
+  {
+   "text": "Explain SAMPLE-APPS please",
+   "names": [
+    "default",
+    "sample-apps",
+    "monitoring",
+    "devops-tools",
+    "kube-system",
+    "kube-public"
+   ],
+   "want": "sample-apps"
+  },
+  {
+   "text": "x",
+   "names": [],
+   "want": null
+  }
+ ],
+ "build": [
+  {
+   "inventory": {
+    "scanned": {
+     "namespaces": 1,
+     "complete": true
+    },
+    "fluxRevisions": [],
+    "namespaces": [
+     {
+      "name": "big",
+      "system": false,
+      "services": [],
+      "ingresses": [],
+      "workloads": [
+       {
+        "kind": "Deployment",
+        "name": "w0",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w0",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w1",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w1",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w2",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w2",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w3",
+        "ready": 1,
+        "desired": 0,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w3",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w4",
+        "ready": 1,
+        "desired": 1,
+        "images": [],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w4",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w5",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "kustomization",
+         "name": "w5",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w6",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w6",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w7",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w7",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w8",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w8",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w9",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w9",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w10",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w10",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w11",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w11",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w12",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w12",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w13",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w13",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w14",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w14",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w15",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w15",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w16",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w16",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w17",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w17",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w18",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w18",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w19",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w19",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w20",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w20",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w21",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w21",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w22",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w22",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w23",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w23",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w24",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w24",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w25",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w25",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w26",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w26",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w27",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w27",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w28",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w28",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w29",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w29",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w30",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w30",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w31",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w31",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w32",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w32",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w33",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w33",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w34",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w34",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w35",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w35",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w36",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w36",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w37",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w37",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w38",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w38",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w39",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w39",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w40",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w40",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w41",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w41",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w42",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w42",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w43",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w43",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w44",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w44",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w45",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w45",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w46",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w46",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w47",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w47",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w48",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w48",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w49",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w49",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w50",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w50",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w51",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w51",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w52",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w52",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w53",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w53",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w54",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w54",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w55",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w55",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w56",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w56",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w57",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w57",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w58",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w58",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w59",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w59",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w60",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w60",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w61",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w61",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w62",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w62",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w63",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w63",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w64",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w64",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w65",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w65",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w66",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w66",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w67",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w67",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w68",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w68",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w69",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w69",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w70",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w70",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w71",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w71",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w72",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w72",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w73",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w73",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w74",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w74",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w75",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w75",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w76",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w76",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w77",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w77",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w78",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w78",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w79",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w79",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w80",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w80",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w81",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w81",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w82",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w82",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w83",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w83",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w84",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w84",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w85",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w85",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w86",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w86",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w87",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w87",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w88",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w88",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w89",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w89",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w90",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w90",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w91",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w91",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w92",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w92",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w93",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w93",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w94",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w94",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w95",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w95",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w96",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w96",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w97",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w97",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w98",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w98",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w99",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w99",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w100",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w100",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w101",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w101",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w102",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w102",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w103",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w103",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w104",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w104",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w105",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w105",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w106",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w106",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w107",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w107",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w108",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w108",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w109",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w109",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w110",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w110",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w111",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w111",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w112",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w112",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w113",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w113",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w114",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w114",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w115",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w115",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w116",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w116",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w117",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w117",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w118",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w118",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       },
+       {
+        "kind": "Deployment",
+        "name": "w119",
+        "ready": 1,
+        "desired": 1,
+        "images": [
+         "x:1"
+        ],
+        "managedBy": {
+         "type": "helmrelease",
+         "name": "w119",
+         "namespace": "flux-app"
+        },
+        "dependsOn": [],
+        "externalHosts": [],
+        "unresolved": []
+       }
+      ]
+     }
+    ]
+   },
+   "calls": [
+    {
+     "p": "apps/dev",
+     "n": 50,
+     "first": {
+      "name": "w0",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     },
+     "last": {
+      "name": "w98",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     }
+    },
+    {
+     "p": "apps/dev",
+     "n": 10,
+     "first": {
+      "name": "w100",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     },
+     "last": {
+      "name": "w118",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     }
+    },
+    {
+     "p": "apps/stg",
+     "n": 50,
+     "first": {
+      "name": "w1",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     },
+     "last": {
+      "name": "w101",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     }
+    },
+    {
+     "p": "apps/stg",
+     "n": 9,
+     "first": {
+      "name": "w103",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     },
+     "last": {
+      "name": "w119",
+      "namespace": "flux-app",
+      "current": {
+       "image": "x:1",
+       "replicas": 1
+      }
+     }
+    }
+   ],
+   "unknowns": [],
+   "snapshot": {
+    "at": "1970-01-01T00:00:01.000Z",
+    "appliedRevision": null,
+    "repoRevision": "abc"
+   }
+  }
+ ]
+}
