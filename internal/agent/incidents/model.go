@@ -13,7 +13,11 @@ import (
 // topLevel is TOP_LEVEL: a child row (agent/correlation) shares its parent's thread_ts but is never
 // itself a parent and never surfaces in recall. An unlinked child (stored while its parent's
 // investigation was in flight) is known by its rca prefix, so both halves are needed.
-const topLevel = "parent_id IS NULL AND rca NOT LIKE 'Merged into%'"
+const topLevel = TopLevel
+
+// TopLevel is the predicate for readers outside this package (the digest's counts); a reader that
+// aliases the table prefixes parent_id and rca itself.
+const TopLevel = "parent_id IS NULL AND rca NOT LIKE 'Merged into%'"
 
 // Scope is the multi-cluster predicate: only rows of Cluster, with a NULL row read as Local. A nil
 // *Scope means single-cluster mode: no cluster predicate. A nil Cluster is an alert with no (or an
