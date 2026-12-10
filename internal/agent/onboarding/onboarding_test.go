@@ -408,3 +408,28 @@ func TestValidateDropsAndMerges(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 }
+
+func TestHungBuildIsAbandonedAndKeyRefreshes(t *testing.T) {
+	var mu sync.Mutex
+	hang := true
+	c := NewClusterModelCache(func(context.Context, string, string) *ClusterModel {
+		mu.Lock()
+		h := hang
+		mu.Unlock()
+		if h {
+			select {} // never returns, ignores ctx
+		}
+		return &ClusterModel{Snapshot: Snapshot{At: "ok"}}
+	}, 0, nil)
+	c.buildTimeout = 30 * time.Millisecond
+	ctx := context.Background()
+	if c.Get(ctx, "", "") != nil {
+		t.Fatal("a hung cold build gives nil once it times out")
+	}
+	mu.Lock()
+	hang = false
+	mu.Unlock()
+	if m := c.Get(ctx, "", ""); m == nil || m.Snapshot.At != "ok" {
+		t.Fatal("the key must refresh after the timeout")
+	}
+}

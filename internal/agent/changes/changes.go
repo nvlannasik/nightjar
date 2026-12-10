@@ -110,7 +110,10 @@ type Timeouts struct{ MCP, Git time.Duration }
 
 // Deps is everything CollectChanges reads.
 type Deps struct {
-	Tools    mcpclient.Tools
+	Tools mcpclient.Tools
+	// History nil = no GitOps bridge configured: the git source does not exist here, so it is
+	// silent (no git line, not Unread), as in TS. Overlay nil means "unresolved": off the local
+	// cluster that is refused (UNKNOWN), never the whole-repo fallback.
 	History  GitHistory
 	Overlay  OverlayResolver
 	Reg      cluster.Registry
@@ -294,7 +297,10 @@ func (d Deps) history(ctx context.Context, hr sqsgitops.HelmRef, since string, f
 		fail(msg(err))
 	case !p.OK:
 		fail(p.Reason)
-	case p.Commits != nil:
+	case p.Commits == nil:
+		// ok:true without commits is malformed (or the wrong op): TS throws on p.commits.filter
+		fail("Cannot read properties of undefined (reading 'filter')")
+	default:
 		for _, c := range *p.Commits {
 			if at, ok := parseAt(c.At); ok && !at.Before(from) {
 				r.commits = append(r.commits, Commit{c, hr.Name})

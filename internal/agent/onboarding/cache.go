@@ -21,10 +21,12 @@ type cacheEntry struct {
 // replicas each build their own.
 type ClusterModelCache struct {
 	build BuildFunc
-	ttl   time.Duration
-	now   func() time.Time
-	mu    sync.Mutex
-	m     map[[2]string]*cacheEntry
+	// buildTimeout bounds a rebuild: a hung build is abandoned and `building` cleared so the key refreshes.
+	buildTimeout time.Duration
+	ttl          time.Duration
+	now          func() time.Time
+	mu           sync.Mutex
+	m            map[[2]string]*cacheEntry
 }
 
 // NewClusterModelCache: ttl 0 means 5 min, now nil means time.Now.
@@ -35,7 +37,7 @@ func NewClusterModelCache(build BuildFunc, ttl time.Duration, now func() time.Ti
 	if now == nil {
 		now = time.Now
 	}
-	return &ClusterModelCache{build: build, ttl: ttl, now: now, m: map[[2]string]*cacheEntry{}}
+	return &ClusterModelCache{build: build, buildTimeout: 45 * time.Second, ttl: ttl, now: now, m: map[[2]string]*cacheEntry{}}
 }
 
 // rebuild starts (or joins) the build for key; the caller holds mu. The build outlives ctx's cancel.
@@ -50,9 +52,10 @@ func (c *ClusterModelCache) rebuild(ctx context.Context, key [2]string) chan str
 	}
 	done := make(chan struct{})
 	e.building = done
-	bg := context.WithoutCancel(ctx)
+	bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), c.buildTimeout)
 	go func() {
-		model := c.safeBuild(bg, key)
+		defer cancel()
+		model := c.buildWithin(bg, key)
 		c.mu.Lock()
 		if model != nil {
 			e.model, e.at = model, c.now()
@@ -62,6 +65,19 @@ func (c *ClusterModelCache) rebuild(ctx context.Context, key [2]string) chan str
 		close(done)
 	}()
 	return done
+}
+
+// buildWithin returns nil when ctx ends first, even if the build ignores its ctx.
+func (c *ClusterModelCache) buildWithin(ctx context.Context, key [2]string) *ClusterModel {
+	ch := make(chan *ClusterModel, 1)
+	go func() { ch <- c.safeBuild(ctx, key) }()
+	select {
+	case m := <-ch:
+		return m
+	case <-ctx.Done():
+		slog.Warn("onboarding: model build timed out", "cluster", key[0], "scope", key[1])
+		return nil
+	}
 }
 
 func (c *ClusterModelCache) safeBuild(ctx context.Context, key [2]string) (m *ClusterModel) {

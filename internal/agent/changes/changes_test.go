@@ -280,3 +280,12 @@ func TestRecentChangesBlockID(t *testing.T) {
 		}
 	}
 }
+
+func TestHistoryOKWithoutCommitsIsUnread(t *testing.T) {
+	cl := `{"changes":[],"helmReleases":[{"name":"api","namespace":"f"}],"unread":[]}`
+	h := &fakeHistory{p: sqsgitops.Payload{OK: true, Op: "locate"}}
+	tl, _ := CollectChanges(context.Background(), Deps{Tools: &fakeTools{raw: cl}, History: h, Now: func() time.Time { return now }}, map[string]string{"namespace": "apps"}, alert, nil, "")
+	if len(tl.Unread) != 1 || tl.Unread[0] != "git history api: Cannot read properties of undefined (reading 'filter')" {
+		t.Fatal(tl.Unread)
+	}
+}
