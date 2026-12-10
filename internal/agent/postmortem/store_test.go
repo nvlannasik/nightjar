@@ -80,7 +80,7 @@ func TestFactsGathersEverySourceAndNamesTheOnesItCouldNotRead(t *testing.T) {
 	exec(t, pool, `INSERT INTO incidents (id, alertname, namespace, severity, assessed_severity, alert_started_at, created_at, resolved_at, resolved_by, root_cause, rca, thread_ts, changes)
 	  VALUES (7, 'HighLatency', 'sample-apps', 'high', 'high', '2026-10-14T10:00:00Z', '2026-10-14T10:00:05Z', '2026-10-14T10:20:00Z', 'alertmanager', 'rc', 'the rca', '100.1',
 	  '{"namespace":"sample-apps","window":{"from":"a","to":"b"},"changes":[{"at":"2026-10-14T09:50:00.000Z","source":"cluster","kind":"spec-change","workload":"Deployment/x","revision":"5"}],"commits":[],"unread":[],"subjects":["x"]}')`)
-	exec(t, pool, `INSERT INTO incidents (id, alertname, subjects, created_at, parent_id) VALUES (8, 'Child', '["x","y"]', '2026-10-14T10:06:00Z', 7)`)
+	exec(t, pool, `INSERT INTO incidents (id, alertname, rca, subjects, created_at, parent_id) VALUES (8, 'Child', 'merged', '["x","y"]', '2026-10-14T10:06:00Z', 7)`)
 	exec(t, pool, `INSERT INTO remediations (id, incident_id, action, params, status, approved_by, created_at, executed_at, result)
 	  VALUES (1, 7, 'rollback', '{"summary":"revert x"}', 'succeeded', 'U1', '2026-10-14T10:05:00Z', '2026-10-14T10:08:00Z', 'ok'), (2, 7, 'restart', '{}', 'proposed', NULL, '2026-10-14T10:09:00Z', NULL, NULL)`)
 	exec(t, pool, `INSERT INTO remediation_checks (remediation_id, incident_id, channel, thread_ts, target, due_at, verdict) VALUES (1, 7, 'C', '100.1', '{}', now(), 'recovered')`)
