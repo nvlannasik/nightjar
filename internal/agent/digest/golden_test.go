@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"reflect"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -23,6 +26,56 @@ func readGolden(t *testing.T, name string, v any) {
 	}
 }
 
+var isoTime = regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$`)
+
+// canon decodes JSON into plain values, writing every UTC timestamp the way JS toISOString does:
+// Go's time.Time marshals without trailing zero milliseconds, and the digest's structs are never
+// written to the wire, so only the instant matters.
+func canon(t *testing.T, b []byte) any {
+	t.Helper()
+	var v any
+	if err := json.Unmarshal(b, &v); err != nil {
+		t.Fatal(err)
+	}
+	var walk func(any) any
+	walk = func(x any) any {
+		switch y := x.(type) {
+		case map[string]any:
+			for k, e := range y {
+				y[k] = walk(e)
+			}
+		case []any:
+			for i, e := range y {
+				y[i] = walk(e)
+			}
+		case string:
+			if isoTime.MatchString(y) {
+				if ts, err := time.Parse(time.RFC3339Nano, y); err == nil {
+					return ts.UTC().Format("2006-01-02T15:04:05.000Z")
+				}
+			}
+		}
+		return x
+	}
+	return walk(v)
+}
+
+// sameRaw fails unless got, marshalled, equals the golden's raw JSON key for key. The golden is never
+// passed through a Go struct, so a field TS writes and Go lacks (or the reverse) is a failure.
+func sameRaw(t *testing.T, name string, got any, want json.RawMessage) {
+	t.Helper()
+	if !reflect.DeepEqual(canon(t, []byte(asJSON(t, got))), canon(t, want)) {
+		t.Errorf("%s:\n got %s\nwant %s", name, asJSON(t, got), want)
+	}
+}
+
+func wantCount(t *testing.T, got, want int) {
+	t.Helper()
+	if got != want {
+		t.Fatalf("golden has %d cases, want %d: the set was changed or truncated", got, want)
+	}
+}
+
 func asJSON(t *testing.T, v any) string {
 	t.Helper()
 	b, err := json.Marshal(v)
@@ -37,28 +90,30 @@ func TestHostDigestMatchesTS(t *testing.T) {
 		Name, Host, Now string
 		Kubernetes      bool
 		Points          []StoredPoint
-		Want            HostDigest
+		Want            json.RawMessage
 	}
 	readGolden(t, "hostdigest", &cases)
+	wantCount(t, len(cases), 61)
 	for _, c := range cases {
 		now, _ := time.Parse(time.RFC3339Nano, c.Now)
 		got := BuildHost(c.Host, c.Points, now, c.Kubernetes)
-		if g, w := asJSON(t, got), asJSON(t, c.Want); g != w {
-			t.Errorf("%s:\n got %s\nwant %s", c.Name, g, w)
-		}
+		sameRaw(t, c.Name, got, c.Want)
 	}
 }
 
 func TestFiringFromMatchesTS(t *testing.T) {
 	var cases []struct {
 		Raw  string
-		Want []FiringAlert
+		Want json.RawMessage
 	}
 	readGolden(t, "firing", &cases)
+	wantCount(t, len(cases), 10)
 	for _, c := range cases {
 		got, ok := FiringFrom(c.Raw)
-		if ok != (c.Want != nil) || ok && asJSON(t, got) != asJSON(t, c.Want) {
-			t.Errorf("%q: got %v %s, want %s", c.Raw, ok, asJSON(t, got), asJSON(t, c.Want))
+		if ok != (string(c.Want) != "null") {
+			t.Errorf("%q: ok=%v, want %s", c.Raw, ok, c.Want)
+		} else if ok {
+			sameRaw(t, c.Raw, got, c.Want)
 		}
 	}
 }
@@ -66,13 +121,16 @@ func TestFiringFromMatchesTS(t *testing.T) {
 func TestFluxFromMatchesTS(t *testing.T) {
 	var cases []struct {
 		Hr, Ks string
-		Want   *FluxDigest
+		Want   json.RawMessage
 	}
 	readGolden(t, "flux", &cases)
+	wantCount(t, len(cases), 8)
 	for i, c := range cases {
 		got, ok := FluxFrom(c.Hr, c.Ks)
-		if ok != (c.Want != nil) || ok && asJSON(t, got) != asJSON(t, c.Want) {
-			t.Errorf("case %d: got %v %s, want %s", i, ok, asJSON(t, got), asJSON(t, c.Want))
+		if ok != (string(c.Want) != "null") {
+			t.Errorf("case %d: ok=%v, want %s", i, ok, c.Want)
+		} else if ok {
+			sameRaw(t, "flux case "+strconv.Itoa(i), got, c.Want)
 		}
 	}
 }
@@ -83,6 +141,7 @@ func TestTuningHintMatchesTS(t *testing.T) {
 		Want *string
 	}
 	readGolden(t, "tuning", &cases)
+	wantCount(t, len(cases), 13)
 	for _, c := range cases {
 		got, ok := TuningHint(c.C)
 		if ok != (c.Want != nil) || ok && got != *c.Want {
@@ -100,9 +159,7 @@ func TestDigestDueMatchesTS(t *testing.T) {
 		}
 	}
 	readGolden(t, "due", &cases)
-	if len(cases) < 80 {
-		t.Fatalf("only %d cases", len(cases))
-	}
+	wantCount(t, len(cases), 84)
 	for _, c := range cases {
 		now, _ := time.Parse(time.RFC3339Nano, c.Now)
 		due, day := DigestDue(now, c.Time, c.Zone)
@@ -134,18 +191,17 @@ func TestBalanceMatchesTS(t *testing.T) {
 		Watches, Rss, Kubelet string
 		Nodes                 []string
 		Memory                map[string]struct{ Available, Lowest, Total *float64 }
-		Want                  *BalanceReport
+		Want                  json.RawMessage
 	}
 	readGolden(t, "balance", &cases)
+	wantCount(t, len(cases), 7)
 	for _, c := range cases {
 		mem := map[string]HostMemory{}
 		for k, v := range c.Memory {
 			mem[k] = HostMemory{v.Available, v.Lowest, v.Total}
 		}
 		got := ControlPlaneBalance(BalanceFrom(c.Leases, c.Watches, c.Rss, c.Kubelet, c.Nodes, mem))
-		if asJSON(t, got) != asJSON(t, c.Want) {
-			t.Errorf("%s:\n got %s\nwant %s", c.Name, asJSON(t, got), asJSON(t, c.Want))
-		}
+		sameRaw(t, c.Name, got, c.Want)
 	}
 }
 
@@ -156,6 +212,7 @@ func TestRenderDigestMatchesTS(t *testing.T) {
 		Want string
 	}
 	readGolden(t, "render", &cases)
+	wantCount(t, len(cases), 12)
 	for _, c := range cases {
 		if got := RenderDigest(c.Data); got != c.Want {
 			t.Errorf("%s:\n got:\n%s\nwant:\n%s", c.Name, got, c.Want)
@@ -213,7 +270,7 @@ func TestCollectDigestMatchesTS(t *testing.T) {
 		Histories map[string][]StoredPoint
 		Answers   canned
 		Now       string
-		Want      DigestData
+		Want      json.RawMessage
 		Text      string
 	}
 	readGolden(t, "collect", &g)
@@ -233,9 +290,9 @@ func TestCollectDigestMatchesTS(t *testing.T) {
 	got := CollectDigest(context.Background(), Deps{
 		Hosts: goldenSource{hosts, g.Histories}, Incidents: fixedIncidents{}, Tools: g.Answers, TimeZone: "Asia/Jakarta", Now: now,
 	})
-	if a, b := asJSON(t, got), asJSON(t, g.Want); a != b {
-		t.Fatalf("collect:\n got %s\nwant %s", a, b)
-	}
+	sameRaw(t, "collect", got, g.Want)
+	wantCount(t, len(g.Histories), 3)
+	wantCount(t, len(raw.Hosts), 3)
 	if RenderDigest(got) != g.Text {
 		t.Errorf("rendered text differs:\n%s\nwant:\n%s", RenderDigest(got), g.Text)
 	}
