@@ -8,6 +8,49 @@ Facts and decisions that the code and git history do not say on their own. Newes
 - **Deviation from spec §11a:** `prompts/system.md` and `prompts/skills/*.md` are embedded in the binary and sha-pinned, not read at start.
   They are versioned with the code (a change is a commit plus an image, like everything else under GitOps) and the replay goldens
   depend on their exact bytes. "Editable by replacing the file" is not kept.
+- **Range:** nightjar fce9281..48dfd03.
+- **Replay gate:** a case must finish, consume every recorded turn and tool call, and match the TS answer sha256 and
+  the exact ordered gate list (goldens from devops-ai-agent cb8ec30). After a deliberate TS-side change, regenerate the goldens.
+- **Deliberate differences from TS:**
+  - tool_use input keys are re-serialised sorted (`map[string]any`);
+  - `Cut16` never splits a surrogate pair;
+  - a hallucinated delegate call is refused when `SUBAGENT_ENABLED` is off and at depth 1 (TS ran it);
+  - a parallel round's refusals, memo claims and gates run in call order, as TS;
+  - `Investigate` recovers a panic, closes open tool_use pairs with error results, and returns an error;
+  - `[0-9]{0,N}`-style skill windows count runes.
+
+Carried forward:
+- **3d:**
+  - Call `Investigate` from alerts and mentions, and plug the incident-row cluster into `Deps.ThreadClusterFallback`.
+  - `ThreadCluster` is exported for applyMentionCluster/askForCluster.
+  - Export one `extractSection` and delete both copies (TODO(3d) in guards/section.go and skills/real_test.go).
+  - `MentionBudget` returns `(n, ok)`; test the bool.
+  - `DelegationHint` is ready for the alert path.
+  - The `UserFacingError` tests must compare exact strings.
+  - Use `jsstr.{CaseFoldASCII,LowerASCII,Truncate}`; never copy them.
+- **3e:**
+  - The proposal phase, the `remediation-*` gates, and replay's pending items: `proposal` on 5 cases, `remediation-*` on
+    5. Turn them on in the replay test.
+  - `ImageGapRepo`/`ImageGapNotice`/`StripOffer` sit in `loop` (move them, don't change them).
+  - Carried TS tests: the real.test.ts remediation-section cases, image-grounding, kind-gate, scale-guard,
+    resource-fault, and ungroundedTargetRefusal/offerMismatchRefusal.
+  - Wrap the raw LLM client with `trace.InstrumentLLM` for proposal, reformat and postmortem calls.
+- **3f:**
+  - In `cmd/agent`: call `Investigator.Init(ctx)` after MCP connects, and `Recorder.Drain()` at shutdown (after the last
+    Start, before the store closes).
+  - Build the masked router passed as `Deps.LLM`.
+  - Usage writes are not drained at shutdown (TS same).
+  - Replay `tools` mode and `export`/`candidates` stay in TS until 3f; `run.go` reads `os.Getenv` only for the router.
+- **Deferred minors** (not blocking):
+  - HypothesisOf on an array is not TS's `String()` join;
+  - the replay package takes ~96 s under `-race`;
+  - the mutation tests don't assert their marker;
+  - imagegap's `(?i)` folds ſ/K;
+  - re-ownership with 2+ memo waiters is chosen by scheduling;
+  - an await-path panic after a claim leaves its memo entry unsettled;
+  - NaN/Inf trace payloads;
+  - the StaleEvidenceNotice 8.64e12 bound;
+  - runner.go is 304 lines.
 
 ## 2026-12-10 — agent sub-plan 3a (foundations) done, not wired
 
