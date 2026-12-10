@@ -2,6 +2,13 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-10 — agent sub-plan 3c (investigation core) done, not wired
+
+`internal/agent/investigation/{prompts,skills,budget,loop,subagent}`, `trace`, `replay`; the replay gate passes 6/6 against TS goldens.
+- **Deviation from spec §11a:** `prompts/system.md` and `prompts/skills/*.md` are embedded in the binary and sha-pinned, not read at start.
+  They are versioned with the code (a change is a commit plus an image, like everything else under GitOps) and the replay goldens
+  depend on their exact bytes. "Editable by replacing the file" is not kept.
+
 ## 2026-12-10 — agent sub-plan 3a (foundations) done, not wired
 
 Packages: `internal/agent/{config,investigation/memory,slack (thread lease),alerts (in-flight, resume),cluster,mcpsqs}`,

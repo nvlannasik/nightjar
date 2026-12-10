@@ -321,6 +321,9 @@ Phases 3 and 4 may overlap once the API spec is stable.
 - `prompts/system.md` and `prompts/skills/*.md` — shipped as files in the image and read at start,
   as today (editable by replacing the file, not by rebuilding). The skill frontmatter format, the
   8000-char cap and every test that loads the shipped directory come with them.
+  > **Amendment, 2026-12-11 (sub-plan 3c):** not kept. The prompts are embedded in the binary and
+  > sha-pinned instead of read at start: they are versioned with the code, a change is a commit plus an
+  > image like every other change under GitOps, and the replay goldens depend on their exact bytes.
 - `migrations/001…027` (next file stays `028_*.sql`), `bench/cases/`, `replay/cases/`.
 - `vm-agent/` (the Python host agent that lives inside `devops-ai-agent` today) moves to
   `nightjar/vm-agent/` untouched; `homelab-k8s` pins its commit from the new repository.
