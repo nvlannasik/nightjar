@@ -2,7 +2,9 @@ package slack
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -44,13 +46,14 @@ type InFlightWork[T any] struct {
 	cancel context.CancelFunc
 
 	mu      sync.Mutex
-	work    map[*T]T
+	work    map[uint64]T // keyed by tracking order
+	seq     uint64
 	changed chan struct{} // closed and replaced whenever work shrinks
 }
 
 func NewInFlightWork[T any]() *InFlightWork[T] {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &InFlightWork[T]{ctx: ctx, cancel: cancel, work: map[*T]T{}, changed: make(chan struct{})}
+	return &InFlightWork[T]{ctx: ctx, cancel: cancel, work: map[uint64]T{}, changed: make(chan struct{})}
 }
 
 func (w *InFlightWork[T]) Ctx() context.Context { return w.ctx }
@@ -58,8 +61,9 @@ func (w *InFlightWork[T]) Ctx() context.Context { return w.ctx }
 // Track registers meta and returns done, to call (once; later calls are no-ops) when the work is
 // over, however it ended. Work Drain has already cut is not reported again by done.
 func (w *InFlightWork[T]) Track(meta T) (done func()) {
-	key := new(T)
 	w.mu.Lock()
+	w.seq++
+	key := w.seq
 	w.work[key] = meta
 	w.mu.Unlock()
 	return func() {
@@ -75,7 +79,7 @@ func (w *InFlightWork[T]) Track(meta T) (done func()) {
 
 // Drain waits up to budget for tracked work to finish and returns what is still running, then
 // cancels Ctx. The cut list is taken under the same lock done() uses, so a turn finishing as the
-// budget expires is either finished or cut, exactly one.
+// budget expires is either finished or cut, exactly one. The cut list is in tracking order.
 func (w *InFlightWork[T]) Drain(budget time.Duration) []T {
 	defer w.cancel()
 	fired, stop := w.timer(budget)
@@ -93,9 +97,14 @@ func (w *InFlightWork[T]) Drain(budget time.Duration) []T {
 		case <-fired:
 			w.mu.Lock()
 			defer w.mu.Unlock()
-			cut := make([]T, 0, len(w.work))
-			for k, v := range w.work {
-				cut = append(cut, v)
+			keys := make([]uint64, 0, len(w.work))
+			for k := range w.work {
+				keys = append(keys, k)
+			}
+			slices.Sort(keys)
+			cut := make([]T, 0, len(keys))
+			for _, k := range keys {
+				cut = append(cut, w.work[k])
 				delete(w.work, k)
 			}
 			return cut
@@ -120,8 +129,16 @@ type CutNotifier struct {
 	Now      func() time.Time      // nil = time.Now
 }
 
+// TurnCut reports whether a turn ended because the drain cut it: turnCtx (the ctx the turn ran on)
+// is done and err is that cancellation. Handlers skip their user-facing error then; the notice or
+// resume job is the thread's one message.
+func TurnCut(turnCtx context.Context, err error) bool {
+	return err != nil && turnCtx.Err() != nil && errors.Is(err, turnCtx.Err())
+}
+
 // Notify handles the work Drain returned (TS SlackApp.drain after the wait). A follow-up queued
-// behind a cut turn shares its thread's single notice. It posts only the notice, never an error.
+// behind a cut turn shares its thread's single notice. ctx must be live (not InFlightWork.Ctx(),
+// which Drain has cancelled) or nothing is posted or kept. It posts only the notice, never an error.
 func (n *CutNotifier) Notify(ctx context.Context, cut []Accepted) {
 	if len(cut) == 0 {
 		return
@@ -133,7 +150,7 @@ func (n *CutNotifier) Notify(ctx context.Context, cut []Accepted) {
 		if _, ok := threads[k]; !ok {
 			order = append(order, k)
 		}
-		threads[k] = w // the last one wins, as in the TS Map
+		threads[k] = w // cut is in tracking order: the last tracked wins, as a TS Map keeps the last value
 	}
 	slog.Warn("[slack] shutting down with investigations unfinished", "unfinished", len(cut), "threads", len(threads))
 	var wg sync.WaitGroup

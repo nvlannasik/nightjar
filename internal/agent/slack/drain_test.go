@@ -2,11 +2,14 @@ package slack
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/pkg/cache"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -95,20 +98,21 @@ func TestNoticeTextsAreTS(t *testing.T) {
 // budget, and exactly one notice or resume job follows, with no error message.
 func TestDrainCutsTurnOnce(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		kind   string
-		resume bool
-		want   string
-		jobs   int
+		name    string
+		kind    string
+		resume  bool // the alert carries a job
+		noCache bool // the queue cannot keep it: Save returns false
+		want    string
+		jobs    int
 	}{
-		{"alert with a job", KindAlert, true, ResumeNotice, 1},
-		{"alert without Valkey job", KindAlert, false, RestartNotice[KindAlert], 0},
-		{"mention", KindMention, false, RestartNotice[KindMention], 0},
+		{"alert with a job", KindAlert, true, false, ResumeNotice, 1},
+		{"alert whose job cannot be kept", KindAlert, true, true, RestartNotice[KindAlert], 0},
+		{"mention", KindMention, false, false, RestartNotice[KindMention], 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			noLeak(t)
 			c, _, clk := newEnv(t)
-			q := NewThreadQueue(NewLock(c, clk.opts(Options{Lease: time.Hour})), NewSemaphore(2))
+			q := NewThreadQueue(NewLock(c, clk.opts(Options{Lease: time.Hour})))
 			w := NewInFlightWork[Accepted]()
 			timer, armed, fire := firedTimer()
 			w.Timer = timer
@@ -120,16 +124,21 @@ func TestDrainCutsTurnOnce(t *testing.T) {
 			inflight.Publish(ctx, "222.2", alerts.InFlightEntry{Key: "k"})
 
 			slackFake := &slackx.Fake{}
+			tctx := w.Ctx()
 			started, turnErr, ctxAtStart := make(chan struct{}), make(chan error, 1), make(chan error, 1)
 			go func() {
 				done := w.Track(acc)
 				defer done()
-				turnErr <- q.Run(w.Ctx(), "222.2", func(c context.Context) error {
+				err := q.Run(tctx, "222.2", func(c context.Context) error {
 					ctxAtStart <- c.Err()
 					close(started)
 					<-c.Done() // runs until the budget ends
 					return c.Err()
 				})
+				if err != nil && !TurnCut(tctx, err) { // a real handler's user-facing error
+					_, _ = slackFake.Post(ctx, slackx.Message{Channel: "C1", ThreadTS: "222.2", Text: "error: " + err.Error()})
+				}
+				turnErr <- err
 			}()
 			<-started
 			cut := make(chan []Accepted, 1)
@@ -151,16 +160,26 @@ func TestDrainCutsTurnOnce(t *testing.T) {
 			}
 			rq := alerts.NewResumeQueue(c)
 			n := &CutNotifier{Poster: slackFake, Resume: rq, InFlight: inflight}
-			if tc.kind == KindAlert && !tc.resume {
+			var forgot []string
+			n.Forget = func(ts string) { forgot = append(forgot, ts) }
+			n.Now = func() time.Time { return time.UnixMilli(1_700_000_000_000) }
+			if tc.noCache {
 				n.Resume = alerts.NewResumeQueue(nil) // nothing can be kept
 			}
 			n.Notify(ctx, got)
+			if tc.kind == KindAlert && (len(forgot) != 1 || forgot[0] != "222.2") {
+				t.Fatalf("forget %v", forgot)
+			}
 			posts := slackFake.Of(slackx.MethodPost)
 			if len(posts) != 1 || posts[0].Text != tc.want || posts[0].ThreadTS != "222.2" {
 				t.Fatalf("posts %+v", posts)
 			}
-			if jobs := rq.Claim(ctx); len(jobs) != tc.jobs {
+			jobs := rq.Claim(ctx)
+			if len(jobs) != tc.jobs {
 				t.Fatalf("resume jobs %d, want %d", len(jobs), tc.jobs)
+			}
+			if tc.jobs == 1 && jobs[0].CutAt != 1_700_000_000_000 {
+				t.Fatalf("cutAt %d", jobs[0].CutAt)
 			}
 			if tc.jobs == 1 && posts[0].Text != ResumeNotice { // never a notice that denies the kept job
 				t.Fatal("job kept but thread told otherwise")
@@ -172,5 +191,112 @@ func TestDrainCutsTurnOnce(t *testing.T) {
 				t.Fatal("cut work reported twice")
 			}
 		})
+	}
+}
+
+func TestTurnCut(t *testing.T) {
+	live := context.Background()
+	cancelled, cancel := context.WithCancel(live)
+	cancel()
+	deadline, cancel2 := context.WithDeadline(live, time.Unix(0, 0))
+	defer cancel2()
+	boom := errors.New("boom")
+	for _, tc := range []struct {
+		name string
+		c    context.Context
+		err  error
+		want bool
+	}{
+		{"cut: ctx done and its error", cancelled, context.Canceled, true},
+		{"cut: wrapped", cancelled, fmt.Errorf("llm: %w", context.Canceled), true},
+		{"cut: deadline", deadline, context.DeadlineExceeded, true},
+		{"ordinary error, ctx live", live, boom, false},
+		{"cancellation error but ctx live (an inner timeout)", live, context.Canceled, false},
+		{"ordinary error after the cut", cancelled, boom, false},
+		{"no error", cancelled, nil, false},
+	} {
+		if got := TurnCut(tc.c, tc.err); got != tc.want {
+			t.Errorf("%s: %v", tc.name, got)
+		}
+	}
+}
+
+func notifier(c cache.Client) (*CutNotifier, *slackx.Fake) {
+	f := &slackx.Fake{}
+	return &CutNotifier{Poster: f, Resume: alerts.NewResumeQueue(c), InFlight: alerts.NewInFlight(c)}, f
+}
+
+// Two turns in one thread plus one in another: two posts.
+func TestEveryThreadToldOnce(t *testing.T) {
+	n, f := notifier(nil)
+	n.Notify(ctx, []Accepted{
+		{Channel: "C1", ThreadTs: "111.1", Kind: KindMention},
+		{Channel: "C1", ThreadTs: "111.1", Kind: KindMention},
+		{Channel: "C1", ThreadTs: "222.2", Kind: KindAlert},
+	})
+	posts := f.Of(slackx.MethodPost)
+	if len(posts) != 2 {
+		t.Fatalf("posts %+v", posts)
+	}
+	for _, p := range posts {
+		want := RestartNotice[KindMention]
+		if p.ThreadTS == "222.2" {
+			want = RestartNotice[KindAlert]
+		}
+		if p.Text != want {
+			t.Fatalf("%s: %q", p.ThreadTS, p.Text)
+		}
+	}
+}
+
+func TestDrainCutsInTrackingOrder(t *testing.T) {
+	noLeak(t)
+	w := NewInFlightWork[int]()
+	ch := make(chan time.Time)
+	close(ch)
+	w.Timer = func(time.Duration) (<-chan time.Time, func()) { return ch, func() {} }
+	for i := range 20 {
+		w.Track(i)
+	}
+	for i, v := range w.Drain(time.Hour) {
+		if v != i {
+			t.Fatalf("cut out of order at %d: %d", i, v)
+		}
+	}
+}
+
+func TestZeroSizeMetaDoesNotCollide(t *testing.T) {
+	noLeak(t)
+	w := NewInFlightWork[struct{}]()
+	ch := make(chan time.Time)
+	close(ch)
+	w.Timer = func(time.Duration) (<-chan time.Time, func()) { return ch, func() {} }
+	w.Track(struct{}{})
+	w.Track(struct{}{})
+	if cut := w.Drain(time.Hour); len(cut) != 2 {
+		t.Fatal(len(cut))
+	}
+}
+
+// An alert turn with a mention queued behind it in the same thread: the later tracked one wins the
+// thread's single notice, deterministically, as the TS Map keeps the last value.
+func TestNotifyLastTrackedWinsPerThread(t *testing.T) {
+	c, _, _ := newEnv(t)
+	n, f := notifier(c)
+	job := alerts.ResumeJob{Channel: "C1", ThreadTs: "1.1"}
+	n.Notify(ctx, []Accepted{
+		{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job},
+		{Channel: "C1", ThreadTs: "1.1", Kind: KindMention},
+	})
+	if p := f.Of(slackx.MethodPost); len(p) != 1 || p[0].Text != RestartNotice[KindMention] {
+		t.Fatalf("%+v", p)
+	}
+	n2, f2 := notifier(c)
+	n2.Notify(ctx, []Accepted{
+		{Channel: "C1", ThreadTs: "1.1", Kind: KindMention},
+		{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job},
+	})
+	if p := f2.Of(slackx.MethodPost); len(p) != 1 || p[0].Text != ResumeNotice {
+		t.Fatalf("%+v", p)
 	}
 }

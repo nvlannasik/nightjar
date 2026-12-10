@@ -5,6 +5,7 @@ import (
 	"errors"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -27,7 +28,7 @@ func noLeak(t *testing.T) {
 
 func TestThreadTurnsRunInOrder(t *testing.T) {
 	noLeak(t)
-	q := NewThreadQueue(nil, nil)
+	q := NewThreadQueue(nil)
 	var mu sync.Mutex
 	var order []string
 	add := func(s string) { mu.Lock(); order = append(order, s); mu.Unlock() }
@@ -55,7 +56,7 @@ func TestThreadTurnsRunInOrder(t *testing.T) {
 
 func TestDifferentThreadsRunInParallel(t *testing.T) {
 	noLeak(t)
-	q := NewThreadQueue(nil, nil)
+	q := NewThreadQueue(nil)
 	aIn, release, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	go func() {
 		_ = q.Run(ctx, "T1", func(context.Context) error { close(aIn); <-release; return nil })
@@ -72,7 +73,7 @@ func TestDifferentThreadsRunInParallel(t *testing.T) {
 
 func TestFailedTurnReleasesNext(t *testing.T) {
 	noLeak(t)
-	q := NewThreadQueue(nil, nil)
+	q := NewThreadQueue(nil)
 	boom := errors.New("boom")
 	if err := q.Run(ctx, "T1", func(context.Context) error { return boom }); !errors.Is(err, boom) {
 		t.Fatal(err)
@@ -93,7 +94,7 @@ func TestFailedTurnReleasesNext(t *testing.T) {
 
 func TestTailsDoNotGrow(t *testing.T) {
 	noLeak(t)
-	q := NewThreadQueue(nil, nil)
+	q := NewThreadQueue(nil)
 	_ = q.Run(ctx, "T1", func(context.Context) error { return nil })
 	aIn, release := make(chan struct{}), make(chan struct{})
 	slowDone, afterDone := make(chan struct{}), make(chan struct{})
@@ -125,10 +126,11 @@ func TestTailsDoNotGrow(t *testing.T) {
 	}
 }
 
-// A turn cancelled while waiting must not let its successor overtake the turn ahead.
+// A turn cancelled while waiting must not unlink the running turn: a later turn may not overtake
+// it, and the thread stays busy.
 func TestCancelledWaiterDoesNotLetSuccessorOvertake(t *testing.T) {
 	noLeak(t)
-	q := NewThreadQueue(nil, nil)
+	q := NewThreadQueue(nil)
 	aIn, release := make(chan struct{}), make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(1)
@@ -144,30 +146,25 @@ func TestCancelledWaiterDoesNotLetSuccessorOvertake(t *testing.T) {
 	tailMovedFrom(q, "T1", aTurn)
 	bTurn := tail(q, "T1")
 	cancelB()
-	if err := <-bDone; !errors.Is(err, context.Canceled) {
+	if err := <-bDone; !errors.Is(err, context.Canceled) { // B has returned before C registers
 		t.Fatal(err)
 	}
-	aEnded := make(chan struct{})
-	cRan := make(chan bool, 1)
+	if !q.Busy(ctx, "T1") {
+		t.Fatal("thread not busy while A still runs")
+	}
+	var aEnded atomic.Bool
+	cRanEarly := make(chan bool, 1)
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		_ = q.Run(ctx, "T1", func(context.Context) error {
-			select {
-			case <-aEnded:
-				cRan <- true
-			default:
-				cRan <- false
-			}
-			return nil
-		})
+		_ = q.Run(ctx, "T1", func(context.Context) error { cRanEarly <- !aEnded.Load(); return nil })
 	}()
-	tailMovedFrom(q, "T1", bTurn) // c queued behind b's aborted link
-	close(aEnded)
+	tailMovedFrom(q, "T1", bTurn) // C registered behind B's kept link
+	aEnded.Store(true)
 	close(release)
 	wg.Wait()
-	if !<-cRan {
-		t.Fatal("c ran before a finished")
+	if <-cRanEarly {
+		t.Fatal("C ran while A was still running")
 	}
 }
 
@@ -204,42 +201,29 @@ func TestSemaphoreLimitAndCancel(t *testing.T) {
 	s.Release()
 }
 
-// A turn queued behind the semaphore holds the thread's lease, and gives it back when cancelled.
-func TestTurnWaitingForSlotIsCancellableAndFreesLease(t *testing.T) {
+// A cancelled ctx never wins a slot, even a free one.
+func TestSemaphoreCancelledCtxTakesNoSlot(t *testing.T) {
 	noLeak(t)
-	c, _, clk := newEnv(t)
-	sem := NewSemaphore(1)
-	q := NewThreadQueue(NewLock(c, clk.opts(Options{Lease: time.Hour})), sem)
-	hold, in := make(chan struct{}), make(chan struct{})
-	aDone := make(chan struct{})
-	go func() {
-		_ = q.Run(ctx, "T1", func(context.Context) error { close(in); <-hold; return nil })
-		close(aDone)
-	}()
-	<-in
-	bctx, cancel := context.WithCancel(ctx)
-	bDone := make(chan error, 1)
-	go func() { bDone <- q.Run(bctx, "T2", func(context.Context) error { return nil }) }()
-	for !q.lock.Held(ctx, "T2") { // b holds T2's lease while it waits for a slot
-		runtime.Gosched()
-	}
+	s := NewSemaphore(1)
+	cctx, cancel := context.WithCancel(ctx)
 	cancel()
-	if err := <-bDone; !errors.Is(err, context.Canceled) {
+	for range 100 {
+		if err := s.Acquire(cctx); !errors.Is(err, context.Canceled) {
+			t.Fatal("took a slot with a done ctx", err)
+		}
+	}
+	if err := s.Acquire(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if q.lock.Held(ctx, "T2") {
-		t.Fatal("lease kept after a cancelled wait")
-	}
-	close(hold)
-	<-aDone
+	s.Release()
 }
 
 func TestTwoPodsOneThread(t *testing.T) {
 	noLeak(t)
 	c, _, clk := newEnv(t)
 	long := Options{Lease: time.Hour}
-	a := NewThreadQueue(NewLock(c, clk.opts(long)), nil)
-	b := NewThreadQueue(NewLock(c, clk.opts(long)), nil)
+	a := NewThreadQueue(NewLock(c, clk.opts(long)))
+	b := NewThreadQueue(NewLock(c, clk.opts(long)))
 	in, release, aDone := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	go func() {
 		_ = a.Run(ctx, "T1", func(context.Context) error { close(in); <-release; return nil })
