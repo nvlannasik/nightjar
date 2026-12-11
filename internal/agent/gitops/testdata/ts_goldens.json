@@ -1,0 +1,591 @@
+{
+ "preview": [
+  {
+   "name": "wellFormed",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": {
+    "gitOpsPrEligible": true,
+    "source": "flux-helmrelease",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    },
+    "workload": "deployment/nginx-ingress/ctrl",
+    "action": "set_image",
+    "container": "controller",
+    "changes": [
+     {
+      "field": "image",
+      "from": "repo:1",
+      "to": "repo:2"
+     }
+    ],
+    "message": "managed by Flux HelmRelease"
+   }
+  },
+  {
+   "name": "scale",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"scale\",\"container\":\"controller\",\"changes\":[{\"field\":\"replicas\",\"from\":1,\"to\":3}],\"message\":\"managed by Flux HelmRelease\",\"component\":\"web\"}",
+   "want": {
+    "gitOpsPrEligible": true,
+    "source": "flux-helmrelease",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    },
+    "workload": "deployment/nginx-ingress/ctrl",
+    "action": "scale",
+    "container": "controller",
+    "changes": [
+     {
+      "field": "replicas",
+      "from": 1,
+      "to": 3
+     }
+    ],
+    "message": "managed by Flux HelmRelease",
+    "component": "web"
+   }
+  },
+  {
+   "name": "rollback",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"rollback\",\"container\":\"controller\",\"changes\":[],\"message\":\"managed by Flux HelmRelease\",\"toRevision\":1,\"fromRevision\":2}",
+   "want": {
+    "gitOpsPrEligible": true,
+    "source": "flux-helmrelease",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    },
+    "workload": "deployment/nginx-ingress/ctrl",
+    "action": "rollback",
+    "container": "controller",
+    "changes": [],
+    "message": "managed by Flux HelmRelease",
+    "toRevision": 1,
+    "fromRevision": 2
+   }
+  },
+  {
+   "name": "normalDryRun",
+   "input": "{\"action\":\"set_image\",\"workload\":\"deployment/ns/app\",\"dryRun\":true,\"result\":\"validated (nothing was changed)\"}",
+   "want": null
+  },
+  {
+   "name": "notJson",
+   "input": "not json",
+   "want": null
+  },
+  {
+   "name": "jsonNull",
+   "input": "null",
+   "want": null
+  },
+  {
+   "name": "jsonString",
+   "input": "\"x\"",
+   "want": null
+  },
+  {
+   "name": "jsonArray",
+   "input": "[]",
+   "want": null
+  },
+  {
+   "name": "notEligible",
+   "input": "{\"gitOpsPrEligible\":false,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "eligibleString",
+   "input": "{\"gitOpsPrEligible\":\"true\",\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "noNamespace",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"x\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "noHelmRelease",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "nameNumber",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":1,\"namespace\":\"n\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "changesString",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"changes\":\"nope\",\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "changesMissing",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"action\":\"set_image\",\"container\":\"controller\",\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  },
+  {
+   "name": "actionMissing",
+   "input": "{\"gitOpsPrEligible\":true,\"source\":\"flux-helmrelease\",\"helmRelease\":{\"name\":\"ingress-nginx\",\"namespace\":\"nginx-ingress\"},\"workload\":\"deployment/nginx-ingress/ctrl\",\"container\":\"controller\",\"changes\":[{\"field\":\"image\",\"from\":\"repo:1\",\"to\":\"repo:2\"}],\"message\":\"managed by Flux HelmRelease\"}",
+   "want": null
+  }
+ ],
+ "pick": [
+  {
+   "name": "newest",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "old1111",
+      "at": "2026-10-09T01:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "new2222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "oth3333",
+      "at": "2026-10-09T04:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "web"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "",
+   "wantSha": "new2222"
+  },
+  {
+   "name": "missing",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "old1111",
+      "at": "2026-10-09T01:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "new2222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "oth3333",
+      "at": "2026-10-09T04:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "web"
+     },
+     {
+      "sha": "new5555",
+      "at": "2026-10-09T05:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "missing",
+   "before": "",
+   "wantSha": ""
+  },
+  {
+   "name": "nullTimeline",
+   "timeline": null,
+   "helmRelease": "api",
+   "before": "",
+   "wantSha": ""
+  },
+  {
+   "name": "noBound",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "old1111",
+      "at": "2026-10-09T01:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "new2222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "oth3333",
+      "at": "2026-10-09T04:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "web"
+     },
+     {
+      "sha": "new5555",
+      "at": "2026-10-09T05:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "",
+   "wantSha": "new5555"
+  },
+  {
+   "name": "atEqualsBefore",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "old1111",
+      "at": "2026-10-09T01:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "new2222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "oth3333",
+      "at": "2026-10-09T04:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "web"
+     },
+     {
+      "sha": "new5555",
+      "at": "2026-10-09T05:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "2026-10-09T03:00:00Z",
+   "wantSha": "new2222"
+  },
+  {
+   "name": "beforeMid",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "old1111",
+      "at": "2026-10-09T01:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "new2222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "oth3333",
+      "at": "2026-10-09T04:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "web"
+     },
+     {
+      "sha": "new5555",
+      "at": "2026-10-09T05:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "2026-10-09T02:00:00Z",
+   "wantSha": "old1111"
+  },
+  {
+   "name": "beforeAll",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "old1111",
+      "at": "2026-10-09T01:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "new2222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "oth3333",
+      "at": "2026-10-09T04:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "web"
+     },
+     {
+      "sha": "new5555",
+      "at": "2026-10-09T05:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "2026-10-09T00:00:00Z",
+   "wantSha": ""
+  },
+  {
+   "name": "tieFirstWins",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "aaaa111",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     },
+     {
+      "sha": "bbbb222",
+      "at": "2026-10-09T03:00:00Z",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "",
+   "wantSha": "aaaa111"
+  },
+  {
+   "name": "unparsableAt",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [
+     {
+      "sha": "bad0000",
+      "at": "garbage",
+      "author": "a",
+      "message": "m",
+      "url": "u",
+      "paths": [
+       "p"
+      ],
+      "helmRelease": "api"
+     }
+    ],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "",
+   "wantSha": ""
+  },
+  {
+   "name": "emptyCommits",
+   "timeline": {
+    "namespace": "apps",
+    "window": {
+     "from": "",
+     "to": ""
+    },
+    "changes": [],
+    "commits": [],
+    "unread": [],
+    "subjects": []
+   },
+   "helmRelease": "api",
+   "before": "",
+   "wantSha": ""
+  }
+ ]
+}

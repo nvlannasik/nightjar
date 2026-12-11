@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -77,6 +78,9 @@ func (c *Config) loadValidated() (err error) {
 	}
 	if c.VM.Tokens, err = parseVMTokens(); err != nil {
 		return err
+	}
+	if c.Gitops.Mode = env.String("GITOPS_MODE", "worker"); c.Gitops.Mode != "worker" && c.Gitops.Mode != "in-process" {
+		return fmt.Errorf("GITOPS_MODE %q is not worker or in-process", c.Gitops.Mode)
 	}
 	c.VM.HostLabel = env.String("VM_HOST_LABEL", "hostname")
 	if c.HostWatch.SilentMinutes, err = boundedInt("HOST_SILENT_MINUTES", 5, 1); err != nil {

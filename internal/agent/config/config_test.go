@@ -19,7 +19,7 @@ var overrides = map[string]string{
 	"CLAUDE_MODEL": "m1", "LLM_EFFORT": "high", "OPENAI_COMPATIBLE_BASE_URL": "http://x",
 	"OPENAI_COMPATIBLE_API_KEY": "k", "OPENAI_COMPATIBLE_MODEL": "g", "AWS_REGION": "us-east-1",
 	"SQS_REQUEST_QUEUE_NAME": "a.fifo", "SQS_RESPONSE_QUEUE_NAME": "b.fifo", "SQS_LLM_TIMEOUT_SECONDS": "100",
-	"SQS_POLL_WAIT_SECONDS": "5", "GITOPS_REMEDIATION_ENABLED": "true", "SQS_GITOPS_REQUEST_QUEUE_NAME": "g.fifo",
+	"SQS_POLL_WAIT_SECONDS": "5", "GITOPS_REMEDIATION_ENABLED": "true", "GITOPS_MODE": "in-process", "SQS_GITOPS_REQUEST_QUEUE_NAME": "g.fifo",
 	"SQS_GITOPS_TIMEOUT_SECONDS": "30", "REMEDIATION_VERIFY_DELAY_SECONDS": "10", "REMEDIATION_VERIFY_POLL_SECONDS": "2",
 	"MCP_TRANSPORT": "http", "MCP_STDIO_COMMAND": "bun", "MCP_STDIO_ARGS": "a, b", "MCP_HTTP_URL": "http://m/mcp",
 	"MCP_AUTH_TOKEN": "mt", "MCP_HTTP_CLUSTERS": "stg=http://10.0.0.1:30300/mcp", "MCP_TOOL_TIMEOUT_SECONDS": "9",
@@ -72,7 +72,7 @@ func TestDefaultsLikeTS(t *testing.T) {
 			SQS: LLMSQS{Region: "ap-southeast-1", RequestQueue: "llm-request.fifo", ResponseQueue: "llm-response.fifo",
 				Timeout: 240 * time.Second, PollWaitSeconds: 10},
 		},
-		Gitops:      Gitops{RequestQueue: "gitops-request.fifo", Timeout: 120 * time.Second},
+		Gitops:      Gitops{Mode: "worker", RequestQueue: "gitops-request.fifo", Timeout: 120 * time.Second},
 		Remediation: Remediation{VerifyDelay: 300 * time.Second, VerifyPoll: 30 * time.Second},
 		MCP: MCP{
 			Transport: "stdio", StdioCommand: "node", StdioArgs: s(), HTTPURL: "http://localhost:3001/mcp",
@@ -121,7 +121,7 @@ func TestOverridesLikeTS(t *testing.T) {
 			SQS: LLMSQS{Region: "us-east-1", RequestQueue: "a.fifo", ResponseQueue: "b.fifo",
 				Timeout: 100 * time.Second, PollWaitSeconds: 5},
 		},
-		Gitops:      Gitops{Enabled: true, RequestQueue: "g.fifo", Timeout: 30 * time.Second},
+		Gitops:      Gitops{Enabled: true, Mode: "in-process", RequestQueue: "g.fifo", Timeout: 30 * time.Second},
 		Remediation: Remediation{VerifyDelay: 10 * time.Second, VerifyPoll: 2 * time.Second},
 		MCP: MCP{
 			Transport: "http", StdioCommand: "bun", StdioArgs: []string{"a", "b"}, HTTPURL: "http://m/mcp",
@@ -174,6 +174,7 @@ func TestValidationLikeTS(t *testing.T) {
 		{"MCP_HTTP_CLUSTERS", "a=http://x,a=http://y", `MCP_HTTP_CLUSTERS: duplicate cluster "a"`},
 		{"VM_AGENT_TOKENS", "a=", `VM_AGENT_TOKENS entry "a=…" is not name=token`},
 		{"VM_AGENT_TOKENS", "A=t", `VM_AGENT_TOKENS: bad VM name "A" (lowercase letters, digits, . and -)`},
+		{"GITOPS_MODE", "inproc", `GITOPS_MODE "inproc" is not worker or in-process`},
 		{"VM_AGENT_TOKENS", "a=1,a=2", `VM_AGENT_TOKENS: duplicate VM "a"`},
 	} {
 		_, err := load(t, map[string]string{c.k: c.v})

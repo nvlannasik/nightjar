@@ -72,6 +72,7 @@ type LLMSQS struct {
 // Gitops is the GitOps PR-flow queue (the worker holds the GitHub credentials).
 type Gitops struct {
 	Enabled      bool
+	Mode         string // worker (SQS to the llm-worker) | in-process (internal/gitops here)
 	RequestQueue string
 	Timeout      time.Duration
 }
