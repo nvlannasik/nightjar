@@ -136,7 +136,9 @@ func TestRunAcksEveryEnvelopeDispatchesAndStopsClean(t *testing.T) {
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if len(h.mentions) != 2 || h.mentions[0] != (Mention{User: "U1", Channel: "C1", TS: "1.1", ThreadTS: "0.9", Text: "<@B> status"}) {
+	// Each event runs on its own goroutine: the two mentions arrive in either order.
+	status := Mention{User: "U1", Channel: "C1", TS: "1.1", ThreadTS: "0.9", Text: "<@B> status"}
+	if len(h.mentions) != 2 || (h.mentions[0] != status && h.mentions[1] != status) {
 		t.Errorf("mentions %+v", h.mentions)
 	}
 	if len(h.reacts) != 1 || h.reacts[0] != (Reaction{User: "U2", Name: "white_check_mark", ItemType: "message", Channel: "C1", TS: "2.2"}) {
