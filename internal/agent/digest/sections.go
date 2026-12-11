@@ -2,6 +2,7 @@ package digest
 
 import (
 	"fmt"
+	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"sort"
 	"strings"
 
@@ -46,9 +47,9 @@ func hostParts(h HostDigest) []string {
 	if l := h.Lowest24h; l != nil {
 		of := ""
 		if h.Total != nil && *h.Total != 0 {
-			of = " of " + mi(*h.Total)
+			of = " of " + vm.Mi(*h.Total)
 		}
-		parts = append(parts, "low "+mi(l.Available)+of)
+		parts = append(parts, "low "+vm.Mi(l.Available)+of)
 	}
 	if m := h.TopMover; m != nil {
 		w := ""
@@ -60,14 +61,14 @@ func hostParts(h HostDigest) []string {
 	if k := h.Disk; k != nil {
 		when := ""
 		if h.Kubernetes && k.DaysToPressure != nil {
-			when = ", DiskPressure in ~" + num(*k.DaysToPressure) + " d"
+			when = ", DiskPressure in ~" + vm.Num(*k.DaysToPressure) + " d"
 		} else if !h.Kubernetes && k.DaysToFull != nil {
-			when = ", full in ~" + num(*k.DaysToFull) + " d"
+			when = ", full in ~" + vm.Num(*k.DaysToFull) + " d"
 		}
-		parts = append(parts, fmt.Sprintf("disk %s%%%s", num(k.UsedPercentNow), when))
+		parts = append(parts, fmt.Sprintf("disk %s%%%s", vm.Num(k.UsedPercentNow), when))
 	}
 	if h.CoverHours < 24 {
-		parts = append(parts, "_"+num(h.CoverHours)+" h of history_")
+		parts = append(parts, "_"+vm.Num(h.CoverHours)+" h of history_")
 	}
 	return parts
 }
@@ -106,7 +107,7 @@ func controlPlaneLines(d DigestData) []string {
 		}
 		parts := []string{role}
 		if r.Watches != nil {
-			parts = append(parts, num(*r.Watches)+" watches")
+			parts = append(parts, vm.Num(*r.Watches)+" watches")
 		}
 		if r.APIServerMem != "" {
 			parts = append(parts, "apiserver "+r.APIServerMem)

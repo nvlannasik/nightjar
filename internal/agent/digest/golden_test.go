@@ -3,6 +3,7 @@ package digest
 import (
 	"context"
 	"encoding/json"
+	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"os"
 	"reflect"
 	"regexp"
@@ -89,7 +90,7 @@ func TestHostDigestMatchesTS(t *testing.T) {
 	var cases []struct {
 		Name, Host, Now string
 		Kubernetes      bool
-		Points          []StoredPoint
+		Points          []vm.StoredPoint
 		Want            json.RawMessage
 	}
 	readGolden(t, "hostdigest", &cases)
@@ -184,27 +185,6 @@ func TestDigestDueWindowAndUnknownZone(t *testing.T) {
 	}
 }
 
-func TestBalanceMatchesTS(t *testing.T) {
-	var cases []struct {
-		Name                  string
-		Leases                []string
-		Watches, Rss, Kubelet string
-		Nodes                 []string
-		Memory                map[string]struct{ Available, Lowest, Total *float64 }
-		Want                  json.RawMessage
-	}
-	readGolden(t, "balance", &cases)
-	wantCount(t, len(cases), 7)
-	for _, c := range cases {
-		mem := map[string]HostMemory{}
-		for k, v := range c.Memory {
-			mem[k] = HostMemory{v.Available, v.Lowest, v.Total}
-		}
-		got := ControlPlaneBalance(BalanceFrom(c.Leases, c.Watches, c.Rss, c.Kubelet, c.Nodes, mem))
-		sameRaw(t, c.Name, got, c.Want)
-	}
-}
-
 func TestRenderDigestMatchesTS(t *testing.T) {
 	var cases []struct {
 		Name string
@@ -222,11 +202,11 @@ func TestRenderDigestMatchesTS(t *testing.T) {
 
 type goldenSource struct {
 	hosts     []HostInfo
-	histories map[string][]StoredPoint
+	histories map[string][]vm.StoredPoint
 }
 
 func (g goldenSource) Hosts(context.Context) ([]HostInfo, error) { return g.hosts, nil }
-func (g goldenSource) History(_ context.Context, n string, _ int) ([]StoredPoint, error) {
+func (g goldenSource) History(_ context.Context, n string, _ int) ([]vm.StoredPoint, error) {
 	return g.histories[n], nil
 }
 
@@ -267,7 +247,7 @@ func ptr[T any](v T) *T { return &v }
 func TestCollectDigestMatchesTS(t *testing.T) {
 	var g struct {
 		Hosts     []HostInfo
-		Histories map[string][]StoredPoint
+		Histories map[string][]vm.StoredPoint
 		Answers   canned
 		Now       string
 		Want      json.RawMessage

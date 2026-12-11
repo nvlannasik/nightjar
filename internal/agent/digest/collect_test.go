@@ -3,6 +3,7 @@ package digest
 import (
 	"context"
 	"errors"
+	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"reflect"
 	"sort"
 	"testing"
@@ -27,11 +28,11 @@ func (i fakeInc) OpenTotal(context.Context) (*int, error) { return i.open() }
 
 var nowJakarta8 = time.Date(2026, 11, 21, 1, 0, 0, 0, time.UTC)
 
-func flatWeek() []StoredPoint {
-	var out []StoredPoint
+func flatWeek() []vm.StoredPoint {
+	var out []vm.StoredPoint
 	for m := 7 * 24 * 60; m >= 0; m -= 60 {
-		out = append(out, StoredPoint{At: nowJakarta8.Add(-time.Duration(m) * time.Minute),
-			Point: HistoryPoint{MemTotal: ptr(2000 * mib), MemAvailable: ptr(800 * mib)}})
+		out = append(out, vm.StoredPoint{At: nowJakarta8.Add(-time.Duration(m) * time.Minute),
+			Point: vm.HistoryPoint{MemTotal: ptr(2000 * vm.Mib), MemAvailable: ptr(800 * vm.Mib)}})
 	}
 	return out
 }
@@ -39,7 +40,7 @@ func flatWeek() []StoredPoint {
 // TS collect.test: a failing source is listed as unread and the others still arrive.
 func TestCollectFailingSourceIsUnreadOthersArrive(t *testing.T) {
 	d := CollectDigest(context.Background(), Deps{
-		Hosts: goldenSource{[]HostInfo{{Name: "stg.worker1", Node: "worker1"}}, map[string][]StoredPoint{"stg.worker1": flatWeek()}},
+		Hosts: goldenSource{[]HostInfo{{Name: "stg.worker1", Node: "worker1"}}, map[string][]vm.StoredPoint{"stg.worker1": flatWeek()}},
 		Incidents: fakeInc{
 			counts: func() ([]IncidentCount, error) { return []IncidentCount{}, nil },
 			open:   func() (*int, error) { return nil, errors.New("connection refused") },

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"sync"
 	"time"
 
@@ -35,7 +36,7 @@ type HostInfo struct {
 type HostSource interface {
 	Hosts(ctx context.Context) ([]HostInfo, error)
 	// History is the host's stored points of the last `hours`, oldest first.
-	History(ctx context.Context, name string, hours int) ([]StoredPoint, error)
+	History(ctx context.Context, name string, hours int) ([]vm.StoredPoint, error)
 }
 
 // IncidentSource is the Postgres side: the incident counts and the open total. A nil result is
@@ -60,7 +61,7 @@ type Deps struct {
 func within[T any](ctx context.Context, d time.Duration, f func(context.Context) (T, error)) (T, error) {
 	v, err := safe.Within(ctx, d, f)
 	if errors.Is(err, safe.ErrTimeout) || (err != nil && ctx.Err() != nil && errors.Is(err, ctx.Err())) {
-		return v, fmt.Errorf("timed out after %s", num(d.Seconds())+"s")
+		return v, fmt.Errorf("timed out after %s", vm.Num(d.Seconds())+"s")
 	}
 	return v, err
 }
@@ -112,7 +113,9 @@ func CollectDigest(ctx context.Context, deps Deps) DigestData {
 	}
 	// The control plane after the hosts: it reads their memory. Leases and API load through MCP.
 	memory, nodes := hostMemory(d.Hosts)
-	cp, err := within(ctx, tmo, func(c context.Context) (*BalanceReport, error) { return ReadBalance(c, deps.Tools, memory, nodes), nil })
+	cp, err := within(ctx, tmo, func(c context.Context) (*vm.BalanceReport, error) {
+		return vm.ReadBalance(c, deps.Tools, memory, nodes), nil
+	})
 	if err != nil {
 		unread = append(unread, fmt.Sprintf("control plane (%s)", why(err)))
 	} else if cp != nil {
@@ -136,10 +139,10 @@ func slot[T any](label string, tmo time.Duration, dst *T, f func(context.Context
 }
 
 // hostMemory is what the control-plane read takes from the hosts: memory by name, names in order.
-func hostMemory(hosts []HostDigest) (map[string]HostMemory, []string) {
-	memory, nodes := map[string]HostMemory{}, []string{}
+func hostMemory(hosts []HostDigest) (map[string]vm.HostMemory, []string) {
+	memory, nodes := map[string]vm.HostMemory{}, []string{}
 	for _, h := range hosts {
-		m := HostMemory{Available: h.AvailableNow, Total: h.Total}
+		m := vm.HostMemory{Available: h.AvailableNow, Total: h.Total}
 		if h.Lowest24h != nil {
 			m.Lowest = &h.Lowest24h.Available
 		}

@@ -1,7 +1,6 @@
-// Package digest is the daily health digest (TS agent/digest + app/digest): what on-call should look
-// at before anything pages, built by code from host history, incident memory, Alertmanager and Flux
-// with no LLM in it. A source that could not be read is said to be unread, never shown as fine.
-package digest
+// Package vm is the host-agent domain: host history and its summary, control-plane balance, journal
+// helpers and snapshot shaping (TS agent/vm). The digest builds on it; it never imports the digest.
+package vm
 
 import (
 	"bytes"
@@ -15,26 +14,29 @@ import (
 )
 
 const (
-	mib       = 1048576.0
-	dayMS     = 86_400_000.0
-	minGrowth = 10 * mib
+	Mib       = 1048576.0
+	DayMS     = 86_400_000.0
+	minGrowth = 10 * Mib
 	edge      = 3
 )
 
-// jsRound is Math.round: halves go up (Go's math.Round sends -0.5 away from zero).
-func jsRound(x float64) float64 { return math.Floor(x + 0.5) }
+// JSRound is Math.round: halves go up (Go's math.Round sends -0.5 away from zero).
+func JSRound(x float64) float64 { return math.Floor(x + 0.5) }
 
-func mi(b float64) string { return num(jsRound(b/mib)) + "Mi" }
+// Mi is bytes as "<n>Mi" (Math.round).
+func Mi(b float64) string { return Num(JSRound(b/Mib)) + "Mi" }
 
-func signedMi(b float64) string {
+// SignedMi is a change in bytes as "+<n>Mi" or "-<n>Mi".
+func SignedMi(b float64) string {
 	sign := "+"
 	if b < 0 {
 		sign = "-"
 	}
-	return sign + num(jsRound(math.Abs(b)/mib)) + "Mi"
+	return sign + Num(JSRound(math.Abs(b)/Mib)) + "Mi"
 }
 
-func num(f float64) string { return jsstr.NumberString(f) }
+// Num is a number as JS writes it.
+func Num(f float64) string { return jsstr.NumberString(f) }
 
 // Named is one key of a per-unit or per-process map. A slice, not a map: JS objects keep insertion
 // order and the movers' tie-break reads it.
@@ -97,9 +99,9 @@ func mean(xs []float64) float64 {
 	return s / float64(len(xs))
 }
 
-// Movers is TS movers(): the keys whose edges (mean of the first and last three samples) moved at
+// Movers is TS Movers(): the keys whose edges (mean of the first and last three samples) moved at
 // least 10Mi, largest change first, at most limit.
-func movers(points []StoredPoint, pick func(HistoryPoint) []Named, split bool, limit int) []Growth {
+func Movers(points []StoredPoint, pick func(HistoryPoint) []Named, split bool, limit int) []Growth {
 	var order []string
 	series := map[string][]float64{}
 	for _, p := range points {
@@ -126,7 +128,7 @@ func movers(points []StoredPoint, pick func(HistoryPoint) []Named, split bool, l
 		if math.Abs(d) < minGrowth {
 			continue
 		}
-		g := Growth{Name: key, Change: signedMi(d), End: mi(last)}
+		g := Growth{Name: key, Change: SignedMi(d), End: Mi(last)}
 		if at := lastIndex(key, '@'); split && at > 0 {
 			g.Name, g.Where = key[:at], key[at+1:]
 		}
@@ -183,7 +185,7 @@ type DiskTrend struct {
 
 // diskTrend: root disk usage now and, when it is filling, the days to full at the window's rate.
 // Nil when no point has a disk.
-func diskTrend(points []StoredPoint) *DiskTrend {
+func DiskTrendOf(points []StoredPoint) *DiskTrend {
 	var t, y, tot []float64
 	for _, p := range points {
 		if p.Point.DiskTotal != nil && *p.Point.DiskTotal != 0 && p.Point.DiskAvailable != nil {
@@ -196,22 +198,22 @@ func diskTrend(points []StoredPoint) *DiskTrend {
 		return nil
 	}
 	n := len(t) - 1
-	out := &DiskTrend{UsedPercentNow: jsRound((1 - y[n]/tot[n]) * 100)}
+	out := &DiskTrend{UsedPercentNow: JSRound((1 - y[n]/tot[n]) * 100)}
 	s, ok := slope(t, y)
-	if !ok || t[n]-t[0] < 6*3600 || s >= 0 || -s*86400 < 50*mib {
+	if !ok || t[n]-t[0] < 6*3600 || s >= 0 || -s*86400 < 50*Mib {
 		return out
 	}
 	out.Filling = true
-	out.ChangePerDay = signedMi(s * 86400)
-	out.DaysToFull = jsRound(y[n]/-s/86400*10) / 10
+	out.ChangePerDay = SignedMi(s * 86400)
+	out.DaysToFull = JSRound(y[n]/-s/86400*10) / 10
 	out.BytesPerDay, out.AvailableBytes, out.TotalBytes = s*86400, y[n], tot[n]
 	return out
 }
 
 var intPrefix = regexp.MustCompile(`^[` + jsstr.SpaceClass + `]*[+-]?\d+`)
 
-// parseInt is JS parseInt(s) for the digits-first strings the movers write ("+20Mi").
-func parseInt(s string) float64 {
+// parseInt is JS ParseInt(s) for the digits-first strings the movers write ("+20Mi").
+func ParseInt(s string) float64 {
 	m := intPrefix.FindString(s)
 	if m == "" {
 		return math.NaN()

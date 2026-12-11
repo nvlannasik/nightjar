@@ -2,6 +2,7 @@ package digest
 
 import (
 	"fmt"
+	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"math"
 	"sort"
 	"strings"
@@ -12,7 +13,7 @@ const (
 	lowAvailableRatio = 0.1
 	diskFullPercent   = 85
 	diskDaysWarn      = 14
-	shrinkBytes       = 50 * mib
+	shrinkBytes       = 50 * vm.Mib
 	shrinkLowRatio    = 0.2
 	shrinkDaysWarn    = 14
 )
@@ -63,19 +64,19 @@ type HostDigest struct {
 func f64(f float64) *float64 { return &f }
 
 // BuildHost is TS hostDigest: points oldest first, now the digest's clock.
-func BuildHost(name string, points []StoredPoint, now time.Time, kubernetes bool) HostDigest {
+func BuildHost(name string, points []vm.StoredPoint, now time.Time, kubernetes bool) HostDigest {
 	out := HostDigest{Name: name, DailyLowest: []float64{}, Attention: []string{}, Kubernetes: kubernetes}
 	if len(points) == 0 {
 		return out
 	}
 	last := points[len(points)-1]
-	out.CoverHours = jsRound(float64(last.At.Sub(points[0].At).Milliseconds())/3600_000*10) / 10
+	out.CoverHours = vm.JSRound(float64(last.At.Sub(points[0].At).Milliseconds())/3600_000*10) / 10
 	out.Total, out.AvailableNow = last.Point.MemTotal, last.Point.MemAvailable
 	nowMS := float64(now.UnixMilli())
 
-	var day []StoredPoint
+	var day []vm.StoredPoint
 	for _, p := range points {
-		if float64(p.At.UnixMilli()) > nowMS-dayMS {
+		if float64(p.At.UnixMilli()) > nowMS-vm.DayMS {
 			day = append(day, p)
 		}
 	}
@@ -92,13 +93,13 @@ func BuildHost(name string, points []StoredPoint, now time.Time, kubernetes bool
 }
 
 // dailyLowest is the lowest available in each 24 h bucket counted back from now, oldest first.
-func dailyLowest(points []StoredPoint, nowMS float64) []float64 {
+func dailyLowest(points []vm.StoredPoint, nowMS float64) []float64 {
 	buckets := map[int]float64{}
 	for _, p := range points {
 		if p.Point.MemAvailable == nil {
 			continue
 		}
-		k := int(math.Floor((nowMS - float64(p.At.UnixMilli())) / dayMS))
+		k := int(math.Floor((nowMS - float64(p.At.UnixMilli())) / vm.DayMS))
 		if k < 0 || k > 6 {
 			continue
 		}
@@ -118,11 +119,11 @@ func dailyLowest(points []StoredPoint, nowMS float64) []float64 {
 	return out
 }
 
-func topMover(day []StoredPoint) *Mover {
-	all := append(movers(day, func(p HistoryPoint) []Named { return p.Units }, false, 1),
-		movers(day, func(p HistoryPoint) []Named { return p.Procs }, true, 1)...)
+func topMover(day []vm.StoredPoint) *Mover {
+	all := append(vm.Movers(day, func(p vm.HistoryPoint) []vm.Named { return p.Units }, false, 1),
+		vm.Movers(day, func(p vm.HistoryPoint) []vm.Named { return p.Procs }, true, 1)...)
 	sort.SliceStable(all, func(i, j int) bool {
-		return math.Abs(parseInt(all[i].Change)) > math.Abs(parseInt(all[j].Change))
+		return math.Abs(vm.ParseInt(all[i].Change)) > math.Abs(vm.ParseInt(all[j].Change))
 	})
 	if len(all) == 0 {
 		return nil
@@ -131,8 +132,8 @@ func topMover(day []StoredPoint) *Mover {
 	return &Mover{Name: g.Name, Where: g.Where, Change: g.Change, End: g.End}
 }
 
-func diskOf(points []StoredPoint, kubernetes bool) *DiskDigest {
-	d := diskTrend(points)
+func diskOf(points []vm.StoredPoint, kubernetes bool) *DiskDigest {
+	d := vm.DiskTrendOf(points)
 	if d == nil {
 		return nil
 	}
@@ -143,7 +144,7 @@ func diskOf(points []StoredPoint, kubernetes bool) *DiskDigest {
 	out.DaysToFull, out.ChangePerDay = f64(d.DaysToFull), d.ChangePerDay
 	if kubernetes && d.BytesPerDay < 0 && d.TotalBytes > 0 {
 		room := d.AvailableBytes - d.TotalBytes*(1-nodePressurePercent/100)
-		out.DaysToPressure = f64(math.Max(0, jsRound(room/-d.BytesPerDay*10)/10))
+		out.DaysToPressure = f64(math.Max(0, vm.JSRound(room/-d.BytesPerDay*10)/10))
 	}
 	return out
 }
@@ -152,14 +153,14 @@ func (h *HostDigest) attend(lastAt, now time.Time) {
 	h.Attention = append(h.Attention, h.memoryAttention()...)
 	h.Attention = append(h.Attention, h.diskAttention()...)
 	if silent := now.Sub(lastAt).Milliseconds(); silent > 15*60_000 {
-		h.Attention = append(h.Attention, fmt.Sprintf("no report for %s min", num(jsRound(float64(silent)/60_000))))
+		h.Attention = append(h.Attention, fmt.Sprintf("no report for %s min", vm.Num(vm.JSRound(float64(silent)/60_000))))
 	}
 }
 
 func (h *HostDigest) memoryAttention() []string {
 	var out []string
 	if h.Total != nil && *h.Total != 0 && h.AvailableNow != nil && *h.AvailableNow < *h.Total*lowAvailableRatio {
-		out = append(out, fmt.Sprintf("only %s available now (%s%% of %s)", mi(*h.AvailableNow), num(jsRound(*h.AvailableNow / *h.Total * 100)), mi(*h.Total)))
+		out = append(out, fmt.Sprintf("only %s available now (%s%% of %s)", vm.Mi(*h.AvailableNow), vm.Num(vm.JSRound(*h.AvailableNow / *h.Total * 100)), vm.Mi(*h.Total)))
 	}
 	dl := h.DailyLowest
 	if len(dl) < 3 || h.Total == nil || *h.Total == 0 {
@@ -174,11 +175,11 @@ func (h *HostDigest) memoryAttention() []string {
 	if first-lastLow >= shrinkBytes && (lastLow < *h.Total*shrinkLowRatio || daysLeft <= shrinkDaysWarn) {
 		at := ""
 		if !math.IsInf(daysLeft, 0) {
-			at = fmt.Sprintf(" (~%s d to none at %s/day)", num(jsRound(daysLeft)), mi(perDay))
+			at = fmt.Sprintf(" (~%s d to none at %s/day)", vm.Num(vm.JSRound(daysLeft)), vm.Mi(perDay))
 		}
 		parts := make([]string, len(dl))
 		for i, v := range dl {
-			parts[i] = mi(v)
+			parts[i] = vm.Mi(v)
 		}
 		out = append(out, "headroom shrinking — daily lowest available "+strings.Join(parts, " → ")+at)
 	}
@@ -192,16 +193,16 @@ func (h *HostDigest) diskAttention() []string {
 	}
 	var out []string
 	if d.UsedPercentNow >= diskFullPercent {
-		out = append(out, fmt.Sprintf("root disk %s%% used", num(d.UsedPercentNow)))
+		out = append(out, fmt.Sprintf("root disk %s%% used", vm.Num(d.UsedPercentNow)))
 	}
 	switch {
 	case h.Kubernetes:
 		if d.DaysToPressure != nil && *d.DaysToPressure <= diskDaysWarn {
 			out = append(out, fmt.Sprintf("root disk at %s/day reaches DiskPressure (%s %%) in ~%s days — if it is image pulls, the kubelet deletes unused images from %d %% and it stops there; logs or volumes it does not",
-				d.ChangePerDay, num(nodePressurePercent), num(*d.DaysToPressure), imageGCPercent))
+				d.ChangePerDay, vm.Num(nodePressurePercent), vm.Num(*d.DaysToPressure), imageGCPercent))
 		}
 	case d.DaysToFull != nil && *d.DaysToFull <= diskDaysWarn:
-		out = append(out, fmt.Sprintf("root disk full in ~%s days at %s/day", num(*d.DaysToFull), d.ChangePerDay))
+		out = append(out, fmt.Sprintf("root disk full in ~%s days at %s/day", vm.Num(*d.DaysToFull), d.ChangePerDay))
 	}
 	return out
 }

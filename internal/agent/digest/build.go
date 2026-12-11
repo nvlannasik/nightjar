@@ -1,7 +1,11 @@
+// Package digest is the daily health digest (TS agent/digest + app/digest): what on-call should look
+// at before anything pages, built by code from host history, incident memory, Alertmanager and Flux
+// with no LLM in it. A source that could not be read is said to be unread, never shown as fine.
 package digest
 
 import (
 	"fmt"
+	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"strings"
 	"time"
 )
@@ -31,23 +35,23 @@ type FiringAlert struct {
 // DigestData is everything the digest says. A nil slice or pointer is a source that was not read; an
 // empty non-nil slice is a source that was read and had nothing (the AlertState unknown != none rule).
 type DigestData struct {
-	Day          string          `json:"day"`
-	Now          time.Time       `json:"now"`
-	Hosts        []HostDigest    `json:"hosts"`
-	Incidents24h []IncidentCount `json:"incidents24h"`
-	Repeat7d     []IncidentCount `json:"repeat7d"`
-	OpenTotal    *int            `json:"openTotal"`
-	Firing       []FiringAlert   `json:"firing"`
-	Gitops       *FluxDigest     `json:"gitops"`
-	ControlPlane *BalanceReport  `json:"controlPlane,omitempty"`
-	Unread       []string        `json:"unread"`
+	Day          string            `json:"day"`
+	Now          time.Time         `json:"now"`
+	Hosts        []HostDigest      `json:"hosts"`
+	Incidents24h []IncidentCount   `json:"incidents24h"`
+	Repeat7d     []IncidentCount   `json:"repeat7d"`
+	OpenTotal    *int              `json:"openTotal"`
+	Firing       []FiringAlert     `json:"firing"`
+	Gitops       *FluxDigest       `json:"gitops"`
+	ControlPlane *vm.BalanceReport `json:"controlPlane,omitempty"`
+	Unread       []string          `json:"unread"`
 }
 
 func duration(min int) string {
 	if min < 90 {
 		return fmt.Sprintf("%d min", min)
 	}
-	return num(jsRound(float64(min)/60*10)/10) + " h"
+	return vm.Num(vm.JSRound(float64(min)/60*10)/10) + " h"
 }
 
 // TuningHint reads what a noisy alert's week says about its RULE: clearing by itself and never
@@ -77,9 +81,9 @@ func TuningHint(c IncidentCount) (string, bool) {
 func daysAgo(d, now time.Time) string {
 	h := float64(now.Sub(d).Milliseconds()) / 3_600_000
 	if h < 48 {
-		return num(max(1, jsRound(h))) + " h"
+		return vm.Num(max(1, vm.JSRound(h))) + " h"
 	}
-	return num(jsRound(h/24)) + " d"
+	return vm.Num(vm.JSRound(h/24)) + " d"
 }
 
 func where(c IncidentCount) string {

@@ -1,4 +1,4 @@
-package digest
+package vm
 
 import (
 	"context"
@@ -228,7 +228,7 @@ func balanceRow(p BalanceParts, node string) BalanceRow {
 		if f == nil {
 			return ""
 		}
-		return mi(*f)
+		return Mi(*f)
 	}
 	r.APIServerMem, r.Available, r.Lowest24h, r.Total = str(a.RSS), str(m.Available), str(m.Lowest), str(m.Total)
 	return r
@@ -273,7 +273,7 @@ func findings(p BalanceParts, rows []BalanceRow, nodes []string) []string {
 	uneven := len(w) >= 2 && *w[len(w)-1].Watches > 0 && *w[0].Watches / *w[len(w)-1].Watches >= 1.5
 	if uneven {
 		out = append(out, fmt.Sprintf("`%s` serves %s long-running API requests (watches) against %s on `%s` — the load does not spread",
-			w[0].Node, num(*w[0].Watches), num(*w[len(w)-1].Watches), w[len(w)-1].Node))
+			w[0].Node, Num(*w[0].Watches), Num(*w[len(w)-1].Watches), w[len(w)-1].Node))
 	}
 	// The loaded one — by roles, else by watches, and only when one of those stood out — is also the
 	// one with the least memory? Evenly spread, the least memory is just the smallest machine.
@@ -323,7 +323,12 @@ func leastMemoryFinding(p BalanceParts, nodes []string, loaded string) (string, 
 	v, _ := mem(loaded)
 	return fmt.Sprintf("⚠️ and `%s` has the least memory of the control planes (%s) — expect MemoryPressure there first. "+
 		"Leader roles move only when a control-plane component restarts, which is not a fix to make: more memory for that machine, "+
-		"or spreading the API traffic (kube-vip, the workers' local load balancer), is.", loaded, mi(v)), true
+		"or spreading the API traffic (kube-vip, the workers' local load balancer), is.", loaded, Mi(v)), true
+}
+
+// ToolCaller is the MCP surface the balance is read through (mcpclient.Tools satisfies it).
+type ToolCaller interface {
+	CallTool(ctx context.Context, name string, args map[string]any) (string, error)
 }
 
 // ReadBalance reads everything through MCP tools; a source that fails is unread, never an error.
