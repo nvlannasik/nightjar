@@ -11,6 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/logger"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -271,3 +272,20 @@ func TestADrainCutsAMentionTurnWithoutAnErrorLine(t *testing.T) {
 		})
 	}
 }
+
+// The correlation id is the Slack thread id: what joins the agent log to the thread, for the model call
+// and for the proposal that follows it.
+func TestTheCorrelationIDIsTheSlackThreadID(t *testing.T) {
+	g := newRig(t)
+	var inModel, inProposal string
+	g.inv.do = func(c context.Context, _ loop.InvestigateOptions) { inModel = logger.CorrelationID(c) }
+	g.app.Proposer = proposerFunc(func(c context.Context, _ MentionProposal) { inProposal = logger.CorrelationID(c) })
+	g.mention("U1", "pods apa aja", "77.0")
+	if inModel != "77.0" || inProposal != "77.0" {
+		t.Errorf("model turn %q, proposal %q", inModel, inProposal)
+	}
+}
+
+type proposerFunc func(context.Context, MentionProposal)
+
+func (f proposerFunc) ProposeAfterMention(c context.Context, p MentionProposal) { f(c, p) }

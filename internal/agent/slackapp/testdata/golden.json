@@ -1,0 +1,441 @@
+[
+ {
+  "name": "denied at top level",
+  "calls": [
+   {
+    "m": "ephemeral",
+    "channel": "C1",
+    "thread_ts": null,
+    "ts": null,
+    "user": "U9",
+    "text": ":denied: You're not registered to use this agent (SLACK_ALLOWED_USERS). Ask the on-call to add you.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "denied inside a thread",
+  "calls": [
+   {
+    "m": "ephemeral",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": "U9",
+    "text": ":denied: You're not registered to use this agent (SLACK_ALLOWED_USERS). Ask the on-call to add you.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "empty mention greets",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "100.9",
+    "ts": null,
+    "user": null,
+    "text": "Hi! Describe the issue you want me to investigate.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "learn declined",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "👍 OK — nothing learned from this thread.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "learn outside a thread",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "100.9",
+    "ts": null,
+    "user": null,
+    "text": "Use `learn` inside an incident thread (reply to the alert I investigated), so I know which incident to learn from.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "learn in a thread posts the learner's reply",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "📚 *Learned* — pool habis",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "learn fails",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "⚠️ *I could not learn from this thread* — an internal error: `boom`.\nDetails are in the agent log.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "learn missing scope",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "⚠️ I can't read this thread: the Slack app is missing the `channels:history` scope (`groups:history` for private channels). Add it under *OAuth & Permissions* and reinstall the app, then try `learn` again.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "digest",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "100.9",
+    "ts": null,
+    "user": null,
+    "text": "*🩺 Daily health* — 3 incidents",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "digest fails",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "100.9",
+    "ts": null,
+    "user": null,
+    "text": "❌ Could not build the digest — see the agent log.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "postmortem declined",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "👍 OK — no postmortem for now.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "postmortem outside an incident thread",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "🤷 This thread is not an incident thread — `postmortem` works in the thread of an alert.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "status command outside an incident falls through",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "Belum ada incident di thread ini.\n\n_⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call_",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "status command resolves",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "✅ *Marked resolved* by <@U1> — `A`.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "status command fails",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "⚠️ Could not change the incident status — check the agent logs.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "short conversation reply with footer",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "100.9",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "100.9",
+    "ts": null,
+    "user": null,
+    "text": "Ada 4 pod, semuanya Running.\n\n_⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call_",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "conversation reply on an alert thread",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "Karena OOMKilled.\n\n_⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call_",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "long conversation reply is split fence-safe",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "```\n2026-12-01 error line 000 connection refused to orders-db:5432\n2026-12-01 error line 001 connection refused to orders-db:5432\n2026-12-01 error line 002 connection refused to orders-db:5432\n2026-12-01 error line 003 connection refused to orders-db:5432\n2026-12-01 error line 004 connection refused to orders-db:5432\n2026-12-01 error line 005 connection refused to orders-db:5432\n2026-12-01 error line 006 connection refused to orders-db:5432\n2026-12-01 error line 007 connection refused to orders-db:5432\n2026-12-01 error line 008 connection refused to orders-db:5432\n2026-12-01 error line 009 connection refused to orders-db:5432\n2026-12-01 error line 010 connection refused to orders-db:5432\n2026-12-01 error line 011 connection refused to orders-db:5432\n2026-12-01 error line 012 connection refused to orders-db:5432\n2026-12-01 error line 013 connection refused to orders-db:5432\n2026-12-01 error line 014 connection refused to orders-db:5432\n2026-12-01 error line 015 connection refused to orders-db:5432\n2026-12-01 error line 016 connection refused to orders-db:5432\n2026-12-01 error line 017 connection refused to orders-db:5432\n2026-12-01 error line 018 connection refused to orders-db:5432\n2026-12-01 error line 019 connection refused to orders-db:5432\n2026-12-01 error line 020 connection refused to orders-db:5432\n2026-12-01 error line 021 connection refused to orders-db:5432\n2026-12-01 error line 022 connection refused to orders-db:5432\n2026-12-01 error line 023 connection refused to orders-db:5432\n2026-12-01 error line 024 connection refused to orders-db:5432\n2026-12-01 error line 025 connection refused to orders-db:5432\n2026-12-01 error line 026 connection refused to orders-db:5432\n2026-12-01 error line 027 connection refused to orders-db:5432\n2026-12-01 error line 028 connection refused to orders-db:5432\n2026-12-01 error line 029 connection refused to orders-db:5432\n2026-12-01 error line 030 connection refused to orders-db:5432\n2026-12-01 error line 031 connection refused to orders-db:5432\n2026-12-01 error line 032 connection refused to orders-db:5432\n2026-12-01 error line 033 connection refused to orders-db:5432\n2026-12-01 error line 034 connection refused to orders-db:5432\n2026-12-01 error line 035 connection refused to orders-db:5432\n2026-12-01 error line 036 connection refused to orders-db:5432\n2026-12-01 error line 037 connection refused to orders-db:5432\n2026-12-01 error line 038 connection refused to orders-db:5432\n2026-12-01 error line 039 connection refused to orders-db:5432\n2026-12-01 error line 040 connection refused to orders-db:5432\n2026-12-01 error line 041 connection refused to orders-db:5432\n2026-12-01 error line 042 connection refused to orders-db:5432\n2026-12-01 error line 043 connection refused to orders-db:5432\n2026-12-01 error line 044 connection refused to orders-db:5432\n2026-12-01 error line 045 connection refused to orders-db:5432\n2026-12-01 error line 046 connection refused to orders-db:5432\n2026-12-01 error line 047 connection refused to orders-db:5432\n2026-12-01 error line 048 connection refused to orders-db:5432\n2026-12-01 error line 049 connection refused to orders-db:5432\n2026-12-01 error line 050 connection refused to orders-db:5432\n2026-12-01 error line 051 connection refused to orders-db:5432\n2026-12-01 error line 052 connection refused to orders-db:5432\n2026-12-01 error line 053 connection refused to orders-db:5432\n2026-12-01 error line 054 connection refused to orders-db:5432\n2026-12-01 error line 055 connection refused to orders-db:5432\n2026-12-01 error line 056 connection refused to orders-db:5432\n2026-12-01 error line 057 connection refused to orders-db:5432\n2026-12-01 error line 058 connection refused to orders-db:5432\n2026-12-01 error line 059 connection refused to orders-db:5432\n```",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "```\n2026-12-01 error line 060 connection refused to orders-db:5432\n2026-12-01 error line 061 connection refused to orders-db:5432\n2026-12-01 error line 062 connection refused to orders-db:5432\n2026-12-01 error line 063 connection refused to orders-db:5432\n2026-12-01 error line 064 connection refused to orders-db:5432\n2026-12-01 error line 065 connection refused to orders-db:5432\n2026-12-01 error line 066 connection refused to orders-db:5432\n2026-12-01 error line 067 connection refused to orders-db:5432\n2026-12-01 error line 068 connection refused to orders-db:5432\n2026-12-01 error line 069 connection refused to orders-db:5432\n2026-12-01 error line 070 connection refused to orders-db:5432\n2026-12-01 error line 071 connection refused to orders-db:5432\n2026-12-01 error line 072 connection refused to orders-db:5432\n2026-12-01 error line 073 connection refused to orders-db:5432\n2026-12-01 error line 074 connection refused to orders-db:5432\n2026-12-01 error line 075 connection refused to orders-db:5432\n2026-12-01 error line 076 connection refused to orders-db:5432\n2026-12-01 error line 077 connection refused to orders-db:5432\n2026-12-01 error line 078 connection refused to orders-db:5432\n2026-12-01 error line 079 connection refused to orders-db:5432\n2026-12-01 error line 080 connection refused to orders-db:5432\n2026-12-01 error line 081 connection refused to orders-db:5432\n2026-12-01 error line 082 connection refused to orders-db:5432\n2026-12-01 error line 083 connection refused to orders-db:5432\n2026-12-01 error line 084 connection refused to orders-db:5432\n2026-12-01 error line 085 connection refused to orders-db:5432\n2026-12-01 error line 086 connection refused to orders-db:5432\n2026-12-01 error line 087 connection refused to orders-db:5432\n2026-12-01 error line 088 connection refused to orders-db:5432\n2026-12-01 error line 089 connection refused to orders-db:5432\n2026-12-01 error line 090 connection refused to orders-db:5432\n2026-12-01 error line 091 connection refused to orders-db:5432\n2026-12-01 error line 092 connection refused to orders-db:5432\n2026-12-01 error line 093 connection refused to orders-db:5432\n2026-12-01 error line 094 connection refused to orders-db:5432\n2026-12-01 error line 095 connection refused to orders-db:5432\n2026-12-01 error line 096 connection refused to orders-db:5432\n2026-12-01 error line 097 connection refused to orders-db:5432\n2026-12-01 error line 098 connection refused to orders-db:5432\n2026-12-01 error line 099 connection refused to orders-db:5432\n2026-12-01 error line 100 connection refused to orders-db:5432\n2026-12-01 error line 101 connection refused to orders-db:5432\n2026-12-01 error line 102 connection refused to orders-db:5432\n2026-12-01 error line 103 connection refused to orders-db:5432\n2026-12-01 error line 104 connection refused to orders-db:5432\n2026-12-01 error line 105 connection refused to orders-db:5432\n2026-12-01 error line 106 connection refused to orders-db:5432\n2026-12-01 error line 107 connection refused to orders-db:5432\n2026-12-01 error line 108 connection refused to orders-db:5432\n2026-12-01 error line 109 connection refused to orders-db:5432\n2026-12-01 error line 110 connection refused to orders-db:5432\n2026-12-01 error line 111 connection refused to orders-db:5432\n2026-12-01 error line 112 connection refused to orders-db:5432\n2026-12-01 error line 113 connection refused to orders-db:5432\n2026-12-01 error line 114 connection refused to orders-db:5432\n2026-12-01 error line 115 connection refused to orders-db:5432\n2026-12-01 error line 116 connection refused to orders-db:5432\n2026-12-01 error line 117 connection refused to orders-db:5432\n2026-12-01 error line 118 connection refused to orders-db:5432\n2026-12-01 error line 119 connection refused to orders-db:5432\n```\n",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "Itu logs-nya.\n\n_⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call_",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "conversation reply promising a card",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "Deleting it needs approval.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "RCA reply is a card",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "*🚨 Severity:* `High`\n\n*📍 Root Cause*\nPool exhausted after the timeout change.\n\n*📊 Evidence*\n- logs show `connection refused`\n- pool at 100/100\n\n*⚡ Immediate Actions*\n- raise the pool size\n\n*📈 Confidence:* `High` — logs agree.",
+    "blocks": "[{\"type\":\"header\",\"text\":{\"type\":\"plain_text\",\"text\":\"🟠 High Severity Incident\",\"emoji\":true}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*📍 Root Cause*\\nPool exhausted after the timeout change.\"}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*📊 Evidence*\\n- logs show `connection refused`\\n- pool at 100/100\"}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*📈 Confidence:* `High` — logs agree.\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call\"}]}]"
+   }
+  ]
+ },
+ {
+  "name": "low confidence RCA pings on-call",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "*🚨 Severity:* `High`\n\n*📍 Root Cause*\nPool exhausted after the timeout change.\n\n*📊 Evidence*\n- logs show `connection refused`\n- pool at 100/100\n\n*⚡ Immediate Actions*\n- raise the pool size\n\n*📈 Confidence:* `Low` — guessing.",
+    "blocks": "[{\"type\":\"header\",\"text\":{\"type\":\"plain_text\",\"text\":\"🟠 High Severity Incident\",\"emoji\":true}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*📍 Root Cause*\\nPool exhausted after the timeout change.\"}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*📊 Evidence*\\n- logs show `connection refused`\\n- pool at 100/100\"}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*📈 Confidence:* `Low` — guessing.\"}},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call\"}]}]"
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "⚠️ <@U-ONCALL> <@U-ONCALL2> Agent confidence is *Low* — human review recommended.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "model fails",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "⚠️ *I could not answer this* — an internal error: `every LLM backend I could use failed: 502`.\nDetails are in the agent log.",
+    "blocks": null
+   }
+  ]
+ },
+ {
+  "name": "tour posts the inventory tables first",
+  "calls": [
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": ":pepe-hacker: On it...",
+    "blocks": null
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "*Cluster inventory* — 1 namespace(s), read from `k8s_cluster_inventory`\n• *sample-apps*: `storefront` Deployment · not managed by GitOps; `orders-api` Deployment · not managed by GitOps",
+    "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*Cluster inventory* — 1 namespace(s), read from `k8s_cluster_inventory`\"}},{\"type\":\"table\",\"column_settings\":[{\"is_wrapped\":false},{\"is_wrapped\":true},{\"is_wrapped\":true}],\"rows\":[[{\"type\":\"raw_text\",\"text\":\"Namespace\"},{\"type\":\"raw_text\",\"text\":\"Workloads\"},{\"type\":\"raw_text\",\"text\":\"Ingress\"}],[{\"type\":\"rich_text\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"sample-apps\"}]}]},{\"type\":\"rich_text\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"storefront\",\"style\":{\"code\":true}},{\"type\":\"text\",\"text\":\" Deployment · not managed by GitOps\\n\"},{\"type\":\"text\",\"text\":\"orders-api\",\"style\":{\"code\":true}},{\"type\":\"text\",\"text\":\" Deployment · not managed by GitOps\"}]}]},{\"type\":\"rich_text\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"—\"}]}]}]]}]"
+   },
+   {
+    "m": "post",
+    "channel": "C1",
+    "thread_ts": "50.0",
+    "ts": null,
+    "user": null,
+    "text": "Namespace `sample-apps` isi-nya storefront dan orders-api.\n\n_⏱ 4.2s · 🧠 private (qwen3) · light · 2 rounds · 1 tool call_",
+    "blocks": null
+   }
+  ]
+ }
+]

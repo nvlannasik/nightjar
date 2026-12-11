@@ -190,6 +190,8 @@ func TestRateLimitWaitsRetryAfterThenRetries(t *testing.T) {
 	if err != nil || ts != "7.7" {
 		t.Fatalf("ts %q err %v", ts, err)
 	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
 	if a.hits["chat.postMessage"] != 2 {
 		t.Errorf("hits %d", a.hits["chat.postMessage"])
 	}

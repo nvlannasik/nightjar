@@ -92,6 +92,7 @@ func (a *App) alertIdentity(ctx context.Context, channel, thread string) *prompt
 // BEFORE anything reaches the model: a thread bound to none, or asked about another cluster than its
 // own, is told so and the model is never called (Review Focus 4).
 func (a *App) mentionTurn(tc context.Context, m mention) error {
+	tc = logger.WithCorrelationID(tc, m.thread) // the Slack thread id joins this turn's lines to the thread
 	release := a.acquire(tc)
 	if release == nil {
 		return tc.Err()

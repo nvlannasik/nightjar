@@ -1,0 +1,343 @@
+[
+ {
+  "name": "denied at top level",
+  "allowed": [
+   "U1"
+  ],
+  "event": {
+   "user": "U9",
+   "text": "<@BOT> cek pods",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": null
+  }
+ },
+ {
+  "name": "denied inside a thread",
+  "allowed": [
+   "U1"
+  ],
+  "event": {
+   "user": "U9",
+   "text": "<@BOT> cek pods",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  }
+ },
+ {
+  "name": "empty mention greets",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> ",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": null
+  }
+ },
+ {
+  "name": "learn declined",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> learn dihiraukan aja",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  }
+ },
+ {
+  "name": "learn outside a thread",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> learn",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": null
+  }
+ },
+ {
+  "name": "learn in a thread posts the learner's reply",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> learn",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "replies": [
+   {
+    "ts": "50.1",
+    "user": "U1",
+    "text": "pool habis"
+   }
+  ],
+  "learn": "📚 *Learned* — pool habis"
+ },
+ {
+  "name": "learn fails",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> learn",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "replies": [
+   {
+    "ts": "50.1",
+    "user": "U1",
+    "text": "x"
+   }
+  ],
+  "learnThrows": "boom"
+ },
+ {
+  "name": "learn missing scope",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> learn",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "replies": [],
+  "repliesThrows": "missing_scope"
+ },
+ {
+  "name": "digest",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> digest",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": null
+  },
+  "digest": "*🩺 Daily health* — 3 incidents"
+ },
+ {
+  "name": "digest fails",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> health digest!",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": null
+  },
+  "digestThrows": "db down"
+ },
+ {
+  "name": "postmortem declined",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> postmortem nanti aja",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  }
+ },
+ {
+  "name": "postmortem outside an incident thread",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> postmortem",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  }
+ },
+ {
+  "name": "status command outside an incident falls through",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> resolved",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "answer": "Belum ada incident di thread ini.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  }
+ },
+ {
+  "name": "status command resolves",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> sudah beres",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "incident": 7,
+  "status": {
+   "text": "✅ *Marked resolved* by <@U1> — `A`.",
+   "clear": null
+  }
+ },
+ {
+  "name": "status command fails",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> resolved",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "incident": 7,
+  "statusThrows": "db down"
+ },
+ {
+  "name": "short conversation reply with footer",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> pods di sample-apps apa aja",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": null
+  },
+  "answer": "Ada 4 pod, semuanya Running.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  }
+ },
+ {
+  "name": "conversation reply on an alert thread",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> kenapa restart?",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "identity": {
+   "alertname": "KubePodCrashLooping",
+   "namespace": "kube-system"
+  },
+  "answer": "Karena OOMKilled.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  }
+ },
+ {
+  "name": "long conversation reply is split fence-safe",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> tampilkan log",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "answer": "```\n2026-12-01 error line 000 connection refused to orders-db:5432\n2026-12-01 error line 001 connection refused to orders-db:5432\n2026-12-01 error line 002 connection refused to orders-db:5432\n2026-12-01 error line 003 connection refused to orders-db:5432\n2026-12-01 error line 004 connection refused to orders-db:5432\n2026-12-01 error line 005 connection refused to orders-db:5432\n2026-12-01 error line 006 connection refused to orders-db:5432\n2026-12-01 error line 007 connection refused to orders-db:5432\n2026-12-01 error line 008 connection refused to orders-db:5432\n2026-12-01 error line 009 connection refused to orders-db:5432\n2026-12-01 error line 010 connection refused to orders-db:5432\n2026-12-01 error line 011 connection refused to orders-db:5432\n2026-12-01 error line 012 connection refused to orders-db:5432\n2026-12-01 error line 013 connection refused to orders-db:5432\n2026-12-01 error line 014 connection refused to orders-db:5432\n2026-12-01 error line 015 connection refused to orders-db:5432\n2026-12-01 error line 016 connection refused to orders-db:5432\n2026-12-01 error line 017 connection refused to orders-db:5432\n2026-12-01 error line 018 connection refused to orders-db:5432\n2026-12-01 error line 019 connection refused to orders-db:5432\n2026-12-01 error line 020 connection refused to orders-db:5432\n2026-12-01 error line 021 connection refused to orders-db:5432\n2026-12-01 error line 022 connection refused to orders-db:5432\n2026-12-01 error line 023 connection refused to orders-db:5432\n2026-12-01 error line 024 connection refused to orders-db:5432\n2026-12-01 error line 025 connection refused to orders-db:5432\n2026-12-01 error line 026 connection refused to orders-db:5432\n2026-12-01 error line 027 connection refused to orders-db:5432\n2026-12-01 error line 028 connection refused to orders-db:5432\n2026-12-01 error line 029 connection refused to orders-db:5432\n2026-12-01 error line 030 connection refused to orders-db:5432\n2026-12-01 error line 031 connection refused to orders-db:5432\n2026-12-01 error line 032 connection refused to orders-db:5432\n2026-12-01 error line 033 connection refused to orders-db:5432\n2026-12-01 error line 034 connection refused to orders-db:5432\n2026-12-01 error line 035 connection refused to orders-db:5432\n2026-12-01 error line 036 connection refused to orders-db:5432\n2026-12-01 error line 037 connection refused to orders-db:5432\n2026-12-01 error line 038 connection refused to orders-db:5432\n2026-12-01 error line 039 connection refused to orders-db:5432\n2026-12-01 error line 040 connection refused to orders-db:5432\n2026-12-01 error line 041 connection refused to orders-db:5432\n2026-12-01 error line 042 connection refused to orders-db:5432\n2026-12-01 error line 043 connection refused to orders-db:5432\n2026-12-01 error line 044 connection refused to orders-db:5432\n2026-12-01 error line 045 connection refused to orders-db:5432\n2026-12-01 error line 046 connection refused to orders-db:5432\n2026-12-01 error line 047 connection refused to orders-db:5432\n2026-12-01 error line 048 connection refused to orders-db:5432\n2026-12-01 error line 049 connection refused to orders-db:5432\n2026-12-01 error line 050 connection refused to orders-db:5432\n2026-12-01 error line 051 connection refused to orders-db:5432\n2026-12-01 error line 052 connection refused to orders-db:5432\n2026-12-01 error line 053 connection refused to orders-db:5432\n2026-12-01 error line 054 connection refused to orders-db:5432\n2026-12-01 error line 055 connection refused to orders-db:5432\n2026-12-01 error line 056 connection refused to orders-db:5432\n2026-12-01 error line 057 connection refused to orders-db:5432\n2026-12-01 error line 058 connection refused to orders-db:5432\n2026-12-01 error line 059 connection refused to orders-db:5432\n2026-12-01 error line 060 connection refused to orders-db:5432\n2026-12-01 error line 061 connection refused to orders-db:5432\n2026-12-01 error line 062 connection refused to orders-db:5432\n2026-12-01 error line 063 connection refused to orders-db:5432\n2026-12-01 error line 064 connection refused to orders-db:5432\n2026-12-01 error line 065 connection refused to orders-db:5432\n2026-12-01 error line 066 connection refused to orders-db:5432\n2026-12-01 error line 067 connection refused to orders-db:5432\n2026-12-01 error line 068 connection refused to orders-db:5432\n2026-12-01 error line 069 connection refused to orders-db:5432\n2026-12-01 error line 070 connection refused to orders-db:5432\n2026-12-01 error line 071 connection refused to orders-db:5432\n2026-12-01 error line 072 connection refused to orders-db:5432\n2026-12-01 error line 073 connection refused to orders-db:5432\n2026-12-01 error line 074 connection refused to orders-db:5432\n2026-12-01 error line 075 connection refused to orders-db:5432\n2026-12-01 error line 076 connection refused to orders-db:5432\n2026-12-01 error line 077 connection refused to orders-db:5432\n2026-12-01 error line 078 connection refused to orders-db:5432\n2026-12-01 error line 079 connection refused to orders-db:5432\n2026-12-01 error line 080 connection refused to orders-db:5432\n2026-12-01 error line 081 connection refused to orders-db:5432\n2026-12-01 error line 082 connection refused to orders-db:5432\n2026-12-01 error line 083 connection refused to orders-db:5432\n2026-12-01 error line 084 connection refused to orders-db:5432\n2026-12-01 error line 085 connection refused to orders-db:5432\n2026-12-01 error line 086 connection refused to orders-db:5432\n2026-12-01 error line 087 connection refused to orders-db:5432\n2026-12-01 error line 088 connection refused to orders-db:5432\n2026-12-01 error line 089 connection refused to orders-db:5432\n2026-12-01 error line 090 connection refused to orders-db:5432\n2026-12-01 error line 091 connection refused to orders-db:5432\n2026-12-01 error line 092 connection refused to orders-db:5432\n2026-12-01 error line 093 connection refused to orders-db:5432\n2026-12-01 error line 094 connection refused to orders-db:5432\n2026-12-01 error line 095 connection refused to orders-db:5432\n2026-12-01 error line 096 connection refused to orders-db:5432\n2026-12-01 error line 097 connection refused to orders-db:5432\n2026-12-01 error line 098 connection refused to orders-db:5432\n2026-12-01 error line 099 connection refused to orders-db:5432\n2026-12-01 error line 100 connection refused to orders-db:5432\n2026-12-01 error line 101 connection refused to orders-db:5432\n2026-12-01 error line 102 connection refused to orders-db:5432\n2026-12-01 error line 103 connection refused to orders-db:5432\n2026-12-01 error line 104 connection refused to orders-db:5432\n2026-12-01 error line 105 connection refused to orders-db:5432\n2026-12-01 error line 106 connection refused to orders-db:5432\n2026-12-01 error line 107 connection refused to orders-db:5432\n2026-12-01 error line 108 connection refused to orders-db:5432\n2026-12-01 error line 109 connection refused to orders-db:5432\n2026-12-01 error line 110 connection refused to orders-db:5432\n2026-12-01 error line 111 connection refused to orders-db:5432\n2026-12-01 error line 112 connection refused to orders-db:5432\n2026-12-01 error line 113 connection refused to orders-db:5432\n2026-12-01 error line 114 connection refused to orders-db:5432\n2026-12-01 error line 115 connection refused to orders-db:5432\n2026-12-01 error line 116 connection refused to orders-db:5432\n2026-12-01 error line 117 connection refused to orders-db:5432\n2026-12-01 error line 118 connection refused to orders-db:5432\n2026-12-01 error line 119 connection refused to orders-db:5432\n```\n\nItu logs-nya.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  }
+ },
+ {
+  "name": "conversation reply promising a card",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> hapus service itu",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "answer": "Deleting it needs approval. An action card to remove this Service will be posted for your approval shortly.",
+  "meta": null
+ },
+ {
+  "name": "RCA reply is a card",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> investigate pool exhaustion",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "answer": "*🚨 Severity:* `High`\n\n*📍 Root Cause*\nPool exhausted after the timeout change.\n\n*📊 Evidence*\n- logs show `connection refused`\n- pool at 100/100\n\n*⚡ Immediate Actions*\n- raise the pool size\n\n*📈 Confidence:* `High` — logs agree.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  }
+ },
+ {
+  "name": "low confidence RCA pings on-call",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> investigate pool exhaustion",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "answer": "*🚨 Severity:* `High`\n\n*📍 Root Cause*\nPool exhausted after the timeout change.\n\n*📊 Evidence*\n- logs show `connection refused`\n- pool at 100/100\n\n*⚡ Immediate Actions*\n- raise the pool size\n\n*📈 Confidence:* `Low` — guessing.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  },
+  "oncall": [
+   "U-ONCALL",
+   "U-ONCALL2"
+  ]
+ },
+ {
+  "name": "model fails",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> pods apa aja",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "throws": "every LLM backend I could use failed: 502"
+ },
+ {
+  "name": "tour posts the inventory tables first",
+  "event": {
+   "user": "U1",
+   "text": "<@BOT> jelasin namespace sample-apps",
+   "channel": "C1",
+   "ts": "100.9",
+   "thread_ts": "50.0"
+  },
+  "answer": "Namespace `sample-apps` isi-nya storefront dan orders-api.",
+  "meta": {
+   "durationMs": 4200,
+   "rounds": 2,
+   "toolCalls": 1,
+   "model": "qwen3",
+   "backend": "private",
+   "route": "light"
+  },
+  "tour": {
+   "ns": "sample-apps",
+   "inventory": "{\"scanned\": {\"namespaces\": 1, \"complete\": true}, \"namespaces\": [{\"name\": \"sample-apps\", \"system\": false, \"workloads\": [\"Deployment storefront \\u2014 unmanaged\", \"Deployment orders-api \\u2014 unmanaged\"], \"hosts\": []}]}"
+  }
+ }
+]
