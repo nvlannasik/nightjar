@@ -7,8 +7,10 @@ import (
 
 // PodHealth is a workload's pods as k8s_list_pods reports them (TS verify.ts PodHealth).
 type PodHealth struct {
-	Total, Ready, NotReady int
-	Restarts               float64
+	Total    int     `json:"total"`
+	Ready    int     `json:"ready"`
+	NotReady int     `json:"notReady"`
+	Restarts float64 `json:"restarts"`
 }
 
 // SummarizePods counts the pods whose name starts with namePrefix ("" = all). Ready is the
