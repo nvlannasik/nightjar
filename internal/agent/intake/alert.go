@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
@@ -40,9 +41,12 @@ func (w *Worker) alert(ctx context.Context, job Job, stored *bool, posted func()
 	}
 	id := a.store(sctx, rca)
 	*stored = id != 0
-	// Same cleanup ctx: the posted answer untracked the run, so a drain with nothing else open ends at once
-	// and cancels the turn ctx; these steps still get their budget (r.Wait bounds shutdown by it).
-	w.afterStore(sctx, a, rca, id)
+	// Its own budget, not the store's 10 s: Propose is an LLM call plus reads. WithoutCancel because the
+	// posted answer untracked the run, so a drain with nothing else open ends at once and cancels the turn
+	// ctx; shutdown is then bounded by r.Wait() plus this timeout.
+	actx, acancel := context.WithTimeout(context.WithoutCancel(ctx), w.afterStoreTimeout())
+	defer acancel()
+	w.afterStore(actx, a, rca, id)
 	return nil
 }
 
@@ -207,7 +211,9 @@ func (a *alertRun) store(ctx context.Context, rca string) int64 {
 func (w *Worker) afterStore(ctx context.Context, a *alertRun, rca string, id int64) {
 	job := a.job
 	w.WarnIfUngrounded(ctx, job.Channel, job.ThreadTs, rca, a.grounding())
+	stepEnded(ctx, job.ThreadTs, "grounding warning")
 	w.NotifyIfLowConfidence(ctx, job.Channel, job.ThreadTs, rca)
+	stepEnded(ctx, job.ThreadTs, "low-confidence ping")
 	if id == 0 {
 		return
 	}
@@ -221,5 +227,20 @@ func (w *Worker) afterStore(ctx context.Context, a *alertRun, rca string, id int
 	if w.Proposer != nil {
 		w.Proposer.Propose(ctx, Proposal{Channel: job.Channel, ThreadTs: job.ThreadTs, IncidentID: id, Labels: job.Labels,
 			RCA: rca, Timeline: a.timeline, Memory: a.memory})
+		stepEnded(ctx, job.ThreadTs, "remediation proposal")
 	}
+}
+
+// stepEnded makes a step that ran out of budget (or was cut) a warning, never a silent no-op.
+func stepEnded(ctx context.Context, thread, step string) {
+	if err := ctx.Err(); err != nil {
+		slog.WarnContext(ctx, "step after the store did not finish", "thread", thread, "step", step, "err", err)
+	}
+}
+
+func (w *Worker) afterStoreTimeout() time.Duration {
+	if w.InvestigationTimeout > 0 {
+		return w.InvestigationTimeout
+	}
+	return 300 * time.Second
 }

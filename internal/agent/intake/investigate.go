@@ -80,6 +80,10 @@ type WorkerDeps struct {
 	// Reformat is reformatToConversation, a light-route LLM call (nil = a leaked RCA is kept as is).
 	Reformat func(ctx context.Context, text string) (string, error)
 
+	// InvestigationTimeout (INVESTIGATION_TIMEOUT_SECONDS) also bounds the steps after the store (the
+	// proposal is an LLM call plus reads); zero is the config default, 300 s.
+	InvestigationTimeout time.Duration
+
 	Repeat            config.Repeat
 	Oncall            []string // SLACK_ONCALL_USERS
 	MentionToolRounds int

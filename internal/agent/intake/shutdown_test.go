@@ -2,7 +2,6 @@ package intake
 
 import (
 	"context"
-	"github.com/nvlannasik/nightjar/pkg/slackx"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
+	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
 // gatedStore holds routing inside its open-incident read until the test lets it go.
@@ -186,3 +186,24 @@ func TestStepsAfterThePostedAnswerSurviveTheDrain(t *testing.T) {
 		}
 	}
 }
+
+// The steps after the store have their own budget, not what is left of the store's CleanupTimeout:
+// Propose is an LLM call plus reads, and runs in normal operation too.
+func TestStepsAfterTheStoreGetTheInvestigationTimeout(t *testing.T) {
+	w := newWorld(t)
+	g := newRig(w, func(d *WorkerDeps) { d.InvestigationTimeout = time.Minute })
+	var left time.Duration
+	g.wk.Proposer = proposerFunc(func(c context.Context) {
+		if dl, ok := c.Deadline(); ok {
+			left = time.Until(dl)
+		}
+	})
+	g.start(plainJob())
+	if left <= CleanupTimeout || left > time.Minute {
+		t.Errorf("Propose had %v ahead of it, want over %v and at most 1m", left, CleanupTimeout)
+	}
+}
+
+type proposerFunc func(context.Context)
+
+func (f proposerFunc) Propose(c context.Context, _ Proposal) { f(c) }
