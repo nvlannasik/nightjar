@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
@@ -84,5 +85,38 @@ func TestANilSemaphoreIsUnbounded(t *testing.T) {
 	g.r.Wait()
 	if len(w.fu.questions) != 1 {
 		t.Fatalf("follow-up %+v", w.fu.questions)
+	}
+}
+
+// M6: the drain's budget ends between the posted answer and the store. The answer is in the thread, so
+// the run is no work the drain could lose: no "no RCA was posted" notice under it and no resume job for a
+// second RCA, and the store (MarkRcaSent with it) still lands, on a ctx the drain does not cancel.
+func TestACutAfterThePostedAnswerStillStoresAndIsNoCut(t *testing.T) {
+	w := newWorld(t)
+	g := newRig(w)
+	work := slack.NewInFlightWork[slack.Accepted]()
+	now := make(chan time.Time)
+	close(now) // the budget is already over when Drain looks
+	work.Timer = func(time.Duration) (<-chan time.Time, func()) { return now, func() {} }
+	g.r.Work = work
+	var cut []slack.Accepted
+	storeCut := false
+	g.inc.onStore = func(c context.Context) {
+		cut = work.Drain(40 * time.Second)
+		select { // a negative check: a store ctx the drain cancels ends here at once
+		case <-c.Done():
+			storeCut = true
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+	g.start(plainJob())
+	if len(cut) != 0 {
+		t.Errorf("cut %+v: the answer was posted, the drain must not say no RCA was posted", cut)
+	}
+	if storeCut {
+		t.Error("the store ran on the drain's ctx: a cut after the post loses the incident row")
+	}
+	if len(g.inc.stored) != 1 || len(g.mem.sent) != 1 {
+		t.Errorf("stored %d, marked sent %d", len(g.inc.stored), len(g.mem.sent))
 	}
 }

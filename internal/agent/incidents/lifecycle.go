@@ -9,6 +9,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 // Memory is the slice of the incident store the lifecycle uses (*Store satisfies it).
@@ -76,7 +77,7 @@ func isoMillis(t *time.Time) string {
 	if t == nil {
 		return "null"
 	}
-	return t.UTC().Format("2006-01-02T15:04:05.000Z")
+	return jsstr.ISOString(*t)
 }
 
 // RunReconcile is the missed-resolved sweeper. Alertmanager's resolved webhook fires once and is

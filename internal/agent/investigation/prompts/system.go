@@ -57,5 +57,5 @@ func TimeContext(now time.Time) string {
 		"Prometheus default 1h range: start=%d end=%d step=60\n"+
 		"Prometheus spike  30m range:  start=%d end=%d step=15\n"+
 		"Loki default range:           start=%d end=%d",
-		unixNow, now.UTC().Format("2006-01-02T15:04:05.000Z"), m30, h1, h6, h1, unixNow, m30, unixNow, m30, unixNow)
+		unixNow, jsstr.ISOString(now), m30, h1, h6, h1, unixNow, m30, unixNow, m30, unixNow)
 }

@@ -205,7 +205,7 @@ func BuildGroupAlertText(groupLabels map[string]string, alerts []AlertItem, comm
 		lines = append(lines, "*Container:* `"+shared["container"]+"`")
 	}
 	if at, ok := earliest(alerts); ok {
-		lines = append(lines, fmt.Sprintf("*Firing since:* `%s` (unix: `%d`)", time.UnixMilli(at).UTC().Format("2006-01-02T15:04:05.000Z"), floorDiv(at, 1000)))
+		lines = append(lines, fmt.Sprintf("*Firing since:* `%s` (unix: `%d`)", jsstr.ISOString(time.UnixMilli(at)), floorDiv(at, 1000)))
 	}
 	if l := leftoverLabels(shared); l != "" {
 		lines = append(lines, "*Labels:* "+l)

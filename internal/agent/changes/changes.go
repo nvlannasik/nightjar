@@ -138,8 +138,6 @@ func (d Deps) timeouts() Timeouts {
 
 func msg(err error) string { return jsstr.Cut16(err.Error(), 160) }
 
-func isoMs(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000Z") }
-
 func parseAt(s string) (time.Time, bool) {
 	t, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(s))
 	return t, err == nil
@@ -180,7 +178,7 @@ func CollectChanges(ctx context.Context, d Deps, labels map[string]string, alert
 	}
 	now := d.now()
 	from := alertAt.Add(-window)
-	t := &ChangeTimeline{Namespace: ns, Window: Window{isoMs(from), isoMs(now)}, Changes: []Change{}, Commits: []Commit{}, Unread: []string{}, Subjects: append([]string{}, subjects...)}
+	t := &ChangeTimeline{Namespace: ns, Window: Window{jsstr.ISOString(from), jsstr.ISOString(now)}, Changes: []Change{}, Commits: []Commit{}, Unread: []string{}, Subjects: append([]string{}, subjects...)}
 	hrs := d.readCluster(ctx, t, from, now)
 	if d.History != nil {
 		d.readGit(ctx, t, hrs, from, name, applies)

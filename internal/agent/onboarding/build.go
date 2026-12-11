@@ -72,7 +72,7 @@ func BuildClusterModel(ctx context.Context, s Sources, clusterName, ns string) *
 		slog.Warn("onboarding: inventory unreadable", "scope", orElse(ns, "the cluster"), "answer", jsstr.Cut16(raw, 160))
 		return nil
 	}
-	in := AssembleInput{Inventory: inv, Graph: graph, HasGraph: hasGraph, At: isoMs(s.now())}
+	in := AssembleInput{Inventory: inv, Graph: graph, HasGraph: hasGraph, At: jsstr.ISOString(s.now())}
 	if s.Locator != nil {
 		in.HasLocate, in.Locate = true, s.locateAll(ctx, inv, clusterName)
 	}
@@ -85,8 +85,6 @@ func (s Sources) now() time.Time {
 	}
 	return time.Now()
 }
-
-func isoMs(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000Z") }
 
 type chunk struct {
 	prefix  string

@@ -26,6 +26,10 @@ import (
 // Job is an alert investigation to run: the TS ResumeJob, which is also what a shutdown keeps.
 type Job = alerts.ResumeJob
 
+// CleanupTimeout bounds what must still land after a turn was cut (Finish, the store after a posted
+// answer): it runs on a ctx the drain does not cancel, but never without a deadline.
+const CleanupTimeout = 10 * time.Second
+
 // Investigator starts the investigation of a routed group (Task 12 implements it).
 //
 // Investigate registers nothing: the router has already called Register. It must return once the
@@ -173,7 +177,8 @@ func (r *Router) Unregister(ctx context.Context, threadTs string) {
 // first closes the incident if a resolve was held for it, then it always unregisters. TS does the
 // same in a `finally`, and the drain does it for a cut one (Forget).
 func (r *Router) Finish(ctx context.Context, threadTs string, labels map[string]string, stored bool) {
-	ctx = context.WithoutCancel(ctx) // a cut turn's ctx is done; the cleanup is not
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), CleanupTimeout) // a cut turn's ctx is done; the cleanup is not
+	defer cancel()
 	if stored {
 		r.CloseIfResolvedEarly(ctx, threadTs, labels)
 	}

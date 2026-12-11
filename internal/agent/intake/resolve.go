@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
@@ -13,6 +14,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/feedback"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"github.com/nvlannasik/nightjar/pkg/response"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
@@ -135,7 +137,7 @@ func resolvedText(labels map[string]string, resolved []correlation.AlertItem, re
 		}
 	}
 	if latest != math.MinInt64 {
-		endedAt = " at `" + isoMillis(latest) + "`"
+		endedAt = " at `" + jsstr.ISOString(time.UnixMilli(latest)) + "`"
 	}
 	ns := ""
 	if v := labels["namespace"]; v != "" {

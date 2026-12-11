@@ -80,10 +80,14 @@ type fakeIncidentMem struct {
 	stored   []incidents.Incident
 	storeErr error
 	repeats  [][2]int64
-	asked    []string // the alertname each ResolvedRecently was asked for
+	asked    []string                  // the alertname each ResolvedRecently was asked for
+	onStore  func(ctx context.Context) // runs first in Store, outside the lock
 }
 
-func (m *fakeIncidentMem) Store(_ context.Context, in incidents.Incident) (int64, error) {
+func (m *fakeIncidentMem) Store(ctx context.Context, in incidents.Incident) (int64, error) {
+	if m.onStore != nil {
+		m.onStore(ctx)
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.storeErr != nil {

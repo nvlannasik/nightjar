@@ -25,7 +25,7 @@ func (b blockedAlert) Investigate(c context.Context, _, _ string, _ loop.Investi
 // noIncidents is the incident store's side of the alert run: nothing recalled, nothing stored.
 type noIncidents struct{}
 
-func (noIncidents) Store(context.Context, incidents.Incident) (int64, error)       { return 0, nil }
+func (noIncidents) Store(context.Context, incidents.Incident) (int64, error) { return 0, nil }
 func (noIncidents) RecallIncidents(context.Context, map[string]string, string) (string, error) {
 	return "", nil
 }
@@ -82,7 +82,9 @@ func TestAlertAndMentionsShareOneQueueOneSemaphoreAndOneDrain(t *testing.T) {
 	cut := <-res
 	waitOrFailApp(t, r.Wait)
 	waitOrFailApp(t, g.app.Wait)
-	mentionOf := func(th string) slack.Accepted { return slack.Accepted{Channel: "C1", ThreadTs: th, Kind: slack.KindMention} }
+	mentionOf := func(th string) slack.Accepted {
+		return slack.Accepted{Channel: "C1", ThreadTs: th, Kind: slack.KindMention}
+	}
 	if len(cut) != 4 || cut[0].Kind != slack.KindAlert || cut[0].ThreadTs != "T.0" || cut[0].Resume == nil ||
 		cut[1] != mentionOf("T.0") || cut[2] != mentionOf("U.0") || cut[3] != mentionOf("V.0") {
 		t.Fatalf("cut %+v: the alert and the three mentions, in tracking order, from one drain", cut)

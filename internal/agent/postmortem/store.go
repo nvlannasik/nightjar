@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"github.com/nvlannasik/nightjar/pkg/logger"
 )
 
@@ -39,7 +40,7 @@ func iso(t *time.Time) string {
 	if t == nil || t.IsZero() {
 		return ""
 	}
-	return t.UTC().Format("2006-01-02T15:04:05.000Z")
+	return jsstr.ISOString(*t)
 }
 
 func isoReq(t time.Time) string {

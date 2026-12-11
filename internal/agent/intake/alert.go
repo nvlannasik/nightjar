@@ -20,7 +20,8 @@ import (
 // alert is investigateAlertInBackground, under the thread's lock and the semaphore: read what the
 // model starts from, run it, post the answer, store the incident, then the checks that follow.
 // *stored is set the moment the incident row exists: Finish closes it if a resolve beat it there.
-func (w *Worker) alert(ctx context.Context, job Job, stored *bool) error {
+// posted untracks the run once its answer is in the thread.
+func (w *Worker) alert(ctx context.Context, job Job, stored *bool, posted func()) error {
 	a := w.prepare(ctx, job)
 	rca, meta, err := a.investigate(ctx)
 	if err != nil {
@@ -29,10 +30,15 @@ func (w *Worker) alert(ctx context.Context, job Job, stored *bool) error {
 	if err := a.post(ctx, rca, meta); err != nil {
 		return err // TS lets it unwind the investigation: no incident row, an error line in the thread
 	}
-	if err := w.Memory.MarkRcaSent(ctx, job.ThreadTs); err != nil {
+	// The answer is in the thread: the run is no longer work a drain could lose (no "no RCA was posted"
+	// notice under it, no resume job for a second RCA), and its record lands even if the drain ends now.
+	posted()
+	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), CleanupTimeout)
+	defer cancel()
+	if err := w.Memory.MarkRcaSent(sctx, job.ThreadTs); err != nil {
 		slog.WarnContext(ctx, "could not mark the thread's RCA as sent", "thread", job.ThreadTs, "err", err)
 	}
-	id := a.store(ctx, rca)
+	id := a.store(sctx, rca)
 	*stored = id != 0
 	w.afterStore(ctx, a, rca, id)
 	return nil

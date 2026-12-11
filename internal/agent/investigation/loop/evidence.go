@@ -18,7 +18,7 @@ import (
 // "saat ini" from it. In the history rather than a side table, so it survives a restart.
 func EvidenceStamp(now time.Time) string {
 	ms := now.UnixMilli()
-	return fmt.Sprintf("%s %s (unix %d)", EvidenceStampPrefix, now.UTC().Format("2006-01-02T15:04:05.000Z"), floorDiv(ms, 1000))
+	return fmt.Sprintf("%s %s (unix %d)", EvidenceStampPrefix, jsstr.ISOString(now), floorDiv(ms, 1000))
 }
 
 func floorDiv(a, b int64) int64 {
@@ -65,7 +65,7 @@ func StaleEvidenceNotice(history []wire.Message, now time.Time) string {
 	if minutes < StaleEvidenceMinutes {
 		return ""
 	}
-	at := time.UnixMilli(int64(newest) * 1000).UTC().Format("2006-01-02T15:04:05.000Z")
+	at := jsstr.ISOString(time.UnixMilli(int64(newest) * 1000))
 	return fmt.Sprintf("[STALE EVIDENCE — the freshest tool result already in this conversation was read %d "+
 		"minutes ago, at %s; everything else is older. Those "+
 		"results describe the cluster AS IT WAS THEN. If this question is about the state right now "+

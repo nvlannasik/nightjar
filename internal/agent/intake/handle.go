@@ -4,10 +4,12 @@ import (
 	"context"
 	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
 	"github.com/nvlannasik/nightjar/internal/agent/correlation"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 // Payload is one Alertmanager webhook: one group.
@@ -186,7 +188,7 @@ func (r *Router) startInvestigation(ctx context.Context, labels map[string]strin
 	at := r.startsAt(firing)
 	job := Job{
 		Channel: r.Channel, ThreadTs: threadTs, IssueText: text, Labels: labels, Delegation: hint, AlertSeverity: sev,
-		ChangeScope: alerts.ChangeScope{AlertAt: isoMillis(at), Subjects: changeSubjects, ServiceSubjects: append([]string{}, service...)},
+		ChangeScope: alerts.ChangeScope{AlertAt: jsstr.ISOString(time.UnixMilli(at)), Subjects: changeSubjects, ServiceSubjects: append([]string{}, service...)},
 		NoticeTs:    noticeTs,
 		Running: alerts.InFlightEntry{
 			Key: IncidentKey(labels), Channel: r.Channel, Namespace: labels["namespace"], Subjects: service, StartedAt: at,

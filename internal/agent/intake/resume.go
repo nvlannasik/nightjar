@@ -23,7 +23,8 @@ const (
 type Resumer struct {
 	R     *Router
 	Queue *alerts.ResumeQueue
-	// Stopping reports a shutdown has begun: the pass is skipped and Run ends. nil = never.
+	// Stopping reports a shutdown has begun: every pass from then on is skipped (nothing is claimed).
+	// nil = never. It does not end Run: only Run's ctx does.
 	Stopping func() bool
 	// Timer is the clock: it fires once after d. nil = a real timer. Tests fire it by hand.
 	Timer func(d time.Duration) (fired <-chan time.Time, stop func())

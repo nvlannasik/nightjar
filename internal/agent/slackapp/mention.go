@@ -95,7 +95,8 @@ func (a *App) alertIdentity(ctx context.Context, channel, thread string) *prompt
 // own, is told so and the model is never called (Review Focus 4).
 func (a *App) mentionTurn(tc context.Context, m mention) error {
 	tc = logger.WithCorrelationID(tc, m.thread) // the Slack thread id joins this turn's lines to the thread
-	release, err := a.Acquire(tc) // idempotent: the cluster question gives its slot back before it posts
+	// release is idempotent: the cluster question gives its slot back before it posts.
+	release, err := a.Acquire(tc)
 	if err != nil {
 		return err
 	}

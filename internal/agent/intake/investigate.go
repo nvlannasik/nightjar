@@ -115,7 +115,7 @@ func (w *Worker) Investigate(ctx context.Context, job Job) {
 	done := r.Track(slack.Accepted{Channel: job.Channel, ThreadTs: job.ThreadTs, Kind: slack.KindAlert, Resume: &job})
 	stored := new(bool)
 	// Linked into the thread's chain before this returns: jobs for one thread run in the order given.
-	res := r.Queue.Go(turn, job.ThreadTs, func(tc context.Context) error { return w.turn(turn, tc, job, stored) })
+	res := r.Queue.Go(turn, job.ThreadTs, func(tc context.Context) error { return w.turn(turn, tc, job, stored, done) })
 	go func() {
 		defer r.bg.Done()
 		defer stop()
@@ -130,14 +130,14 @@ func (w *Worker) Investigate(ctx context.Context, job Job) {
 // turn is one run under the thread's lock and the semaphore. turn is the ctx the drain cancels; tc the
 // one the lock hands out. An error ends in the thread unless the drain cut the run: then the restart
 // notice or the resume job is the thread's one message, and what the run ended with is not an error.
-func (w *Worker) turn(turn, tc context.Context, job Job, stored *bool) error {
+func (w *Worker) turn(turn, tc context.Context, job Job, stored *bool, posted func()) error {
 	release, err := w.r.Acquire(tc)
 	if err != nil {
 		return err
 	}
 	defer release()
 	// A panic anywhere in the run (prepare, the model, rendering) ends as the error line, never the pod.
-	err = slack.Guard(tc, "alert investigation", func() error { return w.alert(tc, job, stored) })
+	err = slack.Guard(tc, "alert investigation", func() error { return w.alert(tc, job, stored, posted) })
 	if err == nil {
 		return nil
 	}
