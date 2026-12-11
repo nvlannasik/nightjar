@@ -198,8 +198,8 @@ func (a *alertRun) store(ctx context.Context, rca string) int64 {
 // afterStore is everything that follows the store, each best-effort and never blocking the flow.
 func (w *Worker) afterStore(ctx context.Context, a *alertRun, rca string, id int64) {
 	job := a.job
-	w.warnIfUngrounded(ctx, job.Channel, job.ThreadTs, rca, a.grounding())
-	w.notifyIfLowConfidence(ctx, job.Channel, job.ThreadTs, rca)
+	w.WarnIfUngrounded(ctx, job.Channel, job.ThreadTs, rca, a.grounding())
+	w.NotifyIfLowConfidence(ctx, job.Channel, job.ThreadTs, rca)
 	if id == 0 {
 		return
 	}

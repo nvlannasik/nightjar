@@ -32,22 +32,33 @@ func (w *Worker) prepare(ctx context.Context, job Job) *alertRun {
 	a := &alertRun{w: w, job: job, at: w.alertAt(job)}
 	var incidentsText, remediated string
 	var wg sync.WaitGroup
+	var pmu sync.Mutex
+	var panicked any
+	// A panic in one of the three reads cannot unwind this goroutine's caller from another goroutine:
+	// it is carried back and raised here, where the turn's Guard turns it into the error line.
+	read := func(f func()) {
+		defer wg.Done()
+		defer func() {
+			if r := recover(); r != nil {
+				pmu.Lock()
+				panicked = r
+				pmu.Unlock()
+			}
+		}()
+		f()
+	}
 	wg.Add(3)
-	go func() {
-		defer wg.Done()
-		incidentsText = a.recall(ctx)
-	}()
-	go func() {
-		defer wg.Done()
+	go read(func() { incidentsText = a.recall(ctx) })
+	go read(func() {
 		if w.Remediations != nil {
 			remediated = w.Remediations(ctx, job.Labels)
 		}
-	}()
-	go func() {
-		defer wg.Done()
-		a.changes = a.collect(ctx)
-	}()
+	})
+	go read(func() { a.changes = a.collect(ctx) })
 	wg.Wait()
+	if panicked != nil {
+		panic(panicked)
+	}
 	a.memory = joinNonEmpty(incidentsText, remediated)
 	a.prior = w.recentRepeat(ctx, job)
 	if a.prior != nil {

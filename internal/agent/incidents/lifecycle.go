@@ -182,8 +182,11 @@ func (l *IncidentLifecycle) SetStatus(ctx context.Context, channel, threadTs, by
 	}
 	if cmd == CmdReopen {
 		row, err := l.Mem.ReopenByID(ctx, id, by)
-		if err != nil || row == nil {
-			return StatusReply{Text: "ℹ️ This incident is already open (firing) — nothing to reopen."}, err
+		if err != nil {
+			return StatusReply{}, err // an error carries no text: the caller says "could not change the status"
+		}
+		if row == nil {
+			return StatusReply{Text: "ℹ️ This incident is already open (firing) — nothing to reopen."}, nil
 		}
 		slog.InfoContext(ctx, "status: incident reopened", "incident", id, "alertname", row.Alertname, "by", by)
 		return StatusReply{Text: fmt.Sprintf("🚨 *Reopened* — `%s` is marked firing again on <@%s>'s call. "+
@@ -191,8 +194,11 @@ func (l *IncidentLifecycle) SetStatus(ctx context.Context, channel, threadTs, by
 			row.Alertname, by)}, nil
 	}
 	row, err := l.Mem.MarkResolvedByID(ctx, id, by)
-	if err != nil || row == nil {
-		return StatusReply{Text: "ℹ️ This incident is already marked resolved."}, err
+	if err != nil {
+		return StatusReply{}, err
+	}
+	if row == nil {
+		return StatusReply{Text: "ℹ️ This incident is already marked resolved."}, nil
 	}
 	slog.InfoContext(ctx, "status: incident resolved", "incident", id, "alertname", row.Alertname, "by", by)
 	return StatusReply{

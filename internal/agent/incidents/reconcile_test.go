@@ -68,3 +68,22 @@ func TestParseStatusCommand(t *testing.T) {
 		}
 	}
 }
+
+// JS \s is wider than RE2's: NBSP, \v, FEFF, U+2028/9 and the Unicode Zs all separate the words, so a
+// phone keyboard's "not\u00a0resolved" is still a reopen and not a close.
+func TestParseStatusCommandAcceptsJSWhitespace(t *testing.T) {
+	for _, sep := range []string{"\u00a0", "\v", "\ufeff", "\u2028", "\u2029", "\u2003", "\u3000", "\u1680", "\u202f"} {
+		if got := ParseStatusCommand("not" + sep + "resolved"); got != CmdReopen {
+			t.Errorf("not%q resolved: %q", sep, got)
+		}
+		if got := ParseStatusCommand("still" + sep + "firing"); got != CmdReopen {
+			t.Errorf("still%qfiring: %q", sep, got)
+		}
+		if got := ParseStatusCommand("sudah" + sep + sep + "beres"); got != CmdResolved {
+			t.Errorf("sudah%q beres: %q", sep, got)
+		}
+		if got := ParseStatusCommand(sep + "resolved"); got != CmdResolved { // JS trim strips it too
+			t.Errorf("leading %q: %q", sep, got)
+		}
+	}
+}

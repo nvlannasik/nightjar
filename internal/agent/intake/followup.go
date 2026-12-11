@@ -28,21 +28,21 @@ func (w *Worker) Answer(ctx context.Context, channel, threadTs, question string)
 	if err != nil {
 		return err
 	}
-	// Always conversation mode on this path: see conversationReply's reformat contract.
-	reply := w.conversationReply(ctx, blocks.ToMrkdwn(answer), threadTs, true)
+	// Always conversation mode on this path: see ConversationReply's reformat contract.
+	reply := w.ConversationReply(ctx, blocks.ToMrkdwn(answer), threadTs, true)
 	if err := postParts(ctx, w.r.Poster, channel, threadTs, reply); err != nil {
 		return err
 	}
 	// The same grounding check the alert path runs, with the question (which now carries the alert
 	// text) as the trigger: a name from the alert payload is evidence, not an invention.
-	w.warnIfUngrounded(ctx, channel, threadTs, reply, question)
+	w.WarnIfUngrounded(ctx, channel, threadTs, reply, question)
 	return nil
 }
 
-// conversationReply is the post-processing a conversation-mode reply needs before it reaches Slack,
+// ConversationReply is the post-processing a conversation-mode reply needs before it reaches Slack,
 // shared between a mention's reply and the follow-up's. reformat gates ONLY the deterministic format
 // backstop (the mention path passes !investigation); the card-promise scrub is not gated by it.
-func (w *Worker) conversationReply(ctx context.Context, reply, threadTs string, reformat bool) string {
+func (w *Worker) ConversationReply(ctx context.Context, reply, threadTs string, reformat bool) string {
 	if reformat && (rcatext.IsRCAResponse(reply) || blocks.LeaksRcaStructure(reply)) {
 		// The model sometimes ignores the conversation-mode marker (the full RCA format, or plan,
 		// impact and confidence sections on a simple change request): rewrite, don't ship the wall.
@@ -87,10 +87,10 @@ func (w *Worker) ungroundedNames(ctx context.Context, thread, answer, trigger st
 	return gaps
 }
 
-// warnIfUngrounded posts the grounding gaps as their own message rather than editing the answer: the
+// WarnIfUngrounded posts the grounding gaps as their own message rather than editing the answer: the
 // RCA is parsed by shape downstream and a line appended past the last section is a line those parsers
 // would have to be taught. Best-effort: a check that cannot run must not take the investigation down.
-func (w *Worker) warnIfUngrounded(ctx context.Context, channel, thread, answer, trigger string) {
+func (w *Worker) WarnIfUngrounded(ctx context.Context, channel, thread, answer, trigger string) {
 	names := w.ungroundedNames(ctx, thread, answer, trigger)
 	if len(names) == 0 {
 		return
@@ -101,8 +101,8 @@ func (w *Worker) warnIfUngrounded(ctx context.Context, channel, thread, answer, 
 	}
 }
 
-// notifyIfLowConfidence pings the on-call users when the answer rates itself Low.
-func (w *Worker) notifyIfLowConfidence(ctx context.Context, channel, thread, rca string) {
+// NotifyIfLowConfidence pings the on-call users when the answer rates itself Low.
+func (w *Worker) NotifyIfLowConfidence(ctx context.Context, channel, thread, rca string) {
 	if guards.ParseConfidence(rca) != "low" || len(w.Oncall) == 0 {
 		return
 	}

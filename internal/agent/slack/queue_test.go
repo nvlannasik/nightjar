@@ -270,3 +270,14 @@ func TestGoKeepsCallOrder(t *testing.T) {
 		t.Fatal("thread still busy")
 	}
 }
+
+func TestGuardTurnsAPanicIntoAnError(t *testing.T) {
+	err := Guard(context.Background(), "turn", func() error { panic("boom") })
+	if err == nil || err.Error() != "turn panicked: boom" {
+		t.Fatalf("err %v", err)
+	}
+	want := errors.New("plain")
+	if got := Guard(context.Background(), "turn", func() error { return want }); got != want {
+		t.Fatalf("an ordinary error passes through: %v", got)
+	}
+}

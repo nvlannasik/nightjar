@@ -145,7 +145,8 @@ func (w *Worker) turn(turn, tc context.Context, job Job, stored *bool) error {
 		return err
 	}
 	defer w.r.Sem.Release()
-	err := w.alert(tc, job, stored)
+	// A panic anywhere in the run (prepare, the model, rendering) ends as the error line, never the pod.
+	err := slack.Guard(tc, "alert investigation", func() error { return w.alert(tc, job, stored) })
 	if err == nil {
 		return nil
 	}

@@ -36,7 +36,7 @@ func (f *fakeMem) MarkResolvedByID(_ context.Context, id int64, _ string) (*Reso
 	return f.resolve[id], f.markErr
 }
 func (f *fakeMem) ReopenByID(_ context.Context, id int64, _ string) (*ResolvedIncident, error) {
-	return f.reopen[id], nil
+	return f.reopen[id], f.markErr
 }
 func (f *fakeMem) FindIncidentByThread(context.Context, string, string) (int64, error) {
 	return f.byThread, nil
@@ -210,4 +210,17 @@ func TestSetStatusTextsEqualTS(t *testing.T) {
 	same("unlinked", run(&fakeMem{}, CmdResolved), g.Unlinked)
 	same("alreadyResolved", run(&fakeMem{byThread: 7}, CmdResolved), g.AlreadyResolved)
 	same("alreadyOpen", run(&fakeMem{byThread: 7}, CmdReopen), g.AlreadyOpen)
+}
+
+// An error carries no text: the Slack handler says "could not change the status" (TS handleStatusCommand's
+// catch), and a stale "already resolved" beside the error would say two things.
+func TestSetStatusReturnsNoTextOnError(t *testing.T) {
+	boom := errors.New("db down")
+	for _, cmd := range []StatusCommand{CmdResolved, CmdReopen} {
+		m := &fakeMem{byThread: 7, markErr: boom}
+		r, err := lc(m, nil, cluster.Registry{}).SetStatus(context.Background(), "C1", "1.1", "U9", cmd)
+		if !errors.Is(err, boom) || r.Text != "" || r.ClearDedup != nil {
+			t.Errorf("%s: %+v, %v", cmd, r, err)
+		}
+	}
 }

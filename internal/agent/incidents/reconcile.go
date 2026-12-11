@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 // The pure half of incident reconciliation: the decision table, the readability gate and on-call's
@@ -67,10 +68,13 @@ const (
 )
 
 // Reopen is tested first so a negation wins: "belum selesai" and "unresolved" never read as a close.
-// JS \s and \b are ASCII-word based like RE2's; (?i) matches the /i flag.
+// JS \b is ASCII-word based like RE2's; JS \s is NOT RE2's (it adds NBSP, \v, FEFF, U+2028/9 and the
+// Unicode Zs), so it is jsstr.SpaceClass; (?i) matches the /i flag.
+const statusSp = "[" + jsstr.SpaceClass + "]"
+
 var (
-	reopenRe   = regexp.MustCompile(`(?i)^(re-?opene?d?|firing|unresolved|not\s+resolved|still\s+firing|belum|masih|kambuh)\b`)
-	resolvedRe = regexp.MustCompile(`(?i)^(sudah|udah)?\s*(resolved|fixed|selesai|beres|aman)\b`)
+	reopenRe   = regexp.MustCompile(`(?i)^(re-?opene?d?|firing|unresolved|not` + statusSp + `+resolved|still` + statusSp + `+firing|belum|masih|kambuh)\b`)
+	resolvedRe = regexp.MustCompile(`(?i)^(sudah|udah)?` + statusSp + `*(resolved|fixed|selesai|beres|aman)\b`)
 )
 
 // ParseStatusCommand is deliberately narrow ("ok", "done", "close the PR" are not status reports) and

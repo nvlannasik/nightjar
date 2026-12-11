@@ -20,7 +20,7 @@ import (
 )
 
 // testdata/investigate_golden.json is what the REAL TS investigateAlertInBackground, postRca,
-// warnIfUngrounded and notifyIfLowConfidence did over fakes: every Slack call, the message and options
+// WarnIfUngrounded and NotifyIfLowConfidence did over fakes: every Slack call, the message and options
 // the model got, the gates, the stored row (a scratch generator, never committed). Never edited by hand.
 type (
 	invVM struct {
