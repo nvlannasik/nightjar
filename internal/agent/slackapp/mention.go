@@ -31,7 +31,7 @@ type mention struct {
 // Mention is an app_mention event (TS MentionFlow.handleMention). It answers what needs no turn (the
 // allowlist refusal, the greeting, the commands) and queues the rest on the thread.
 func (a *App) Mention(ctx context.Context, ev slackx.Mention) {
-	ctx, stop := a.turnCtx(ctx) // see App: Run's ctx ends at SIGTERM, the handler's work at the drain's end
+	ctx, stop := a.TurnCtx(ctx) // see App: Run's ctx ends at SIGTERM, the handler's work at the drain's end
 	defer stop()
 	thread := ev.ThreadTS
 	if thread == "" {
@@ -95,9 +95,9 @@ func (a *App) alertIdentity(ctx context.Context, channel, thread string) *prompt
 // own, is told so and the model is never called (Review Focus 4).
 func (a *App) mentionTurn(tc context.Context, m mention) error {
 	tc = logger.WithCorrelationID(tc, m.thread) // the Slack thread id joins this turn's lines to the thread
-	release := a.acquire(tc)
-	if release == nil {
-		return tc.Err()
+	release, err := a.Acquire(tc) // idempotent: the cluster question gives its slot back before it posts
+	if err != nil {
+		return err
 	}
 	defer release()
 	// Captured before the investigation appends this turn's own messages: a bare "ya" is an approval

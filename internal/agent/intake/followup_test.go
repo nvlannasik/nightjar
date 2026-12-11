@@ -39,7 +39,7 @@ func TestFollowUpIsCappedConversationOnTheLightRoute(t *testing.T) {
 	if got := w.texts(); len(got) < 2 || got[len(got)-1] != "orders-api looks like a separate problem." {
 		t.Errorf("posts = %q", got)
 	}
-	if g.w.track.open != 0 {
+	if len(g.w.open()) != 0 {
 		t.Error("the follow-up was not tracked to its end")
 	}
 }

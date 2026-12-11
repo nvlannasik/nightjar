@@ -29,7 +29,7 @@ func drained(t *testing.T) (*world, *rig, *slack.InFlightWork[slack.Accepted], c
 	work := slack.NewInFlightWork[slack.Accepted]()
 	fired := make(chan time.Time)
 	work.Timer = func(time.Duration) (<-chan time.Time, func()) { return fired, func() {} }
-	rg.r.Track = WorkTracker{work}
+	rg.r.Work = work
 	started := make(chan struct{})
 	rg.run.do = func(c context.Context, _ loop.InvestigateOptions) { close(started); <-c.Done() }
 	return w, rg, work, started, fired

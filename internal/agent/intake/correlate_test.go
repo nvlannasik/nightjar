@@ -53,8 +53,8 @@ func TestRelatedAlertMergesIntoTheOpenIncident(t *testing.T) {
 	if len(w.fu.questions) != 1 || w.fu.threads[0] != "100.1" || !strings.Contains(w.fu.questions[0], "issue text body") {
 		t.Fatalf("follow-up = %+v", w.fu)
 	}
-	if len(w.track.kinds) != 1 || w.track.kinds[0] != "C1/100.1/mention" || w.track.open != 0 {
-		t.Fatalf("tracked %v open=%d: tracked and released", w.track.kinds, w.track.open)
+	if open := w.open(); len(open) != 0 { // what it is tracked as: TestDrainCutsTheFollowUpTurn
+		t.Fatalf("still tracked: %+v", open)
 	}
 }
 

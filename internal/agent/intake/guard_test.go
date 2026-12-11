@@ -42,7 +42,7 @@ func TestAPanicInPrepareOrRenderingPostsTheErrorLineAndTheProcessSurvives(t *tes
 			if !strings.Contains(last, "I could not investigate this alert") || !strings.Contains(last, "panicked") {
 				t.Fatalf("the last post is %q: want the error line", last)
 			}
-			if g.w.track.open != 0 {
+			if len(g.w.open()) != 0 {
 				t.Error("the turn was not finished")
 			}
 			if len(g.r.Unstored().Snapshot()) != 0 {

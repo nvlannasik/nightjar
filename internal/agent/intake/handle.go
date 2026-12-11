@@ -145,7 +145,7 @@ func (r *Router) routeToExisting(ctx context.Context, c channelCtx) bool {
 func (r *Router) startInvestigation(ctx context.Context, labels map[string]string, firing []correlation.AlertItem, name, text string, sev *string) {
 	// Past the drain nothing may start: its turn would be cut at once, with no notice and no resume job,
 	// and the claim would hold the group for 12 h. The next Alertmanager repeat reaches the next pod.
-	if r.draining() {
+	if r.Draining() {
 		r.Dedup.Clear(context.WithoutCancel(ctx), labels)
 		slog.WarnContext(ctx, "shutting down — alert group not started, dedup claim released for the next pod", "alert", name)
 		return

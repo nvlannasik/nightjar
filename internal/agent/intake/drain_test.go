@@ -45,7 +45,7 @@ func TestDrainCutsTheFollowUpTurn(t *testing.T) {
 	work := slack.NewInFlightWork[slack.Accepted]()
 	fired := make(chan time.Time)
 	work.Timer = func(time.Duration) (<-chan time.Time, func()) { return fired, func() {} }
-	r.Track = WorkTracker{work}
+	r.Work = work
 	bf := &blockingFollowup{started: make(chan struct{}), poster: w.poster}
 	r.Followup = bf
 	r.Unstored().Set("100.1", parent())
@@ -87,7 +87,7 @@ func TestPostmortemRunsOnTheDrainContext(t *testing.T) {
 	w.store.addRow(crash, "111.1").Severity = "critical"
 	r := w.router()
 	work := slack.NewInFlightWork[slack.Accepted]()
-	r.Track = WorkTracker{work}
+	r.Work = work
 	saw, release := make(chan context.Context, 1), make(chan struct{})
 	r.Postmortem = func(c context.Context, _, _ string, _ int64, _ string) { saw <- c; <-release }
 	r.HandleResolved(ctx, crash, resolvedItems())
@@ -109,7 +109,7 @@ func TestRequestContextEndDoesNotCancelButTheDrainDoes(t *testing.T) {
 	w := newWorld(t)
 	r := w.router()
 	work := slack.NewInFlightWork[slack.Accepted]()
-	r.Track = WorkTracker{work}
+	r.Work = work
 	req, cancelReq := context.WithCancel(ctx)
 	c, stop := r.TurnCtx(req)
 	defer stop()
@@ -214,7 +214,7 @@ func TestInvestigationTurnOutlivesRoutingAndEndsWithTheDrain(t *testing.T) {
 	w := newWorld(t)
 	r := w.router()
 	work := slack.NewInFlightWork[slack.Accepted]()
-	r.Track = WorkTracker{work}
+	r.Work = work
 	inv := &ctxInvestigator{r: r, got: make(chan context.Context, 1)}
 	r.Investigator = inv
 	if rec := post(r.Handler(), "", body); rec.Code != 200 {
@@ -257,7 +257,7 @@ func TestDrainMidRoutingDoesNotLeaveTheClaimHeld(t *testing.T) {
 	w := newWorld(t)
 	r := w.router()
 	work := slack.NewInFlightWork[slack.Accepted]()
-	r.Track = WorkTracker{work}
+	r.Work = work
 	r.Poster = &ctxPoster{Poster: w.poster, work: work}
 	post(r.Handler(), "", body)
 	r.Wait()

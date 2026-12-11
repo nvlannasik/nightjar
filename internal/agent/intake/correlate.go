@@ -210,26 +210,22 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 		return
 	}
 	ctx, stop := r.TurnCtx(ctx) // cancelled at the end of the drain: a cut turn answers nothing
-	var done func()
-	if r.Track != nil {
-		done = r.Track.Track(channel, threadTs, "mention")
-	}
+	done := r.Track(slack.Accepted{Channel: channel, ThreadTs: threadTs, Kind: slack.KindMention})
 	r.bg.Add(1)
 	// Go links the turn into the thread's chain before it returns: two follow-ups on one thread run in
 	// the order they were asked (TS alerts.ts:167 awaited the queue's run for the same effect).
 	res := r.Queue.Go(ctx, threadTs, func(turn context.Context) error {
-		if err := r.Sem.Acquire(turn); err != nil {
+		release, err := r.Acquire(turn)
+		if err != nil {
 			return err
 		}
-		defer r.Sem.Release()
+		defer release()
 		return slack.Guard(turn, "follow-up", func() error { return r.Followup.Answer(turn, channel, threadTs, question) })
 	})
 	go func() {
 		defer r.bg.Done()
 		defer stop()
-		if done != nil {
-			defer done()
-		}
+		defer done()
 		if err := <-res; err != nil && !slack.TurnCut(ctx, err) {
 			slog.ErrorContext(ctx, "correlation: follow-up failed", "alert", name, "thread", threadTs, "err", err)
 		}

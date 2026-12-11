@@ -162,7 +162,7 @@ func runGoldenCase(t *testing.T, c goldenCase) *rig {
 		thread = *c.Event.ThreadTS
 	}
 	w := intake.NewWorker(intake.WorkerDeps{Memory: g.mem, Oncall: c.Oncall})
-	w.Attach(intake.New(intake.Deps{Poster: g.slack}))
+	w.Attach(intake.New(intake.Deps{Poster: g.slack, Shared: g.app.Shared}))
 	g.app.Replies = w
 	g.inv.answer = c.Answer
 	if c.Throws != "" {

@@ -12,6 +12,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/correlation"
 	"github.com/nvlannasik/nightjar/internal/agent/feedback"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/slack"
 	"github.com/nvlannasik/nightjar/pkg/response"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
@@ -113,17 +114,12 @@ func (r *Router) postResolved(ctx context.Context, t incidents.ResolvedThread, l
 	// D2: a severe incident gets its postmortem draft now, queued behind anything in the thread.
 	if sev, ok := feedback.AutoPostmortem(t.ID, t.AssessedSeverity, r.AutoSeverities); ok && r.Postmortem != nil {
 		bg, stop := r.TurnCtx(ctx) // the draft is thread work: tracked, and cut by the drain
-		var done func()
-		if r.Track != nil {
-			done = r.Track.Track(t.Channel, t.ThreadTs, "mention")
-		}
+		done := r.Track(slack.Accepted{Channel: t.Channel, ThreadTs: t.ThreadTs, Kind: slack.KindMention})
 		r.bg.Add(1)
 		go func() {
 			defer r.bg.Done()
 			defer stop()
-			if done != nil {
-				defer done()
-			}
+			defer done()
 			r.Postmortem(bg, t.Channel, t.ThreadTs, t.ID, sev)
 		}()
 	}

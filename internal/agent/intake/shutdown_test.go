@@ -39,7 +39,7 @@ func TestRoutingThatOutlivesTheDrainPostsNothingAndReleasesTheClaim(t *testing.T
 	w := newWorld(t)
 	g := newRig(w)
 	work := slack.NewInFlightWork[slack.Accepted]()
-	g.r.Track = WorkTracker{work}
+	g.r.Work = work
 	gate := gatedStore{fakeStore: w.store, in: make(chan struct{}), out: make(chan struct{})}
 	g.r.Store = gate
 	if rec := post(g.r.Handler(), "", body); rec.Code != 200 {
@@ -67,5 +67,22 @@ func TestRoutingThatOutlivesTheDrainPostsNothingAndReleasesTheClaim(t *testing.T
 	}
 	if len(g.r.Unstored().Snapshot()) != 0 || len(g.r.InFlight.Remote(ctx)) != 0 {
 		t.Fatal("a run was registered after the drain")
+	}
+}
+
+// I3's nil rule: a nil semaphore is unbounded here as in the Slack app; it used to be dereferenced
+// inside the queued turn, outside any Guard, and the pod died with the claim held.
+func TestANilSemaphoreIsUnbounded(t *testing.T) {
+	w := newWorld(t)
+	g := newRig(w)
+	g.r.Sem = nil
+	g.start(plainJob())
+	if g.run.calls() != 1 {
+		t.Fatalf("ran %d times", g.run.calls())
+	}
+	g.r.followUp(ctx, "C1", "100.1", "q", "A")
+	g.r.Wait()
+	if len(w.fu.questions) != 1 {
+		t.Fatalf("follow-up %+v", w.fu.questions)
 	}
 }

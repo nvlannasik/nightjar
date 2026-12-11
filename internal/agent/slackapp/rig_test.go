@@ -198,15 +198,14 @@ func newRig(t *testing.T, mut ...func(*Deps)) *rig {
 	g.reform = func(s string) string { return s }
 	w := intake.NewWorker(intake.WorkerDeps{Memory: g.mem, Oncall: []string{"U-ONCALL"},
 		Reformat: func(_ context.Context, s string) (string, error) { return g.reform(s), nil }})
-	r := intake.New(intake.Deps{Poster: g.slack})
-	w.Attach(r)
-	d := Deps{Poster: g.slack, Reader: g.slack, Queue: slack.NewThreadQueue(nil), Work: g.work, Sem: slack.NewSemaphore(2),
+	d := Deps{Poster: g.slack, Reader: g.slack, Shared: slack.Shared{Queue: slack.NewThreadQueue(nil), Work: g.work, Sem: slack.NewSemaphore(2)},
 		Inv: g.inv, Replies: w, Mem: g.mem, Incidents: g.incs, Statuses: g.stat, Dedup: g.dedup, Learner: g.learn,
 		Postmortems: g.pm, Drafter: g.pm, Proposer: g.prop, MentionToolRounds: 2, TourToolRounds: 6,
 		Digest: func(context.Context, time.Time) (string, error) { return "*🩺 Daily health*", nil }}
 	for _, m := range mut {
 		m(&d)
 	}
+	w.Attach(intake.New(intake.Deps{Poster: g.slack, Shared: d.Shared})) // the router shares the app's queue, slots and drain
 	g.app = New(d)
 	return g
 }

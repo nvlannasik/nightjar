@@ -31,7 +31,7 @@ type Job = alerts.ResumeJob
 // Investigate registers nothing: the router has already called Register. It must return once the
 // work is queued on the thread (ThreadQueue.Run, tracked with its resume job, semaphore inside),
 // never when it is done. The ctx it receives carries values only: routing ends, and its ctx with
-// it, long before the investigation does. The queued goroutine builds its own turn ctx:
+// it, long before the investigation does. The queued goroutine builds its own turn ctx (Shared's):
 //
 //	turn, stop := r.TurnCtx(ctx) // cancelled at the END of the shutdown drain
 //	defer stop()
@@ -58,15 +58,6 @@ type Followup interface {
 	Answer(ctx context.Context, channel, threadTs, question string) error
 }
 
-// Tracker is the shutdown drain's view (slack.InFlightWork[Accepted] through WorkTracker): Ctx is
-// the context every tracked turn must run on, cancelled at the END of the drain budget; Track
-// registers work the drain must wait for and name, and returns its done. A nil Tracker means no
-// drain: turns run on a context that ignores the request's cancellation and nothing is tracked.
-type Tracker interface {
-	Ctx() context.Context
-	Track(channel, threadTs, kind string) (done func())
-}
-
 // Store is the incident memory the router reads and writes (incidents.Store satisfies it).
 type Store interface {
 	ResolveIncident(ctx context.Context, labels map[string]string) (*incidents.ResolvedThread, error)
@@ -78,9 +69,12 @@ type Store interface {
 	Store(ctx context.Context, in incidents.Incident) (int64, error)
 }
 
-// Deps is everything a Router needs; Poster, Dedup, InFlight, Store, Tools, Queue and Investigator
-// are required.
+// Deps is everything a Router needs; Poster, Dedup, InFlight, Store, Tools, Shared.Queue and
+// Investigator are required. Shared is the one the Slack app holds too (see slack.Shared for its nil
+// rule): the thread queue, the semaphore and the drain's in-flight work.
 type Deps struct {
+	slack.Shared
+
 	Channel  string // SLACK_ALERT_CHANNEL; "" skips every alert
 	Token    string // ALERT_WEBHOOK_TOKEN; "" leaves /alert open (as TS, with a warning)
 	Reg      cluster.Registry
@@ -90,9 +84,6 @@ type Deps struct {
 	Store    Store
 	Tools    mcpclient.Tools     // the cluster-routing MCP client: Alertmanager, k8s_list_pods, the call graph
 	Graphs   *correlation.Graphs // nil: no call-graph correlation
-	Queue    *slack.ThreadQueue
-	Sem      *slack.Semaphore
-	Track    Tracker
 
 	Investigator Investigator
 	Followup     Followup
@@ -127,8 +118,9 @@ type Router struct {
 	followUps map[string]time.Time // parent thread -> last subject-merge follow-up (this replica)
 }
 
-// New returns a Router; it never starts anything.
+// New returns a Router; it never starts anything. It panics without Shared.Queue.
 func New(d Deps) *Router {
+	d.Require("intake")
 	if d.Now == nil {
 		d.Now = time.Now
 	}
@@ -159,9 +151,6 @@ func (r *Router) WaitRouting(ctx context.Context) bool {
 		return false
 	}
 }
-
-// draining is true once the shutdown drain has ended: nothing new may start.
-func (r *Router) draining() bool { return r.Track != nil && r.Track.Ctx().Err() != nil }
 
 // Register records a running investigation: this replica's Unstored and its inflight: mirror, so
 // another replica can correlate against it and hand it a resolve. A held resolve never travels with
@@ -194,17 +183,6 @@ func (r *Router) Finish(ctx context.Context, threadTs string, labels map[string]
 // Forget drops this replica's own record of a cut alert: wire it as slack.CutNotifier.Forget (the
 // notifier removes the inflight: entry itself).
 func (r *Router) Forget(threadTs string) { r.unstored.Delete(threadTs) }
-
-// TurnCtx is ctx's values on the drain's cancellation: a turn (an investigation, a follow-up, a
-// postmortem draft) must outlive the request and the routing that started it, but not the
-// shutdown. Call stop when the turn is over.
-func (r *Router) TurnCtx(ctx context.Context) (context.Context, context.CancelFunc) {
-	var drain context.Context
-	if r.Track != nil {
-		drain = r.Track.Ctx()
-	}
-	return slack.TurnCtx(ctx, drain)
-}
 
 // IncidentKey is what a resolve matches an in-flight investigation on: alertname + namespace, plus
 // the cluster label when the group has one (a stg resolve must never close a dev incident of the

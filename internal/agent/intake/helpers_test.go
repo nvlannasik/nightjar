@@ -119,27 +119,6 @@ func (f *fakeFollowup) Answer(_ context.Context, _, threadTs, q string) error {
 	return f.err
 }
 
-type fakeTracker struct {
-	mu    sync.Mutex
-	kinds []string
-	open  int
-	ctx   context.Context // nil = Background
-}
-
-func (f *fakeTracker) Ctx() context.Context {
-	if f.ctx == nil {
-		return context.Background()
-	}
-	return f.ctx
-}
-
-func (f *fakeTracker) Track(channel, threadTs, kind string) func() {
-	f.mu.Lock()
-	f.kinds, f.open = append(f.kinds, channel+"/"+threadTs+"/"+kind), f.open+1
-	f.mu.Unlock()
-	return func() { f.mu.Lock(); f.open--; f.mu.Unlock() }
-}
-
 // world is what several replicas share: Slack, Postgres, Valkey, the clusters' MCP.
 type world struct {
 	t      *testing.T
@@ -149,7 +128,7 @@ type world struct {
 	cache  cache.Client
 	mr     *miniredis.Miniredis
 	fu     *fakeFollowup
-	track  *fakeTracker
+	work   *slack.InFlightWork[slack.Accepted] // every replica's drain (as the fake tracker was)
 	now    time.Time
 	reg    cluster.Registry
 	invs   []*fakeInv
@@ -163,7 +142,7 @@ func withCache(c cache.Client) worldOpt   { return func(w *world) { w.cache = c 
 func newWorld(t *testing.T, opts ...worldOpt) *world {
 	t.Helper()
 	w := &world{t: t, poster: &slackx.Fake{}, store: &fakeStore{}, tools: &fakeTools{am: `{"groups":[]}`, vector: vector, pods: "[]"},
-		fu: &fakeFollowup{}, track: &fakeTracker{}, now: NOW}
+		fu: &fakeFollowup{}, work: slack.NewInFlightWork[slack.Accepted](), now: NOW}
 	for _, o := range opts {
 		o(w)
 	}
@@ -184,12 +163,16 @@ func (w *world) router() *Router {
 func (w *world) routerFor(inv Investigator) *Router {
 	r := New(Deps{
 		Channel: "C-ALERTS", Reg: w.reg, Poster: w.poster, Dedup: alerts.NewDedup(w.cache), InFlight: alerts.NewInFlight(w.cache),
-		Store: w.store, Tools: w.tools, Graphs: correlation.NewGraphs(w.tools, w.reg), Queue: slack.NewThreadQueue(nil),
-		Sem: slack.NewSemaphore(2), Track: w.track, Investigator: inv, Followup: w.fu, AutoSeverities: []string{"critical"},
+		Store: w.store, Tools: w.tools, Graphs: correlation.NewGraphs(w.tools, w.reg),
+		Shared:       slack.Shared{Queue: slack.NewThreadQueue(nil), Sem: slack.NewSemaphore(2), Work: w.work},
+		Investigator: inv, Followup: w.fu, AutoSeverities: []string{"critical"},
 		Now: func() time.Time { return w.now },
 	})
 	return r
 }
+
+// open is the work still tracked: the drain's own answer (it ends the drain, so call it last).
+func (w *world) open() []slack.Accepted { return w.work.Drain(0) }
 
 func (w *world) texts() []string {
 	var out []string

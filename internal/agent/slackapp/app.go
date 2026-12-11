@@ -14,9 +14,14 @@ import (
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
-// Deps is everything the app reads; Poster, Reader, Queue, Inv, Mem and Incidents are required. Every
-// other interface may be nil: the feature behind it is then off (no VM agents, no tours, no learn).
+// Deps is everything the app reads; Poster, Reader, Shared.Queue, Inv, Mem and Incidents are required.
+// Every other interface may be nil: the feature behind it is then off (no VM agents, no tours, no learn).
 type Deps struct {
+	// Shared is the one intake.Router holds too (see slack.Shared for its nil rule): the thread queue,
+	// the semaphore a mention turn takes a slot of INSIDE its turn (as TS mention.ts does), and the
+	// drain's in-flight work, on whose ctx the handlers and turns run.
+	slack.Shared
+
 	Poster slackx.Poster
 	Reader slackx.Reader
 	Reg    cluster.Registry
@@ -27,14 +32,6 @@ type Deps struct {
 	DashboardURL               string // DASHBOARD_PUBLIC_URL, for a postmortem's link
 
 	MentionToolRounds, TourToolRounds int
-
-	Queue *slack.ThreadQueue
-	// Work tracks what this pod accepted so the shutdown drain can wait for and name it; turns run on
-	// its Ctx, cancelled at the END of the drain. nil = no drain.
-	Work *slack.InFlightWork[slack.Accepted]
-	// Sem bounds concurrent investigations (MAX_CONCURRENT_INVESTIGATIONS); a mention turn takes a
-	// slot INSIDE its turn, as TS mention.ts does. nil = unbounded.
-	Sem *slack.Semaphore
 
 	Inv         Investigator
 	Replies     Replier
@@ -56,7 +53,7 @@ type Deps struct {
 
 // App is the Slack app. It is the slackx.Handler of Client.Run. Build with New.
 //
-// Its handlers run on the drain's ctx (turnCtx), never on the one Run hands them: SIGTERM cancels Run's
+// Its handlers run on the drain's ctx (TurnCtx), never on the one Run hands them: SIGTERM cancels Run's
 // ctx first, and a status command's claim release, a learn, a feedback click or a digest caught on it
 // would fail silently (their error post rides the same dead ctx). So 3f must not wait for Run to return
 // before it drains: Run waits for its handlers, and they end with the drain at the latest. Cancel Run's
@@ -71,8 +68,9 @@ type App struct {
 
 var _ slackx.Handler = (*App)(nil)
 
-// New returns an App; it starts nothing.
+// New returns an App; it starts nothing. It panics without Shared.Queue.
 func New(d Deps) *App {
+	d.Require("slackapp")
 	if d.LearnReaction == "" {
 		d.LearnReaction = "white_check_mark"
 	}
@@ -112,7 +110,7 @@ func (a *App) MayUseAgent(user string) bool {
 // Reaction is the ✅ (SLACK_LEARN_REACTION) on a message in an incident thread: the same flow as
 // `@agent learn`.
 func (a *App) Reaction(ctx context.Context, r slackx.Reaction) {
-	ctx, stop := a.turnCtx(ctx) // see App
+	ctx, stop := a.TurnCtx(ctx) // see App
 	defer stop()
 	if r.Name != a.LearnReaction || r.ItemType != "message" || r.Channel == "" || r.TS == "" {
 		return
@@ -122,7 +120,7 @@ func (a *App) Reaction(ctx context.Context, r slackx.Reaction) {
 
 // Action routes a button press: the RCA feedback buttons are the app's, anything else is OnAction's.
 func (a *App) Action(ctx context.Context, x slackx.Action) {
-	ctx, stop := a.turnCtx(ctx) // see App
+	ctx, stop := a.TurnCtx(ctx) // see App
 	defer stop()
 	switch x.ID {
 	case feedback.RCAConfirm, feedback.RCACorrect:
