@@ -18,10 +18,8 @@ const (
 )
 
 // ToolCaller is the MCP surface the digest reads Alertmanager, Flux and the control plane through
-// (mcpclient.Tools satisfies it), on the local cluster.
-type ToolCaller interface {
-	CallTool(ctx context.Context, name string, args map[string]any) (string, error)
-}
+// (mcpclient.Tools satisfies it), on the local cluster: one definition, vm's.
+type ToolCaller = vm.ToolCaller
 
 // HostInfo is a registered host agent. Node is the Kubernetes node name (empty on a standalone
 // host); the digest names a host by it, not by the token's name. Kubernetes is true when its snapshot

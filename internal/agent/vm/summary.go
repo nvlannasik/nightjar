@@ -144,19 +144,44 @@ func usedOf(p HistoryPoint) *float64 {
 	return &u
 }
 
-// Map is the root disk as the model reads it (TS diskTrend's object).
-func (d DiskTrend) Map() map[string]any {
-	out := map[string]any{"usedPercentStart": d.UsedPercentStart, "usedPercentNow": d.UsedPercentNow, "availableNow": d.AvailableNow}
+// Map is the root disk as the model reads it (TS diskTrend's object, in its key order).
+func (d DiskTrend) Map() Obj {
+	var o Obj
+	o.Set("usedPercentStart", d.UsedPercentStart)
+	o.Set("usedPercentNow", d.UsedPercentNow)
+	o.Set("availableNow", d.AvailableNow)
 	if d.Forecast != "" {
-		out["forecast"] = d.Forecast
-		return out
+		o.Set("forecast", d.Forecast)
+		return o
 	}
-	out["changePerDay"], out["daysToFull"] = d.ChangePerDay, d.DaysToFull
-	out["bytesPerDay"], out["availableBytes"], out["totalBytes"] = d.BytesPerDay, d.AvailableBytes, d.TotalBytes
-	return out
+	o.Set("changePerDay", d.ChangePerDay)
+	o.Set("daysToFull", d.DaysToFull)
+	o.Set("bytesPerDay", d.BytesPerDay)
+	o.Set("availableBytes", d.AvailableBytes)
+	o.Set("totalBytes", d.TotalBytes)
+	return o
 }
 
-func headline(points []StoredPoint) map[string]any {
+func (g Growth) obj() Obj {
+	var o Obj
+	o.Set("name", g.Name)
+	if g.Where != "" {
+		o.Set("where", g.Where)
+	}
+	o.Set("start", g.Start)
+	o.Set("end", g.End)
+	o.Set("peak", g.Peak)
+	o.Set("change", g.Change)
+	if g.ChangePercent == nil {
+		o.Set("changePercent", nil)
+	} else {
+		o.Set("changePercent", *g.ChangePercent)
+	}
+	o.Set("seenInPoints", g.SeenInPoints)
+	return o
+}
+
+func headline(points []StoredPoint) Obj {
 	rows := []struct {
 		label string
 		f     func(HistoryPoint) *float64
@@ -176,7 +201,7 @@ func headline(points []StoredPoint) map[string]any {
 			return &s
 		}},
 	}
-	out := map[string]any{}
+	var out Obj
 	for _, r := range rows {
 		var xs []float64
 		for _, p := range points {
@@ -188,32 +213,39 @@ func headline(points []StoredPoint) map[string]any {
 			continue
 		}
 		a, b := edges(xs)
-		out[r.label] = map[string]any{"start": Mi(a), "end": Mi(b), "min": Mi(slices.Min(xs)), "max": Mi(slices.Max(xs)), "change": SignedMi(b - a)}
+		var o Obj
+		o.Set("start", Mi(a))
+		o.Set("end", Mi(b))
+		o.Set("min", Mi(slices.Min(xs)))
+		o.Set("max", Mi(slices.Max(xs)))
+		o.Set("change", SignedMi(b-a))
+		out.Set(r.label, o)
 	}
 	return out
 }
 
-func sampleRows(points []StoredPoint) []any {
-	var out []any
+func sampleRows(points []StoredPoint) []Obj {
+	var out []Obj
 	for _, i := range sampleIdx(len(points), samples) {
 		p := points[i]
-		s := map[string]any{"at": jsstr.ISOString(p.At)}
+		var s Obj
+		s.Set("at", jsstr.ISOString(p.At))
 		if u := usedOf(p.Point); u != nil {
-			s["used"] = Mi(*u)
+			s.Set("used", Mi(*u))
 		}
 		if p.Point.MemAvailable != nil {
-			s["available"] = Mi(*p.Point.MemAvailable)
+			s.Set("available", Mi(*p.Point.MemAvailable))
 		}
 		if p.Point.Pods != nil {
-			s["allPods"] = Mi(*p.Point.Pods)
+			s.Set("allPods", Mi(*p.Point.Pods))
 		}
 		out = append(out, s)
 	}
 	return out
 }
 
-func gapsOf(points []StoredPoint) []string {
-	var gaps []string
+func gapsOf(points []StoredPoint) []any {
+	var gaps []any
 	for i := 1; i < len(points); i++ {
 		s := float64(points[i].At.UnixMilli()-points[i-1].At.UnixMilli()) / 1000
 		if s > gapSeconds {
@@ -227,25 +259,33 @@ func moved(g []Growth) any {
 	if len(g) == 0 {
 		return "none moved by 10Mi or more"
 	}
-	return g
+	out := make([]Obj, len(g))
+	for i, x := range g {
+		out[i] = x.obj()
+	}
+	return out
 }
 
 // SummarizeHistory is what the model reads from a host's history: shape, movers, disk forecast and
-// the gaps in it (TS summarizeHistory).
-func SummarizeHistory(node string, points []StoredPoint, hours int) map[string]any {
-	out := map[string]any{"node": node, "windowHours": hours, "points": len(points)}
+// the gaps in it (TS summarizeHistory), keys in TS insertion order.
+func SummarizeHistory(node string, points []StoredPoint, hours int) Obj {
+	var out Obj
+	out.Set("node", node)
+	out.Set("windowHours", hours)
+	out.Set("points", len(points))
 	if len(points) == 0 {
-		out["note"] = fmt.Sprintf("no history in the last %d h — the host's agent reported nothing, or history began after that (points are kept 7 days from the B1 rollout on)", hours)
+		out.Set("note", fmt.Sprintf("no history in the last %d h — the host's agent reported nothing, or history began after that (points are kept 7 days from the B1 rollout on)", hours))
 		return out
 	}
 	first, last := points[0], points[len(points)-1]
-	out["from"], out["to"] = jsstr.ISOString(first.At), jsstr.ISOString(last.At)
+	out.Set("from", jsstr.ISOString(first.At))
+	out.Set("to", jsstr.ISOString(last.At))
 	cover := float64(last.At.UnixMilli()-first.At.UnixMilli()) / 3600_000
 	if cover < float64(hours)*0.9 {
-		out["coverage"] = fmt.Sprintf("history covers only the last %s h of the %d h asked", Num(JSRound(cover*10)/10), hours)
+		out.Set("coverage", fmt.Sprintf("history covers only the last %s h of the %d h asked", Num(JSRound(cover*10)/10), hours))
 	}
-	if h := headline(points); len(h) > 0 {
-		out["memory"] = h
+	if h := headline(points); len(h.kv) > 0 {
+		out.Set("memory", h)
 	}
 	var low *StoredPoint
 	for i := range points {
@@ -254,22 +294,25 @@ func SummarizeHistory(node string, points []StoredPoint, hours int) map[string]a
 		}
 	}
 	if low != nil {
-		out["lowestAvailable"] = map[string]any{"at": jsstr.ISOString(low.At), "available": Mi(*low.Point.MemAvailable)}
+		var l Obj
+		l.Set("at", jsstr.ISOString(low.At))
+		l.Set("available", Mi(*low.Point.MemAvailable))
+		out.Set("lowestAvailable", l)
 	}
-	out["samples"] = sampleRows(points)
-	out["systemdServicesThatMoved"] = moved(Movers(points, func(p HistoryPoint) []Named { return p.Units }, false, 8))
-	out["processesThatMoved"] = moved(Movers(points, func(p HistoryPoint) []Named { return p.Procs }, true, 10))
+	out.Set("samples", sampleRows(points))
+	out.Set("systemdServicesThatMoved", moved(Movers(points, func(p HistoryPoint) []Named { return p.Units }, false, 8)))
+	out.Set("processesThatMoved", moved(Movers(points, func(p HistoryPoint) []Named { return p.Procs }, true, 10)))
 	if d := DiskTrendOf(points); d != nil {
-		out["rootDisk"] = d.Map()
+		out.Set("rootDisk", d.Map())
 	}
 	if g := gapsOf(points); len(g) > 0 {
-		out["gaps"] = g
+		out.Set("gaps", g)
 	}
-	out["notes"] = []string{
+	out.Set("notes", []any{
 		"start/end average the first and last three points; change = end - start. A mover is a unit or process whose change is 10Mi or more",
 		"processes are only the largest by RSS in each snapshot: seenInPoints below the total means it was outside that list in the other points — not that it was not running",
 		"systemd service memory and allPods are cgroup memory and include page cache; anonymous is what cannot be reclaimed",
 		"a gap means the host or its devops-vm-agent stopped reporting for that long",
-	}
+	})
 	return out
 }

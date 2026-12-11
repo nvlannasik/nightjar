@@ -5,19 +5,42 @@ import (
 	"testing"
 )
 
+type place struct {
+	Cluster *string
+	Host    string
+}
+
+// sameBytes compares the exact JSON.stringify text TS produced: key order, nesting and number
+// formatting are all part of what the model reads.
+func sameBytes(t *testing.T, name string, got Obj, p *place, want string) {
+	t.Helper()
+	if p != nil {
+		got = got.WithPlace(p.Cluster, p.Host)
+	}
+	if g := got.JSON(); g != want {
+		t.Errorf("%s:\n got %s\nwant %s", name, g, want)
+	}
+}
+
 func TestSummarizeHistoryMatchesTS(t *testing.T) {
 	var cases []struct {
-		Name   string
-		Node   string
-		Hours  int
-		Points []StoredPoint
-		Want   json.RawMessage
+		Name     string
+		Node     string
+		Hours    int
+		Points   []StoredPoint
+		Place    *place
+		WantJSON string
 	}
 	readGolden(t, "summary", &cases)
-	wantCount(t, len(cases), 28)
+	wantCount(t, len(cases), 31)
+	trailers := 0
 	for _, c := range cases {
-		sameRaw(t, c.Name, SummarizeHistory(c.Node, c.Points, c.Hours), c.Want)
+		if c.Place != nil {
+			trailers++
+		}
+		sameBytes(t, c.Name, SummarizeHistory(c.Node, c.Points, c.Hours), c.Place, c.WantJSON)
 	}
+	wantCount(t, trailers, 3)
 }
 
 func TestHistoryPointOfMatchesTS(t *testing.T) {
@@ -71,21 +94,23 @@ func TestRedactSecretsMatchesTS(t *testing.T) {
 
 func TestShapeSnapshotMatchesTS(t *testing.T) {
 	var cases []struct {
-		Name    string
-		Snap    map[string]any
-		Age     int
-		Version *string
-		Want    json.RawMessage
+		Name     string
+		Snap     map[string]any
+		Age      int
+		Version  *string
+		Place    *place
+		WantJSON string
 	}
 	readGolden(t, "shape", &cases)
 	wantCount(t, len(cases), 21)
+	trailers := 0
 	for _, c := range cases {
-		v := ""
-		if c.Version != nil {
-			v = *c.Version
+		if c.Place != nil {
+			trailers++
 		}
-		sameRaw(t, c.Name, ShapeSnapshot("n1", c.Snap, c.Age, v), c.Want)
+		sameBytes(t, c.Name, ShapeSnapshot("n1", c.Snap, c.Age, c.Version), c.Place, c.WantJSON)
 	}
+	wantCount(t, trailers, 4)
 }
 
 func TestPickHostMatchesTS(t *testing.T) {
