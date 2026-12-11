@@ -351,3 +351,44 @@ func TestSilenceClaimAnnounceRecover(t *testing.T) {
 }
 
 func ptr(s string) *string { return &s }
+
+// Deterministic: a row another transaction holds locked is skipped, never waited on. A claim written
+// as SELECT-then-UPDATE (or without SKIP LOCKED) blocks on the lock and times out here.
+func TestClaimSkipsARowLockedElsewhere(t *testing.T) {
+	pool, ctx := newDB(t), context.Background()
+	s := NewStore(pool)
+	id, _, _ := s.Enqueue(ctx, "vm-a", "nginx.service", nil)
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var locked int64
+	if err := tx.QueryRow(ctx, `SELECT id FROM vm_actions WHERE id = $1 FOR UPDATE`, id).Scan(&locked); err != nil {
+		t.Fatal(err)
+	}
+	short, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	got, err := s.Claim(short, "vm-a")
+	if err != nil || got != nil {
+		t.Fatalf("a locked row is skipped promptly, not waited on: %+v, %v", got, err)
+	}
+	if err := tx.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.Claim(ctx, "vm-a"); err != nil || got == nil || got.ID != id {
+		t.Fatalf("after the lock is released the row is claimable: %+v, %v", got, err)
+	}
+}
+
+func TestClaimedRowIsNeverClaimedAgain(t *testing.T) {
+	pool, ctx := newDB(t), context.Background()
+	s := NewStore(pool)
+	id, _, _ := s.Enqueue(ctx, "vm-a", "nginx.service", nil)
+	if got, _ := s.Claim(ctx, "vm-a"); got == nil || got.ID != id {
+		t.Fatal("first claim wins")
+	}
+	if got, err := NewStore(pool).Claim(ctx, "vm-a"); got != nil || err != nil {
+		t.Fatalf("a committed claim is final: %+v, %v", got, err)
+	}
+}

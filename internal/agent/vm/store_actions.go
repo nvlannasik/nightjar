@@ -149,6 +149,7 @@ func (s *Store) Claim(ctx context.Context, host string) (*ClaimedAction, error) 
 	if err != nil {
 		return nil, err
 	}
+	// params go out only for a journal read, as in TS.
 	if a.Action != "journal" {
 		a.Action = "restart"
 	} else {
