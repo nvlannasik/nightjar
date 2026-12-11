@@ -98,7 +98,9 @@ func offerLines(s string) (lines, terms []string) {
 	return append(lines, s[start:]), append(terms, "")
 }
 
-func parseOffer(reply string) string {
+// ParseOffer is the `[OFFER] <action> `namespace/Kind/name“ line a reply ends with when it puts ONE change on
+// the table, "" when there is none. Emphasis is tolerated; the target must be backticked and hold a slash.
+func ParseOffer(reply string) string {
 	lines, _ := offerLines(reply)
 	for _, l := range lines {
 		if m := offerLineRE.FindStringSubmatch(l); m != nil {
@@ -124,7 +126,7 @@ func StripOffer(reply string) string {
 	if text := jsstr.Trim(manyNewlines.ReplaceAllString(b.String(), "\n\n")); text != "" {
 		return text
 	}
-	if offer := parseOffer(reply); offer != "" {
+	if offer := ParseOffer(reply); offer != "" {
 		return "Proposed: " + offer + "."
 	}
 	return reply
