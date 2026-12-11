@@ -54,11 +54,18 @@ func load(t *testing.T) golden {
 	return g
 }
 
+// wantCases fails a golden whose case set was changed or truncated: every loop below compares exactly
+// what the TS generator wrote.
+func wantCases(t *testing.T, what string, got, want int) {
+	t.Helper()
+	if got != want {
+		t.Fatalf("%s golden has %d cases, want %d: the set was changed or truncated", what, got, want)
+	}
+}
+
 func TestRcaCardEqualsTS(t *testing.T) {
 	g := load(t)
-	if len(g.Cases) < 30 {
-		t.Fatalf("golden shrank to %d cases", len(g.Cases))
-	}
+	wantCases(t, "cases", len(g.Cases), 35)
 	for _, c := range g.Cases {
 		got, err := JSON(RcaCard(c.Answer, c.Footer, c.Cluster))
 		if err != nil {
@@ -72,6 +79,11 @@ func TestRcaCardEqualsTS(t *testing.T) {
 
 func TestTextHelpersEqualTS(t *testing.T) {
 	g := load(t)
+	wantCases(t, "mrkdwn", len(g.Mrkdwn), 25)
+	wantCases(t, "split", len(g.Split), 11)
+	wantCases(t, "duration", len(g.Duration), 21)
+	wantCases(t, "footer", len(g.Footer), 9)
+	wantCases(t, "leaks", len(g.Leaks), 8)
 	for _, c := range g.Mrkdwn {
 		if got := ToMrkdwn(c.In); got != c.Out {
 			t.Errorf("ToMrkdwn(%q) = %q, want %q", c.In, got, c.Out)

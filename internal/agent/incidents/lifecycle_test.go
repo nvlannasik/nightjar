@@ -102,8 +102,8 @@ func TestReconcileMessageAndClaimsEqualTS(t *testing.T) {
 		},
 	}
 	out, err := lc(m, &fakeAM{raw: `{"groups":[]}`}, cluster.Registry{}).RunReconcile(context.Background())
-	if err != nil || len(out) != 2 {
-		t.Fatal(out, err)
+	if err != nil || len(out) != 2 || len(g.Reconcile) != 2 {
+		t.Fatalf("out %d, TS golden %d, err %v", len(out), len(g.Reconcile), err)
 	}
 	for i, w := range g.Reconcile {
 		got := out[i]

@@ -24,8 +24,8 @@ func TestGoldenAgainstTS(t *testing.T) {
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) < 30 {
-		t.Fatalf("golden shrank to %d cases", len(cases))
+	if len(cases) != 35 {
+		t.Fatalf("golden has %d cases, want 35: the set was changed or truncated", len(cases))
 	}
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {

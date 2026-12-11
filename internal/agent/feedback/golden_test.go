@@ -64,11 +64,11 @@ type golden struct {
 	Traces []struct {
 		Human string
 		In    fb
-		Out   *fb
+		Out   json.RawMessage // TS's own JSON, compared as data: a key one side drops fails
 	}
 	Parse []struct {
 		In  string
-		Out *fb
+		Out json.RawMessage
 	}
 	Transcript []struct {
 		Msgs []msg
@@ -89,11 +89,28 @@ func load(t *testing.T) golden {
 	if err := json.Unmarshal(raw, &g); err != nil {
 		t.Fatal(err)
 	}
-	if len(g.Blocks) != 15 || len(g.Intents) < 40 || len(g.Statements) != 9 || len(g.Terms) < 15 || len(g.Traces) < 50 || len(g.Parse) < 20 || len(g.Transcript) < 8 {
-		t.Fatalf("golden shrank: %d blocks %d intents %d statements %d terms %d traces %d parse %d transcript",
-			len(g.Blocks), len(g.Intents), len(g.Statements), len(g.Terms), len(g.Traces), len(g.Parse), len(g.Transcript))
+	got := []int{len(g.Blocks), len(g.Intents), len(g.Thread), len(g.Statements), len(g.Terms), len(g.Traces), len(g.Parse), len(g.Transcript), len(g.Prompts)}
+	if want := []int{15, 47, 14, 9, 18, 54, 25, 8, 3}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("golden counts (blocks intents thread statements terms traces parse transcript prompts) %v, want %v: the set was changed or truncated", got, want)
 	}
 	return g
+}
+
+// asAny is v as JSON decoded into any (a json.RawMessage is decoded as is): both sides compared as data.
+func asAny(t *testing.T, v any) any {
+	t.Helper()
+	b, ok := v.(json.RawMessage)
+	if !ok {
+		var err error
+		if b, err = json.Marshal(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var out any
+	if err := json.Unmarshal(b, &out); err != nil {
+		t.Fatal(err)
+	}
+	return out
 }
 
 func TestBlocksEqualTS(t *testing.T) {
@@ -161,16 +178,16 @@ func TestKeyTermsEqualTS(t *testing.T) {
 
 func TestTracesToHumansEqualTS(t *testing.T) {
 	for _, c := range load(t).Traces {
-		if got := fromExt(TracesToHumans(c.In.ext(), c.Human)); !reflect.DeepEqual(got, c.Out) {
-			t.Errorf("TracesToHumans(%+v, %q) = %+v, want %+v", c.In, c.Human, got, c.Out)
+		if got, want := asAny(t, fromExt(TracesToHumans(c.In.ext(), c.Human))), asAny(t, c.Out); !reflect.DeepEqual(got, want) {
+			t.Errorf("TracesToHumans(%+v, %q) = %v, want %v", c.In, c.Human, got, want)
 		}
 	}
 }
 
 func TestParseFeedbackJSONEqualsTS(t *testing.T) {
 	for _, c := range load(t).Parse {
-		if got := fromExt(ParseFeedbackJSON(c.In)); !reflect.DeepEqual(got, c.Out) {
-			t.Errorf("ParseFeedbackJSON(%q) = %+v, want %+v", c.In, got, c.Out)
+		if got, want := asAny(t, fromExt(ParseFeedbackJSON(c.In))), asAny(t, c.Out); !reflect.DeepEqual(got, want) {
+			t.Errorf("ParseFeedbackJSON(%q) = %v, want %v", c.In, got, want)
 		}
 	}
 }

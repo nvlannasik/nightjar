@@ -71,9 +71,7 @@ func eq(t *testing.T, what string, got any, want json.RawMessage) {
 
 func TestToSpansEqualsTS(t *testing.T) {
 	g := loadTables(t)
-	if len(g.Spans) < 25 {
-		t.Fatalf("golden shrank to %d", len(g.Spans))
-	}
+	wantCases(t, "spans", len(g.Spans), 28)
 	for _, c := range g.Spans {
 		eq(t, "ToSpans("+c.In+")", ToSpans(c.In), c.Out)
 	}
@@ -88,6 +86,7 @@ func tableOrNull(b Block, ok bool) any {
 
 func TestEvidenceEqualsTS(t *testing.T) {
 	g := loadTables(t)
+	wantCases(t, "evidence", len(g.Evidence), 22)
 	for _, c := range g.Evidence {
 		if got := EvidenceRows(c.In); !rowsEq(got, c.Rows) {
 			t.Errorf("EvidenceRows(%.60q) = %q, want %q", c.In, got, c.Rows)
@@ -99,6 +98,7 @@ func TestEvidenceEqualsTS(t *testing.T) {
 
 func TestActionsEqualsTS(t *testing.T) {
 	g := loadTables(t)
+	wantCases(t, "actions", len(g.Actions), 15)
 	for _, c := range g.Actions {
 		if got := ActionRows(c.In); !rowsEq(got, c.Rows) {
 			t.Errorf("ActionRows(%.60q) = %q, want %q", c.In, got, c.Rows)
@@ -122,6 +122,7 @@ func rowsEq(a, b [][2]string) bool {
 
 func TestTourEqualsTS(t *testing.T) {
 	g := loadTables(t)
+	wantCases(t, "tour", len(g.Tour), 13)
 	for _, c := range g.Tour {
 		in := ""
 		if c.In != nil {
@@ -138,9 +139,7 @@ func TestTourEqualsTS(t *testing.T) {
 
 func TestStripRepeatedInventoryEqualsTS(t *testing.T) {
 	g := loadTables(t)
-	if len(g.Strip) < 10 {
-		t.Fatalf("golden shrank to %d", len(g.Strip))
-	}
+	wantCases(t, "strip", len(g.Strip), 12)
 	for i, c := range g.Strip {
 		inv := ""
 		if c.Inv != nil {
@@ -154,6 +153,7 @@ func TestStripRepeatedInventoryEqualsTS(t *testing.T) {
 
 func TestFlowMessagesEqualsTS(t *testing.T) {
 	g := loadTables(t)
+	wantCases(t, "flows", len(g.Flows), 6)
 	for _, c := range g.Flows {
 		eq(t, "FlowMessages "+c.Name, FlowMessages(c.Model, c.Ns), c.Out)
 	}

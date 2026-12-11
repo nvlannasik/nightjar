@@ -85,6 +85,9 @@ func TestGoldenAgainstTS(t *testing.T) {
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
+	if len(cases) != 12 {
+		t.Fatalf("golden has %d cases, want 12: the set was changed or truncated", len(cases))
+	}
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
 			d := Deps{Tools: &fakeTools{raw: c.Raw}, Now: func() time.Time { return now }}

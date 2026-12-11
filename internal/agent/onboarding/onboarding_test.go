@@ -67,7 +67,11 @@ func load(t *testing.T) golden {
 }
 
 func TestAssembleGoldenAgainstTS(t *testing.T) {
-	for _, c := range load(t).Assemble {
+	g := load(t)
+	if len(g.Assemble) != 5 {
+		t.Fatalf("golden has %d cases, want 5: the set was changed or truncated", len(g.Assemble))
+	}
+	for _, c := range g.Assemble {
 		t.Run(c.Name, func(t *testing.T) {
 			in := AssembleInput{Inventory: c.Inventory, At: c.At}
 			if c.Graph != nil {
@@ -115,7 +119,11 @@ func TestAssembleGoldenAgainstTS(t *testing.T) {
 }
 
 func TestNamespaceNamedGolden(t *testing.T) {
-	for _, c := range load(t).Names {
+	g := load(t)
+	if len(g.Names) != 10 {
+		t.Fatalf("golden has %d cases, want 10: the set was changed or truncated", len(g.Names))
+	}
+	for _, c := range g.Names {
 		want := ""
 		if c.Want != nil {
 			want = *c.Want

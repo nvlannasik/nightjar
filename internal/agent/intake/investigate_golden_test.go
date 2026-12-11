@@ -1,7 +1,6 @@
 package intake
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -16,6 +15,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -34,36 +34,6 @@ type (
 		Ts       string
 		Text     string
 		Blocks   *string
-	}
-	invStored struct {
-		Labels         map[string]string
-		Rca, Channel   string
-		ThreadTs       string
-		AlertSeverity  *string
-		Changes        json.RawMessage
-		Subjects       []string
-		AlertStartedAt string
-	}
-	invInvestigate struct {
-		ThreadId      string
-		Message       string
-		Opts          struct{ Mode, Trigger, Grounding, Namespace string }
-		Cluster       any
-		VM            *invVM
-		MaxIterations *int
-	}
-	invLog struct {
-		Gates       [][]string
-		Stored      *invStored
-		MarkRepeat  []int64
-		Bound       []string
-		Propose     []any
-		Investigate *invInvestigate
-		Collect     *struct {
-			At       string
-			Subjects []string
-			ThreadId string
-		}
 	}
 	invInput struct {
 		Labels                                                  map[string]string
@@ -86,7 +56,7 @@ type (
 		Low       bool
 		Input     invInput
 		Calls     []invCall
-		Log       invLog
+		Log       json.RawMessage // TS's side-effect log, compared as data: a key one side drops fails
 	}
 	invGolden struct {
 		Timeline changes.ChangeTimeline
@@ -113,7 +83,7 @@ func loadInvGolden(t *testing.T) invGolden {
 }
 
 // scenario sets a rig up the way the TS generator's fakes were.
-func (c invCase) scenario(t *testing.T, g invGolden, collected *[]string) (*world, *rig) {
+func (c invCase) scenario(t *testing.T, g invGolden, collected *map[string]any, vmFor *int) (*world, *rig) {
 	in := c.Input
 	reg := cluster.Registry{}
 	if in.Clusters != nil {
@@ -122,18 +92,20 @@ func (c invCase) scenario(t *testing.T, g invGolden, collected *[]string) (*worl
 	w := newWorld(t, withReg(reg))
 	rg := newRig(w, func(d *WorkerDeps) {
 		d.ToolNames = func(context.Context) []string { return []string{"k8s_list_pods", "loki_query"} }
-		d.Collect = func(_ context.Context, _ map[string]string, alertAt time.Time, subjects []string, thread string) (*changes.ChangeTimeline, error) {
-			*collected = append(*collected, alertAt.UTC().Format("2006-01-02T15:04:05.000Z"), strings.Join(subjects, ","), thread)
+		d.Collect = func(_ context.Context, labels map[string]string, alertAt time.Time, subjects []string, thread string) (*changes.ChangeTimeline, error) {
+			*collected = map[string]any{"labels": labels, "at": jsstr.ISOString(alertAt), "subjects": subjects, "threadId": thread}
 			if !in.Changes {
 				return nil, nil
 			}
 			tl := g.Timeline
 			return &tl, nil
 		}
-		if in.VM != nil {
-			d.VMFor = func(context.Context, map[string]string) *loop.VMTarget {
-				return &loop.VMTarget{Host: in.VM.Host, Units: in.VM.Units}
+		d.VMFor = func(context.Context, map[string]string) *loop.VMTarget {
+			*vmFor++
+			if in.VM == nil {
+				return nil
 			}
+			return &loop.VMTarget{Host: in.VM.Host, Units: in.VM.Units}
 		}
 	})
 	rg.run.answer = c.Answer
@@ -188,11 +160,12 @@ func TestAlertInvestigationEqualsTS(t *testing.T) {
 	g := loadInvGolden(t)
 	for _, c := range g.Cases {
 		t.Run(c.Name, func(t *testing.T) {
-			var collected []string
-			w, rg := c.scenario(t, g, &collected)
+			var collected map[string]any
+			vmFor := 0
+			w, rg := c.scenario(t, g, &collected, &vmFor)
 			rg.start(c.job())
 			compareCalls(t, c.Calls, w.poster.Calls())
-			compareLog(t, c, rg, collected)
+			compareLog(t, c.Log, goLog(rg, collected, vmFor))
 			if len(rg.r.Unstored().Snapshot()) != 0 {
 				t.Error("the run is still registered after it ended")
 			}
@@ -217,91 +190,90 @@ func compareCalls(t *testing.T, want []invCall, got []slackx.Call) {
 	}
 }
 
-func compareLog(t *testing.T, c invCase, rg *rig, collected []string) {
+// compareLog compares the side effects as data, key by key: every key TS logged, and no other.
+func compareLog(t *testing.T, raw json.RawMessage, got map[string]any) {
 	t.Helper()
-	l := c.Log
-	var gates [][]string
+	want, _ := asAny(t, raw).(map[string]any)
+	have, _ := asAny(t, got).(map[string]any)
+	for k := range want {
+		if _, ok := have[k]; !ok {
+			t.Errorf("TS logged %q, the Go run does not compare it", k)
+		}
+	}
+	for k, v := range have {
+		if !reflect.DeepEqual(v, want[k]) {
+			t.Errorf("%s = %v\n    TS %v", k, v, want[k])
+		}
+	}
+}
+
+// goLog is what the Go run did, in the shape the TS generator logged it.
+func goLog(rg *rig, collected map[string]any, vmFor int) map[string]any {
+	gates := []any{}
 	for _, g := range rg.gates.calls {
 		gates = append(gates, []string{g.Thread, g.Name, g.Outcome, g.Detail})
 	}
-	if !reflect.DeepEqual(gates, l.Gates) && !(len(gates) == 0 && len(l.Gates) == 0) {
-		t.Errorf("gates = %v, TS %v", gates, l.Gates)
+	l := map[string]any{"gates": gates, "investigate": goInvestigate(rg), "stored": nil, "markRepeat": nil, "bound": nil,
+		"propose": nil, "collect": nil, "vmFor": vmFor}
+	if collected != nil {
+		l["collect"] = collected
 	}
-	compareInvestigate(t, l.Investigate, rg)
-	compareStored(t, l, rg)
-	if (l.Collect != nil) != (len(collected) > 0) || l.Collect != nil && !reflect.DeepEqual(collected, []string{l.Collect.At, strings.Join(l.Collect.Subjects, ","), l.Collect.ThreadId}) {
-		t.Errorf("collect = %v, TS %+v", collected, l.Collect)
+	if st := rg.inc.stored; len(st) == 1 {
+		s := st[0]
+		l["stored"] = map[string]any{"labels": s.Labels, "rca": s.RCA, "channel": s.Channel, "threadTs": s.ThreadTs, "alertSeverity": s.AlertSeverity,
+			"changes": s.Changes, "subjects": s.Subjects, "alertStartedAt": jsstr.ISOString(*s.AlertStartedAt)}
 	}
-	var bound []string
-	if len(rg.mem.bound) > 0 {
-		bound = rg.mem.bound[0][:]
+	if r := rg.inc.repeats; len(r) == 1 {
+		l["markRepeat"] = r[0][:]
 	}
-	if !reflect.DeepEqual(bound, l.Bound) {
-		t.Errorf("thread bound to %v, TS %v", bound, l.Bound)
+	if b := rg.mem.bound; len(b) > 0 {
+		l["bound"] = b[0][:]
 	}
-	if (l.Propose != nil) != (len(rg.propose.calls) == 1) {
-		t.Fatalf("proposals = %d, TS %v", len(rg.propose.calls), l.Propose)
+	if p := rg.propose.calls; len(p) == 1 {
+		l["propose"] = []any{p[0].Channel, p[0].ThreadTs, p[0].IncidentID, p[0].Labels}
 	}
-	if l.Propose != nil {
-		p := rg.propose.calls[0]
-		if p.Channel != l.Propose[0] || p.ThreadTs != l.Propose[1] || float64(p.IncidentID) != l.Propose[2] {
-			t.Errorf("proposal = %+v, TS %v", p, l.Propose)
-		}
-	}
+	return l
 }
 
-func compareInvestigate(t *testing.T, want *invInvestigate, rg *rig) {
-	t.Helper()
-	if want == nil || len(rg.run.opts) != 1 {
-		t.Fatalf("model runs = %d, TS ran it %v", len(rg.run.opts), want != nil)
+// goInvestigate is the model call as TS logged it: an unset cluster option is "__undefined" at the top
+// level and absent from opts, a cluster the registry does not know ("") is null.
+func goInvestigate(rg *rig) any {
+	if len(rg.run.opts) != 1 {
+		return len(rg.run.opts)
 	}
 	o := rg.run.opts[0]
-	if rg.run.threads[0] != want.ThreadId || rg.run.messages[0] != want.Message {
-		t.Errorf("the model was asked %q in %q, TS %q in %q", rg.run.messages[0], rg.run.threads[0], want.Message, want.ThreadId)
-	}
-	if string(o.Mode) != want.Opts.Mode || o.Trigger != want.Opts.Trigger || o.Grounding != want.Opts.Grounding || o.Namespace != want.Opts.Namespace {
-		t.Errorf("options = %+v, TS %+v", o, want.Opts)
-	}
-	var cl any = "__undefined"
+	opts := map[string]any{"mode": string(o.Mode), "trigger": o.Trigger, "grounding": o.Grounding, "namespace": o.Namespace}
+	inv := map[string]any{"threadId": rg.run.threads[0], "message": rg.run.messages[0], "opts": opts, "cluster": "__undefined", "vm": nil, "maxIterations": nil}
 	if o.Cluster != nil {
-		cl = *o.Cluster
+		var cl any = *o.Cluster
 		if *o.Cluster == "" {
 			cl = nil
 		}
+		inv["cluster"], opts["cluster"] = cl, cl
 	}
-	if cl != want.Cluster {
-		t.Errorf("cluster option = %v, TS %v", cl, want.Cluster)
+	if o.VM != nil {
+		vm := map[string]any{"host": o.VM.Host, "units": o.VM.Units}
+		inv["vm"], opts["vm"] = vm, vm
 	}
-	if (o.VM == nil) != (want.VM == nil) || o.VM != nil && (o.VM.Host != want.VM.Host || !reflect.DeepEqual(o.VM.Units, want.VM.Units)) {
-		t.Errorf("vm option = %+v, TS %+v", o.VM, want.VM)
+	if o.MaxIterations != nil {
+		inv["maxIterations"], opts["maxIterations"] = *o.MaxIterations, *o.MaxIterations
 	}
-	if (o.MaxIterations == nil) != (want.MaxIterations == nil) || o.MaxIterations != nil && *o.MaxIterations != *want.MaxIterations {
-		t.Errorf("maxIterations = %v, TS %v", o.MaxIterations, want.MaxIterations)
-	}
+	return inv
 }
 
-func compareStored(t *testing.T, l invLog, rg *rig) {
+// asAny is v as JSON decoded into any (a json.RawMessage is decoded as is): both sides compared as data.
+func asAny(t *testing.T, v any) any {
 	t.Helper()
-	st := rg.inc.stored
-	if (l.Stored != nil) != (len(st) == 1) {
-		t.Fatalf("stored %d incidents, TS stored one: %v", len(st), l.Stored != nil)
+	b, ok := v.(json.RawMessage)
+	if !ok {
+		var err error
+		if b, err = json.Marshal(v); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if l.Stored == nil {
-		return
+	var out any
+	if err := json.Unmarshal(b, &out); err != nil {
+		t.Fatal(err)
 	}
-	got, w := st[0], l.Stored
-	startedAt := got.AlertStartedAt.UTC().Format("2006-01-02T15:04:05.000Z")
-	if !reflect.DeepEqual(got.Labels, w.Labels) || got.RCA != w.Rca || got.Channel != w.Channel || got.ThreadTs != w.ThreadTs ||
-		!reflect.DeepEqual(got.AlertSeverity, w.AlertSeverity) || !reflect.DeepEqual(got.Subjects, w.Subjects) || startedAt != w.AlertStartedAt {
-		t.Errorf("stored row differs from TS: %+v vs %+v", got, w)
-	}
-	gotChanges, _ := json.Marshal(got.Changes)
-	var wantChanges bytes.Buffer
-	_ = json.Compact(&wantChanges, w.Changes)
-	if string(gotChanges) != wantChanges.String() {
-		t.Errorf("stored changes = %s, TS %s", gotChanges, wantChanges.String())
-	}
-	if (len(l.MarkRepeat) > 0) != (len(rg.inc.repeats) == 1) || len(l.MarkRepeat) > 0 && (rg.inc.repeats[0] != [2]int64{l.MarkRepeat[0], l.MarkRepeat[1]}) {
-		t.Errorf("repeat marks = %v, TS %v", rg.inc.repeats, l.MarkRepeat)
-	}
+	return out
 }

@@ -3,6 +3,7 @@ package postmortem
 import (
 	"encoding/json"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 
@@ -26,13 +27,10 @@ type goldenAssembled struct {
 }
 
 type goldenCase struct {
-	Name     string
-	Facts    Facts
-	Timeline []TimelineEvent
-	Numbers  struct {
-		TimeToRcaMs, TimeToMitigationMs, DurationMs *float64
-		RelatedAlerts, Remediations                 int
-	}
+	Name                            string
+	Facts                           Facts
+	Timeline                        json.RawMessage // TS's own JSON, compared as data: a key one side drops fails
+	Numbers                         json.RawMessage
 	Rendered, Prompt, PromptNoGuide string
 	Assembled                       []goldenAssembled
 }
@@ -56,28 +54,39 @@ func load(t *testing.T) golden {
 	if err := json.Unmarshal(raw, &g); err != nil {
 		t.Fatal(err)
 	}
-	if len(g.Cases) != 5 || len(g.Intent) < 50 {
-		t.Fatalf("golden shrank: %d cases, %d intent phrases", len(g.Cases), len(g.Intent))
+	if len(g.Cases) != 5 || len(g.Intent) != 51 {
+		t.Fatalf("golden has %d cases and %d intent phrases, want 5 and 51: the set was changed or truncated", len(g.Cases), len(g.Intent))
 	}
 	return g
 }
 
+// asAny is v as JSON decoded into any (a json.RawMessage is decoded as is): both sides compared as data.
+func asAny(t *testing.T, v any) any {
+	t.Helper()
+	b, ok := v.(json.RawMessage)
+	if !ok {
+		var err error
+		if b, err = json.Marshal(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var out any
+	if err := json.Unmarshal(b, &out); err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
 func TestFactsEqualTS(t *testing.T) {
 	for _, c := range load(t).Cases {
-		got := TimelineOf(c.Facts)
-		if len(got) != len(c.Timeline) {
-			t.Fatalf("%s: %d events, want %d", c.Name, len(got), len(c.Timeline))
+		if got, want := asAny(t, TimelineOf(c.Facts)), asAny(t, c.Timeline); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: timeline\n got %v\nwant %v", c.Name, got, want)
 		}
-		for i := range got {
-			if got[i] != c.Timeline[i] {
-				t.Errorf("%s: event %d = %+v, want %+v", c.Name, i, got[i], c.Timeline[i])
-			}
-		}
-		n := NumbersOf(c.Facts)
-		eq := func(p *int64, w *float64) bool { return (p == nil) == (w == nil) && (p == nil || float64(*p) == *w) }
-		if !eq(n.TimeToRcaMs, c.Numbers.TimeToRcaMs) || !eq(n.TimeToMitigationMs, c.Numbers.TimeToMitigationMs) ||
-			!eq(n.DurationMs, c.Numbers.DurationMs) || n.RelatedAlerts != c.Numbers.RelatedAlerts || n.Remediations != c.Numbers.Remediations {
-			t.Errorf("%s: numbers %+v, want %+v", c.Name, n, c.Numbers)
+		n := NumbersOf(c.Facts) // under TS's keys: Numbers has no JSON form of its own
+		ts := map[string]any{"timeToRcaMs": n.TimeToRcaMs, "timeToMitigationMs": n.TimeToMitigationMs, "durationMs": n.DurationMs,
+			"relatedAlerts": n.RelatedAlerts, "remediations": n.Remediations}
+		if got, want := asAny(t, ts), asAny(t, c.Numbers); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: numbers %v, want %v", c.Name, got, want)
 		}
 		if got := RenderFacts(c.Facts); got != c.Rendered {
 			t.Errorf("%s: RenderFacts differs\n got %q\nwant %q", c.Name, got, c.Rendered)

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"reflect"
 	"slices"
 	"sort"
 	"strings"
@@ -48,6 +47,9 @@ func rowsFor(t *testing.T, f fixture, c fxCase) ([]hypoRow, []confRow, []similar
 // TestRenderRecallMatchesTS pins the text that goes into the investigation's input, byte for byte.
 func TestRenderRecallMatchesTS(t *testing.T) {
 	f := loadFixture(t)
+	if len(f.Cases) != 5 {
+		t.Fatalf("golden has %d cases, want 5: the set was changed or truncated", len(f.Cases))
+	}
 	for _, c := range f.Cases {
 		t.Run(c.Name, func(t *testing.T) {
 			hypo, conf, sim := rowsFor(t, f, c)
@@ -82,12 +84,12 @@ func TestQueryTerms(t *testing.T) {
 	if err := json.Unmarshal(b, &cases); err != nil {
 		t.Fatal(err)
 	}
+	if len(cases) != 6 {
+		t.Fatalf("golden has %d cases, want 6: the set was changed or truncated", len(cases))
+	}
 	for _, c := range cases {
 		got := queryTerms(c.In)
-		if len(got) == 0 && len(c.Out) == 0 {
-			continue
-		}
-		if !reflect.DeepEqual(got, c.Out) {
+		if !slices.Equal(got, c.Out) { // TS's [] and Go's nil are both no terms
 			t.Errorf("queryTerms(%q) = %q, TS gave %q", c.In, got, c.Out)
 		}
 	}

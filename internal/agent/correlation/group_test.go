@@ -24,14 +24,14 @@ func TestGoldenAgainstTS(t *testing.T) {
 		Text              string
 		Common            map[string]string
 		CommonAnn         map[string]string
-		Subjects          *Subjects
+		Subjects          json.RawMessage // TS's own JSON: a key Go drops or adds fails the compare
 		Identity          map[string]string
 	}
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) < 22 {
-		t.Fatalf("golden shrank to %d cases", len(cases))
+	if len(cases) != 22 {
+		t.Fatalf("golden has %d cases, want 22: the set was changed or truncated", len(cases))
 	}
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
@@ -44,14 +44,31 @@ func TestGoldenAgainstTS(t *testing.T) {
 			if got := CommonAnnotationsOf(c.Alerts); !reflect.DeepEqual(got, c.CommonAnn) {
 				t.Errorf("CommonAnnotationsOf = %v, want %v", got, c.CommonAnn)
 			}
-			if got := DistinctSubjects(c.Alerts); !reflect.DeepEqual(got, c.Subjects) {
-				t.Errorf("DistinctSubjects = %v, want %v", got, c.Subjects)
+			if got, want := asAny(t, DistinctSubjects(c.Alerts)), asAny(t, c.Subjects); !reflect.DeepEqual(got, want) {
+				t.Errorf("DistinctSubjects = %v, want %v", got, want)
 			}
 			if got := GroupIdentity(nil, c.GroupLabels, c.Alerts); !reflect.DeepEqual(got, c.Identity) {
 				t.Errorf("GroupIdentity = %v, want %v", got, c.Identity)
 			}
 		})
 	}
+}
+
+// asAny is v as JSON decoded into any (a json.RawMessage is decoded as is): both sides compared as data.
+func asAny(t *testing.T, v any) any {
+	t.Helper()
+	b, ok := v.(json.RawMessage)
+	if !ok {
+		var err error
+		if b, err = json.Marshal(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var out any
+	if err := json.Unmarshal(b, &out); err != nil {
+		t.Fatal(err)
+	}
+	return out
 }
 
 func TestGoldenCoversReplayAlerts(t *testing.T) {

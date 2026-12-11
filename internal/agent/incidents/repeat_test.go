@@ -47,7 +47,11 @@ func TestRepeatTextsEqualTS(t *testing.T) {
 }
 
 func TestWorkloadOfEqualsTS(t *testing.T) {
-	for _, w := range loadGolden(t).Workloads {
+	g := loadGolden(t)
+	if len(g.Workloads) != 7 {
+		t.Fatalf("golden has %d cases, want 7: the set was changed or truncated", len(g.Workloads))
+	}
+	for _, w := range g.Workloads {
 		if got := WorkloadOf(w[0]); got != w[1] {
 			t.Errorf("%s: %s want %s", w[0], got, w[1])
 		}
@@ -55,7 +59,11 @@ func TestWorkloadOfEqualsTS(t *testing.T) {
 }
 
 func TestRepeatKeyEqualsTS(t *testing.T) {
-	for _, k := range loadGolden(t).Keys {
+	g := loadGolden(t)
+	if len(g.Keys) != 7 {
+		t.Fatalf("golden has %d cases, want 7: the set was changed or truncated", len(g.Keys))
+	}
+	for _, k := range g.Keys {
 		var labels map[string]string
 		var subjects []string
 		var want *string
