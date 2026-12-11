@@ -1,0 +1,1796 @@
+{
+ "kustomizeRef": [
+  {
+   "name": "labels",
+   "input": {
+    "metadata": {
+     "labels": {
+      "kustomize.toolkit.fluxcd.io/name": "apps",
+      "kustomize.toolkit.fluxcd.io/namespace": "flux-app"
+     }
+    }
+   },
+   "want": {
+    "name": "apps",
+    "namespace": "flux-app"
+   }
+  },
+  {
+   "name": "no namespace",
+   "input": {
+    "metadata": {
+     "labels": {
+      "kustomize.toolkit.fluxcd.io/name": "apps"
+     }
+    }
+   },
+   "want": null
+  },
+  {
+   "name": "no labels",
+   "input": {
+    "metadata": {}
+   },
+   "want": null
+  },
+  {
+   "name": "empty",
+   "input": {},
+   "want": null
+  },
+  {
+   "name": "null labels",
+   "input": {
+    "metadata": {
+     "labels": null
+    }
+   },
+   "want": null
+  },
+  {
+   "name": "null obj",
+   "input": null,
+   "want": null
+  },
+  {
+   "name": "empty name",
+   "input": {
+    "metadata": {
+     "labels": {
+      "kustomize.toolkit.fluxcd.io/name": "",
+      "kustomize.toolkit.fluxcd.io/namespace": "x"
+     }
+    }
+   },
+   "want": null
+  }
+ ],
+ "fluxPath": [
+  {
+   "name": "dot slash",
+   "input": {
+    "spec": {
+     "path": "./apps/dev/applications"
+    }
+   },
+   "want": "apps/dev/applications"
+  },
+  {
+   "name": "trailing",
+   "input": {
+    "spec": {
+     "path": "apps/prd/systems/"
+    }
+   },
+   "want": "apps/prd/systems"
+  },
+  {
+   "name": "leading slash",
+   "input": {
+    "spec": {
+     "path": "/apps/stg/applications"
+    }
+   },
+   "want": "apps/stg/applications"
+  },
+  {
+   "name": "empty",
+   "input": {
+    "spec": {
+     "path": ""
+    }
+   },
+   "want": null
+  },
+  {
+   "name": "blank",
+   "input": {
+    "spec": {
+     "path": "   "
+    }
+   },
+   "want": null
+  },
+  {
+   "name": "no path",
+   "input": {
+    "spec": {}
+   },
+   "want": null
+  },
+  {
+   "name": "no spec",
+   "input": {},
+   "want": null
+  },
+  {
+   "name": "number",
+   "input": {
+    "spec": {
+     "path": 3
+    }
+   },
+   "want": null
+  },
+  {
+   "name": "root",
+   "input": {
+    "spec": {
+     "path": "./"
+    }
+   },
+   "want": null
+  },
+  {
+   "name": "dot",
+   "input": {
+    "spec": {
+     "path": "."
+    }
+   },
+   "want": "."
+  },
+  {
+   "name": "padded",
+   "input": {
+    "spec": {
+     "path": "  ./apps/x//  "
+    }
+   },
+   "want": "apps/x"
+  },
+  {
+   "name": "dotdot",
+   "input": {
+    "spec": {
+     "path": "../x"
+    }
+   },
+   "want": "../x"
+  },
+  {
+   "name": "null",
+   "input": null,
+   "want": null
+  }
+ ],
+ "pods": [
+  {
+   "name": "mixed",
+   "raw": "[{\"name\":\"api-7d9-abc\",\"status\":\"Running\",\"ready\":true,\"restarts\":0},{\"name\":\"api-7d9-def\",\"status\":\"Running\",\"ready\":false,\"restarts\":4},{\"name\":\"api-gateway-1\",\"status\":\"Running\",\"ready\":false,\"restarts\":9}]",
+   "prefix": "api-7d9",
+   "want": {
+    "name": "Workload now",
+    "status": "info",
+    "detail": "1/2 pods ready, 4 restarts"
+   }
+  },
+  {
+   "name": "not json",
+   "raw": "not json",
+   "prefix": "api",
+   "want": {
+    "name": "Workload now",
+    "status": "unknown",
+    "detail": "the pod listing could not be read"
+   }
+  },
+  {
+   "name": "empty",
+   "raw": "[]",
+   "prefix": "api",
+   "want": {
+    "name": "Workload now",
+    "status": "warn",
+    "detail": "no pods named `api-*` are running"
+   }
+  },
+  {
+   "name": "error text",
+   "raw": "Error: forbidden",
+   "prefix": "api",
+   "want": {
+    "name": "Workload now",
+    "status": "unknown",
+    "detail": "the pod listing could not be read"
+   }
+  },
+  {
+   "name": "object",
+   "raw": "{}",
+   "prefix": "api",
+   "want": {
+    "name": "Workload now",
+    "status": "unknown",
+    "detail": "the pod listing could not be read"
+   }
+  },
+  {
+   "name": "all ready one restart",
+   "raw": "[{\"name\":\"w-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":1}]",
+   "prefix": "w",
+   "want": {
+    "name": "Workload now",
+    "status": "ok",
+    "detail": "1/1 pods ready, 1 restart"
+   }
+  },
+  {
+   "name": "all ready plural",
+   "raw": "[{\"name\":\"w-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":2},{\"name\":\"w-2\",\"status\":\"Running\",\"ready\":true}]",
+   "prefix": "w",
+   "want": {
+    "name": "Workload now",
+    "status": "ok",
+    "detail": "2/2 pods ready, 2 restarts"
+   }
+  },
+  {
+   "name": "pending",
+   "raw": "[{\"name\":\"w-1\",\"status\":\"Pending\",\"ready\":true,\"restarts\":0}]",
+   "prefix": "w",
+   "want": {
+    "name": "Workload now",
+    "status": "info",
+    "detail": "0/1 pods ready, 0 restarts"
+   }
+  },
+  {
+   "name": "junk entries",
+   "raw": "[null,3,\"x\",{\"name\":4},{\"name\":\"w-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":\"5\"}]",
+   "prefix": "w",
+   "want": {
+    "name": "Workload now",
+    "status": "ok",
+    "detail": "1/1 pods ready, 0 restarts"
+   }
+  },
+  {
+   "name": "fractional",
+   "raw": "[{\"name\":\"w-1\",\"status\":\"Running\",\"ready\":false,\"restarts\":1.5}]",
+   "prefix": "w",
+   "want": {
+    "name": "Workload now",
+    "status": "info",
+    "detail": "0/1 pods ready, 1.5 restarts"
+   }
+  }
+ ],
+ "alerts": [
+  {
+   "name": "mixed",
+   "raw": "{\"summary\":{},\"groups\":[{\"groupLabels\":{},\"alerts\":[{\"name\":\"KubePodCrashLooping\",\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"pod\":\"api-7d9-def\"}},{\"name\":\"HighErrorRate\",\"status\":\"suppressed\",\"labels\":{\"namespace\":\"apps\",\"service\":\"api\"}},{\"name\":\"KubePodCrashLooping\",\"status\":\"active\",\"labels\":{\"namespace\":\"other\",\"pod\":\"api-1\"}},{\"name\":\"Unrelated\",\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"pod\":\"web-1\"}},{\"name\":\"Zeta\",\"status\":\"\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\"}},{\"name\":\"Alpha\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\",\"n\":3}},{\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\"}},null]}]}",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "info",
+    "detail": "Alpha, HighErrorRate (suppressed), KubePodCrashLooping, Zeta"
+   }
+  },
+  {
+   "name": "none",
+   "raw": "{\"summary\":{},\"groups\":[{\"groupLabels\":{},\"alerts\":[{\"name\":\"KubePodCrashLooping\",\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"pod\":\"api-7d9-def\"}},{\"name\":\"HighErrorRate\",\"status\":\"suppressed\",\"labels\":{\"namespace\":\"apps\",\"service\":\"api\"}},{\"name\":\"KubePodCrashLooping\",\"status\":\"active\",\"labels\":{\"namespace\":\"other\",\"pod\":\"api-1\"}},{\"name\":\"Unrelated\",\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"pod\":\"web-1\"}},{\"name\":\"Zeta\",\"status\":\"\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\"}},{\"name\":\"Alpha\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\",\"n\":3}},{\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\"}},null]}]}",
+   "ns": "apps",
+   "workload": "billing",
+   "want": {
+    "name": "Firing alerts",
+    "status": "ok",
+    "detail": "none on `apps/billing`"
+   }
+  },
+  {
+   "name": "not groups",
+   "raw": "{}",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "unknown",
+    "detail": "Alertmanager's answer could not be read"
+   }
+  },
+  {
+   "name": "not json",
+   "raw": "Error: x",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "unknown",
+    "detail": "Alertmanager's answer could not be read"
+   }
+  },
+  {
+   "name": "null",
+   "raw": "null",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "unknown",
+    "detail": "Alertmanager's answer could not be read"
+   }
+  },
+  {
+   "name": "groups not array",
+   "raw": "{\"groups\":{}}",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "unknown",
+    "detail": "Alertmanager's answer could not be read"
+   }
+  },
+  {
+   "name": "empty groups",
+   "raw": "{\"groups\":[]}",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "ok",
+    "detail": "none on `apps/api`"
+   }
+  },
+  {
+   "name": "no labels",
+   "raw": "{\"groups\":[{\"alerts\":[{\"name\":\"A\"}]}]}",
+   "ns": "apps",
+   "workload": "api",
+   "want": {
+    "name": "Firing alerts",
+    "status": "ok",
+    "detail": "none on `apps/api`"
+   }
+  }
+ ],
+ "history": [
+  {
+   "name": "empty",
+   "payload": {
+    "ok": true,
+    "op": "history",
+    "commits": []
+   },
+   "want": {
+    "name": "Git changes (24 h)",
+    "status": "ok",
+    "detail": "nobody else changed this HelmRelease"
+   }
+  },
+  {
+   "name": "one",
+   "payload": {
+    "ok": true,
+    "op": "history",
+    "commits": [
+     {
+      "sha": "abcdef1234",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "dev1",
+      "message": "bump api\n\nbody",
+      "url": "u",
+      "paths": []
+     }
+    ]
+   },
+   "want": {
+    "name": "Git changes (24 h)",
+    "status": "warn",
+    "detail": "1 commit — check it does not conflict: abcdef1 by dev1: bump api"
+   }
+  },
+  {
+   "name": "three",
+   "payload": {
+    "ok": true,
+    "op": "history",
+    "commits": [
+     {
+      "sha": "a1",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "x",
+      "message": "m1",
+      "url": "u",
+      "paths": []
+     },
+     {
+      "sha": "b2345678",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "y",
+      "message": "m2",
+      "url": "u",
+      "paths": []
+     },
+     {
+      "sha": "c3",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "z",
+      "message": "m3",
+      "url": "u",
+      "paths": []
+     }
+    ]
+   },
+   "want": {
+    "name": "Git changes (24 h)",
+    "status": "warn",
+    "detail": "3 commits — check it does not conflict: a1 by x: m1; b234567 by y: m2; c3 by z: m3"
+   }
+  },
+  {
+   "name": "five long",
+   "payload": {
+    "ok": true,
+    "op": "history",
+    "commits": [
+     {
+      "sha": "sha10000000",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "u1",
+      "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "u",
+      "paths": []
+     },
+     {
+      "sha": "sha20000000",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "u2",
+      "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "u",
+      "paths": []
+     },
+     {
+      "sha": "sha30000000",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "u3",
+      "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "u",
+      "paths": []
+     },
+     {
+      "sha": "sha40000000",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "u4",
+      "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "u",
+      "paths": []
+     },
+     {
+      "sha": "sha50000000",
+      "at": "2026-11-20T01:00:00Z",
+      "author": "u5",
+      "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "u",
+      "paths": []
+     }
+    ]
+   },
+   "want": {
+    "name": "Git changes (24 h)",
+    "status": "warn",
+    "detail": "5 commits — check it does not conflict: sha1000 by u1: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx; sha2000 by u2: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx; sha3000 by u3: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (+2 more)"
+   }
+  },
+  {
+   "name": "refused",
+   "payload": {
+    "ok": false,
+    "reason": "timeout"
+   },
+   "want": {
+    "name": "Git changes (24 h)",
+    "status": "unknown",
+    "detail": "history not read: timeout"
+   }
+  },
+  {
+   "name": "long reason",
+   "payload": {
+    "ok": false,
+    "reason": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+   },
+   "want": {
+    "name": "Git changes (24 h)",
+    "status": "unknown",
+    "detail": "history not read: rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+   }
+  },
+  {
+   "name": "no commits",
+   "payload": {
+    "ok": true,
+    "op": "history"
+   },
+   "want": {
+    "threw": "Cannot read properties of undefined (reading 'length')"
+   }
+  }
+ ],
+ "memory": [
+  {
+   "name": "below",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"167772160\"]}]}",
+   "to": "128Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "warn",
+    "detail": "128Mi is BELOW `api`'s 7-day peak working set 160Mi — it would be OOMKilled at its next peak"
+   }
+  },
+  {
+   "name": "tight",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"125829120\"]}]}",
+   "to": "128Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "warn",
+    "detail": "128Mi is only 7% above `api`'s 7-day peak 120Mi — little room for the next spike"
+   }
+  },
+  {
+   "name": "ok",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"94371840\"]}]}",
+   "to": "192Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "ok",
+    "detail": "192Mi vs `api`'s 7-day peak 90Mi (+113%)"
+   }
+  },
+  {
+   "name": "no data",
+   "raw": "{\"resultType\":\"vector\",\"result\":[]}",
+   "to": "128Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "unknown",
+    "detail": "no working-set data for `api` in the last 7 days"
+   }
+  },
+  {
+   "name": "error text",
+   "raw": "Error: prometheus down",
+   "to": "128Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "unknown",
+    "detail": "no working-set data for `api` in the last 7 days"
+   }
+  },
+  {
+   "name": "not a quantity",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"94371840\"]}]}",
+   "to": "lots",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "unknown",
+    "detail": "`lots` is not a quantity"
+   }
+  },
+  {
+   "name": "number to",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"94371840\"]}]}",
+   "to": 134217728,
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "ok",
+    "detail": "134217728 vs `api`'s 7-day peak 90Mi (+42%)"
+   }
+  },
+  {
+   "name": "zero peak",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"0\"]}]}",
+   "to": "128Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "unknown",
+    "detail": "no working-set data for `api` in the last 7 days"
+   }
+  },
+  {
+   "name": "numeric value",
+   "raw": "{\"result\":[{\"value\":[0,94371840]}]}",
+   "to": "128Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "ok",
+    "detail": "128Mi vs `api`'s 7-day peak 90Mi (+42%)"
+   }
+  },
+  {
+   "name": "gi",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"1610612736\"]}]}",
+   "to": "2Gi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "ok",
+    "detail": "2Gi vs `api`'s 7-day peak 1536Mi (+33%)"
+   }
+  },
+  {
+   "name": "exact margin",
+   "raw": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"104857600\"]}]}",
+   "to": "115Mi",
+   "container": "api",
+   "want": {
+    "name": "Memory limit vs peak",
+    "status": "ok",
+    "detail": "115Mi vs `api`'s 7-day peak 100Mi (+15%)"
+   }
+  }
+ ],
+ "peakQuery": [
+  {
+   "ns": "sample-apps",
+   "workload": "orders-api",
+   "container": "orders-api",
+   "want": "max(max_over_time(container_memory_working_set_bytes{namespace=\"sample-apps\", pod=~\"orders-api-.*\", container=\"orders-api\"}[7d]))"
+  },
+  {
+   "ns": "ns",
+   "workload": "w",
+   "container": "c",
+   "want": "max(max_over_time(container_memory_working_set_bytes{namespace=\"ns\", pod=~\"w-.*\", container=\"c\"}[7d]))"
+  }
+ ],
+ "image": [
+  {
+   "name": "missing",
+   "answer": {
+    "exists": false
+   },
+   "image": "nvlannasik/orders-api:9.9.9",
+   "want": {
+    "name": "Image exists",
+    "status": "warn",
+    "detail": "`nvlannasik/orders-api:9.9.9` does NOT exist in its registry (manifest 404) — the rollout would fail with ImagePullBackOff"
+   }
+  },
+  {
+   "name": "exists",
+   "answer": {
+    "exists": true
+   },
+   "image": "x:1",
+   "want": {
+    "name": "Image exists",
+    "status": "ok",
+    "detail": "`x:1` is in its registry"
+   }
+  },
+  {
+   "name": "unknown",
+   "answer": {
+    "unknown": "the registry answered 401"
+   },
+   "image": "x:1",
+   "want": {
+    "name": "Image exists",
+    "status": "unknown",
+    "detail": "`x:1` not checked: the registry answered 401"
+   }
+  },
+  {
+   "name": "unknown empty",
+   "answer": {
+    "unknown": ""
+   },
+   "image": "x:1",
+   "want": {
+    "name": "Image exists",
+    "status": "unknown",
+    "detail": "`x:1` not checked: "
+   }
+  }
+ ],
+ "flux": [
+  {
+   "name": "stalled",
+   "raw": "{\"spec\":{},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"False\",\"message\":\"Helm install failed\",\"lastTransitionTime\":\"2026-11-09T17:09:18Z\"},{\"type\":\"Stalled\",\"status\":\"True\",\"message\":\"Failed to install after 4 attempt(s)\",\"lastTransitionTime\":\"2026-11-09T17:09:18Z\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "warn",
+    "detail": "`flux-app/checkout-gateway` is Stalled since 2026-11-09: Failed to install after 4 attempt(s) — Flux has stopped retrying it, so this merge is not applied until its failure count is reset"
+   }
+  },
+  {
+   "name": "not ready",
+   "raw": "{\"spec\":{},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"False\",\"message\":\"upgrade retries exhausted\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "warn",
+    "detail": "`flux-app/checkout-gateway` is not Ready: upgrade retries exhausted — the merge may not be applied"
+   }
+  },
+  {
+   "name": "not ready spaces",
+   "raw": "{\"spec\":{},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"False\",\"message\":\"a\\n\\n  b\\tc zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\",\"lastTransitionTime\":\"2026-11-09T17:09:18Z\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "warn",
+    "detail": "`flux-app/checkout-gateway` is not Ready since 2026-11-09: a b c zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz — the merge may not be applied"
+   }
+  },
+  {
+   "name": "suspended",
+   "raw": "{\"spec\":{\"suspend\":true},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "warn",
+    "detail": "`flux-app/checkout-gateway` is suspended — Flux will not apply this merge until it is resumed"
+   }
+  },
+  {
+   "name": "ready",
+   "raw": "{\"spec\":{},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "ok",
+    "detail": "`flux-app/checkout-gateway` is Ready — Flux applies the merge"
+   }
+  },
+  {
+   "name": "unknown ready",
+   "raw": "{\"spec\":{},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"Unknown\",\"message\":\"reconciling\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "info",
+    "detail": "`flux-app/checkout-gateway` Ready=Unknown: reconciling"
+   }
+  },
+  {
+   "name": "no ready",
+   "raw": "{\"spec\":{},\"status\":{\"conditions\":[]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "info",
+    "detail": "`flux-app/checkout-gateway` Ready=unknown"
+   }
+  },
+  {
+   "name": "error text",
+   "raw": "Error: helmreleases not found",
+   "want": {
+    "name": "Flux release",
+    "status": "unknown",
+    "detail": "the HelmRelease could not be read"
+   }
+  },
+  {
+   "name": "empty object",
+   "raw": "{}",
+   "want": {
+    "name": "Flux release",
+    "status": "unknown",
+    "detail": "the HelmRelease could not be read"
+   }
+  },
+  {
+   "name": "null",
+   "raw": "null",
+   "want": {
+    "name": "Flux release",
+    "status": "unknown",
+    "detail": "the HelmRelease could not be read"
+   }
+  },
+  {
+   "name": "status empty object",
+   "raw": "{\"status\":{}}",
+   "want": {
+    "name": "Flux release",
+    "status": "info",
+    "detail": "`flux-app/checkout-gateway` Ready=unknown"
+   }
+  },
+  {
+   "name": "status string",
+   "raw": "{\"status\":\"x\"}",
+   "want": {
+    "name": "Flux release",
+    "status": "info",
+    "detail": "`flux-app/checkout-gateway` Ready=unknown"
+   }
+  },
+  {
+   "name": "suspend string",
+   "raw": "{\"spec\":{\"suspend\":\"true\"},\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}",
+   "want": {
+    "name": "Flux release",
+    "status": "ok",
+    "detail": "`flux-app/checkout-gateway` is Ready — Flux applies the merge"
+   }
+  }
+ ],
+ "note": [
+  {
+   "name": "clean",
+   "checks": [
+    {
+     "name": "Workload now",
+     "status": "info",
+     "detail": "x"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "ok",
+     "detail": "none"
+    }
+   ],
+   "want": ""
+  },
+  {
+   "name": "warn+unknown",
+   "checks": [
+    {
+     "name": "Git changes (24 h)",
+     "status": "warn",
+     "detail": "1 commit"
+    },
+    {
+     "name": "Workload now",
+     "status": "unknown",
+     "detail": "x"
+    }
+   ],
+   "want": "\n⚠️ Git changes (24 h): 1 commit\n❔ not checked: Workload now"
+  },
+  {
+   "name": "two unknown",
+   "checks": [
+    {
+     "name": "A",
+     "status": "unknown",
+     "detail": "x"
+    },
+    {
+     "name": "B",
+     "status": "unknown",
+     "detail": "y"
+    }
+   ],
+   "want": "\n❔ not checked: A, B"
+  },
+  {
+   "name": "empty",
+   "checks": [],
+   "want": ""
+  }
+ ],
+ "parseImage": [
+  {
+   "image": "nginx",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "library/nginx",
+    "reference": "latest"
+   }
+  },
+  {
+   "image": "nvlannasik/orders-api:1.4.2",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "nvlannasik/orders-api",
+    "reference": "1.4.2"
+   }
+  },
+  {
+   "image": "docker.io/nvlannasik/x:2",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "nvlannasik/x",
+    "reference": "2"
+   }
+  },
+  {
+   "image": "ghcr.io/fluxcd/helm-controller:v1.6.1",
+   "want": {
+    "registry": "ghcr.io",
+    "repository": "fluxcd/helm-controller",
+    "reference": "v1.6.1"
+   }
+  },
+  {
+   "image": "localhost:5000/app:dev",
+   "want": {
+    "registry": "localhost:5000",
+    "repository": "app",
+    "reference": "dev"
+   }
+  },
+  {
+   "image": "quay.io/prometheus/prometheus@sha256:abc",
+   "want": {
+    "registry": "quay.io",
+    "repository": "prometheus/prometheus",
+    "reference": "sha256:abc"
+   }
+  },
+  {
+   "image": "",
+   "want": null
+  },
+  {
+   "image": "two words",
+   "want": null
+  },
+  {
+   "image": "a/b@sha256:1",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "a/b",
+    "reference": "sha256:1"
+   }
+  },
+  {
+   "image": "registry.k8s.io/pause:3.9",
+   "want": {
+    "registry": "registry.k8s.io",
+    "repository": "pause",
+    "reference": "3.9"
+   }
+  },
+  {
+   "image": "reg:5000/a/b/c",
+   "want": {
+    "registry": "reg:5000",
+    "repository": "a/b/c",
+    "reference": "latest"
+   }
+  },
+  {
+   "image": "nginx:",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "library/nginx",
+    "reference": ""
+   }
+  },
+  {
+   "image": "x:1@sha256:9",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "library/x",
+    "reference": "sha256:9"
+   }
+  },
+  {
+   "image": "/x",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "/x",
+    "reference": "latest"
+   }
+  },
+  {
+   "image": "host.io/",
+   "want": null
+  },
+  {
+   "image": "docker.io/nginx",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "nginx",
+    "reference": "latest"
+   }
+  },
+  {
+   "image": "a@b@c",
+   "want": {
+    "registry": "registry-1.docker.io",
+    "repository": "library/a",
+    "reference": "b"
+   }
+  }
+ ],
+ "run": [
+  {
+   "name": "all down",
+   "workload": {
+    "namespace": "apps",
+    "name": "api"
+   },
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "change": null,
+   "tools": {
+    "k8s_list_pods": {
+     "err": "down"
+    },
+    "alertmanager_get_alerts": {
+     "err": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "k8s_get_custom_resources": {
+     "err": "nope"
+    }
+   },
+   "history": {
+    "err": "git broke"
+   },
+   "image": null,
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "unknown",
+     "detail": "not read: down"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "not read: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+     "name": "Flux release",
+     "status": "unknown",
+     "detail": "not read: nope"
+    },
+    {
+     "name": "Git changes (24 h)",
+     "status": "unknown",
+     "detail": "not read: git broke"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-system",
+      "name": "api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "apps"
+     }
+    ]
+   ],
+   "historySince": "2023-11-13T22:13:20.000Z"
+  },
+  {
+   "name": "healthy",
+   "workload": {
+    "namespace": "apps",
+    "name": "api"
+   },
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "change": null,
+   "tools": {
+    "k8s_list_pods": {
+     "text": "[{\"name\":\"api-7d9-abc\",\"status\":\"Running\",\"ready\":true,\"restarts\":0},{\"name\":\"api-7d9-def\",\"status\":\"Running\",\"ready\":false,\"restarts\":4},{\"name\":\"api-gateway-1\",\"status\":\"Running\",\"ready\":false,\"restarts\":9}]"
+    },
+    "alertmanager_get_alerts": {
+     "text": "{\"summary\":{},\"groups\":[{\"groupLabels\":{},\"alerts\":[{\"name\":\"KubePodCrashLooping\",\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"pod\":\"api-7d9-def\"}},{\"name\":\"HighErrorRate\",\"status\":\"suppressed\",\"labels\":{\"namespace\":\"apps\",\"service\":\"api\"}},{\"name\":\"KubePodCrashLooping\",\"status\":\"active\",\"labels\":{\"namespace\":\"other\",\"pod\":\"api-1\"}},{\"name\":\"Unrelated\",\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"pod\":\"web-1\"}},{\"name\":\"Zeta\",\"status\":\"\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\"}},{\"name\":\"Alpha\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\",\"n\":3}},{\"status\":\"active\",\"labels\":{\"namespace\":\"apps\",\"app\":\"api\"}},null]}]}"
+    },
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": {
+    "payload": {
+     "ok": true,
+     "op": "history",
+     "commits": []
+    }
+   },
+   "image": null,
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "info",
+     "detail": "1/3 pods ready, 13 restarts"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "info",
+     "detail": "Alpha, HighErrorRate (suppressed), KubePodCrashLooping, Zeta"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-system/api` is Ready — Flux applies the merge"
+    },
+    {
+     "name": "Git changes (24 h)",
+     "status": "ok",
+     "detail": "nobody else changed this HelmRelease"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-system",
+      "name": "api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "apps"
+     }
+    ]
+   ],
+   "historySince": "2023-11-13T22:13:20.000Z"
+  },
+  {
+   "name": "no workload",
+   "workload": null,
+   "helmRelease": {
+    "name": "orders-api",
+    "namespace": "flux-app"
+   },
+   "change": null,
+   "tools": {
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": null,
+   "image": null,
+   "want": [
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-app/orders-api` is Ready — Flux applies the merge"
+    }
+   ],
+   "asked": [
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-app",
+      "name": "orders-api"
+     }
+    ]
+   ],
+   "historySince": null
+  },
+  {
+   "name": "history commits",
+   "workload": {
+    "namespace": "apps",
+    "name": "api"
+   },
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "change": null,
+   "tools": {
+    "k8s_list_pods": {
+     "text": "[]"
+    },
+    "alertmanager_get_alerts": {
+     "text": "{}"
+    },
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": {
+    "payload": {
+     "ok": true,
+     "op": "history",
+     "commits": [
+      {
+       "sha": "abcdef1234",
+       "at": "2026-11-20T01:00:00Z",
+       "author": "dev1",
+       "message": "bump",
+       "url": "u",
+       "paths": []
+      }
+     ]
+    }
+   },
+   "image": null,
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `api-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-system/api` is Ready — Flux applies the merge"
+    },
+    {
+     "name": "Git changes (24 h)",
+     "status": "warn",
+     "detail": "1 commit — check it does not conflict: abcdef1 by dev1: bump"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-system",
+      "name": "api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "apps"
+     }
+    ]
+   ],
+   "historySince": "2023-11-13T22:13:20.000Z"
+  },
+  {
+   "name": "history malformed",
+   "workload": {
+    "namespace": "apps",
+    "name": "api"
+   },
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "change": null,
+   "tools": {
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": {
+    "payload": {
+     "ok": true,
+     "op": "history"
+    }
+   },
+   "image": null,
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `api-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-system/api` is Ready — Flux applies the merge"
+    },
+    {
+     "name": "Git changes (24 h)",
+     "status": "unknown",
+     "detail": "not read: Cannot read properties of undefined (reading 'length')"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-system",
+      "name": "api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "apps"
+     }
+    ]
+   ],
+   "historySince": "2023-11-13T22:13:20.000Z"
+  },
+  {
+   "name": "history refused",
+   "workload": {
+    "namespace": "apps",
+    "name": "api"
+   },
+   "helmRelease": {
+    "name": "api",
+    "namespace": "flux-system"
+   },
+   "change": null,
+   "tools": {
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": {
+    "payload": {
+     "ok": false,
+     "reason": "no prefix"
+    }
+   },
+   "image": null,
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `api-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-system/api` is Ready — Flux applies the merge"
+    },
+    {
+     "name": "Git changes (24 h)",
+     "status": "unknown",
+     "detail": "history not read: no prefix"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-system",
+      "name": "api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "apps"
+     }
+    ]
+   ],
+   "historySince": "2023-11-13T22:13:20.000Z"
+  },
+  {
+   "name": "own changes",
+   "workload": {
+    "namespace": "sample-apps",
+    "name": "orders-api"
+   },
+   "helmRelease": {
+    "name": "orders-api",
+    "namespace": "flux-app"
+   },
+   "change": {
+    "container": "orders-api",
+    "changes": [
+     {
+      "field": "limits.memory",
+      "from": "256Mi",
+      "to": "128Mi"
+     },
+     {
+      "field": "image",
+      "from": "a:1",
+      "to": "nvlannasik/orders-api:9.9.9"
+     }
+    ]
+   },
+   "tools": {
+    "prometheus_query": {
+     "text": "{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[0,\"209715200\"]}]}"
+    },
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    },
+    "k8s_list_pods": {
+     "text": "[]"
+    },
+    "alertmanager_get_alerts": {
+     "text": "{}"
+    }
+   },
+   "history": null,
+   "image": {
+    "answer": {
+     "exists": false
+    }
+   },
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `orders-api-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Memory limit vs peak",
+     "status": "warn",
+     "detail": "128Mi is BELOW `orders-api`'s 7-day peak working set 200Mi — it would be OOMKilled at its next peak"
+    },
+    {
+     "name": "Image exists",
+     "status": "warn",
+     "detail": "`nvlannasik/orders-api:9.9.9` does NOT exist in its registry (manifest 404) — the rollout would fail with ImagePullBackOff"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-app/orders-api` is Ready — Flux applies the merge"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-app",
+      "name": "orders-api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "sample-apps"
+     }
+    ],
+    [
+     "prometheus_query",
+     {
+      "query": "max(max_over_time(container_memory_working_set_bytes{namespace=\"sample-apps\", pod=~\"orders-api-.*\", container=\"orders-api\"}[7d]))"
+     }
+    ],
+    [
+     "registry",
+     "nvlannasik/orders-api:9.9.9"
+    ]
+   ],
+   "historySince": null
+  },
+  {
+   "name": "own changes unread",
+   "workload": {
+    "namespace": "sample-apps",
+    "name": "orders-api"
+   },
+   "helmRelease": {
+    "name": "orders-api",
+    "namespace": "flux-app"
+   },
+   "change": {
+    "container": "orders-api",
+    "changes": [
+     {
+      "field": "limits.memory",
+      "from": "256Mi",
+      "to": "128Mi"
+     },
+     {
+      "field": "image",
+      "from": "a:1",
+      "to": "nvlannasik/orders-api:9.9.9"
+     }
+    ]
+   },
+   "tools": {
+    "prometheus_query": {
+     "err": "prom down"
+    },
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": null,
+   "image": {
+    "err": "registry down"
+   },
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `orders-api-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Memory limit vs peak",
+     "status": "unknown",
+     "detail": "not read: prom down"
+    },
+    {
+     "name": "Image exists",
+     "status": "unknown",
+     "detail": "not read: registry down"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-app/orders-api` is Ready — Flux applies the merge"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-app",
+      "name": "orders-api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "sample-apps"
+     }
+    ],
+    [
+     "prometheus_query",
+     {
+      "query": "max(max_over_time(container_memory_working_set_bytes{namespace=\"sample-apps\", pod=~\"orders-api-.*\", container=\"orders-api\"}[7d]))"
+     }
+    ],
+    [
+     "registry",
+     "nvlannasik/orders-api:9.9.9"
+    ]
+   ],
+   "historySince": null
+  },
+  {
+   "name": "memory no container",
+   "workload": {
+    "namespace": "n",
+    "name": "w"
+   },
+   "helmRelease": {
+    "name": "w",
+    "namespace": "f"
+   },
+   "change": {
+    "changes": [
+     {
+      "field": "limits.memory",
+      "from": "1Gi",
+      "to": "512Mi"
+     }
+    ]
+   },
+   "tools": {},
+   "history": null,
+   "image": {
+    "answer": {
+     "exists": true
+    }
+   },
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `w-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Flux release",
+     "status": "unknown",
+     "detail": "the HelmRelease could not be read"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "f",
+      "name": "w"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "n"
+     }
+    ]
+   ],
+   "historySince": null
+  },
+  {
+   "name": "image unknown answer",
+   "workload": {
+    "namespace": "sample-apps",
+    "name": "orders-api"
+   },
+   "helmRelease": {
+    "name": "orders-api",
+    "namespace": "flux-app"
+   },
+   "change": {
+    "container": "c",
+    "changes": [
+     {
+      "field": "image",
+      "from": "a",
+      "to": "ghcr.io/x/y:1"
+     },
+     {
+      "field": "image",
+      "from": "a",
+      "to": ""
+     },
+     {
+      "field": "image",
+      "from": "a",
+      "to": 5
+     },
+     {
+      "field": "replicas",
+      "from": 1,
+      "to": 2
+     }
+    ]
+   },
+   "tools": {
+    "k8s_get_custom_resources": {
+     "text": "{\"status\":{\"conditions\":[{\"type\":\"Ready\",\"status\":\"True\"}]}}"
+    }
+   },
+   "history": null,
+   "image": {
+    "answer": {
+     "unknown": "the registry wants credentials"
+    }
+   },
+   "want": [
+    {
+     "name": "Workload now",
+     "status": "warn",
+     "detail": "no pods named `orders-api-*` are running"
+    },
+    {
+     "name": "Firing alerts",
+     "status": "unknown",
+     "detail": "Alertmanager's answer could not be read"
+    },
+    {
+     "name": "Image exists",
+     "status": "unknown",
+     "detail": "`ghcr.io/x/y:1` not checked: the registry wants credentials"
+    },
+    {
+     "name": "Flux release",
+     "status": "ok",
+     "detail": "`flux-app/orders-api` is Ready — Flux applies the merge"
+    }
+   ],
+   "asked": [
+    [
+     "alertmanager_get_alerts",
+     {}
+    ],
+    [
+     "k8s_get_custom_resources",
+     {
+      "group": "helm.toolkit.fluxcd.io",
+      "version": "v2",
+      "plural": "helmreleases",
+      "namespace": "flux-app",
+      "name": "orders-api"
+     }
+    ],
+    [
+     "k8s_list_pods",
+     {
+      "namespace": "sample-apps"
+     }
+    ],
+    [
+     "registry",
+     "ghcr.io/x/y:1"
+    ]
+   ],
+   "historySince": null
+  }
+ ],
+ "fixedNowMs": 1700000000000
+}
