@@ -2,6 +2,88 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-11 — agent sub-plan 3d (incidents, alerts, Slack) done, not wired
+
+Range nightjar 4b8ae3f..6fbfe56. New packages:
+- `internal/agent/`: `rcatext`, `slack/blocks`, `incidents`, `correlation`, `changes`, `onboarding`, `postmortem`, `feedback`, `digest`, `slack` (queue, drain, Shared, Guard, TurnCut/TurnCtx), `intake`, `replytext`, `slackapp`.
+- `pkg/`: `slackx` (Poster/Reader/Fake, real client), `safe` (`Within` with recover), `jsstr.ISOString`.
+
+Every TS-visible text and Block Kit payload is pinned by TS-generated goldens. Each golden asserts its exact case count and compares raw output.
+
+- **Package placement (deviations from the plan's file lists, forced by import cycles):**
+  - The alert router and background investigation live in `intake`, not `alerts`, because `incidents`/`slack` import `alerts`.
+  - The Slack app lives in `slackapp`, not `slack`, because `intake` imports `slack`, and `slack` stays the leaf concurrency package.
+- **Concurrency rules, all pinned by tests:**
+  - **The shared instances.** One `slack.Shared{Queue, Sem, Work}` is used by both the router and the app. `Sem == nil` means unbounded.
+  - **Semaphore ownership.** The `ThreadQueue` takes no semaphore. Alert and mention turns take it inside fn (TS `alerts.ts:688`, `mention.ts:209`). Postmortem turns take none.
+  - **Contexts.**
+    - Routing runs on `WithoutCancel` and is never cut.
+    - Turns and Slack handlers run on `slack.TurnCtx`, which ends with the drain.
+    - `TurnCut(ctx, err)` is `err != nil && ctx.Err() != nil`, and a cut turn posts no error.
+    - `Investigate` receives a values-only ctx; the queued goroutine builds its own turn ctx.
+  - **Cleanup.**
+    - The turn defers `func() { r.Finish(ctx, threadTs, labels, stored) }()` on every exit. The closure form matters: plain `defer r.Finish(…, stored)` captures `stored` too early.
+    - After an alert answer is posted, the store runs on `CleanupTimeout` (10 s) and the run untracks itself.
+  - **Panic recovery.** `slack.Guard` and `safe.Within` recover every turn runner and every goroutine a turn spawns. A panic becomes an error or "unread" line. In TS a try/catch did this; in Go a panic would kill the pod and leave a 12 h dedup claim.
+- **Slack client (`pkg/slackx`):**
+  - slack-go v0.36.0 is used for socket mode only. The Web API client is hand-rolled because slack-go's typed blocks cannot carry tables and HTML-escape on marshal.
+  - `conversations.replies`, `users.info`, `chat.delete`, `reactions.add` and the upload methods are form-encoded. Slack ignores JSON arguments on form-only methods, and a JSON-only fake hid this once. `chat.postMessage`/`update`/`postEphemeral` are sent as JSON.
+  - Every call has a 15 s deadline, an 8 MiB body cap, and a bounded 429 retry. The token travels only in the header, and the pre-signed upload URL never appears in errors.
+  - Nothing has run against live Slack yet.
+- **Deliberate differences from TS:**
+  - A dedup Valkey error falls back to a per-pod map; TS threw.
+  - `RunReconcile` returns already-closed incidents together with the error, and `PostReconciled` continues after a refused post. TS aborted the loop, which left later threads without ✅ and with their claims held.
+  - A `MarkRcaSent` failure and a failed low-confidence post are only logged. TS unwound into an error line after the RCA had already been posted.
+  - `Finish` runs after the thread lane and semaphore are released (it must, so that a cut-while-waiting run reaches it).
+  - `Reader.Replies` reads up to 500 messages, where TS read one page of 100. On long threads, learn now sees the conclusion rather than the head. The ✅ root lookup reads one message, as TS does.
+  - `askForCluster` asks even when the memory write fails; TS answered about the wrong cluster.
+  - `/alert` caps the body at 100 kB and returns a 413 with a JSON body (Express sends HTML).
+  - **Postmortem facts:** read sequentially, so `Unavailable` comes out in a fixed order. An unreadable incident row returns an error rather than null.
+  - **Digest:** `Unread` lines come out in fixed source order. Host-name collation approximates ICU. `FluxFrom` parses only RFC3339 and date-only `since` values.
+  - `feedback.KeyTerms` counts runes, so it differs only for astral characters in a 41–80-character backticked name.
+- **Owner decision (2026-12-10):** TS bugs found while porting are fixed in Go only. The TS repos are frozen and will be deprecated. Example: the TS `markResolved` double-claim, `index.ts:274`.
+
+**3f wiring and shutdown order.** The full version, with code, was in the final fix report.
+- **Build:**
+  1. Build `sh := slack.Shared{…}`.
+  2. `w := intake.NewWorker(…)`.
+  3. `r := intake.New(intake.Deps{Shared: sh, …})`, then `w.Attach(r)`.
+  4. `app := slackapp.New(slackapp.Deps{Shared: sh, Replies: w, Postmortems, Drafter, …})`. `New` panics on a missing required dependency.
+  5. `r.Postmortem = app.AutoPostmortem`.
+  6. Build `slack.CutNotifier{…, Forget: r.Forget}`.
+  7. `loop.Deps.ThreadClusterFallback = intake.ThreadClusterFallback(store)`.
+  8. Start `go client.Run(runCtx, app)` and `go (&intake.Resumer{…}).Run(resumeCtx)`.
+- **SIGTERM:**
+  1. Set `stopping`, cancel `runCtx` and `resumeCtx`, and do not wait for `Run`.
+  2. Stop the HTTP server.
+  3. `r.WaitRouting(bounded ~10–15 s)`.
+  4. `cut := sh.Work.Drain(40s)`.
+  5. `notifier.Notify(liveCtx, cut)`.
+  6. `r.Wait()` and `app.Wait()`.
+
+Carried forward:
+- **3e, first step:** run `intake`'s `afterStore` (the grounding warning, the low-confidence ping, `Proposer`) on `WithTimeout(WithoutCancel(ctx), …)` like the store, and add a ctx-checking `Proposer`/poster to the M6 test. Since the run untracks itself once its answer is posted, a drain with nothing else tracked now ends at once and cuts these steps; before the 3d fix wave they had up to 40 s.
+- **3e, then:**
+  - Plug `Proposer`, and `changes`' `GitHistory`/`Locator`/`Overlay` (`resolveOverlayPath`).
+  - Remediation cards and `recallRemediations` (2 wiring cases).
+  - Plug the `Worker.Reformat` seam. Until then, a follow-up that leaks RCA structure skips the card-promise scrub.
+  - `Proposal.Memory` needs `Cut16(…, 1600)`.
+  - Cover the alert golden's gate extras.
+  - Cosmetic: a doubled `git history X:` prefix on an outer panic (`changes.go:236-241`).
+- **3f:**
+  - The wiring and shutdown order above.
+  - Validate `intake.New`'s documented required dependencies, as `slackapp.New` does; a nil `Investigator` gives an orphan thread per repeat.
+  - Log a `followUp`/`postResolved` that starts after `Draining()`. Past `WaitRouting`, a late merge's follow-up and a late resolve's auto-postmortem are dropped.
+  - The digest's `HostSource` (`vm_hosts`/`vm_host_history`), and nil-checks for `Incidents`/`Tools`.
+  - Live smoke test:
+    - a two-table card (Slack caps table cells at 10k characters per message; "one table per message" is unconfirmed);
+    - `learn`;
+    - a ✅.
+  - `rate_limited` (an `ok:false` code, distinct from HTTP 429) is not retried; TS behaves the same.
+  - Optional cleanup:
+    - two progress-notice implementations and three split-and-post loops;
+    - `PostRca`/`PostBlocksOrText` live in `intake`, though they belong next to `slack`.
+
 ## 2026-12-10 — agent sub-plan 3c (investigation core) done, not wired
 
 `internal/agent/investigation/{prompts,skills,budget,loop,subagent}`, `trace`, `replay`; the replay gate passes 6/6 against TS goldens.
