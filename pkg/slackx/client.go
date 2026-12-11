@@ -69,8 +69,18 @@ func (c *Client) call(ctx context.Context, method string, body any, out any) err
 	if err != nil {
 		return err
 	}
+	return c.send(ctx, method, "application/json; charset=utf-8", b, out)
+}
+
+// callForm is a method that takes application/x-www-form-urlencoded: Slack ignores JSON arguments on any
+// method whose reference page does not list application/json, and answers as if none were sent.
+func (c *Client) callForm(ctx context.Context, method string, v url.Values, out any) error {
+	return c.send(ctx, method, "application/x-www-form-urlencoded", []byte(v.Encode()), out)
+}
+
+func (c *Client) send(ctx context.Context, method, ctype string, b []byte, out any) error {
 	for attempt := 0; ; attempt++ {
-		wait, err := c.once(ctx, method, "application/json; charset=utf-8", b, out)
+		wait, err := c.once(ctx, method, ctype, b, out)
 		if wait == 0 || attempt >= maxRateRetries {
 			return err
 		}
@@ -88,13 +98,13 @@ func (c *Client) once(ctx context.Context, method, ctype string, body []byte, ou
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.o.APIURL+method, bytes.NewReader(body))
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("slack %s: %w", method, noURL(err))
 	}
 	req.Header.Set("Content-Type", ctype)
 	req.Header.Set("Authorization", "Bearer "+c.o.BotToken)
 	resp, err := c.o.HTTPClient.Do(req)
 	if err != nil {
-		return 0, fmt.Errorf("slack %s: %w", method, err)
+		return 0, fmt.Errorf("slack %s: %w", method, noURL(err))
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
@@ -164,12 +174,12 @@ func (c *Client) Ephemeral(ctx context.Context, m Message) error {
 
 // Delete is chat.delete.
 func (c *Client) Delete(ctx context.Context, channel, ts string) error {
-	return c.call(ctx, "chat.delete", map[string]string{"channel": channel, "ts": ts}, nil)
+	return c.callForm(ctx, "chat.delete", url.Values{"channel": {channel}, "ts": {ts}}, nil)
 }
 
 // React is reactions.add; an emoji already on the message is not a failure.
 func (c *Client) React(ctx context.Context, channel, ts, emoji string) error {
-	err := c.call(ctx, "reactions.add", map[string]string{"channel": channel, "timestamp": ts, "name": emoji}, nil)
+	err := c.callForm(ctx, "reactions.add", url.Values{"channel": {channel}, "timestamp": {ts}, "name": {emoji}}, nil)
 	if Is(err, "already_reacted") {
 		return nil
 	}
@@ -181,9 +191,9 @@ func (c *Client) Replies(ctx context.Context, channel, threadTS string) ([]Reply
 	var all []Reply
 	cursor := ""
 	for page := 0; page < RepliesPages; page++ {
-		req := map[string]any{"channel": channel, "ts": threadTS, "limit": repliesPageSize}
+		req := url.Values{"channel": {channel}, "ts": {threadTS}, "limit": {strconv.Itoa(repliesPageSize)}}
 		if cursor != "" {
-			req["cursor"] = cursor
+			req.Set("cursor", cursor)
 		}
 		var out struct {
 			Messages []struct {
@@ -197,7 +207,7 @@ func (c *Client) Replies(ctx context.Context, channel, threadTS string) ([]Reply
 				Next string `json:"next_cursor"`
 			} `json:"response_metadata"`
 		}
-		if err := c.call(ctx, "conversations.replies", req, &out); err != nil {
+		if err := c.callForm(ctx, "conversations.replies", req, &out); err != nil {
 			return nil, err
 		}
 		for _, m := range out.Messages {
@@ -225,7 +235,7 @@ func (c *Client) UserInfo(ctx context.Context, userID string) (User, error) {
 			} `json:"profile"`
 		} `json:"user"`
 	}
-	if err := c.call(ctx, "users.info", map[string]string{"user": userID}, &out); err != nil {
+	if err := c.callForm(ctx, "users.info", url.Values{"user": {userID}}, &out); err != nil {
 		return User{}, err
 	}
 	u := out.User
@@ -274,12 +284,12 @@ func (c *Client) put(ctx context.Context, u string, data []byte) error {
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u, bytes.NewReader(data))
 	if err != nil {
-		return err
+		return fmt.Errorf("slack upload: %w", noURL(err))
 	}
 	req.Header.Set("Content-Type", "application/octet-stream")
 	resp, err := c.o.HTTPClient.Do(req)
 	if err != nil {
-		return err
+		return fmt.Errorf("slack upload: %w", noURL(err))
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, resp.Body)
@@ -287,4 +297,14 @@ func (c *Client) put(ctx context.Context, u string, data []byte) error {
 		return errors.New("slack upload: HTTP " + resp.Status)
 	}
 	return nil
+}
+
+// noURL drops the URL a *url.Error carries: the pre-signed upload URL is a short-lived credential and
+// must not reach an error string or a log. The cause (timeout, refused, canceled) stays.
+func noURL(err error) error {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return ue.Err
+	}
+	return err
 }

@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +14,14 @@ import (
 )
 
 // slackAPI fakes the Slack Web API: it records each call's method and raw body and answers from a map.
+// formOnly are the methods whose Slack reference lists only application/x-www-form-urlencoded; jsonOnly
+// are the ones that carry blocks and are sent as JSON.
+var (
+	formOnly = map[string]bool{"conversations.replies": true, "users.info": true, "chat.delete": true, "reactions.add": true,
+		"files.getUploadURLExternal": true, "files.completeUploadExternal": true} // apps.connections.open takes no arguments (the app token rides the header), so its encoding is slack-go's
+	jsonOnly = map[string]bool{"chat.postMessage": true, "chat.update": true, "chat.postEphemeral": true}
+)
+
 type slackAPI struct {
 	mu    sync.Mutex
 	calls []struct{ Method, Body, Type string }
@@ -30,8 +39,27 @@ func newAPI(t *testing.T) *slackAPI {
 		if r.Header.Get("Authorization") != "Bearer xoxb-test" && !strings.HasPrefix(m, "upload") && m != "apps.connections.open" {
 			t.Errorf("%s: authorization %q", m, r.Header.Get("Authorization"))
 		}
+		ctype := r.Header.Get("Content-Type")
+		if formOnly[m] {
+			// Slack ignores JSON arguments on a method whose reference page does not list application/json: it
+			// answers as if none were sent. The fake does the same, and says so.
+			if !strings.HasPrefix(ctype, "application/x-www-form-urlencoded") {
+				t.Errorf("%s is form-only on Slack but was sent as %q", m, ctype)
+				w.WriteHeader(200)
+				_, _ = w.Write([]byte(`{"ok":false,"error":"invalid_arguments"}`))
+				return
+			}
+			v, _ := url.ParseQuery(string(b))
+			flat := map[string]string{}
+			for k := range v {
+				flat[k] = v.Get(k)
+			}
+			b, _ = json.Marshal(flat) // the handlers and tests below read the arguments as a map
+		} else if strings.HasPrefix(ctype, "application/x-www-form-urlencoded") && jsonOnly[m] {
+			t.Errorf("%s carries blocks and must be JSON, got %q", m, ctype)
+		}
 		a.mu.Lock()
-		a.calls = append(a.calls, struct{ Method, Body, Type string }{m, string(b), r.Header.Get("Content-Type")})
+		a.calls = append(a.calls, struct{ Method, Body, Type string }{m, string(b), ctype})
 		a.hits[m]++
 		n := a.hits[m]
 		f := a.reply[m]
@@ -137,7 +165,7 @@ func TestRepliesReadsEveryPageUpToTheCeiling(t *testing.T) {
 	a.reply["conversations.replies"] = func(n int, body string) (int, string) {
 		var req map[string]any
 		_ = json.Unmarshal([]byte(body), &req)
-		if (n == 1) != (req["cursor"] == nil) || req["limit"] != float64(100) {
+		if (n == 1) != (req["cursor"] == nil) || req["limit"] != "100" {
 			t.Errorf("page %d request %v", n, req)
 		}
 		return 200, `{"ok":true,"messages":[{"ts":"` + string(rune('0'+n)) + `.0","thread_ts":"1.0","user":"U1","text":"p` + string(rune('0'+n)) + `"}],"response_metadata":{"next_cursor":"c` + string(rune('0'+n)) + `"}}`
@@ -225,7 +253,30 @@ func TestUploadRunsTheExternalFlow(t *testing.T) {
 	if strings.Join(methods, ",") != "files.getUploadURLExternal,upload,files.completeUploadExternal" {
 		t.Fatalf("flow %v", methods)
 	}
-	if a.calls[1].Body != "hello" || !strings.Contains(a.calls[2].Body, "thread_ts=9.9") || !strings.Contains(a.calls[2].Body, "channel_id=C1") {
+	if a.calls[1].Body != "hello" || !strings.Contains(a.calls[2].Body, `"thread_ts":"9.9"`) || !strings.Contains(a.calls[2].Body, `"channel_id":"C1"`) {
 		t.Errorf("upload %q / %q", a.calls[1].Body, a.calls[2].Body)
+	}
+}
+
+// The pre-signed upload URL is a short-lived credential: it must not reach an error string.
+func TestUploadErrorsNeverCarryThePresignedURL(t *testing.T) {
+	a := newAPI(t)
+	const secret = "https://files.example.invalid/upload/SECRET-SIGNATURE-123"
+	a.reply["files.getUploadURLExternal"] = func(int, string) (int, string) {
+		return 200, `{"ok":true,"upload_url":"` + secret + `","file_id":"F1"}`
+	}
+	err := a.client(0).Upload(context.Background(), File{Channel: "C1", Filename: "a", Content: []byte("x")})
+	if err == nil {
+		t.Fatal("an unreachable upload host must fail")
+	}
+	if strings.Contains(err.Error(), "SECRET-SIGNATURE") || strings.Contains(err.Error(), "/upload/") {
+		t.Errorf("the URL is in the error: %v", err)
+	}
+	// A bad URL fails at request construction, which also quotes it.
+	a.reply["files.getUploadURLExternal"] = func(int, string) (int, string) {
+		return 200, `{"ok":true,"upload_url":"http://[::1]:namedport/SECRET-SIGNATURE","file_id":"F1"}`
+	}
+	if err := a.client(0).Upload(context.Background(), File{Channel: "C1", Filename: "a", Content: []byte("x")}); err == nil || strings.Contains(err.Error(), "SECRET-SIGNATURE") {
+		t.Errorf("malformed URL error: %v", err)
 	}
 }

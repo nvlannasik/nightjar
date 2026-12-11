@@ -173,7 +173,7 @@ func parseActions(payload []byte) []Action {
 // problem is what a socket-mode error event says, without the types of the library.
 func problem(d any) string {
 	if e, ok := d.(*slack.ConnectionErrorEvent); ok && e.ErrorObj != nil {
-		return e.ErrorObj.Error()
+		return noURL(e.ErrorObj).Error()
 	}
 	return fmt.Sprint(d)
 }
