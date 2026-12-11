@@ -98,31 +98,6 @@ func authOptions(env func(string) string, cfg worker.SQSConfig) nj.SQSOptions {
 	}
 }
 
-// gitopsHandler is nil unless (GITHUB_TOKEN or GITHUB_APP_ID) and GITOPS_REPO are set (config.ts).
-func gitopsHandler(env func(string) string) (*gitops.Handler, error) {
-	if (env("GITHUB_TOKEN") == "" && env("GITHUB_APP_ID") == "") || env("GITOPS_REPO") == "" {
-		return nil, nil
-	}
-	key := env("GITHUB_APP_PRIVATE_KEY")
-	if f := env("GITHUB_APP_PRIVATE_KEY_FILE"); f != "" {
-		b, err := os.ReadFile(f)
-		if err != nil {
-			return nil, fmt.Errorf("read GITHUB_APP_PRIVATE_KEY_FILE: %w", err)
-		}
-		key = string(b)
-	}
-	hc := &http.Client{Timeout: githubTimeout, Transport: telemetry.Transport(nil)}
-	gh, err := gitops.NewGitHub(gitops.GitHubConfig{
-		APIURL: or(env, "GITHUB_API_URL", "https://api.github.com"), Token: env("GITHUB_TOKEN"),
-		AppID: env("GITHUB_APP_ID"), InstallationID: env("GITHUB_APP_INSTALLATION_ID"), PrivateKey: key,
-		Repo: env("GITOPS_REPO"), Branch: or(env, "GITOPS_BRANCH", "main"), PathPrefix: env("GITOPS_PATH_PREFIX"),
-	}, hc)
-	if err != nil {
-		return nil, err
-	}
-	return gitops.NewHandler(gh, env("GITOPS_PATH_PREFIX")), nil
-}
-
 // logCertExpiry mirrors the entrypoint's "cert expires" note; best effort.
 func logCertExpiry(ctx context.Context, path string) {
 	expires := "unknown"
@@ -148,7 +123,7 @@ func run(ctx context.Context, env func(string) string) error {
 	if err != nil {
 		return err
 	}
-	gh, err := gitopsHandler(env)
+	gh, err := gitops.HandlerFromEnv(env, &http.Client{Timeout: githubTimeout, Transport: telemetry.Transport(nil)})
 	if err != nil {
 		return err
 	}
