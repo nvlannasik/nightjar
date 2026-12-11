@@ -309,3 +309,36 @@ func TestAPanickingHistoryReadIsUnread(t *testing.T) {
 		t.Fatal(tl.Unread)
 	}
 }
+
+// armedCtx panics on Done once armed: a panic in a history goroutine OUTSIDE the read's own recover
+// (safe.Within builds its deadline ctx from the parent's Done).
+type armedCtx struct {
+	context.Context
+	armed *bool
+}
+
+func (c armedCtx) Done() <-chan struct{} {
+	if *c.armed {
+		panic("outer blew up")
+	}
+	return c.Context.Done()
+}
+
+// N3: a panic outside the read is unread under ONE "git history X" prefix, not "git history X: git history X panicked".
+func TestAnOuterHistoryPanicHasOnePrefix(t *testing.T) {
+	cl := `{"changes":[],"helmReleases":[{"name":"orders-api","namespace":"flux-app"}],"unread":[]}`
+	armed := false
+	d := Deps{Tools: &fakeTools{raw: cl}, History: armHistory{&armed}, Now: func() time.Time { return now }}
+	tl, _ := CollectChanges(armedCtx{context.Background(), &armed}, d, map[string]string{"namespace": "apps"}, alert, nil, "")
+	if len(tl.Unread) != 1 || tl.Unread[0] != "git history orders-api panicked: outer blew up" {
+		t.Fatal(tl.Unread)
+	}
+}
+
+// armHistory answers fine, then arms the ctx: the panic comes when Within's deferred cancel reads the parent's Done.
+type armHistory struct{ armed *bool }
+
+func (a armHistory) History(context.Context, sqsgitops.HelmRef, string, string) (sqsgitops.Payload, error) {
+	*a.armed = true
+	return sqsgitops.Payload{OK: true, Op: "history", Commits: &[]sqsgitops.Commit{}}, nil
+}

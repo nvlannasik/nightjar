@@ -2,7 +2,10 @@ package intake
 
 import (
 	"context"
+	"github.com/nvlannasik/nightjar/pkg/slackx"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -118,5 +121,68 @@ func TestACutAfterThePostedAnswerStillStoresAndIsNoCut(t *testing.T) {
 	}
 	if len(g.inc.stored) != 1 || len(g.mem.sent) != 1 {
 		t.Errorf("stored %d, marked sent %d", len(g.inc.stored), len(g.mem.sent))
+	}
+}
+
+// ctxRecPoster records ctx.Err() at the moment of each Post once armed: slackx.Fake ignores its ctx.
+type ctxRecPoster struct {
+	slackx.Poster
+	armed *atomic.Bool
+	mu    sync.Mutex
+	errs  []error
+}
+
+func (p *ctxRecPoster) Post(c context.Context, m slackx.Message) (string, error) {
+	if p.armed.Load() {
+		p.mu.Lock()
+		p.errs = append(p.errs, c.Err())
+		p.mu.Unlock()
+	}
+	return p.Poster.Post(c, m)
+}
+
+// ctxProposer records ctx.Err() at call time.
+type ctxProposer struct {
+	mu   sync.Mutex
+	errs []error
+}
+
+func (p *ctxProposer) Propose(c context.Context, _ Proposal) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.errs = append(p.errs, c.Err())
+}
+
+// N1: the drain ends while the store runs, with nothing else tracked (the posted answer untracked the
+// run). What follows the store (the low-confidence ping, Propose) must still see a live ctx.
+func TestStepsAfterThePostedAnswerSurviveTheDrain(t *testing.T) {
+	w := newWorld(t)
+	g := newRig(w)
+	armed := new(atomic.Bool)
+	cp := &ctxRecPoster{Poster: w.poster, armed: armed}
+	g.r.Poster = cp
+	prop := &ctxProposer{}
+	g.wk.Proposer = prop
+	g.run.answer = strings.Replace(realAnswer(t), "Confidence:* `High`", "Confidence:* `Low`", 1)
+	work := slack.NewInFlightWork[slack.Accepted]()
+	now := make(chan time.Time)
+	close(now)
+	work.Timer = func(time.Duration) (<-chan time.Time, func()) { return now, func() {} }
+	g.r.Work = work
+	g.inc.onStore = func(context.Context) {
+		armed.Store(true)
+		work.Drain(40 * time.Second) // nothing else tracked: it ends at once and cancels the turn ctx
+	}
+	g.start(plainJob())
+	if len(prop.errs) != 1 || prop.errs[0] != nil {
+		t.Errorf("Proposer ctx errs = %v, want one nil", prop.errs)
+	}
+	if len(cp.errs) == 0 {
+		t.Fatal("the low-confidence ping was never posted")
+	}
+	for _, e := range cp.errs {
+		if e != nil {
+			t.Errorf("a post after the store saw ctx err %v", e)
+		}
 	}
 }

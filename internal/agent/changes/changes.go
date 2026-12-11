@@ -238,7 +238,7 @@ func (d Deps) readGit(ctx context.Context, t *ChangeTimeline, hrs []sqsgitops.He
 				return nil
 			})
 			if err != nil {
-				res[i] = out{unread: fmt.Sprintf("git history %s: %s", hr.Name, msg(err))}
+				res[i] = out{unread: msg(err)} // safe.Call's label already reads "git history <name> panicked: …"
 			}
 		}()
 	}

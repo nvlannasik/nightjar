@@ -40,7 +40,9 @@ func (w *Worker) alert(ctx context.Context, job Job, stored *bool, posted func()
 	}
 	id := a.store(sctx, rca)
 	*stored = id != 0
-	w.afterStore(ctx, a, rca, id)
+	// Same cleanup ctx: the posted answer untracked the run, so a drain with nothing else open ends at once
+	// and cancels the turn ctx; these steps still get their budget (r.Wait bounds shutdown by it).
+	w.afterStore(sctx, a, rca, id)
 	return nil
 }
 
