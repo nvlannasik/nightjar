@@ -31,6 +31,8 @@ type mention struct {
 // Mention is an app_mention event (TS MentionFlow.handleMention). It answers what needs no turn (the
 // allowlist refusal, the greeting, the commands) and queues the rest on the thread.
 func (a *App) Mention(ctx context.Context, ev slackx.Mention) {
+	ctx, stop := a.turnCtx(ctx) // see App: Run's ctx ends at SIGTERM, the handler's work at the drain's end
+	defer stop()
 	thread := ev.ThreadTS
 	if thread == "" {
 		thread = ev.TS

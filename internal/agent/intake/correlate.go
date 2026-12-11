@@ -215,11 +215,9 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 		done = r.Track.Track(channel, threadTs, "mention")
 	}
 	r.bg.Add(1)
-	var turnCtx context.Context // the ctx the queue gave fn: only it tells a cut turn from a failure
 	// Go links the turn into the thread's chain before it returns: two follow-ups on one thread run in
 	// the order they were asked (TS alerts.ts:167 awaited the queue's run for the same effect).
 	res := r.Queue.Go(ctx, threadTs, func(turn context.Context) error {
-		turnCtx = turn
 		if err := r.Sem.Acquire(turn); err != nil {
 			return err
 		}
@@ -232,7 +230,7 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 		if done != nil {
 			defer done()
 		}
-		if err := <-res; err != nil && !(slack.TurnCut(ctx, err) || (turnCtx != nil && slack.TurnCut(turnCtx, err))) {
+		if err := <-res; err != nil && !slack.TurnCut(ctx, err) {
 			slog.ErrorContext(ctx, "correlation: follow-up failed", "alert", name, "thread", threadTs, "err", err)
 		}
 	}()

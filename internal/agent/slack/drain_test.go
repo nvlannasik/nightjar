@@ -212,7 +212,7 @@ func TestTurnCut(t *testing.T) {
 		{"cut: deadline", deadline, context.DeadlineExceeded, true},
 		{"ordinary error, ctx live", live, boom, false},
 		{"cancellation error but ctx live (an inner timeout)", live, context.Canceled, false},
-		{"ordinary error after the cut", cancelled, boom, false},
+		{"ordinary error after the cut", cancelled, boom, true},
 		{"no error", cancelled, nil, false},
 	} {
 		if got := TurnCut(tc.c, tc.err); got != tc.want {

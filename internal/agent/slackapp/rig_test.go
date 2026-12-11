@@ -98,13 +98,17 @@ func (f *fakeIncidents) StoreFeedback(_ context.Context, _ int64, fb incidents.F
 }
 
 type fakeStatuses struct {
-	reply incidents.StatusReply
-	err   error
-	got   []string
+	reply  incidents.StatusReply
+	err    error
+	got    []string
+	during func() // runs inside SetStatus, after the UPDATE would have committed
 }
 
 func (f *fakeStatuses) SetStatus(_ context.Context, ch, th, by string, cmd incidents.StatusCommand) (incidents.StatusReply, error) {
 	f.got = append(f.got, ch+"/"+th+"/"+by+"/"+string(cmd))
+	if f.during != nil {
+		f.during()
+	}
 	return f.reply, f.err
 }
 

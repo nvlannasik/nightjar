@@ -8,15 +8,13 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
 )
 
-// turnCtx is ctx's values on the drain's cancellation: a turn must outlive the event that started it,
-// but not the shutdown. Call stop when the turn is over.
+// turnCtx is slack.TurnCtx on the app's drain. Call stop when the turn is over.
 func (a *App) turnCtx(ctx context.Context) (context.Context, context.CancelFunc) {
-	c, cancel := context.WithCancel(context.WithoutCancel(ctx))
-	if a.Work == nil {
-		return c, cancel
+	var drain context.Context
+	if a.Work != nil {
+		drain = a.Work.Ctx()
 	}
-	stop := context.AfterFunc(a.Work.Ctx(), cancel)
-	return c, func() { stop(); cancel() }
+	return slack.TurnCtx(ctx, drain)
 }
 
 func (a *App) track(channel, thread string) func() {
@@ -36,7 +34,7 @@ func (a *App) queueTurn(ctx context.Context, channel, thread, what string, work 
 	a.bg.Add(1)
 	res := a.Queue.Go(turn, thread, func(tc context.Context) error {
 		err := slack.Guard(tc, what, func() error { return work(tc) })
-		if err != nil && !slack.TurnCut(tc, err) && !slack.TurnCut(turn, err) && turn.Err() == nil && fail != nil {
+		if !slack.TurnCut(tc, err) && err != nil && fail != nil {
 			fail(tc, err)
 		}
 		return err

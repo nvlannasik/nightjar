@@ -55,6 +55,12 @@ type Deps struct {
 }
 
 // App is the Slack app. It is the slackx.Handler of Client.Run. Build with New.
+//
+// Its handlers run on the drain's ctx (turnCtx), never on the one Run hands them: SIGTERM cancels Run's
+// ctx first, and a status command's claim release, a learn, a feedback click or a digest caught on it
+// would fail silently (their error post rides the same dead ctx). So 3f must not wait for Run to return
+// before it drains: Run waits for its handlers, and they end with the drain at the latest. Cancel Run's
+// ctx, then follow intake.Router's shutdown order, then collect Run's return.
 type App struct {
 	Deps
 	bg sync.WaitGroup
@@ -106,6 +112,8 @@ func (a *App) MayUseAgent(user string) bool {
 // Reaction is the ✅ (SLACK_LEARN_REACTION) on a message in an incident thread: the same flow as
 // `@agent learn`.
 func (a *App) Reaction(ctx context.Context, r slackx.Reaction) {
+	ctx, stop := a.turnCtx(ctx) // see App
+	defer stop()
 	if r.Name != a.LearnReaction || r.ItemType != "message" || r.Channel == "" || r.TS == "" {
 		return
 	}
@@ -114,6 +122,8 @@ func (a *App) Reaction(ctx context.Context, r slackx.Reaction) {
 
 // Action routes a button press: the RCA feedback buttons are the app's, anything else is OnAction's.
 func (a *App) Action(ctx context.Context, x slackx.Action) {
+	ctx, stop := a.turnCtx(ctx) // see App
+	defer stop()
 	switch x.ID {
 	case feedback.RCAConfirm, feedback.RCACorrect:
 		(&feedback.Flow{Host: feedbackHost{a}, Poster: a.Poster}).Handle(ctx, feedback.Click{

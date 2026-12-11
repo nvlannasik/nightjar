@@ -85,7 +85,7 @@ func (a *App) writePostmortem(ctx context.Context, channel, thread string, incid
 	err = slack.Guard(ctx, "postmortem draft", func() error { return a.draft(ctx, channel, thread, incidentID, requestedBy, humans, readable, update) })
 	if err != nil {
 		slog.ErrorContext(ctx, "[slack] postmortem draft failed", "thread", thread, "incident", incidentID, "err", err)
-		if slack.TurnCut(ctx, err) || ctx.Err() != nil {
+		if slack.TurnCut(ctx, err) {
 			return err // the drain cut it: its restart notice is the thread's one message
 		}
 		update(llm.UserFacingError(err, llm.WorkPostmortem))

@@ -2,7 +2,6 @@ package slack
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"slices"
 	"sync"
@@ -129,11 +128,24 @@ type CutNotifier struct {
 	Now      func() time.Time      // nil = time.Now
 }
 
-// TurnCut reports whether a turn ended because the drain cut it: turnCtx (the ctx the turn ran on)
-// is done and err is that cancellation. Handlers skip their user-facing error then; the notice or
-// resume job is the thread's one message.
+// TurnCut reports whether a turn ended because the drain cut it: it ended in an error and turnCtx
+// (the ctx the turn ran on, from TurnCtx) is done, whatever the error says: a backend that wraps
+// nothing still failed because the turn was cut. Handlers skip their user-facing error then; the
+// notice or resume job is the thread's one message.
 func TurnCut(turnCtx context.Context, err error) bool {
-	return err != nil && turnCtx.Err() != nil && errors.Is(err, turnCtx.Err())
+	return err != nil && turnCtx.Err() != nil
+}
+
+// TurnCtx is parent's values on drain's cancellation: a turn must outlive the request or event that
+// started it, but not the shutdown. drain is InFlightWork.Ctx, cancelled at the END of the drain;
+// nil = no drain (the turn ignores cancellation). Call stop when the turn is over.
+func TurnCtx(parent, drain context.Context) (ctx context.Context, stop context.CancelFunc) {
+	c, cancel := context.WithCancel(context.WithoutCancel(parent))
+	if drain == nil {
+		return c, cancel
+	}
+	unhook := context.AfterFunc(drain, cancel)
+	return c, func() { unhook(); cancel() }
 }
 
 // Notify handles the work Drain returned (TS SlackApp.drain after the wait). A follow-up queued

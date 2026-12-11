@@ -76,9 +76,9 @@ func (r *Router) Handler() http.Handler {
 		// dedup claim released after a failed post) fails on a cancelled ctx and leaves the claim
 		// held for 12 h. Only the turns it starts take the drain ctx (TurnCtx).
 		ctx := context.WithoutCancel(req.Context())
-		r.bg.Add(1)
+		r.routing.Add(1)
 		go func() {
-			defer r.bg.Done()
+			defer r.routing.Done()
 			r.HandleAlert(ctx, p)
 		}()
 	})

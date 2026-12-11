@@ -106,10 +106,22 @@ type Deps struct {
 }
 
 // Router routes alert groups. Build with New.
+//
+// Shutdown (3f) runs in this order, so that no alert is lost between the webhook and the drain:
+//  1. stop the HTTP server: no new /alert;
+//  2. WaitRouting, bounded: routing under way either starts its turn, which the drain then waits for
+//     and names, or ends;
+//  3. Drain (40 s) on the InFlightWork the router and the Slack app share;
+//  4. CutNotifier.Notify on a live ctx;
+//  5. r.Wait() and the Slack app's Wait().
+//
+// Routing that outlives step 2 posts nothing once the drain has passed and releases its dedup claim
+// (startInvestigation): the next Alertmanager repeat reaches the next pod.
 type Router struct {
 	Deps
 	unstored *Unstored
-	bg       sync.WaitGroup
+	routing  sync.WaitGroup // webhook routing, apart from the turns: shutdown waits for it BEFORE the drain
+	bg       sync.WaitGroup // the turns and posts routing started
 
 	mu        sync.Mutex
 	followUps map[string]time.Time // parent thread -> last subject-merge follow-up (this replica)
@@ -129,8 +141,27 @@ func New(d Deps) *Router {
 // Unstored is this replica's alert investigations whose incident row is not stored yet.
 func (r *Router) Unstored() *Unstored { return r.unstored }
 
-// Wait blocks until the background posts (postmortem drafts) are done: shutdown and tests.
-func (r *Router) Wait() { r.bg.Wait() }
+// Wait blocks until routing and every turn it started are done: shutdown (after the drain) and tests.
+func (r *Router) Wait() {
+	r.routing.Wait() // routing adds its turns to bg before it ends
+	r.bg.Wait()
+}
+
+// WaitRouting waits for the webhook routing in flight until ctx ends; false = some is still running.
+// It is step 2 of the shutdown order (see Router).
+func (r *Router) WaitRouting(ctx context.Context) bool {
+	done := make(chan struct{})
+	go func() { r.routing.Wait(); close(done) }()
+	select {
+	case <-done:
+		return true
+	case <-ctx.Done():
+		return false
+	}
+}
+
+// draining is true once the shutdown drain has ended: nothing new may start.
+func (r *Router) draining() bool { return r.Track != nil && r.Track.Ctx().Err() != nil }
 
 // Register records a running investigation: this replica's Unstored and its inflight: mirror, so
 // another replica can correlate against it and hand it a resolve. A held resolve never travels with
@@ -168,12 +199,11 @@ func (r *Router) Forget(threadTs string) { r.unstored.Delete(threadTs) }
 // postmortem draft) must outlive the request and the routing that started it, but not the
 // shutdown. Call stop when the turn is over.
 func (r *Router) TurnCtx(ctx context.Context) (context.Context, context.CancelFunc) {
-	c, cancel := context.WithCancel(context.WithoutCancel(ctx))
-	if r.Track == nil {
-		return c, cancel
+	var drain context.Context
+	if r.Track != nil {
+		drain = r.Track.Ctx()
 	}
-	stop := context.AfterFunc(r.Track.Ctx(), cancel)
-	return c, func() { stop(); cancel() }
+	return slack.TurnCtx(ctx, drain)
 }
 
 // IncidentKey is what a resolve matches an in-flight investigation on: alertname + namespace, plus

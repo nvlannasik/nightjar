@@ -151,7 +151,7 @@ func (w *Worker) turn(turn, tc context.Context, job Job, stored *bool) error {
 		return nil
 	}
 	slog.ErrorContext(tc, "background investigation failed", "thread", job.ThreadTs, "err", err)
-	if slack.TurnCut(turn, err) || turn.Err() != nil { // a done turn was cut, whatever error it ended in
+	if slack.TurnCut(turn, err) {
 		return err
 	}
 	if _, perr := w.r.Poster.Post(tc, slackx.Message{Channel: job.Channel, ThreadTS: job.ThreadTs, Text: llm.UserFacingError(err, llm.WorkAlert)}); perr != nil {
