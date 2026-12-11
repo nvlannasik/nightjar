@@ -6,7 +6,6 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
 	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
-	wire "github.com/nvlannasik/nightjar/pkg/llm"
 )
 
 // lastAssistantText is the last thing the agent said in the thread, "" for nothing (or an unreadable
@@ -27,29 +26,6 @@ func (a *App) lastAssistantText(ctx context.Context, thread string) string {
 		}
 		if jsstr.Trim(text) != "" {
 			return text
-		}
-	}
-	return ""
-}
-
-// LastToolResult is the thread's latest result of tool, "" for none (TS lastToolResultIn). A result is
-// paired to its tool_use by id: it lives in the user message after the call. For the cluster tour,
-// whose tables are built from the inventory the tool returned rather than from the model's prose.
-func LastToolResult(history []wire.Message, tool string) string {
-	ids := map[string]bool{}
-	for _, m := range history {
-		for _, b := range m.Content.Blocks {
-			if b.Type == "tool_use" && b.Name == tool && b.ID != "" {
-				ids[b.ID] = true
-			}
-		}
-	}
-	for i := len(history) - 1; i >= 0; i-- {
-		bs := history[i].Content.Blocks
-		for j := len(bs) - 1; j >= 0; j-- {
-			if b := bs[j]; b.Type == "tool_result" && b.ToolUseID != "" && ids[b.ToolUseID] {
-				return b.Content
-			}
 		}
 	}
 	return ""
