@@ -1,0 +1,229 @@
+package slackx
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// slackAPI fakes the Slack Web API: it records each call's method and raw body and answers from a map.
+type slackAPI struct {
+	mu    sync.Mutex
+	calls []struct{ Method, Body, Type string }
+	reply map[string]func(n int, body string) (int, string)
+	hits  map[string]int
+	srv   *httptest.Server
+}
+
+func newAPI(t *testing.T) *slackAPI {
+	t.Helper()
+	a := &slackAPI{reply: map[string]func(int, string) (int, string){}, hits: map[string]int{}}
+	a.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		m := strings.TrimPrefix(r.URL.Path, "/api/")
+		if r.Header.Get("Authorization") != "Bearer xoxb-test" && !strings.HasPrefix(m, "upload") && m != "apps.connections.open" {
+			t.Errorf("%s: authorization %q", m, r.Header.Get("Authorization"))
+		}
+		a.mu.Lock()
+		a.calls = append(a.calls, struct{ Method, Body, Type string }{m, string(b), r.Header.Get("Content-Type")})
+		a.hits[m]++
+		n := a.hits[m]
+		f := a.reply[m]
+		a.mu.Unlock()
+		code, out := http.StatusOK, `{"ok":true}`
+		if f != nil {
+			code, out = f(n, string(b))
+		}
+		w.WriteHeader(code)
+		_, _ = w.Write([]byte(out))
+	}))
+	t.Cleanup(a.srv.Close)
+	return a
+}
+
+func (a *slackAPI) client(timeout time.Duration) *Client {
+	return NewClient(Options{BotToken: "xoxb-test", AppToken: "xapp-test", APIURL: a.srv.URL + "/api", Timeout: timeout})
+}
+
+func (a *slackAPI) last(t *testing.T, method string) map[string]any {
+	t.Helper()
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for i := len(a.calls) - 1; i >= 0; i-- {
+		if a.calls[i].Method == method {
+			var m map[string]any
+			if err := json.Unmarshal([]byte(a.calls[i].Body), &m); err != nil {
+				t.Fatalf("%s body %q: %v", method, a.calls[i].Body, err)
+			}
+			return m
+		}
+	}
+	t.Fatalf("no %s call", method)
+	return nil
+}
+
+func TestPostSendsThreadTextAndUnescapedBlocks(t *testing.T) {
+	a := newAPI(t)
+	a.reply["chat.postMessage"] = func(int, string) (int, string) { return 200, `{"ok":true,"ts":"1.5"}` }
+	blocks := []map[string]any{{"type": "section", "text": map[string]string{"type": "mrkdwn", "text": "a < b && c > d"}}}
+	ts, err := a.client(0).Post(context.Background(), Message{Channel: "C1", ThreadTS: "9.9", Text: "t", Blocks: blocks, NoUnfurl: true})
+	if err != nil || ts != "1.5" {
+		t.Fatalf("ts %q err %v", ts, err)
+	}
+	a.mu.Lock()
+	raw := a.calls[0].Body
+	a.mu.Unlock()
+	if !strings.Contains(raw, `a < b && c > d`) {
+		t.Errorf("blocks were HTML-escaped on the wire: %s", raw)
+	}
+	m := a.last(t, "chat.postMessage")
+	if m["channel"] != "C1" || m["thread_ts"] != "9.9" || m["text"] != "t" || m["unfurl_links"] != false {
+		t.Errorf("body %v", m)
+	}
+	if _, has := m["unfurl_media"]; has {
+		t.Error("TS sets unfurl_links only")
+	}
+	// A message that is not the digest leaves unfurling to Slack's default.
+	if _, err := a.client(0).Post(context.Background(), Message{Channel: "C1", Text: "x"}); err != nil {
+		t.Fatal(err)
+	}
+	if m := a.last(t, "chat.postMessage"); m["unfurl_links"] != nil || m["thread_ts"] != nil || m["blocks"] != nil {
+		t.Errorf("default post carries extras: %v", m)
+	}
+}
+
+func TestUpdateDeleteEphemeralReact(t *testing.T) {
+	a := newAPI(t)
+	c := a.client(0)
+	ctx := context.Background()
+	if err := c.Update(ctx, Message{Channel: "C1", TS: "1.1", ThreadTS: "ignored", Text: "u"}); err != nil {
+		t.Fatal(err)
+	}
+	if m := a.last(t, "chat.update"); m["ts"] != "1.1" || m["thread_ts"] != nil {
+		t.Errorf("update %v", m)
+	}
+	if err := c.Delete(ctx, "C1", "1.1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Ephemeral(ctx, Message{Channel: "C1", User: "U1", ThreadTS: "0.9", Text: "e"}); err != nil {
+		t.Fatal(err)
+	}
+	if m := a.last(t, "chat.postEphemeral"); m["user"] != "U1" || m["thread_ts"] != "0.9" {
+		t.Errorf("ephemeral %v", m)
+	}
+	a.reply["reactions.add"] = func(int, string) (int, string) { return 200, `{"ok":false,"error":"already_reacted"}` }
+	if err := c.React(ctx, "C1", "1.1", "eyes"); err != nil {
+		t.Errorf("an emoji already on the message is not a failure: %v", err)
+	}
+}
+
+func TestSlackRefusalIsAnErrorWithItsCode(t *testing.T) {
+	a := newAPI(t)
+	a.reply["chat.postMessage"] = func(int, string) (int, string) { return 200, `{"ok":false,"error":"invalid_blocks"}` }
+	_, err := a.client(0).Post(context.Background(), Message{Channel: "C1", Text: "x"})
+	if !Is(err, "invalid_blocks") {
+		t.Fatalf("err %v", err)
+	}
+}
+
+func TestRepliesReadsEveryPageUpToTheCeiling(t *testing.T) {
+	a := newAPI(t)
+	a.reply["conversations.replies"] = func(n int, body string) (int, string) {
+		var req map[string]any
+		_ = json.Unmarshal([]byte(body), &req)
+		if (n == 1) != (req["cursor"] == nil) || req["limit"] != float64(100) {
+			t.Errorf("page %d request %v", n, req)
+		}
+		return 200, `{"ok":true,"messages":[{"ts":"` + string(rune('0'+n)) + `.0","thread_ts":"1.0","user":"U1","text":"p` + string(rune('0'+n)) + `"}],"response_metadata":{"next_cursor":"c` + string(rune('0'+n)) + `"}}`
+	}
+	got, err := a.client(0).Replies(context.Background(), "C1", "1.0")
+	if err != nil || len(got) != RepliesPages {
+		t.Fatalf("got %d replies (want the ceiling %d), err %v", len(got), RepliesPages, err)
+	}
+	if got[0].Text != "p1" || got[0].ThreadTS != "1.0" || got[0].User != "U1" || got[4].Text != "p5" {
+		t.Errorf("replies %+v", got)
+	}
+	// A last page with no cursor ends the read.
+	a.mu.Lock()
+	a.hits["conversations.replies"] = 0
+	a.reply["conversations.replies"] = func(n int, _ string) (int, string) {
+		if n == 1 {
+			return 200, `{"ok":true,"messages":[{"ts":"1.0","text":"a","bot_id":"B1"}],"response_metadata":{"next_cursor":"x"}}`
+		}
+		return 200, `{"ok":true,"messages":[{"ts":"2.0","text":"b"}],"response_metadata":{"next_cursor":""}}`
+	}
+	a.mu.Unlock()
+	got, _ = a.client(0).Replies(context.Background(), "C1", "1.0")
+	if len(got) != 2 || got[0].BotID != "B1" {
+		t.Errorf("two pages: %+v", got)
+	}
+}
+
+func TestEveryCallHasItsOwnTimeout(t *testing.T) {
+	a := newAPI(t)
+	release := make(chan struct{})
+	defer close(release)
+	a.reply["chat.update"] = func(int, string) (int, string) { <-release; return 200, `{"ok":true}` }
+	start := time.Now()
+	err := a.client(50*time.Millisecond).Update(context.Background(), Message{Channel: "C1", TS: "1.1", Text: "x"})
+	if err == nil || time.Since(start) > 3*time.Second {
+		t.Fatalf("a hung call must fail at its own deadline: err %v after %v", err, time.Since(start))
+	}
+}
+
+func TestRateLimitWaitsRetryAfterThenRetries(t *testing.T) {
+	a := newAPI(t)
+	a.reply["chat.postMessage"] = func(n int, _ string) (int, string) {
+		if n == 1 {
+			return 429, `{"ok":false,"error":"ratelimited"}`
+		}
+		return 200, `{"ok":true,"ts":"7.7"}`
+	}
+	// Retry-After is a header: the handler above cannot set it, so the minimum wait (1 s) applies.
+	ts, err := a.client(0).Post(context.Background(), Message{Channel: "C1", Text: "x"})
+	if err != nil || ts != "7.7" {
+		t.Fatalf("ts %q err %v", ts, err)
+	}
+	if a.hits["chat.postMessage"] != 2 {
+		t.Errorf("hits %d", a.hits["chat.postMessage"])
+	}
+}
+
+func TestUserInfo(t *testing.T) {
+	a := newAPI(t)
+	a.reply["users.info"] = func(int, string) (int, string) {
+		return 200, `{"ok":true,"user":{"id":"U1","name":"n","real_name":"Top","deleted":true,"profile":{"real_name":"Prof","display_name":"disp","title":"SRE"}}}`
+	}
+	u, err := a.client(0).UserInfo(context.Background(), "U1")
+	if err != nil || u != (User{ID: "U1", Name: "n", RealName: "Prof", DisplayName: "disp", Title: "SRE", Deleted: true}) {
+		t.Errorf("user %+v err %v", u, err)
+	}
+}
+
+func TestUploadRunsTheExternalFlow(t *testing.T) {
+	a := newAPI(t)
+	a.reply["files.getUploadURLExternal"] = func(int, string) (int, string) {
+		return 200, `{"ok":true,"upload_url":"` + a.srv.URL + `/api/upload","file_id":"F1"}`
+	}
+	if err := a.client(0).Upload(context.Background(), File{Channel: "C1", ThreadTS: "9.9", Filename: "a.txt", Content: []byte("hello"), InitialComment: "c"}); err != nil {
+		t.Fatal(err)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	var methods []string
+	for _, c := range a.calls {
+		methods = append(methods, c.Method)
+	}
+	if strings.Join(methods, ",") != "files.getUploadURLExternal,upload,files.completeUploadExternal" {
+		t.Fatalf("flow %v", methods)
+	}
+	if a.calls[1].Body != "hello" || !strings.Contains(a.calls[2].Body, "thread_ts=9.9") || !strings.Contains(a.calls[2].Body, "channel_id=C1") {
+		t.Errorf("upload %q / %q", a.calls[1].Body, a.calls[2].Body)
+	}
+}

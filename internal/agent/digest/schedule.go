@@ -126,7 +126,7 @@ func (s *Scheduler) RunIfDue(ctx context.Context, now time.Time) (Outcome, error
 	if err != nil {
 		return Failed, err
 	}
-	ts, err := s.Poster.Post(ctx, slackx.Message{Channel: s.Cfg.Channel, Text: text})
+	ts, err := s.Poster.Post(ctx, slackx.Message{Channel: s.Cfg.Channel, Text: text, NoUnfurl: true})
 	if err != nil {
 		return Failed, err
 	}

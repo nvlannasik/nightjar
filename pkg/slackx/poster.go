@@ -58,6 +58,7 @@ type Message struct {
 	User     string // Ephemeral only: who sees it
 	Text     string
 	Blocks   any
+	NoUnfurl bool // unfurl_links off, as the digest posts (TS app/digest.ts)
 }
 
 // File is an upload.

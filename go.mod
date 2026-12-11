@@ -11,8 +11,10 @@ require (
 	github.com/aws/smithy-go v1.28.13
 	github.com/google/go-github/v90 v90.0.0
 	github.com/google/uuid v1.6.0
+	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/slack-go/slack v0.36.0
 	github.com/valkey-io/valkey-go v1.0.80
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.opentelemetry.io/otel v1.48.0

@@ -69,6 +69,11 @@ func TestSchedulerOneClaimPerLocalDay(t *testing.T) {
 	if len(posts) != 2 || posts[0].Channel != "C123" || posts[0].Text != "*🩺 Daily health*" {
 		t.Fatalf("posts %+v", posts)
 	}
+	for _, p := range posts {
+		if !p.NoUnfurl { // TS app/digest.ts:54 posts with unfurl_links: false
+			t.Errorf("the digest must post with unfurling off: %+v", p)
+		}
+	}
 	if claims.posted["2026-11-21"] == "" {
 		t.Error("the text is kept for the dashboard's archive")
 	}
