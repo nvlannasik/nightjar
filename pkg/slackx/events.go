@@ -67,7 +67,7 @@ func (c *Client) dispatch(ctx context.Context, sm *socketmode.Client, h Handler,
 	if evt.Request == nil {
 		return
 	}
-	if err := sm.Ack(*evt.Request); err != nil {
+	if err := sm.AckCtx(ctx, evt.Request.EnvelopeID, nil); err != nil {
 		slog.WarnContext(ctx, "[slack] could not acknowledge an envelope", "err", err)
 	}
 	run := func(f func()) {

@@ -301,3 +301,26 @@ func TestOtherClustersStormIsNeverACandidate(t *testing.T) {
 		t.Fatal("merged across clusters")
 	}
 }
+
+// TS records the 30-min follow-up slot only once the merge is posted: a refused post asked no question,
+// so the next related alert still asks one.
+func TestARefusedMergePostDoesNotBurnTheFollowUpSlot(t *testing.T) {
+	w := newWorld(t)
+	r := w.router()
+	r.Unstored().Set("100.1", alerts.InFlightEntry{Key: "k", Channel: "C-ALERTS", Namespace: "headlamp", Alertname: "CertificateRenewalOverdue",
+		Cluster: "dev", StartedAt: NOW.Add(-2 * time.Minute).UnixMilli(), Keys: []string{"cert-manager"}})
+	w.poster.FailNext(slackx.MethodPost, "channel_not_found", 1)
+	l := certAlert("CertificateExpiringSoon", "devops-tools")
+	if ok, _ := r.correlateSubject(ctx, ccx(l, firing(l))); ok {
+		t.Fatal("a refused post is not a merge")
+	}
+	l = certAlert("CertificateNotReady", "sample-apps")
+	if ok, _ := r.correlateSubject(ctx, ccx(l, firing(l))); !ok {
+		t.Fatal("not merged")
+	}
+	r.Wait()
+	posts := w.poster.Of(slackx.MethodPost)
+	if len(w.fu.questions) != 1 || !strings.Contains(posts[len(posts)-1].Text, "\n\n") {
+		t.Fatalf("follow-ups %d, last post %q: the slot the refused post never used is still free", len(w.fu.questions), posts[len(posts)-1].Text)
+	}
+}

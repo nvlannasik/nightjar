@@ -90,6 +90,15 @@ func (f *Fake) Replies(_ context.Context, channel, threadTS string) ([]Reply, er
 	return append([]Reply(nil), r...), nil
 }
 
+// Message is the first of what SeedReplies set for ts (a reply seeded alone, as Slack returns it).
+func (f *Fake) Message(ctx context.Context, channel, ts string) (Reply, error) {
+	r, err := f.Replies(ctx, channel, ts)
+	if err != nil || len(r) == 0 {
+		return Reply{}, err
+	}
+	return r[0], nil
+}
+
 // UserInfo answers from SeedUser; an unseeded id is Slack's user_not_found.
 func (f *Fake) UserInfo(_ context.Context, id string) (User, error) {
 	f.mu.Lock()

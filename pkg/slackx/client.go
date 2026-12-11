@@ -31,13 +31,15 @@ const (
 type Options struct {
 	BotToken, AppToken string
 	APIURL             string        // DefaultAPIURL; tests point it at an httptest server
-	HTTPClient         *http.Client  // http.DefaultClient
+	HTTPClient         *http.Client  // one whose Timeout is Timeout: slack-go's apps.connections.open gets a deadline too
 	Timeout            time.Duration // one Slack API call, DefaultTimeout: a stuck call must not hold a turn's stop()
 }
 
 // Client is the real Poster and Reader over Slack's Web API, and (Run) the socket-mode event loop.
 type Client struct {
 	o Options
+	// sleep is the wait before a rate-limited call is tried again (a real timer; tests count it instead).
+	sleep func(ctx context.Context, d time.Duration) error
 }
 
 // NewClient returns a Client. It never dials.
@@ -48,13 +50,24 @@ func NewClient(o Options) *Client {
 	if o.APIURL[len(o.APIURL)-1] != '/' {
 		o.APIURL += "/"
 	}
-	if o.HTTPClient == nil {
-		o.HTTPClient = http.DefaultClient
-	}
 	if o.Timeout <= 0 {
 		o.Timeout = DefaultTimeout
 	}
-	return &Client{o: o}
+	if o.HTTPClient == nil {
+		o.HTTPClient = &http.Client{Timeout: o.Timeout}
+	}
+	return &Client{o: o, sleep: sleepCtx}
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }
 
 var (
@@ -84,10 +97,8 @@ func (c *Client) send(ctx context.Context, method, ctype string, b []byte, out a
 		if wait == 0 || attempt >= maxRateRetries {
 			return err
 		}
-		select {
-		case <-time.After(min(wait, maxRetryWait)):
-		case <-ctx.Done():
-			return ctx.Err()
+		if err := c.sleep(ctx, min(wait, maxRetryWait)); err != nil {
+			return err
 		}
 	}
 }
@@ -191,33 +202,52 @@ func (c *Client) Replies(ctx context.Context, channel, threadTS string) ([]Reply
 	var all []Reply
 	cursor := ""
 	for page := 0; page < RepliesPages; page++ {
-		req := url.Values{"channel": {channel}, "ts": {threadTS}, "limit": {strconv.Itoa(repliesPageSize)}}
-		if cursor != "" {
-			req.Set("cursor", cursor)
-		}
-		var out struct {
-			Messages []struct {
-				TS       string `json:"ts"`
-				ThreadTS string `json:"thread_ts"`
-				User     string `json:"user"`
-				BotID    string `json:"bot_id"`
-				Text     string `json:"text"`
-			} `json:"messages"`
-			Meta struct {
-				Next string `json:"next_cursor"`
-			} `json:"response_metadata"`
-		}
-		if err := c.callForm(ctx, "conversations.replies", req, &out); err != nil {
+		got, next, err := c.repliesPage(ctx, channel, threadTS, repliesPageSize, cursor)
+		if err != nil {
 			return nil, err
 		}
-		for _, m := range out.Messages {
-			all = append(all, Reply{TS: m.TS, ThreadTS: m.ThreadTS, User: m.User, BotID: m.BotID, Text: m.Text})
-		}
-		if cursor = out.Meta.Next; cursor == "" {
+		all = append(all, got...)
+		if cursor = next; cursor == "" {
 			break
 		}
 	}
 	return all, nil
+}
+
+// Message is conversations.replies with limit 1, one call (TS commands.ts read a ✅'s target so).
+func (c *Client) Message(ctx context.Context, channel, ts string) (Reply, error) {
+	got, _, err := c.repliesPage(ctx, channel, ts, 1, "")
+	if err != nil || len(got) == 0 {
+		return Reply{}, err
+	}
+	return got[0], nil
+}
+
+func (c *Client) repliesPage(ctx context.Context, channel, ts string, limit int, cursor string) ([]Reply, string, error) {
+	req := url.Values{"channel": {channel}, "ts": {ts}, "limit": {strconv.Itoa(limit)}}
+	if cursor != "" {
+		req.Set("cursor", cursor)
+	}
+	var out struct {
+		Messages []struct {
+			TS       string `json:"ts"`
+			ThreadTS string `json:"thread_ts"`
+			User     string `json:"user"`
+			BotID    string `json:"bot_id"`
+			Text     string `json:"text"`
+		} `json:"messages"`
+		Meta struct {
+			Next string `json:"next_cursor"`
+		} `json:"response_metadata"`
+	}
+	if err := c.callForm(ctx, "conversations.replies", req, &out); err != nil {
+		return nil, "", err
+	}
+	got := make([]Reply, 0, len(out.Messages))
+	for _, m := range out.Messages {
+		got = append(got, Reply{TS: m.TS, ThreadTS: m.ThreadTS, User: m.User, BotID: m.BotID, Text: m.Text})
+	}
+	return got, out.Meta.Next, nil
 }
 
 // UserInfo is users.info.
@@ -257,7 +287,7 @@ func (c *Client) Upload(ctx context.Context, f File) error {
 		ID  string `json:"file_id"`
 	}
 	form := url.Values{"filename": {f.Filename}, "length": {strconv.Itoa(len(f.Content))}}
-	if _, err := c.form(ctx, "files.getUploadURLExternal", form, &up); err != nil {
+	if err := c.callForm(ctx, "files.getUploadURLExternal", form, &up); err != nil {
 		return err
 	}
 	if err := c.put(ctx, up.URL, f.Content); err != nil {
@@ -271,12 +301,7 @@ func (c *Client) Upload(ctx context.Context, f File) error {
 	if f.InitialComment != "" {
 		done.Set("initial_comment", f.InitialComment)
 	}
-	_, err := c.form(ctx, "files.completeUploadExternal", done, nil)
-	return err
-}
-
-func (c *Client) form(ctx context.Context, method string, v url.Values, out any) (time.Duration, error) {
-	return c.once(ctx, method, "application/x-www-form-urlencoded", []byte(v.Encode()), out)
+	return c.callForm(ctx, "files.completeUploadExternal", done, nil)
 }
 
 func (c *Client) put(ctx context.Context, u string, data []byte) error {

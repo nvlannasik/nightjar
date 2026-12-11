@@ -75,6 +75,7 @@ func (l *Learner) Learn(ctx context.Context, channel, threadTs, triggerUser, tri
 		ConfirmedRootCause: extracted.ConfirmedRootCause, ActionTaken: extracted.ActionTaken, Outcome: extracted.Outcome})
 	if err != nil {
 		log.Error("[learn] storing feedback failed", slog.Int64("incident", id), slog.Any("err", err))
+		res = incidents.FeedbackFailed // whatever result came with it: nothing was learned
 	}
 	switch res {
 	case incidents.FeedbackDuplicate:

@@ -153,11 +153,12 @@ func TestNegatedDeclineIsTheSharedCopy(t *testing.T) {
 // ---- learnFromThread (learn-flow.test.ts) ----
 
 type learnStore struct {
-	id      int64
-	idErr   error
-	res     incidents.FeedbackResult
-	stored  []incidents.Feedback
-	lookups int
+	id       int64
+	idErr    error
+	res      incidents.FeedbackResult
+	storeErr error
+	stored   []incidents.Feedback
+	lookups  int
 }
 
 func (s *learnStore) FindIncidentByThread(context.Context, string, string) (int64, error) {
@@ -166,7 +167,7 @@ func (s *learnStore) FindIncidentByThread(context.Context, string, string) (int6
 }
 func (s *learnStore) StoreFeedback(_ context.Context, _ int64, fb incidents.Feedback) (incidents.FeedbackResult, error) {
 	s.stored = append(s.stored, fb)
-	return s.res, nil
+	return s.res, s.storeErr
 }
 
 type fakeLLM struct {
@@ -245,6 +246,8 @@ func TestLearnReplies(t *testing.T) {
 		{"unparseable", "something a human said", "no json", "🤷 I couldn't find a concrete conclusion in this thread yet. State the actual root cause / action taken in the thread, then mention me with `learn` again.", &learnStore{id: 1}},
 		{"duplicate", "something a human said", good, "📚 Already learned from this exact trigger.", &learnStore{id: 1, res: incidents.FeedbackDuplicate}},
 		{"failed", "something a human said", good, "⚠️ Failed to store the feedback — check the agent logs.", &learnStore{id: 1, res: incidents.FeedbackFailed}},
+		// an error with a zero result is a failure too, never "📚 Learned"
+		{"store error", "something a human said", good, "⚠️ Failed to store the feedback — check the agent logs.", &learnStore{id: 1, storeErr: errors.New("db down")}},
 	}
 	for _, c := range cases {
 		if got, _ := learn(t, c.st, c.human, c.extraction); got != c.want {
@@ -284,5 +287,17 @@ func TestAutoPostmortemOnlyForAnAssessedListedSeverity(t *testing.T) {
 	}
 	if _, ok := AutoPostmortem(5, "critical", nil); ok {
 		t.Fatal("feature off")
+	}
+}
+
+// 2^63 is past int64: a button value of it is refused, never converted to a negative id.
+func TestAButtonValueAtTheInt64CeilingIsRefused(t *testing.T) {
+	h := &fakeHost{allowed: true, rc: "x", store: incidents.FeedbackStored}
+	fl, p := harness(h)
+	for _, v := range []string{"9223372036854775808", "9223372036854775807"} { // both are 2^63 as a float64
+		fl.Handle(context.Background(), click(true, v))
+	}
+	if len(h.stored) != 0 || len(p.Calls()) != 0 {
+		t.Fatalf("stored %v ids %v calls %v", h.stored, h.ids, p.Calls())
 	}
 }

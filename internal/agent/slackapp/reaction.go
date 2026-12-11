@@ -15,16 +15,17 @@ func (a *App) learnByReaction(ctx context.Context, channel, messageTs, user stri
 		slog.InfoContext(ctx, "[feedback] ✅ ignored — not in SLACK_ALLOWED_USERS", "user", user)
 		return
 	}
-	// The reaction payload has no thread_ts: resolve the reacted message's thread root. For a reply,
-	// Slack returns that message alone and its thread_ts says where it lives.
-	msg, err := a.Reader.Replies(ctx, channel, messageTs)
+	// The reaction payload has no thread_ts: resolve the reacted message's thread root, one message in
+	// one call (TS limit:1). For a reply, Slack returns that message alone and its thread_ts says where
+	// it lives.
+	msg, err := a.Reader.Message(ctx, channel, messageTs)
 	if err != nil {
 		slog.ErrorContext(ctx, "[slack] reaction-learn failed", "channel", channel, "err", err)
 		return
 	}
 	thread := messageTs
-	if len(msg) > 0 && msg[0].ThreadTS != "" {
-		thread = msg[0].ThreadTS
+	if msg.ThreadTS != "" {
+		thread = msg.ThreadTS
 	}
 	id, err := a.Incidents.FindIncidentByThread(ctx, channel, thread)
 	if err != nil {

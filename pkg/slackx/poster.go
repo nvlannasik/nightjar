@@ -33,6 +33,9 @@ type Reader interface {
 	// Replies is the thread rooted at threadTS, root first, every page up to the client's ceiling.
 	// With a message ts that is not a root it returns that message (TS reads Replies[0].ThreadTS).
 	Replies(ctx context.Context, channel, threadTS string) ([]Reply, error)
+	// Message is the one message at ts, in one call: a reply comes back alone, its ThreadTS naming its
+	// thread; the zero Reply when Slack returned none.
+	Message(ctx context.Context, channel, ts string) (Reply, error)
 	// UserInfo is users.info; the caller picks the display name (real name, display name, name).
 	UserInfo(ctx context.Context, userID string) (User, error)
 }

@@ -154,7 +154,7 @@ func (r *Router) correlateSubject(ctx context.Context, c channelCtx) (bool, erro
 		return false, nil
 	}
 	t := rel.Candidate
-	followUp := r.takeFollowUp(t.ThreadTs)
+	followUp := r.followUpDue(t.ThreadTs)
 	text := fmt.Sprintf("🔗 *Related alert* — %s on `%s` (%s) · grouped into this incident", c.name, subject.Label, rel.Via)
 	if followUp {
 		text += "\n\n" + c.text
@@ -163,6 +163,7 @@ func (r *Router) correlateSubject(ctx context.Context, c channelCtx) (bool, erro
 		return false, nil
 	}
 	if followUp {
+		r.markFollowUp(t.ThreadTs) // only once the merge is posted: a refused post asked nothing (TS)
 		r.followUp(ctx, t.Channel, t.ThreadTs, relatedQuestion(c.name, subject.Label, rel.Via, c.text), c.name)
 	}
 	return true, nil
@@ -190,16 +191,19 @@ func (r *Router) subjectCandidates(ctx context.Context, c channelCtx) []correlat
 	return out
 }
 
-// takeFollowUp is true, and records it, when the parent has had no subject-merge follow-up for 30 min.
-func (r *Router) takeFollowUp(threadTs string) bool {
+// followUpDue is true when the parent has had no subject-merge follow-up for 30 min.
+func (r *Router) followUpDue(threadTs string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	now := r.Now()
-	if last, ok := r.followUps[threadTs]; ok && now.Sub(last) < subjectFollowUpEvery {
-		return false
-	}
-	r.followUps[threadTs] = now
-	return true
+	last, ok := r.followUps[threadTs]
+	return !ok || r.Now().Sub(last) >= subjectFollowUpEvery
+}
+
+// markFollowUp records the parent's follow-up: the 30 min start now.
+func (r *Router) markFollowUp(threadTs string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.followUps[threadTs] = r.Now()
 }
 
 // followUp is the capped question a merged alert asks in its parent's thread, on the thread's queue

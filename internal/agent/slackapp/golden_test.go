@@ -72,6 +72,9 @@ type failReader struct{ err error }
 func (f failReader) Replies(context.Context, string, string) ([]slackx.Reply, error) {
 	return nil, f.err
 }
+func (f failReader) Message(context.Context, string, string) (slackx.Reply, error) {
+	return slackx.Reply{}, f.err
+}
 func (f failReader) UserInfo(context.Context, string) (slackx.User, error) {
 	return slackx.User{}, f.err
 }
@@ -142,7 +145,7 @@ func show(c goldenCall) map[string]string {
 
 func runGoldenCase(t *testing.T, c goldenCase) *rig {
 	g := newRig(t, func(d *Deps) {
-		d.Allowed = c.Allowed
+		d.Allowed, d.Oncall = c.Allowed, c.Oncall
 		if c.RepliesThrows != "" {
 			d.Reader = failReader{errors.New("slack: " + c.RepliesThrows)}
 		}

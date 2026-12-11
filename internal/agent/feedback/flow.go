@@ -53,7 +53,7 @@ func verdictName(confirmed bool) string {
 // Handle answers one click. Nothing is returned: every failure is told to the clicker or logged.
 func (fl *Flow) Handle(ctx context.Context, c Click) {
 	n, ok := jsstr.ToNumber(c.Value)
-	if c.User == "" || c.Channel == "" || c.TS == "" || !ok || n != math.Trunc(n) || n <= 0 || n > math.MaxInt64 {
+	if c.User == "" || c.Channel == "" || c.TS == "" || !ok || n != math.Trunc(n) || n <= 0 || n >= math.MaxInt64 {
 		return
 	}
 	id, log, verdict := int64(n), logger.FromContext(ctx), verdictName(c.Confirmed)

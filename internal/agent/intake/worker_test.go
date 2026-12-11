@@ -11,7 +11,6 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
-	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
 )
 
@@ -84,16 +83,16 @@ func TestADeadlineThatIsNotACutIsPostedAsAnError(t *testing.T) {
 	rg := newRig(w)
 	rg.run.err = fmt.Errorf("llm: %w", context.DeadlineExceeded)
 	rg.start(plainJob())
-	want := llm.UserFacingError(rg.run.err, llm.WorkAlert)
+	// TS failure.ts userFacingError for an alert, oneLine(err) being the error's message.
+	want := "⚠️ *I could not investigate this alert* — an internal error: `llm: context deadline exceeded`.\n" +
+		"Nothing about the alert was checked, so it still needs a look by a person.\n" +
+		"Details are in the agent log."
 	var posts []string
 	for _, c := range w.poster.Of("post") {
 		posts = append(posts, c.Text)
 	}
 	if len(posts) != 1 || posts[0] != want {
 		t.Fatalf("posts = %q, want the user-facing error %q", posts, want)
-	}
-	if !strings.HasPrefix(want, "⚠️ *I could not investigate this alert* — an internal error: `") || !strings.Contains(want, "Nothing about the alert was checked") {
-		t.Errorf("the error line is not the TS text: %q", want)
 	}
 	if len(rg.inc.stored) != 0 {
 		t.Error("a failed run stored an incident")
@@ -138,9 +137,9 @@ func TestASlotIsNotLeakedByAFailure(t *testing.T) {
 	rg := newRig(w)
 	rg.r.Sem = slack.NewSemaphore(1)
 	rg.run.err = errBoom
-	rg.start(plainJob())
+	waitOrFail(t, "the failed run", func() { rg.start(plainJob()) })
 	rg.run.err = nil
-	rg.start(plainJob())
+	waitOrFail(t, "the run after it (a leaked slot never frees)", func() { rg.start(plainJob()) })
 	if rg.run.calls() != 2 {
 		t.Fatalf("ran %d times, want 2", rg.run.calls())
 	}

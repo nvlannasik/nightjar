@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -14,20 +15,27 @@ import (
 )
 
 // slackAPI fakes the Slack Web API: it records each call's method and raw body and answers from a map.
-// formOnly are the methods whose Slack reference lists only application/x-www-form-urlencoded; jsonOnly
-// are the ones that carry blocks and are sent as JSON.
+// formOnly are the methods this client sends form-encoded: conversations.replies and users.info, whose
+// Slack reference lists only application/x-www-form-urlencoded, and the scalar-argument methods it sends
+// form-encoded by choice (form is documented for them, so nothing relies on JSON); the fake refuses JSON
+// on all of them. jsonOnly are the ones that carry blocks and are sent as JSON. A method in neither table
+// fails the test: a new method must state its encoding here before it can pass.
 var (
 	formOnly = map[string]bool{"conversations.replies": true, "users.info": true, "chat.delete": true, "reactions.add": true,
-		"files.getUploadURLExternal": true, "files.completeUploadExternal": true} // apps.connections.open takes no arguments (the app token rides the header), so its encoding is slack-go's
+		"files.getUploadURLExternal": true, "files.completeUploadExternal": true}
 	jsonOnly = map[string]bool{"chat.postMessage": true, "chat.update": true, "chat.postEphemeral": true}
+	// notWebAPI are not Web API methods with arguments: the upload PUT carries raw bytes, and
+	// apps.connections.open takes none (the app token rides the header), so its encoding is slack-go's.
+	notWebAPI = map[string]bool{"upload": true, "apps.connections.open": true}
 )
 
 type slackAPI struct {
-	mu    sync.Mutex
-	calls []struct{ Method, Body, Type string }
-	reply map[string]func(n int, body string) (int, string)
-	hits  map[string]int
-	srv   *httptest.Server
+	retryAfter string // the Retry-After header of a 429 ("" = none)
+	mu         sync.Mutex
+	calls      []struct{ Method, Body, Type string }
+	reply      map[string]func(n int, body string) (int, string)
+	hits       map[string]int
+	srv        *httptest.Server
 }
 
 func newAPI(t *testing.T) *slackAPI {
@@ -57,6 +65,8 @@ func newAPI(t *testing.T) *slackAPI {
 			b, _ = json.Marshal(flat) // the handlers and tests below read the arguments as a map
 		} else if strings.HasPrefix(ctype, "application/x-www-form-urlencoded") && jsonOnly[m] {
 			t.Errorf("%s carries blocks and must be JSON, got %q", m, ctype)
+		} else if !jsonOnly[m] && !notWebAPI[m] {
+			t.Errorf("%s is in neither encoding table: say how Slack takes it before using it", m)
 		}
 		a.mu.Lock()
 		a.calls = append(a.calls, struct{ Method, Body, Type string }{m, string(b), ctype})
@@ -67,6 +77,9 @@ func newAPI(t *testing.T) *slackAPI {
 		code, out := http.StatusOK, `{"ok":true}`
 		if f != nil {
 			code, out = f(n, string(b))
+		}
+		if code == http.StatusTooManyRequests && a.retryAfter != "" {
+			w.Header().Set("Retry-After", a.retryAfter)
 		}
 		w.WriteHeader(code)
 		_, _ = w.Write([]byte(out))
@@ -205,23 +218,57 @@ func TestEveryCallHasItsOwnTimeout(t *testing.T) {
 	}
 }
 
+// A 429 waits what Retry-After says, then the call goes again: two calls, one wait of 1 s. Every method
+// goes through it, the read and upload ones included.
 func TestRateLimitWaitsRetryAfterThenRetries(t *testing.T) {
 	a := newAPI(t)
-	a.reply["chat.postMessage"] = func(n int, _ string) (int, string) {
-		if n == 1 {
-			return 429, `{"ok":false,"error":"ratelimited"}`
+	a.retryAfter = "1"
+	limitedOnce := func(ok string) func(int, string) (int, string) {
+		return func(n int, _ string) (int, string) {
+			if n == 1 {
+				return 429, `{"ok":false,"error":"ratelimited"}`
+			}
+			return 200, ok
 		}
-		return 200, `{"ok":true,"ts":"7.7"}`
 	}
-	// Retry-After is a header: the handler above cannot set it, so the minimum wait (1 s) applies.
-	ts, err := a.client(0).Post(context.Background(), Message{Channel: "C1", Text: "x"})
+	a.reply["chat.postMessage"] = limitedOnce(`{"ok":true,"ts":"7.7"}`)
+	a.reply["files.getUploadURLExternal"] = limitedOnce(`{"ok":true,"upload_url":"` + a.srv.URL + `/api/upload","file_id":"F1"}`)
+	c := a.client(0)
+	var slept []time.Duration
+	c.sleep = func(_ context.Context, d time.Duration) error { slept = append(slept, d); return nil }
+	ts, err := c.Post(context.Background(), Message{Channel: "C1", Text: "x"})
 	if err != nil || ts != "7.7" {
 		t.Fatalf("ts %q err %v", ts, err)
 	}
+	if err := c.Upload(context.Background(), File{Channel: "C1", Filename: "a", Content: []byte("x")}); err != nil {
+		t.Fatal(err)
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if a.hits["chat.postMessage"] != 2 {
-		t.Errorf("hits %d", a.hits["chat.postMessage"])
+	if a.hits["chat.postMessage"] != 2 || a.hits["files.getUploadURLExternal"] != 2 || len(slept) != 2 || slept[0] != time.Second || slept[1] != time.Second {
+		t.Errorf("post hits %d, upload-url hits %d, waits %v", a.hits["chat.postMessage"], a.hits["files.getUploadURLExternal"], slept)
+	}
+}
+
+// The ✅'s target is one message in one call (TS limit:1), never the thread's pages.
+func TestMessageIsOneCallOfOne(t *testing.T) {
+	a := newAPI(t)
+	a.reply["conversations.replies"] = func(_ int, body string) (int, string) {
+		var req map[string]any
+		_ = json.Unmarshal([]byte(body), &req)
+		if req["limit"] != "1" || req["ts"] != "1.2" || req["cursor"] != nil {
+			t.Errorf("request %v", req)
+		}
+		return 200, `{"ok":true,"messages":[{"ts":"1.2","thread_ts":"1.0","user":"U1","text":"r"}],"response_metadata":{"next_cursor":"more"}}`
+	}
+	m, err := a.client(0).Message(context.Background(), "C1", "1.2")
+	if err != nil || m.ThreadTS != "1.0" || m.TS != "1.2" {
+		t.Fatalf("message %+v err %v", m, err)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.hits["conversations.replies"] != 1 {
+		t.Errorf("calls %d", a.hits["conversations.replies"])
 	}
 }
 
@@ -261,11 +308,17 @@ func TestUploadRunsTheExternalFlow(t *testing.T) {
 // The pre-signed upload URL is a short-lived credential: it must not reach an error string.
 func TestUploadErrorsNeverCarryThePresignedURL(t *testing.T) {
 	a := newAPI(t)
-	const secret = "https://files.example.invalid/upload/SECRET-SIGNATURE-123"
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	closed := l.Addr().String()
+	_ = l.Close() // nothing listens there now: the dial is refused, no DNS involved
+	secret := "http://" + closed + "/upload/SECRET-SIGNATURE-123"
 	a.reply["files.getUploadURLExternal"] = func(int, string) (int, string) {
 		return 200, `{"ok":true,"upload_url":"` + secret + `","file_id":"F1"}`
 	}
-	err := a.client(0).Upload(context.Background(), File{Channel: "C1", Filename: "a", Content: []byte("x")})
+	err = a.client(0).Upload(context.Background(), File{Channel: "C1", Filename: "a", Content: []byte("x")})
 	if err == nil {
 		t.Fatal("an unreachable upload host must fail")
 	}
@@ -278,5 +331,16 @@ func TestUploadErrorsNeverCarryThePresignedURL(t *testing.T) {
 	}
 	if err := a.client(0).Upload(context.Background(), File{Channel: "C1", Filename: "a", Content: []byte("x")}); err == nil || strings.Contains(err.Error(), "SECRET-SIGNATURE") {
 		t.Errorf("malformed URL error: %v", err)
+	}
+}
+
+// slack-go's own calls (apps.connections.open) go through the client's HTTPClient: by default it has the
+// per-call deadline too, where http.DefaultClient has none.
+func TestTheDefaultHTTPClientHasADeadline(t *testing.T) {
+	if c := NewClient(Options{BotToken: "x"}); c.o.HTTPClient == nil || c.o.HTTPClient.Timeout != DefaultTimeout {
+		t.Fatalf("http client %+v", c.o.HTTPClient)
+	}
+	if c := NewClient(Options{BotToken: "x", Timeout: time.Second}); c.o.HTTPClient.Timeout != time.Second {
+		t.Fatal(c.o.HTTPClient.Timeout)
 	}
 }

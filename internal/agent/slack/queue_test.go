@@ -33,22 +33,19 @@ func TestThreadTurnsRunInOrder(t *testing.T) {
 	var order []string
 	add := func(s string) { mu.Lock(); order = append(order, s); mu.Unlock() }
 	aIn, release := make(chan struct{}), make(chan struct{})
-	var wg sync.WaitGroup
-	wg.Add(2)
-	go func() {
-		defer wg.Done()
-		_ = q.Run(ctx, "T1", func(context.Context) error { close(aIn); <-release; add("a"); return nil })
-	}()
+	resA := q.Go(ctx, "T1", func(context.Context) error { close(aIn); <-release; add("a"); return nil })
 	<-aIn
-	bQueued := make(chan struct{})
-	go func() {
-		defer wg.Done()
-		close(bQueued)
-		_ = q.Run(ctx, "T1", func(context.Context) error { add("b"); return nil })
-	}()
-	<-bQueued
+	resB := q.Go(ctx, "T1", func(context.Context) error { add("b"); return nil }) // linked behind a before Go returns
+	select {                                                                      // a negative check: it can only fail on a real bug
+	case <-resB:
+		t.Fatal("b ran while a held the thread")
+	case <-time.After(50 * time.Millisecond):
+	}
 	close(release)
-	wg.Wait()
+	<-resA
+	<-resB
+	mu.Lock()
+	defer mu.Unlock()
 	if len(order) != 2 || order[0] != "a" || order[1] != "b" {
 		t.Fatalf("order %v", order)
 	}

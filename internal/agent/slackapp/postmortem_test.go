@@ -161,13 +161,9 @@ func TestTheDraftIsAttributedToTheSlackThread(t *testing.T) {
 
 // A failed thread read is "couldn't check", not "nobody said anything": the draft says so in Sources.
 func TestAnUnreadableThreadIsNamedInTheDraftsSources(t *testing.T) {
-	g := pmRig(t)
-	g.slack.Reset()
-	g2 := newRig(t)
-	g2.incs.byThread["C1/100.0"] = 7
-	g2.pm.facts, g2.pm.markdown = g.pm.facts, fullMD // no seeded replies: the read fails
-	g2.postmortem()
-	f := g2.pm.gotFacts[0]
+	g := pmRig(t, func(d *Deps) { d.Reader = failReader{errors.New("slack: channel_not_found")} })
+	g.postmortem()
+	f := g.pm.gotFacts[0]
 	if f.Humans == nil || len(f.Humans) != 0 {
 		t.Errorf("humans %#v: empty, not null", f.Humans)
 	}

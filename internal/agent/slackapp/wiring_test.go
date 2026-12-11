@@ -3,8 +3,10 @@ package slackapp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -17,7 +19,6 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
-	"github.com/nvlannasik/nightjar/pkg/slackx"
 	"github.com/nvlannasik/nightjar/prompts"
 )
 
@@ -214,6 +215,60 @@ func TestMentionNeverAnswersAboutAnotherCluster(t *testing.T) {
 			t.Errorf("the model did not get the original question under stg: %s", model.request(0))
 		}
 	})
+	t.Run("memory that cannot write still asks, never answers", func(t *testing.T) {
+		var fm *failingMemory
+		g, model, mcp := realRig(t, func(d *Deps) { fm = &failingMemory{Memory: d.Mem}; d.Mem = fm })
+		g.mention("U1", "cek di stg", "") // binds while memory works
+		model.rewind()
+		base, calls := model.calls(), len(mcp.calls())
+		fm.broken.Store(true)
+		const switchText = "switch to dev, pod mana yang restart?"
+		g.mention("U1", switchText, "100.9") // the switch cannot be stored: told how, not answered about stg or dev
+		if got, want := g.texts(), cluster.ReplyOther("stg", "dev", cluster.SpeaksIndonesian(switchText)); got[len(got)-1] != want {
+			t.Fatalf("last post %q, want %q", got[len(got)-1], want)
+		}
+		if model.calls() != base || len(mcp.calls()) != calls {
+			t.Fatalf("a switch memory refused was answered: %d LLM calls, tools %v", model.calls()-base, mcp.calls()[calls:])
+		}
+		g.mention("U1", "pod mana yang restart?", "100.9") // still stg: answered about stg, its own cluster
+		for _, c := range mcp.calls()[calls:] {
+			if c != "k8s_list_pods@stg" {
+				t.Errorf("a tool call carried %q: the thread is stg's", c)
+			}
+		}
+		if model.calls() == base {
+			t.Error("the question in the thread's own cluster was never answered")
+		}
+		g2, model2, mcp2 := realRig(t, func(d *Deps) { d.Mem = &failingMemory{Memory: d.Mem, always: true} })
+		g2.mention("U1", "di stg pod mana yang restart?", "") // names stg, but the binding cannot be stored
+		if model2.calls() != 0 || len(mcp2.calls()) != 0 {
+			t.Fatalf("an unbound thread was answered: %d LLM calls, tools %v", model2.calls(), mcp2.calls())
+		}
+		if got := g2.texts(); got[len(got)-1] != cluster.ReplyWhich(multi.Names, true) {
+			t.Fatalf("last post %q: the user is asked which cluster", got[len(got)-1])
+		}
+	})
+}
+
+// failingMemory is conversation memory whose writes fail (Valkey down mid-turn): SetCluster and Append.
+type failingMemory struct {
+	Memory
+	always bool
+	broken atomic.Bool
+}
+
+func (f *failingMemory) SetCluster(ctx context.Context, th, cl string) error {
+	if f.always || f.broken.Load() {
+		return errors.New("valkey: connection refused")
+	}
+	return f.Memory.SetCluster(ctx, th, cl)
+}
+
+func (f *failingMemory) Append(ctx context.Context, th string, m wire.Message) error {
+	if f.always || f.broken.Load() {
+		return errors.New("valkey: connection refused")
+	}
+	return f.Memory.Append(ctx, th, m)
 }
 
 func TestAMentionNamingARegisteredVMBindsItAndAClusterNameUnbindsIt(t *testing.T) {
@@ -286,5 +341,3 @@ func TestEachClusterHasItsOwnModel(t *testing.T) {
 		t.Errorf("models built %v: one per cluster, a second stg tour within the TTL builds nothing", built)
 	}
 }
-
-var _ = slackx.Message{}

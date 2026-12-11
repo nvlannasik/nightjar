@@ -17,18 +17,17 @@ import (
 const goldenCases = 15
 
 type goldenCase struct {
-	Kind       string
-	Name       string
-	Alertname  string
-	AgoMs      int64
-	Pods       []string
-	Held       bool
-	IssueText  string
-	Labels     map[string]string
-	Ends       []string
-	Posted     []struct{ Channel, Thread_ts, Text string }
-	Asked      []string
-	RawMessage json.RawMessage `json:"-"`
+	Kind      string
+	Name      string
+	Alertname string
+	AgoMs     int64
+	Pods      []string
+	Held      bool
+	IssueText string
+	Labels    map[string]string
+	Ends      []string
+	Posted    []struct{ Channel, Thread_ts, Text string }
+	Asked     []string
 }
 
 // TestPostedTextsEqualTS replays the cases of testdata/cases.json through the router and compares

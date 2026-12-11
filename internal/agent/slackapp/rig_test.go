@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/intake"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
@@ -225,8 +224,6 @@ func (g *rig) texts() []string {
 	return out
 }
 
-var _ = cluster.Registry{}
-
 // countReader counts the thread reads that reached Slack.
 type countReader struct {
 	slackx.Reader
@@ -239,6 +236,13 @@ func (c *countReader) Replies(ctx context.Context, ch, ts string) ([]slackx.Repl
 	c.n++
 	c.mu.Unlock()
 	return c.Reader.Replies(ctx, ch, ts)
+}
+
+func (c *countReader) Message(ctx context.Context, ch, ts string) (slackx.Reply, error) {
+	c.mu.Lock()
+	c.n++
+	c.mu.Unlock()
+	return c.Reader.Message(ctx, ch, ts)
 }
 
 var incidentsIdentity = incidents.AlertIdentity{Alertname: "KubePodCrashLooping", Namespace: "kube-system"}

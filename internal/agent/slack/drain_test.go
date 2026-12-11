@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"testing"
 	"time"
 
@@ -89,7 +88,7 @@ func TestDrainBoundaryReportsOnce(t *testing.T) {
 func TestNoticeTextsAreTS(t *testing.T) {
 	if RestartNotice[KindMention] != "⚠️ I restarted before I could answer this, so nothing was posted for it. Mention me again to re-run it." ||
 		RestartNotice[KindAlert] != "⚠️ I restarted before this investigation finished, so no RCA was posted. Mention me in this thread to investigate it again." ||
-		!strings.HasSuffix(ResumeNotice, "mention me to investigate it again.") {
+		ResumeNotice != "⚠️ I restarted before this investigation finished. I will pick it up again in this thread once I am back (within 30 minutes) if the alert is still firing — after that, mention me to investigate it again." {
 		t.Fatal("notice text drifted from TS")
 	}
 }
@@ -258,7 +257,11 @@ func TestDrainCutsInTrackingOrder(t *testing.T) {
 	for i := range 20 {
 		w.Track(i)
 	}
-	for i, v := range w.Drain(time.Hour) {
+	cut := w.Drain(time.Hour)
+	if len(cut) != 20 {
+		t.Fatalf("cut %d of 20", len(cut))
+	}
+	for i, v := range cut {
 		if v != i {
 			t.Fatalf("cut out of order at %d: %d", i, v)
 		}

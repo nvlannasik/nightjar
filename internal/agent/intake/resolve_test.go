@@ -145,7 +145,7 @@ func TestRefireWhileRunningDropsTheHeldResolve(t *testing.T) {
 	}
 }
 
-// 3a wiring: the resolve is scoped to the alert's cluster (real SQL).
+// A group with no namespace label and no end time says neither (pure text).
 func TestPostResolvedTextForNoNamespace(t *testing.T) {
 	got := resolvedText(map[string]string{"alertname": "NodeDown"}, nil, "white_check_mark")
 	if strings.Contains(got, " in `") || strings.Contains(got, " at `") {

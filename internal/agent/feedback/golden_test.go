@@ -15,11 +15,10 @@ import (
 // JSON.stringify strings, compared as bytes.
 
 type msg struct {
-	TS     string `json:"ts"`
-	User   string `json:"user"`
-	BotID  string `json:"bot_id"`
-	Text   string `json:"text"`
-	Absent bool   `json:"-"`
+	TS    string `json:"ts"`
+	User  string `json:"user"`
+	BotID string `json:"bot_id"`
+	Text  string `json:"text"`
 }
 
 func replies(ms []msg) []slackx.Reply {

@@ -50,3 +50,29 @@ func TestAStatusCommandCutBySigtermStillReleasesTheClaim(t *testing.T) {
 		}
 	}
 }
+
+// The required dependencies fail the start, never the first mention or ✅ (app.go used to say a nil
+// Replies, Postmortems or Drafter turned a feature off; the code dereferenced them).
+func TestNewRefusesAMissingRequiredDependency(t *testing.T) {
+	for _, name := range []string{"Replies", "Postmortems", "Drafter", "Inv"} {
+		func() {
+			defer func() {
+				if r := recover(); r != "slackapp: Deps."+name+" is required" {
+					t.Errorf("%s: %v", name, r)
+				}
+			}()
+			newRig(t, func(d *Deps) {
+				switch name {
+				case "Replies":
+					d.Replies = nil
+				case "Postmortems":
+					d.Postmortems = nil
+				case "Drafter":
+					d.Drafter = nil
+				case "Inv":
+					d.Inv = nil
+				}
+			})
+		}()
+	}
+}

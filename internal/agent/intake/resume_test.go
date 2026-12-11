@@ -29,17 +29,15 @@ func TestResumeRerunsInItsOwnThreadWhileAlertmanagerStillHasItFiring(t *testing.
 	g := newRig(w)
 	w.tools.am = firingAM(crash)
 	alerts.NewResumeQueue(w.cache).Save(ctx, resumeJob("5.5", crash))
-	var registered, mirrored bool
-	g.run.do = func(c context.Context, _ loop.InvestigateOptions) {
+	var registered bool
+	g.run.do = func(context.Context, loop.InvestigateOptions) {
 		_, registered = g.r.Unstored().Snapshot()["5.5"]
-		_, mirrored = g.r.InFlight.Remote(c)["5.5"]
 	}
 	g.resumer().Once(ctx)
 	g.r.Wait()
 	if !registered {
 		t.Error("a resumed run is not registered while it runs: a re-fire would start a second investigation")
 	}
-	_ = mirrored // Remote lists other pods' entries only
 	if got := w.texts(); len(got) < 2 || !strings.HasPrefix(got[0], "🔄 *Picking this investigation up again*") {
 		t.Fatalf("texts = %q", got)
 	}

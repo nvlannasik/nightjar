@@ -14,8 +14,9 @@ import (
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
-// Deps is everything the app reads; Poster, Reader, Shared.Queue, Inv, Mem and Incidents are required.
-// Every other interface may be nil: the feature behind it is then off (no VM agents, no tours, no learn).
+// Deps is everything the app reads. Poster, Reader, Shared.Queue, Inv, Replies, Mem, Incidents,
+// Postmortems and Drafter are required (New panics without one). Every other interface may be nil: the
+// feature behind it is then off (no VM agents, no tours, no learn).
 type Deps struct {
 	// Shared is the one intake.Router holds too (see slack.Shared for its nil rule): the thread queue,
 	// the semaphore a mention turn takes a slot of INSIDE its turn (as TS mention.ts does), and the
@@ -68,9 +69,16 @@ type App struct {
 
 var _ slackx.Handler = (*App)(nil)
 
-// New returns an App; it starts nothing. It panics without Shared.Queue.
+// New returns an App; it starts nothing. It panics without a required dependency: a wiring fault fails
+// the start, never the first mention.
 func New(d Deps) *App {
 	d.Require("slackapp")
+	for name, missing := range map[string]bool{"Poster": d.Poster == nil, "Reader": d.Reader == nil, "Inv": d.Inv == nil,
+		"Replies": d.Replies == nil, "Mem": d.Mem == nil, "Incidents": d.Incidents == nil, "Postmortems": d.Postmortems == nil, "Drafter": d.Drafter == nil} {
+		if missing {
+			panic("slackapp: Deps." + name + " is required")
+		}
+	}
 	if d.LearnReaction == "" {
 		d.LearnReaction = "white_check_mark"
 	}
