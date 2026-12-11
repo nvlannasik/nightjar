@@ -142,6 +142,19 @@ func TestATourModelThatNeverComesIsAbandonedAtTheBound(t *testing.T) {
 	}
 }
 
+// I4: the prefetch runs the build on a goroutine of its own: a build that panics is a tour without the
+// model, never the pod's death.
+func TestATourModelThatPanicsIsATourWithoutIt(t *testing.T) {
+	g := tourRig(t, "", func(tr *Tours) {
+		tr.Namespace = func(context.Context, string) string { return "sample-apps" }
+		tr.Model = func(context.Context, string, string) *onboarding.ClusterModel { panic("model blew up") }
+	})
+	got := g.app.tourContext(ctx, "t1", "jelasin namespace sample-apps", "")
+	if got.model != nil || !strings.HasPrefix(got.text, "[TOUR SCOPE]") {
+		t.Errorf("tour %+v", got)
+	}
+}
+
 // Live 2026-10-19: "how about the devops-tools namespace?" after a tour carried no tour vocabulary, so
 // the follow-up posted no tables at all.
 func TestInAThreadThatHadATourAFollowUpNamingANamespaceIsATourToo(t *testing.T) {

@@ -120,7 +120,7 @@ func (r *Router) postResolved(ctx context.Context, t incidents.ResolvedThread, l
 			defer r.bg.Done()
 			defer stop()
 			defer done()
-			r.Postmortem(bg, t.Channel, t.ThreadTs, t.ID, sev)
+			_ = slack.Guard(bg, "automatic postmortem", func() error { r.Postmortem(bg, t.Channel, t.ThreadTs, t.ID, sev); return nil })
 		}()
 	}
 	return nil

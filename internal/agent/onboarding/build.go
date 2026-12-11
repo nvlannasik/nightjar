@@ -13,6 +13,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsgitops"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"github.com/nvlannasik/nightjar/pkg/mcpclient"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
 // LocateMaxTargets is the worker's `locate` parser ceiling: a request of more is dropped as poison.
@@ -60,8 +61,8 @@ func BuildClusterModel(ctx context.Context, s Sources, clusterName, ns string) *
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		if s.Graphs != nil {
-			graph, hasGraph = s.Graphs.ServiceGraph(ctx, clusterName)
+		if s.Graphs != nil { // a panic is no graph, as a failed read is
+			_ = safe.Call(ctx, "onboarding call graph", func() error { graph, hasGraph = s.Graphs.ServiceGraph(ctx, clusterName); return nil })
 		}
 	}()
 	raw := s.inventory(ctx, ns)
@@ -143,7 +144,12 @@ func (s Sources) locateAll(ctx context.Context, inv Inventory, clusterName strin
 	var wg sync.WaitGroup
 	for i, c := range chunks {
 		wg.Add(1)
-		go func() { defer wg.Done(); out[i] = s.locate(ctx, c, clusterName) }()
+		go func() {
+			defer wg.Done()
+			if err := safe.Call(ctx, "onboarding locate", func() error { out[i] = s.locate(ctx, c, clusterName); return nil }); err != nil {
+				out[i] = LocateOutcome{PathPrefix: c.prefix, Err: err.Error()}
+			}
+		}()
 	}
 	wg.Wait()
 	return out

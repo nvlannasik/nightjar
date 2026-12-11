@@ -433,3 +433,36 @@ func TestHungBuildIsAbandonedAndKeyRefreshes(t *testing.T) {
 		t.Fatal("the key must refresh after the timeout")
 	}
 }
+
+type panicLocator struct{}
+
+func (panicLocator) Locate(context.Context, []sqsgitops.Target, string) (sqsgitops.Payload, error) {
+	panic("locate blew up")
+}
+
+// graphPanics is the MCP client whose call-graph query panics.
+type graphPanics struct{ *fakeTools }
+
+func (g graphPanics) CallTool(c context.Context, name string, a map[string]any) (string, error) {
+	if name == "prometheus_query" {
+		panic("graph blew up")
+	}
+	return g.fakeTools.CallTool(c, name, a)
+}
+
+// I4: the call-graph read and the locate chunks run on goroutines of their own; a panic in either is a
+// failed source of the model (no graph, an unknowns line), never the pod's death.
+func TestAPanickingSourceFailsOpenNotTheProcess(t *testing.T) {
+	g := load(t).Build[0]
+	f := graphPanics{&fakeTools{inv: string(g.Inventory)}}
+	s := Sources{Tools: f, Graphs: correlation.NewGraphs(f, cluster.Registry{}), Locator: panicLocator{},
+		Overlay: func(context.Context, sqsgitops.HelmRef) (string, bool) { return "apps/dev/applications", true },
+		Now:     func() time.Time { return time.UnixMilli(1000) }}
+	m := BuildClusterModel(context.Background(), s, "", "big")
+	if m == nil {
+		t.Fatal("nil model")
+	}
+	if !contains(m.Unknowns, "could not locate HelmRelease files under apps/dev/applications: onboarding locate panicked: locate blew up") {
+		t.Fatalf("%v", m.Unknowns)
+	}
+}

@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
 // Control-plane balance (TS agent/vm/balance): which master holds the leader roles, how the API's
@@ -327,8 +328,8 @@ func leastMemoryFinding(p BalanceParts, nodes []string, loaded string) (string, 
 
 // ReadBalance reads everything through MCP tools; a source that fails is unread, never an error.
 func ReadBalance(ctx context.Context, tools ToolCaller, memory map[string]HostMemory, nodes []string) *BalanceReport {
-	safe := func(name string, args map[string]any) string {
-		r, err := tools.CallTool(ctx, name, args)
+	read := func(name string, args map[string]any) (r string) {
+		err := safe.Call(ctx, name+" read", func() (err error) { r, err = tools.CallTool(ctx, name, args); return err })
 		if err != nil || strings.HasPrefix(r, "Error:") {
 			return ""
 		}
@@ -339,7 +340,7 @@ func ReadBalance(ctx context.Context, tools ToolCaller, memory map[string]HostMe
 	var wg sync.WaitGroup
 	run := func(dst *string, name string, args map[string]any) {
 		wg.Add(1)
-		go func() { defer wg.Done(); *dst = safe(name, args) }()
+		go func() { defer wg.Done(); *dst = read(name, args) }()
 	}
 	for i, l := range leaderLeases {
 		run(&leases[i], "k8s_get_resource", map[string]any{"api_version": "coordination.k8s.io/v1", "kind": "Lease", "namespace": "kube-system", "name": l.Lease})

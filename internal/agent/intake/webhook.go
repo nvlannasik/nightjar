@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"regexp"
 
+	"github.com/nvlannasik/nightjar/internal/agent/slack"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
@@ -79,7 +80,7 @@ func (r *Router) Handler() http.Handler {
 		r.routing.Add(1)
 		go func() {
 			defer r.routing.Done()
-			r.HandleAlert(ctx, p)
+			_ = slack.Guard(ctx, "alert routing", func() error { r.HandleAlert(ctx, p); return nil }) // never the pod
 		}()
 	})
 }

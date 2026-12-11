@@ -289,3 +289,20 @@ func TestHistoryOKWithoutCommitsIsUnread(t *testing.T) {
 		t.Fatal(tl.Unread)
 	}
 }
+
+type panicHistory struct{}
+
+func (panicHistory) History(context.Context, sqsgitops.HelmRef, string, string) (sqsgitops.Payload, error) {
+	panic("history blew up")
+}
+
+// I4: a history read that panics, on the goroutine spawned per HelmRelease, is unread with its panic,
+// never the pod's death (recover reaches only its own goroutine).
+func TestAPanickingHistoryReadIsUnread(t *testing.T) {
+	cl := `{"changes":[],"helmReleases":[{"name":"orders-api","namespace":"flux-app"}],"unread":[]}`
+	d := Deps{Tools: &fakeTools{raw: cl}, History: panicHistory{}, Now: func() time.Time { return now }}
+	tl, _ := CollectChanges(context.Background(), d, map[string]string{"namespace": "apps"}, alert, nil, "")
+	if len(tl.Unread) != 1 || tl.Unread[0] != "git history orders-api: read panicked: history blew up" {
+		t.Fatal(tl.Unread)
+	}
+}

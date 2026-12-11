@@ -127,3 +127,27 @@ func contains(xs []string, s string) bool {
 	}
 	return false
 }
+
+// I4: a source that panics, on its own goroutine or on one it spawned (the two Flux reads), is unread
+// with its panic. Recover reaches only its own goroutine: unguarded, either would kill the pod.
+func TestCollectPanickingSourceIsUnreadNotACrash(t *testing.T) {
+	d := CollectDigest(context.Background(), Deps{
+		Incidents: fakeInc{counts: func() ([]IncidentCount, error) { panic("counts blew up") }, open: func() (*int, error) { return nil, nil }},
+		Tools: funcTools(func(name string) (string, error) {
+			if name == "k8s_get_custom_resources" {
+				panic("flux blew up")
+			}
+			return `{"groups":[]}`, nil
+		}),
+		TimeZone: "UTC", Now: nowJakarta8,
+	})
+	for _, want := range []string{"incidents (read panicked: counts blew up)", "incidents (7 days) (read panicked: counts blew up)",
+		"Flux (Flux HelmRelease read panicked: flux blew up)"} {
+		if !contains(d.Unread, want) {
+			t.Errorf("unread %v: want %q", d.Unread, want)
+		}
+	}
+	if d.Firing == nil {
+		t.Error("the other sources still arrive")
+	}
+}

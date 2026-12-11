@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
+	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -76,5 +77,29 @@ func TestTwoFollowUpsOnOneThreadRunInCallOrder(t *testing.T) {
 		if len(qs) != 2 || qs[0] != "first" || qs[1] != "second" {
 			t.Fatalf("thread %s answered %v: want first, second", th, qs)
 		}
+	}
+}
+
+type panicStore struct{ *fakeStore }
+
+func (panicStore) OpenForGroup(context.Context, map[string]string, int) (*incidents.GroupIncident, error) {
+	panic("store blew up")
+}
+
+// I4: a panic in routing, past the claim, is not the pod's death (the routing goroutine is guarded) and
+// releases the claim, so the next Alertmanager repeat routes the group again.
+func TestAPanicInRoutingReleasesTheClaimAndThePodSurvives(t *testing.T) {
+	w := newWorld(t)
+	r := w.router()
+	r.Store = panicStore{w.store}
+	if rec := post(r.Handler(), "", body); rec.Code != 200 {
+		t.Fatal(rec.Code)
+	}
+	r.Wait()
+	if keys := dedupKeys(w); len(keys) != 0 {
+		t.Fatalf("the claim %q is still held", keys)
+	}
+	if got := w.texts(); len(got) != 0 {
+		t.Fatalf("posts %q", got)
 	}
 }

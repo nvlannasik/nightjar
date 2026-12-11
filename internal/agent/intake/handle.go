@@ -7,6 +7,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
 	"github.com/nvlannasik/nightjar/internal/agent/correlation"
+	"github.com/nvlannasik/nightjar/internal/agent/slack"
 )
 
 // Payload is one Alertmanager webhook: one group.
@@ -76,6 +77,15 @@ func (r *Router) HandleAlert(ctx context.Context, p Payload) {
 		slog.InfoContext(ctx, "duplicate alert group suppressed", "alert", name, "firing", len(firing))
 		return
 	}
+	// A panic past the claim is the pod's death and a claim held for 12 h: it is an error, and the claim
+	// is released so the next Alertmanager repeat routes the group again.
+	if err := slack.Guard(ctx, "alert routing", func() error { r.route(ctx, p, labels, firing, name); return nil }); err != nil {
+		r.Dedup.Clear(context.WithoutCancel(ctx), labels)
+	}
+}
+
+// route is HandleAlert past the claim.
+func (r *Router) route(ctx context.Context, p Payload, labels map[string]string, firing []correlation.AlertItem, name string) {
 	// Resolved the way buildGroupAlertText resolves it, so the row and the card never disagree. Kept
 	// out of labels: the dedup fingerprint is every key in that map.
 	sev := severityOf(labels, firing[0])

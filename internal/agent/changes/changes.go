@@ -7,7 +7,6 @@ package changes
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"sort"
@@ -19,6 +18,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsgitops"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"github.com/nvlannasik/nightjar/pkg/mcpclient"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
 const (
@@ -136,30 +136,6 @@ func (d Deps) timeouts() Timeouts {
 	return d.Timeouts
 }
 
-var errTimeout = errors.New("timeout")
-
-// within runs fn and gives up after d, even if fn ignores its ctx (TS Promise.race).
-func within[T any](ctx context.Context, d time.Duration, fn func(context.Context) (T, error)) (T, error) {
-	ctx, cancel := context.WithTimeout(ctx, d)
-	defer cancel()
-	type res struct {
-		v   T
-		err error
-	}
-	ch := make(chan res, 1)
-	go func() { v, err := fn(ctx); ch <- res{v, err} }()
-	select {
-	case r := <-ch:
-		return r.v, r.err
-	case <-ctx.Done():
-		var zero T
-		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return zero, errTimeout
-		}
-		return zero, ctx.Err()
-	}
-}
-
 func msg(err error) string { return jsstr.Cut16(err.Error(), 160) }
 
 func isoMs(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000Z") }
@@ -219,7 +195,7 @@ func CollectChanges(ctx context.Context, d Deps, labels map[string]string, alert
 
 func (d Deps) readCluster(ctx context.Context, t *ChangeTimeline, from, now time.Time) []sqsgitops.HelmRef {
 	hours := min(168, max(1, int((now.Sub(from)+time.Hour-1)/time.Hour)))
-	raw, err := within(ctx, d.timeouts().MCP, func(c context.Context) (string, error) {
+	raw, err := safe.Within(ctx, d.timeouts().MCP, func(c context.Context) (string, error) {
 		return d.Tools.CallTool(c, "k8s_change_timeline", map[string]any{"namespace": t.Namespace, "sinceHours": hours})
 	})
 	if err != nil {
@@ -259,7 +235,13 @@ func (d Deps) readGit(ctx context.Context, t *ChangeTimeline, hrs []sqsgitops.He
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			res[i] = d.history(ctx, hr, t.Window.From, from, clusterName, applies)
+			err := safe.Call(ctx, "git history "+hr.Name, func() error {
+				res[i] = d.history(ctx, hr, t.Window.From, from, clusterName, applies)
+				return nil
+			})
+			if err != nil {
+				res[i] = out{unread: fmt.Sprintf("git history %s: %s", hr.Name, msg(err))}
+			}
 		}()
 	}
 	wg.Wait()
@@ -276,7 +258,7 @@ func (d Deps) history(ctx context.Context, hr sqsgitops.HelmRef, since string, f
 	unread  string
 }) {
 	fail := func(why string) { r.unread = fmt.Sprintf("git history %s: %s", hr.Name, why) }
-	p, err := within(ctx, d.timeouts().Git, func(c context.Context) (sqsgitops.Payload, error) {
+	p, err := safe.Within(ctx, d.timeouts().Git, func(c context.Context) (sqsgitops.Payload, error) {
 		prefix := ""
 		if d.Overlay != nil {
 			prefix, _ = d.Overlay(c, hr)

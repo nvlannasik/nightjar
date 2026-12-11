@@ -10,6 +10,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/intake"
 	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/agent/slack/blocks"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
 const defaultModelWait = 20 * time.Second
@@ -119,17 +120,9 @@ func (a *App) postFlowTables(ctx context.Context, channel, thread string, m *onb
 	}
 }
 
-// modelWithin is Tours.Model, abandoned (not cancelled: the build keeps filling the cache) at the bound,
-// even when the build ignores its ctx.
+// modelWithin is Tours.Model, abandoned at the bound (the build keeps filling the cache), even when the
+// build ignores its ctx; nil then, and when it panicked.
 func (a *App) modelWithin(ctx context.Context, wait time.Duration, cl, ns string) *onboarding.ClusterModel {
-	mctx, cancel := context.WithTimeout(ctx, wait)
-	defer cancel()
-	ch := make(chan *onboarding.ClusterModel, 1)
-	go func() { ch <- a.Tours.Model(mctx, cl, ns) }()
-	select {
-	case m := <-ch:
-		return m
-	case <-mctx.Done():
-		return nil
-	}
+	m, _ := safe.Within(ctx, wait, func(c context.Context) (*onboarding.ClusterModel, error) { return a.Tours.Model(c, cl, ns), nil })
+	return m
 }

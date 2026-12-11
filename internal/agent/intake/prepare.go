@@ -2,7 +2,9 @@ package intake
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -35,11 +37,13 @@ func (w *Worker) prepare(ctx context.Context, job Job) *alertRun {
 	var pmu sync.Mutex
 	var panicked any
 	// A panic in one of the three reads cannot unwind this goroutine's caller from another goroutine:
-	// it is carried back and raised here, where the turn's Guard turns it into the error line.
+	// it is carried back and raised here, where the turn's Guard turns it into the error line. Its own
+	// stack is logged here: the re-raise starts a new one.
 	read := func(f func()) {
 		defer wg.Done()
 		defer func() {
 			if r := recover(); r != nil {
+				slog.ErrorContext(ctx, "alert read panicked", "thread", job.ThreadTs, "panic", fmt.Sprint(r), "stack", string(debug.Stack()))
 				pmu.Lock()
 				panicked = r
 				pmu.Unlock()

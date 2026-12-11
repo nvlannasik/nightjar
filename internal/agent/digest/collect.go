@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
 const (
@@ -54,23 +55,14 @@ type Deps struct {
 	Timeout   time.Duration // per source; zero = 20 s
 }
 
-// within runs f under its own deadline; a source that outlives it is abandoned, never waited for.
+// within is safe.Within with the digest's words: a source that outlives d, or the digest itself, is
+// abandoned, never waited for, and "timed out"; one that panics is unread with its panic.
 func within[T any](ctx context.Context, d time.Duration, f func(context.Context) (T, error)) (T, error) {
-	ctx, cancel := context.WithTimeout(ctx, d)
-	defer cancel()
-	type res struct {
-		v   T
-		err error
+	v, err := safe.Within(ctx, d, f)
+	if errors.Is(err, safe.ErrTimeout) || (err != nil && ctx.Err() != nil && errors.Is(err, ctx.Err())) {
+		return v, fmt.Errorf("timed out after %s", num(d.Seconds())+"s")
 	}
-	ch := make(chan res, 1)
-	go func() { v, err := f(ctx); ch <- res{v, err} }()
-	select {
-	case r := <-ch:
-		return r.v, r.err
-	case <-ctx.Done():
-		var zero T
-		return zero, fmt.Errorf("timed out after %s", num(d.Seconds())+"s")
-	}
+	return v, err
 }
 
 // source is one read: its label in Unread, and a function that fills its slot of the digest.
@@ -106,7 +98,10 @@ func CollectDigest(ctx context.Context, deps Deps) DigestData {
 	var wg sync.WaitGroup
 	for _, s := range srcs {
 		wg.Add(1)
-		go func() { defer wg.Done(); s.err = s.run(ctx) }()
+		go func() {
+			defer wg.Done()
+			s.err = safe.Call(ctx, "digest source "+s.label, func() error { return s.run(ctx) })
+		}()
 	}
 	wg.Wait()
 	unread := []string{}
@@ -202,11 +197,17 @@ func readFlux(ctx context.Context, t ToolCaller) (*FluxDigest, error) {
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		hr, herr = t.CallTool(ctx, "k8s_get_custom_resources", map[string]any{"group": "helm.toolkit.fluxcd.io", "version": "v2", "plural": "helmreleases"})
+		herr = safe.Call(ctx, "Flux HelmRelease read", func() (err error) {
+			hr, err = t.CallTool(ctx, "k8s_get_custom_resources", map[string]any{"group": "helm.toolkit.fluxcd.io", "version": "v2", "plural": "helmreleases"})
+			return err
+		})
 	}()
 	go func() {
 		defer wg.Done()
-		ks, kerr = t.CallTool(ctx, "k8s_get_custom_resources", map[string]any{"group": "kustomize.toolkit.fluxcd.io", "version": "v1", "plural": "kustomizations"})
+		kerr = safe.Call(ctx, "Flux Kustomization read", func() (err error) {
+			ks, err = t.CallTool(ctx, "k8s_get_custom_resources", map[string]any{"group": "kustomize.toolkit.fluxcd.io", "version": "v1", "plural": "kustomizations"})
+			return err
+		})
 	}()
 	wg.Wait()
 	if herr != nil {
