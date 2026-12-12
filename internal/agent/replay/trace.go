@@ -1,7 +1,7 @@
 // Package replay plays a recorded investigation back through the Go Investigator and scores it
 // against its case (TS src/replay, spec 2026-10-01-harness-trace-design §7–§9). Gates mode only:
 // the model's answers and the tool results both come from the trace, so what is tested is the code
-// between them — deterministic and free. Tools mode (a live model) is 3f's; the proposal phase 3e's.
+// between them — deterministic and free. Tools mode (a live model) is 3f's; the proposal phase runs after the investigation (3e).
 package replay
 
 import (

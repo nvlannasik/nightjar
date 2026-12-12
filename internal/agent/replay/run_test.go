@@ -11,6 +11,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
@@ -89,7 +90,7 @@ func record(t *testing.T, cfg config.Config, script []wire.Response) (answer str
 	t.Helper()
 	out := &sink{}
 	rec := trace.New(out, "bench", "test")
-	i, err := newInvestigator(cfg, &scripted{steps: script}, fakeCluster{}, rec)
+	i, err := newInvestigator(cfg, &scripted{steps: script}, fakeCluster{}, rec, memory.New(nil))
 	if err != nil {
 		t.Fatal(err)
 	}

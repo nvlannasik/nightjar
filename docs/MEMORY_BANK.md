@@ -111,8 +111,9 @@ Carried forward:
   - The `UserFacingError` tests must compare exact strings.
   - Use `jsstr.{CaseFoldASCII,LowerASCII,Truncate}`; never copy them.
 - **3e:**
-  - The proposal phase, the `remediation-*` gates, and replay's pending items: `proposal` on 5 cases, `remediation-*` on
-    5. Turn them on in the replay test.
+  - DONE (Task 13): replay runs the proposal phase; goldens now carry the proposal-phase gates and the refusal's sha256
+    (from TS cb8ec30). The recorded proposals predate the refusal gates, so a refusal may leave recorded reads/dry-run
+    unserved, and `alert-cert-healthy-not-renewed` (allowDiverge) diverges on the re-ask turn, as in TS.
   - `ImageGapRepo`/`ImageGapNotice`/`StripOffer` sit in `loop` (move them, don't change them).
   - Carried TS tests: the real.test.ts remediation-section cases, image-grounding, kind-gate, scale-guard,
     resource-fault, and ungroundedTargetRefusal/offerMismatchRefusal.

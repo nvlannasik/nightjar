@@ -25,18 +25,26 @@ func TestScore(t *testing.T) {
 	}
 }
 
-// The proposal phase is 3e's: its expectations are reported as pending and never fail a 3c replay,
-// while every other expectation in the same case still counts.
-func TestScoreProposalPhaseIsPending3e(t *testing.T) {
+// The proposal phase is scored like every other expectation, a refusal counting as none.
+func TestScoreProposal(t *testing.T) {
 	act := "k8s_rollout_restart"
-	r := Result{Outcome: OutcomeCompleted, Gates: []string{"log-gap:nudge"}}
-	v := Score(r, Expect{Proposal: &ProposalExpect{Action: &act},
-		Gates: &Patterns{Must: []string{"log-gap:nudge", "remediation-image:refused", "dry-run:failed"}, MustNot: []string{"proposal:none"}}})
-	if v.Outcome != OutcomePassed || len(v.Pending) != 4 {
-		t.Errorf("pending: %+v", v)
+	want := Expect{Proposal: &ProposalExpect{Action: &act}, Gates: &Patterns{Must: []string{"remediation-image:refused"}}}
+	r := Result{Outcome: OutcomeCompleted, Gates: []string{"remediation-image:refused"}, Proposal: &Proposal{Action: act}}
+	if v := Score(r, want); v.Outcome != OutcomePassed {
+		t.Errorf("match: %+v", v)
 	}
-	if v := Score(r, Expect{Gates: &Patterns{Must: []string{"remediation-scale:refused", "offer:stripped"}}}); v.Outcome != OutcomeFailed ||
-		len(v.Why) != 1 || v.Why[0] != "gate offer:stripped did not fire" {
-		t.Errorf("a 3c gate still fails beside a pending one: %+v", v)
+	for name, p := range map[string]*Proposal{"nil": nil, "refused": {Refused: "no"}, "other": {Action: "k8s_scale"}} {
+		r.Proposal = p
+		if v := Score(r, want); v.Outcome != OutcomeFailed || len(v.Why) != 1 {
+			t.Errorf("%s: %+v", name, v)
+		}
+	}
+	r.Proposal = nil
+	if v := Score(r, Expect{Proposal: &ProposalExpect{}}); v.Outcome != OutcomePassed {
+		t.Errorf("none wanted, none got: %+v", v)
+	}
+	r.Gates = nil
+	if v := Score(r, Expect{Gates: want.Gates}); v.Outcome != OutcomeFailed {
+		t.Errorf("a proposal-phase gate that never fired must fail: %+v", v)
 	}
 }

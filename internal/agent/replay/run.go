@@ -6,12 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 
+	"github.com/nvlannasik/nightjar/internal/agent/changes"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/budget"
@@ -19,7 +21,9 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
+	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
+	"github.com/nvlannasik/nightjar/pkg/logger"
 	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"github.com/nvlannasik/nightjar/prompts"
 )
@@ -39,8 +43,33 @@ type Result struct {
 	Outcome string
 	Answer  string
 	Gates   []string
-	Where   string
+	// Proposal is the proposal phase's outcome; nil = the trace had no proposal run, or it proposed nothing.
+	Proposal *Proposal
+	Where    string
+	// InProposal: the divergence is the proposal phase's, the investigation having finished clean.
+	InProposal bool
+	// ProposalUnserved is the first recorded proposal-phase turn or call the run never asked for. It is
+	// not a divergence by itself: the recorded proposals predate the refusal gates, so a refusal stops
+	// short of reads and a dry-run the recording holds (TS replay checks no consumption at all).
+	ProposalUnserved string
 }
+
+// Proposal is what the proposal phase ended in: a card's Action (DryRun "unrecorded" when it reached a
+// dry-run the recording cannot answer), or a Refused reason.
+type Proposal struct{ Action, DryRun, Refused string }
+
+// unrecordedDryRun is TS replay's reading of a refusal that names a call nobody recorded.
+var unrecordedDryRun = regexp.MustCompile(`^not recorded in this trace \(([\w-]+)\)$`)
+
+// acceptAll is TS ACCEPT_ALL: without a database every card would replay as "no proposal".
+type acceptAll struct{ remediation.RemediationStore }
+
+func (acceptAll) PendingFor(context.Context, string) (int64, bool, error) { return 0, false, nil }
+func (acceptAll) Propose(context.Context, *int64, string, map[string]any, string) (int64, remediation.ProposeResult) {
+	return 1, remediation.ProposeStored
+}
+
+type noChecks struct{ remediation.CheckScheduler }
 
 // sink keeps the replay's own rows.
 type sink struct {
@@ -110,8 +139,9 @@ func Replay(ctx context.Context, c Case, cfg config.Config) (res Result) {
 	out := &sink{}
 	rec := trace.New(out, "replay", "replay")
 	var inv *loop.Investigator
+	mem := memory.New(nil)
 	if err == nil {
-		inv, err = newInvestigator(cfg, rl, rm, rec)
+		inv, err = newInvestigator(cfg, rl, rm, rec, mem)
 	}
 	if err != nil {
 		return Result{Outcome: OutcomeCrashed, Where: err.Error()}
@@ -124,22 +154,39 @@ func Replay(ctx context.Context, c Case, cfg config.Config) (res Result) {
 	}()
 	answer, err := inv.Investigate(ctx, c.Trace.Thread, start.str("issue"), loop.InvestigateOptions{Mode: loop.RunMode(o.Mode),
 		Trigger: o.Trigger, Namespace: o.Namespace, MaxToolRounds: o.MaxToolRounds, MaxIterations: o.MaxIterations})
+	var prop *Proposal
+	proposed := false
+	if err == nil && rl.DivergedAt() == "" && rm.DivergedAt() == "" {
+		proposed = true
+		prop, err = proposalPhase(ctx, c, cfg, rl, rm, rec, mem)
+	}
 	rec.Drain()
-	res = Result{Outcome: OutcomeCompleted, Answer: answer, Gates: out.gates()}
+	res = Result{Outcome: OutcomeCompleted, Answer: answer, Gates: out.gates(), Proposal: prop}
+	settle(&res, err, rl, rm, proposed)
+	return res
+}
+
+// settle decides how a replay ended. proposed: the proposal phase ran, so any divergence now is its own.
+func settle(res *Result, err error, rl *ReplayLLM, rm *ReplayMCP, proposed bool) {
 	var d *Diverged
+	// A recorded investigation turn or call left unasked is the investigation's divergence, whatever the
+	// proposal phase then did.
+	unused := cmp.Or(rl.Unserved(PhaseInvestigate), rm.Unserved(PhaseInvestigate))
 	switch where := cmp.Or(rl.DivergedAt(), rm.DivergedAt()); {
+	case proposed && unused != "" && (where != "" || errors.As(err, &d)): // proposed: any divergence now is the proposal's
+		res.Outcome, res.Where = OutcomeDiverged, unused
 	case where != "":
-		res.Outcome, res.Where = OutcomeDiverged, where
+		res.Outcome, res.Where, res.InProposal = OutcomeDiverged, where, proposed
 	case errors.As(err, &d):
-		res.Outcome, res.Where = OutcomeDiverged, d.Where
+		res.Outcome, res.Where, res.InProposal = OutcomeDiverged, d.Where, proposed
 	case err != nil:
 		res.Outcome, res.Where = OutcomeCrashed, err.Error()
 	default:
-		if unused := cmp.Or(rl.Unserved(), rm.Unserved()); unused != "" {
+		if unused != "" {
 			res.Outcome, res.Where = OutcomeDiverged, unused
 		}
+		res.ProposalUnserved = cmp.Or(rl.Unserved(PhaseProposal), rm.Unserved(PhaseProposal))
 	}
-	return res
 }
 
 // fakes builds the played-back model and cluster and finds the investigation's start event.
@@ -163,7 +210,7 @@ func fakes(t Trace) (*ReplayLLM, *ReplayMCP, Event, error) {
 
 // newInvestigator wires an Investigator over raw clients the way the app does (New adds the trace
 // instrumentation): embedded skills, in-process memory, the budget and clusters cfg resolves.
-func newInvestigator(cfg config.Config, l llm.Client, m mcpclient.Tools, rec *trace.Recorder) (*loop.Investigator, error) {
+func newInvestigator(cfg config.Config, l llm.Client, m mcpclient.Tools, rec *trace.Recorder, mem *memory.Conversation) (*loop.Investigator, error) {
 	reg, err := skills.Load(prompts.Skills())
 	if err != nil {
 		return nil, err
@@ -176,7 +223,7 @@ func newInvestigator(cfg config.Config, l llm.Client, m mcpclient.Tools, rec *tr
 	if err != nil {
 		return nil, err
 	}
-	return loop.New(loop.Deps{LLM: l, MCP: m, Memory: memory.New(nil), Skills: reg, Recorder: rec,
+	return loop.New(loop.Deps{LLM: l, MCP: m, Memory: mem, Skills: reg, Recorder: rec,
 		Budget: budget.ResolveBudget(routes, cfg.LLM.Provider, cfg.LLM.MaxTokens), Clusters: clusters, Config: cfg})
 }
 
@@ -203,3 +250,46 @@ func delegateBudgets(t Trace, s *config.Subagents) error {
 	}
 	return nil
 }
+
+// proposalPhase runs the proposal the trace recorded after its investigation: the fakes switch to the
+// proposal queues and (*Remediator).Propose is called from the recorded start's payload, incident 1, on
+// the lead's thread (TS replay run.ts). nil, nil = the trace has no proposal run, or it proposed nothing.
+func proposalPhase(ctx context.Context, c Case, cfg config.Config, rl *ReplayLLM, rm *ReplayMCP, rec *trace.Recorder, mem *memory.Conversation) (*Proposal, error) {
+	i := slices.IndexFunc(c.Trace.Events, func(e Event) bool {
+		return e.Kind == "start" && e.ThreadTs == c.Trace.Thread && e.str("phase") == PhaseProposal
+	})
+	if i < 0 {
+		return nil, nil
+	}
+	start := c.Trace.Events[i]
+	var o struct {
+		UserRequested bool    `json:"userRequested"`
+		Offer         *string `json:"offer"`
+	}
+	var labels map[string]string
+	if err := errors.Join(start.decode("opts", &o), start.decode("labels", &labels)); err != nil {
+		return nil, fmt.Errorf("proposal start: %w", err)
+	}
+	clusters, err := cluster.NewRegistry(cfg.MCP)
+	if err != nil {
+		return nil, err
+	}
+	rl.SetPhase(PhaseProposal)
+	rm.SetPhase(PhaseProposal)
+	r := remediation.New(remediation.Deps{Tools: rm, LLM: rl, Store: acceptAll{}, Checks: noChecks{}, Memory: mem, Trace: rec,
+		Timeline: func(context.Context, string) *changes.ChangeTimeline { return nil }, Clusters: &clusters})
+	out, err := r.Propose(logger.WithCorrelationID(ctx, c.Trace.Thread), ptr(int64(1)), labels, start.str("issue"),
+		remediation.ProposeOptions{UserRequested: o.UserRequested, Offer: deref(o.Offer), Thread: c.Trace.Thread})
+	switch v := out.(type) {
+	case remediation.Card:
+		return &Proposal{Action: v.Proposal.Action}, err
+	case remediation.Refused:
+		if m := unrecordedDryRun.FindStringSubmatch(v.Reason); m != nil {
+			return &Proposal{Action: m[1], DryRun: "unrecorded"}, err
+		}
+		return &Proposal{Refused: v.Reason}, err
+	}
+	return nil, err
+}
+
+func ptr[T any](v T) *T { return &v }

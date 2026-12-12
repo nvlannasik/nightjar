@@ -92,6 +92,13 @@ func (r *ReplayLLM) Chat(ctx context.Context, _ []wire.Message, _ []wire.ToolDef
 	return q[n], nil
 }
 
+// SetPhase switches the queues the next calls read.
+func (r *ReplayLLM) SetPhase(p string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.phase = p
+}
+
 // DivergedAt is where the first missing turn was asked for, "" for none.
 func (r *ReplayLLM) DivergedAt() string {
 	r.mu.Lock()
@@ -99,25 +106,25 @@ func (r *ReplayLLM) DivergedAt() string {
 	return r.divergedAt
 }
 
-// Unserved is the first recorded investigate-phase turn the run never asked for, "" for none: a run
+// Unserved is the first recorded turn of phase the run never asked for, "" for none: a run
 // that stops early is a divergence too, not a pass.
-func (r *ReplayLLM) Unserved() string {
+func (r *ReplayLLM) Unserved(phase string) string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for _, k := range investigateKeys(r.queues) {
+	for _, k := range keysOf(r.queues, phase) {
 		if n := r.served[k]; n < len(r.queues[k]) {
 			_, thread, _ := strings.Cut(k, "|")
-			return fmt.Sprintf("recorded LLM #%d on %s (%s) never asked for", n+1, thread, PhaseInvestigate)
+			return fmt.Sprintf("recorded LLM #%d on %s (%s) never asked for", n+1, thread, phase)
 		}
 	}
 	return ""
 }
 
-// investigateKeys is m's investigate-phase keys, sorted: the 3c harness runs no proposal phase.
-func investigateKeys[V any](m map[string]V) []string {
+// keysOf is m's keys of one phase, sorted.
+func keysOf[V any](m map[string]V, phase string) []string {
 	var ks []string
 	for k := range m {
-		if strings.HasPrefix(k, PhaseInvestigate+"|") {
+		if strings.HasPrefix(k, phase+"|") {
 			ks = append(ks, k)
 		}
 	}
@@ -208,6 +215,13 @@ func (m *ReplayMCP) CallTool(ctx context.Context, name string, args map[string]a
 	return deref(r.result), nil
 }
 
+// SetPhase switches the results the next calls read.
+func (m *ReplayMCP) SetPhase(p string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.phase = p
+}
+
 // DivergedAt is the first unrecorded call, "" for none.
 func (m *ReplayMCP) DivergedAt() string {
 	m.mu.Lock()
@@ -215,17 +229,17 @@ func (m *ReplayMCP) DivergedAt() string {
 	return m.divergedAt
 }
 
-// Unserved is the first recorded investigate-phase tool call the run made fewer times than recorded,
+// Unserved is the first recorded tool call of phase the run made fewer times than recorded,
 // "" for none. The recording holds only calls that reached the server, so each one is owed.
-func (m *ReplayMCP) Unserved() string {
+func (m *ReplayMCP) Unserved(phase string) string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	for _, k := range investigateKeys(m.results) {
+	for _, k := range keysOf(m.results, phase) {
 		if n := m.served[k]; n < len(m.results[k]) {
 			_, rest, _ := strings.Cut(k, "|")
 			thread, call, _ := strings.Cut(rest, "|")
 			name, in, _ := strings.Cut(call, "\x00")
-			return fmt.Sprintf("recorded tool %s %s on %s (%s) never called (%d of %d)", name, in, thread, PhaseInvestigate, n, len(m.results[k]))
+			return fmt.Sprintf("recorded tool %s %s on %s (%s) never called (%d of %d)", name, in, thread, phase, n, len(m.results[k]))
 		}
 	}
 	return ""

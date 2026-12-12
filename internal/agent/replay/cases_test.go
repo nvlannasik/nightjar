@@ -18,25 +18,31 @@ import (
 	"github.com/nvlannasik/nightjar/replay/cases"
 )
 
-// golden is the TS replay (devops-ai-agent src/replay, cb8ec30) of each case's investigation alone,
-// its proposal run removed: the answer's sha256 and the exact ordered gate list. Expect is a subset
-// check with an empty answer.must in most cases, so it alone cannot see a changed answer or an extra
-// gate; these can. Regenerate from the TS replay, never from the Go one.
+// golden is the TS replay (devops-ai-agent src/replay, cb8ec30) of each case: the answer's sha256, the
+// exact ordered gate list (the proposal phase's included) and the sha256 of the proposal's refusal
+// reason, "" for none. Expect is a subset check with an empty answer.must in most cases, so it alone
+// cannot see a changed answer, an extra gate or a reworded refusal; these can. Regenerate from the TS
+// replay, never from the Go one.
 var golden = map[string]struct {
-	answer string
-	gates  []string
+	answer  string
+	gates   []string
+	refused string
 }{
 	"alert-cert-healthy-not-renewed": {"b8100a03857407350090dd1cc967b94a9af4390f78911fe22980eab7df65b507",
-		[]string{"log-gap:nudge", "runbook:dropped", "log-gap:accepted"}},
+		[]string{"log-gap:nudge", "runbook:dropped", "log-gap:accepted", "remediation-replacement:refused"}, ""},
 	"alert-crashloop-resize-unrelated-oom": {"daaa2483401eba77fcea85f6d5c4eb9ee97b5e8a22a7b0d2eb6aa1b23a53602a",
-		[]string{"iteration-ceiling:forced", "unsafe-advice:footer"}},
+		[]string{"iteration-ceiling:forced", "unsafe-advice:footer", "remediation-replacement:refused", "remediation-resource-fault:refused"},
+		"f6083d90022ee37be97c4beebaaf6fa93e8f88e6ba5ba08ca3b228a7ca12f3d1"},
 	"alert-error-rate-proposal": {"2a964daf811bdba4b380dd4d59d9453d8975c11ad3dc34bc41a77520fb384dfa",
-		[]string{"rca-completeness:nudge", "confidence-cap:kept-high", "offer:stripped", "rca-completeness:accepted"}},
+		[]string{"rca-completeness:nudge", "confidence-cap:kept-high", "offer:stripped", "rca-completeness:accepted", "remediation-replacement:refused", "remediation-image:refused"},
+		"0296b90aac20329293ad16ad723b1fd2e1277a49f23e8715fe2ad82d7bd057a1"},
 	"alert-latency-proposal": {"07b51bd1c7ba51ccb9fc7a32daf82b521b25639a2c901a701cb56ca7f9531f1a",
-		[]string{"log-gap:nudge", "offer:stripped", "log-gap:accepted"}},
+		[]string{"log-gap:nudge", "offer:stripped", "log-gap:accepted", "remediation-replacement:refused", "remediation-image:refused"},
+		"5085f2c0b68df0ed7cb01e353e6673d43146bc85659361b990bbf9b9580c5e87"},
 	"alert-log-spike-proposal": {"393078fbebb03109b4846ee0b9f1d39c2fd6ee9217190fc46e5467203388f117",
-		[]string{"offer:stripped"}},
-	"mention-cluster-status-healthy": {"d8e5957c8fe6ace2baf6ebfad843472e8f2492d1375246f4b3ec5a226f4ddaf2", nil},
+		[]string{"offer:stripped", "remediation-scale:refused", "remediation-replacement:refused"},
+		"8aa22bccaf37d38a82e6aebad712c07354e67812884d56e75e09e2ee68bec94d"},
+	"mention-cluster-status-healthy": {"d8e5957c8fe6ace2baf6ebfad843472e8f2492d1375246f4b3ec5a226f4ddaf2", nil, ""},
 }
 
 // hermeticConfig is the agent's config from its defaults alone: every variable but the OS and Go
@@ -80,15 +86,24 @@ func readCases(t *testing.T) []Case {
 	return out
 }
 
-// caseProblems is the phase gate for one replayed case; empty = it passes.
+// caseProblems is the phase gate for one replayed case; empty = it passes. The investigation must
+// finish and consume its whole recording. The proposal phase may fall short of its recording in the two
+// ways TS replay tolerates, because the recorded proposals predate the refusal gates (a recorded card
+// is now refused): a refusal that stops before reads and a dry-run the recording holds, and, for a case
+// that allows it (score.ts: allowDiverge), a refusal's re-ask of the model the recording has no turn
+// for. Score, the answer hash and the exact gate list still apply in both.
 func caseProblems(c Case, r Result) []string {
 	var p []string
-	// 3c runs no proposal phase, so every divergence is the investigation's. allowDiverge, which TS
-	// earned on a proposal-phase divergence, cannot excuse it.
-	if r.Outcome != OutcomeCompleted {
-		p = append(p, "investigation "+r.Outcome+": "+r.Where)
+	scored := r
+	switch {
+	case r.Outcome == OutcomeDiverged && r.InProposal && c.Expect.AllowDiverge:
+		scored.Outcome = OutcomeCompleted
+	case r.Outcome != OutcomeCompleted:
+		p = append(p, "replay "+r.Outcome+": "+r.Where)
+	case r.ProposalUnserved != "" && (r.Proposal == nil || r.Proposal.Refused == ""):
+		p = append(p, "proposal phase: "+r.ProposalUnserved)
 	}
-	if v := Score(r, c.Expect); v.Outcome != OutcomePassed {
+	if v := Score(scored, c.Expect); v.Outcome != OutcomePassed {
 		p = append(p, "score "+v.Outcome+": "+strings.Join(v.Why, "; "))
 	}
 	g, ok := golden[c.Name]
@@ -100,6 +115,14 @@ func caseProblems(c Case, r Result) []string {
 	}
 	if !slices.Equal(r.Gates, g.gates) {
 		p = append(p, fmt.Sprintf("gates %v, TS %v", r.Gates, g.gates))
+	}
+	var refused string
+	if r.Proposal != nil && r.Proposal.Refused != "" {
+		sum := sha256.Sum256([]byte(r.Proposal.Refused))
+		refused = hex.EncodeToString(sum[:])
+	}
+	if refused != g.refused {
+		p = append(p, fmt.Sprintf("refusal differs from TS: %+v", r.Proposal))
 	}
 	return p
 }
@@ -115,13 +138,9 @@ func TestEveryReplayCasePasses(t *testing.T) {
 	}
 	for _, c := range all {
 		t.Run(c.Name, func(t *testing.T) {
-			if c.Expect.AllowDiverge {
-				t.Log("allowDiverge (a proposal-phase divergence) — pending 3e")
-			}
-			for _, p := range Score(Result{}, c.Expect).Pending {
-				t.Log(p)
-			}
-			for _, p := range caseProblems(c, Replay(context.Background(), c, cfg)) {
+			r := Replay(context.Background(), c, cfg)
+			t.Logf("%s proposal=%+v gates=%v", r.Outcome, r.Proposal, r.Gates)
+			for _, p := range caseProblems(c, r) {
 				t.Error(p)
 			}
 		})
@@ -146,6 +165,22 @@ func TestReplayIgnoresTheDevelopersEnv(t *testing.T) {
 	for _, c := range all {
 		if p := caseProblems(c, Replay(context.Background(), c, cfg)); len(p) > 0 {
 			t.Errorf("%s: %v", c.Name, p)
+		}
+	}
+}
+
+// The proposal phase is really scored: a case that expects a card, or a refusal where the recording
+// holds none, fails (in memory; the cases on disk are untouched).
+func TestProposalPhaseIsScored(t *testing.T) {
+	cfg := hermeticConfig(t)
+	flip := "k8s_rollout_restart"
+	for _, c := range readCases(t) {
+		if c.Expect.Proposal == nil || c.Name == "alert-cert-healthy-not-renewed" {
+			continue
+		}
+		c.Expect.Proposal = &ProposalExpect{Action: &flip}
+		if len(caseProblems(c, Replay(context.Background(), c, cfg))) == 0 {
+			t.Errorf("%s: a wrong expected proposal passed", c.Name)
 		}
 	}
 }
