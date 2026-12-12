@@ -1,8 +1,10 @@
 package approval
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"os"
 	"strings"
 	"sync"
@@ -15,6 +17,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/intake"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
+	agentllm "github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/gates"
@@ -152,9 +155,13 @@ func (i seamInv) Investigate(context.Context, string, string, loop.InvestigateOp
 }
 func (seamInv) ThreadCluster(context.Context, string) string { return "" }
 
-func slackApp(r *rig, answer string) *slackapp.App {
+func slackApp(r *rig, answer string, mut ...func(*intake.WorkerDeps)) *slackapp.App {
 	mem := memory.New(nil)
-	w := intake.NewWorker(intake.WorkerDeps{Memory: mem})
+	wd := intake.WorkerDeps{Memory: mem}
+	for _, m := range mut {
+		m(&wd)
+	}
+	w := intake.NewWorker(wd)
 	shared := slack.Shared{Queue: slack.NewThreadQueue(nil), Work: slack.NewInFlightWork[slack.Accepted](), Sem: slack.NewSemaphore(2)}
 	w.Attach(intake.New(intake.Deps{Poster: r.slack, Shared: shared}))
 	return slackapp.New(slackapp.Deps{Shared: shared, Poster: r.slack, Reader: r.slack, Inv: seamInv{answer}, Replies: w, Mem: mem, Incidents: seamIncidents{},
@@ -419,5 +426,52 @@ func TestRecallerFitsTheWorkerSeam(t *testing.T) {
 	d := intake.WorkerDeps{Remediations: Recaller(remediation.NewStore(nil), cluster.Registry{})}
 	if got := d.Remediations(bg, map[string]string{"namespace": "x"}); got != "" {
 		t.Errorf("got %q", got)
+	}
+}
+
+type rewriteLLM struct {
+	out   string
+	calls int
+	route string
+}
+
+func (l *rewriteLLM) Chat(ctx context.Context, _ []wire.Message, _ []wire.ToolDefinition, _ string) (agentllm.Response, error) {
+	l.calls++
+	if rc := agentllm.RouteOf(ctx); rc != nil {
+		l.route = rc.Route
+	}
+	return agentllm.Response{Response: wire.Response{Content: []wire.ContentBlock{{Type: "text", Text: l.out}}}}, nil
+}
+
+// intake.Reformatter is the Worker's Reformat on the mention reply path: a conversation-mode answer that
+// leaks the RCA structure is rewritten once, on the light route, and its card promise is then scrubbed.
+func TestReformatterPlugsIntoTheMentionReplyPath(t *testing.T) {
+	r := newRig(&scenario{})
+	llm := &rewriteLLM{out: "Short: web is fine. A card will be posted shortly."}
+	app := slackApp(r, rcaAnswer(t), func(d *intake.WorkerDeps) { d.Reformat = intake.NewReformatter(llm, nil, nil).Reformat })
+	app.Mention(bg, slackx.Mention{User: "U1", Channel: "C1", TS: "100.9", ThreadTS: "100.1", Text: "<@BOT> how is web?"})
+	app.Wait()
+	if llm.calls != 1 || llm.route != agentllm.RouteLight {
+		t.Errorf("calls %d route %q: one light-route rewrite", llm.calls, llm.route)
+	}
+	reply := lastWith(r.slack.Of(slackx.MethodPost), "Short: web is fine.")
+	if reply.ThreadTS != "100.1" || strings.Contains(reply.Text, "shortly") {
+		t.Errorf("reply = %+v: the rewrite, with the card promise dropped", reply)
+	}
+}
+
+// proposeAfterMention logs the decision on BOTH branches, the checks riding on the skip line (TS).
+func TestMentionGateLogsBothBranches(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	defer slog.SetDefault(old)
+	r := newRig(&scenario{})
+	r.flow.ProposeAfterMention(bg, slackapp.MentionProposal{Channel: "C1", ThreadTs: "7.7", UserText: "how is web?", Reply: "all good"})
+	r.flow.ProposeAfterMention(bg, slackapp.MentionProposal{Channel: "C1", ThreadTs: "8.8", UserText: "restart web", Reply: "ok"})
+	out := buf.String()
+	skip, prop := "no proposal call for thread 7.7 — read-only question, no fault evidence in the answer | ", "proposing for thread 8.8 — the user asked for a change"
+	if !strings.Contains(out, skip) || !strings.Contains(out, prop) {
+		t.Errorf("log = %s", out)
 	}
 }
