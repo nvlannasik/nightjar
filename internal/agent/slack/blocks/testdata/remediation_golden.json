@@ -1,0 +1,908 @@
+{
+ "cards": [
+  {
+   "name": "direct-restart",
+   "id": 1,
+   "action": "k8s_rollout_restart",
+   "summary": "rolling restart of `ns/web`",
+   "reason": "stuck worker",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `ns/web`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-restart-none",
+   "id": 22,
+   "action": "k8s_rollout_restart",
+   "summary": "rolling restart of `ns/web`",
+   "reason": "stuck worker",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `ns/web`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-restart-undef-approvers",
+   "id": 22,
+   "action": "k8s_rollout_restart",
+   "summary": "rolling restart of `ns/web`",
+   "reason": "stuck worker",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `ns/web`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-restart-two-stg",
+   "id": 333,
+   "action": "k8s_rollout_restart",
+   "summary": "rolling restart of `ns/web`",
+   "reason": "stuck worker",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `ns/web`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-set-image",
+   "id": 1,
+   "action": "k8s_set_image",
+   "summary": "set image of `ns/web` → repo:2",
+   "reason": "wrong tag",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — set image of `ns/web` → repo:2\\n*Why:* wrong tag\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-set-image-none",
+   "id": 22,
+   "action": "k8s_set_image",
+   "summary": "set image of `ns/web` → repo:2",
+   "reason": "wrong tag",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — set image of `ns/web` → repo:2\\n*Why:* wrong tag\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-set-image-undef-approvers",
+   "id": 22,
+   "action": "k8s_set_image",
+   "summary": "set image of `ns/web` → repo:2",
+   "reason": "wrong tag",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — set image of `ns/web` → repo:2\\n*Why:* wrong tag\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "direct-set-image-two-stg",
+   "id": 333,
+   "action": "k8s_set_image",
+   "summary": "set image of `ns/web` → repo:2",
+   "reason": "wrong tag",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — set image of `ns/web` → repo:2\\n*Why:* wrong tag\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "rollback",
+   "id": 1,
+   "action": "k8s_rollout_undo",
+   "summary": "roll back deployment `ns/web` to revision 1",
+   "reason": "bad rollout",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — roll back deployment `ns/web` to revision 1\\n*Why:* bad rollout\\n*Dry-run:* ✅\\n```\\nvalidated (nothing was changed)\\n```\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "rollback-none",
+   "id": 22,
+   "action": "k8s_rollout_undo",
+   "summary": "roll back deployment `ns/web` to revision 1",
+   "reason": "bad rollout",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — roll back deployment `ns/web` to revision 1\\n*Why:* bad rollout\\n*Dry-run:* ✅\\n```\\nvalidated\\n```\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "rollback-undef-approvers",
+   "id": 22,
+   "action": "k8s_rollout_undo",
+   "summary": "roll back deployment `ns/web` to revision 1",
+   "reason": "bad rollout",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — roll back deployment `ns/web` to revision 1\\n*Why:* bad rollout\\n*Dry-run:* ✅\\n```\\nvalidated\\n```\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "rollback-two-stg",
+   "id": 333,
+   "action": "k8s_rollout_undo",
+   "summary": "roll back deployment `ns/web` to revision 1",
+   "reason": "bad rollout",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — roll back deployment `ns/web` to revision 1\\n*Why:* bad rollout\\n*Dry-run:* ✅\\n```\\nok\\nmultiline `x`\\n```\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "flux-reconcile",
+   "id": 1,
+   "action": "flux_reconcile",
+   "summary": "reconcile HelmRelease `ns/web` (the cluster drifted from Git)",
+   "reason": "drift",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — reconcile HelmRelease `ns/web` (the cluster drifted from Git)\\n*Why:* drift\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "flux-reconcile-none",
+   "id": 22,
+   "action": "flux_reconcile",
+   "summary": "reconcile HelmRelease `ns/web` (the cluster drifted from Git)",
+   "reason": "drift",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — reconcile HelmRelease `ns/web` (the cluster drifted from Git)\\n*Why:* drift\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "flux-reconcile-undef-approvers",
+   "id": 22,
+   "action": "flux_reconcile",
+   "summary": "reconcile HelmRelease `ns/web` (the cluster drifted from Git)",
+   "reason": "drift",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — reconcile HelmRelease `ns/web` (the cluster drifted from Git)\\n*Why:* drift\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "flux-reconcile-two-stg",
+   "id": 333,
+   "action": "flux_reconcile",
+   "summary": "reconcile HelmRelease `ns/web` (the cluster drifted from Git)",
+   "reason": "drift",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — reconcile HelmRelease `ns/web` (the cluster drifted from Git)\\n*Why:* drift\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "quarantine",
+   "id": 1,
+   "action": "k8s_scale",
+   "summary": "scale `ns/web` to 0 (quarantine)",
+   "reason": "idle for 30d",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — scale `ns/web` to 0 (quarantine)\\n*Why:* idle for 30d\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "quarantine-none",
+   "id": 22,
+   "action": "k8s_scale",
+   "summary": "scale `ns/web` to 0 (quarantine)",
+   "reason": "idle for 30d",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — scale `ns/web` to 0 (quarantine)\\n*Why:* idle for 30d\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "quarantine-undef-approvers",
+   "id": 22,
+   "action": "k8s_scale",
+   "summary": "scale `ns/web` to 0 (quarantine)",
+   "reason": "idle for 30d",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — scale `ns/web` to 0 (quarantine)\\n*Why:* idle for 30d\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "quarantine-two-stg",
+   "id": 333,
+   "action": "k8s_scale",
+   "summary": "scale `ns/web` to 0 (quarantine)",
+   "reason": "idle for 30d",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — scale `ns/web` to 0 (quarantine)\\n*Why:* idle for 30d\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "orphan-delete",
+   "id": 1,
+   "action": "k8s_delete_resource",
+   "summary": "delete orphan `Service/ns/web-old`",
+   "reason": "no endpoints; nothing declares it",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — delete orphan `Service/ns/web-old`\\n*Why:* no endpoints; nothing declares it\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "orphan-delete-none",
+   "id": 22,
+   "action": "k8s_delete_resource",
+   "summary": "delete orphan `Service/ns/web-old`",
+   "reason": "no endpoints; nothing declares it",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — delete orphan `Service/ns/web-old`\\n*Why:* no endpoints; nothing declares it\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "orphan-delete-undef-approvers",
+   "id": 22,
+   "action": "k8s_delete_resource",
+   "summary": "delete orphan `Service/ns/web-old`",
+   "reason": "no endpoints; nothing declares it",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — delete orphan `Service/ns/web-old`\\n*Why:* no endpoints; nothing declares it\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "orphan-delete-two-stg",
+   "id": 333,
+   "action": "k8s_delete_resource",
+   "summary": "delete orphan `Service/ns/web-old`",
+   "reason": "no endpoints; nothing declares it",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — delete orphan `Service/ns/web-old`\\n*Why:* no endpoints; nothing declares it\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "node-cordon",
+   "id": 1,
+   "action": "k8s_cordon",
+   "summary": "cordon node `worker1`",
+   "reason": "disk pressure <b>&</b>",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — cordon node `worker1`\\n*Why:* disk pressure <b>&</b>\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "node-cordon-none",
+   "id": 22,
+   "action": "k8s_cordon",
+   "summary": "cordon node `worker1`",
+   "reason": "disk pressure <b>&</b>",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — cordon node `worker1`\\n*Why:* disk pressure <b>&</b>\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "node-cordon-undef-approvers",
+   "id": 22,
+   "action": "k8s_cordon",
+   "summary": "cordon node `worker1`",
+   "reason": "disk pressure <b>&</b>",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — cordon node `worker1`\\n*Why:* disk pressure <b>&</b>\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "node-cordon-two-stg",
+   "id": 333,
+   "action": "k8s_cordon",
+   "summary": "cordon node `worker1`",
+   "reason": "disk pressure <b>&</b>",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — cordon node `worker1`\\n*Why:* disk pressure <b>&</b>\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "vm-restart",
+   "id": 1,
+   "action": "vm_restart_service",
+   "summary": "restart `nginx` on `vm-1`",
+   "reason": "unit failed \"quoted\"",
+   "dryRun": "validated (nothing was changed)",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart `nginx` on `vm-1`\\n*Why:* unit failed \\\"quoted\\\"\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"1\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"1\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "vm-restart-none",
+   "id": 22,
+   "action": "vm_restart_service",
+   "summary": "restart `nginx` on `vm-1`",
+   "reason": "unit failed \"quoted\"",
+   "dryRun": "validated",
+   "approvers": [],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart `nginx` on `vm-1`\\n*Why:* unit failed \\\"quoted\\\"\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "vm-restart-undef-approvers",
+   "id": 22,
+   "action": "vm_restart_service",
+   "summary": "restart `nginx` on `vm-1`",
+   "reason": "unit failed \"quoted\"",
+   "dryRun": "validated",
+   "approvers": null,
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart `nginx` on `vm-1`\\n*Why:* unit failed \\\"quoted\\\"\\n*Dry-run:* ✅ `validated`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"22\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"22\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "vm-restart-two-stg",
+   "id": 333,
+   "action": "vm_restart_service",
+   "summary": "restart `nginx` on `vm-1`",
+   "reason": "unit failed \"quoted\"",
+   "dryRun": "ok\nmultiline `x`",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart `nginx` on `vm-1`\\n*Why:* unit failed \\\"quoted\\\"\\n*Dry-run:* ✅ `ok\\nmultiline `x``\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"333\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"333\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-399",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-399",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\nddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-400",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-400",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-401",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-401",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\nddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-1499",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-1499",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\nddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-1500",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-1500",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-1501",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-1501",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-2500",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-2500",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-2501",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-2501",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "dry-4000",
+   "id": 5,
+   "action": "k8s_set_image",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅ `dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd`\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "undo-4000",
+   "id": 5,
+   "action": "k8s_rollout_undo",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — s\\n*Why:* r\\n*Dry-run:* ✅\\n```\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"5\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"5\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-pr",
+   "id": 2,
+   "action": "k8s_set_image",
+   "summary": "set image → repo:2",
+   "reason": "wrong tag",
+   "dryRun": "--- a/apps/base/release.yaml\n+++ b/apps/base/release.yaml\n-      tag: v1\n+      tag: v2",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — set image → repo:2\\n*Why:* wrong tag\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\n--- a/apps/base/release.yaml\\n+++ b/apps/base/release.yaml\\n-      tag: v1\\n+      tag: v2\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"2\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"2\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-pr-stg",
+   "id": 2,
+   "action": "k8s_set_resources",
+   "summary": "raise memory",
+   "reason": "oom",
+   "dryRun": "--- a/apps/base/release.yaml\n+++ b/apps/base/release.yaml\n-      tag: v1\n+      tag: v2",
+   "approvers": [
+    "U1",
+    "U2"
+   ],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — raise memory\\n*Why:* oom\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\n--- a/apps/base/release.yaml\\n+++ b/apps/base/release.yaml\\n-      tag: v1\\n+      tag: v2\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1> <@U2>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"2\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"2\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-pr-noapprovers",
+   "id": 2,
+   "action": "k8s_scale",
+   "summary": "scale to 3",
+   "reason": "load",
+   "dryRun": "--- a/apps/base/release.yaml\n+++ b/apps/base/release.yaml\n-      tag: v1\n+      tag: v2",
+   "approvers": [],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — scale to 3\\n*Why:* load\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\n--- a/apps/base/release.yaml\\n+++ b/apps/base/release.yaml\\n-      tag: v1\\n+      tag: v2\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"2\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"2\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-diff-2499",
+   "id": 9,
+   "action": "k8s_scale",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — s\\n*Why:* r\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\nddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-diff-2500",
+   "id": 9,
+   "action": "k8s_scale",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — s\\n*Why:* r\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-diff-2501",
+   "id": 9,
+   "action": "k8s_scale",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — s\\n*Why:* r\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "gitops-diff-6000",
+   "id": 9,
+   "action": "k8s_scale",
+   "summary": "s",
+   "reason": "r",
+   "dryRun": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": {
+    "path": "apps/base/release.yaml",
+    "valuesKey": "tag",
+    "helmRelease": {
+     "name": "ingress-nginx",
+     "namespace": "nginx-ingress"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — s\\n*Why:* r\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "revert",
+   "id": 4,
+   "action": "k8s_rollout_undo",
+   "summary": "revert PR for `sample-apps/orders-api` (commit abc1234)",
+   "reason": "bad change",
+   "dryRun": "--- a/apps/base/release.yaml\n+++ b/apps/base/release.yaml\n-      tag: v1\n+      tag: v2",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": {
+    "path": "apps/dev/a.yaml, apps/base/a.yaml",
+    "valuesKey": "revert abc1234",
+    "helmRelease": {
+     "name": "orders-api",
+     "namespace": "sample-apps"
+    }
+   },
+   "cluster": "dev",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — revert PR for `sample-apps/orders-api` (commit abc1234)\\n*Why:* bad change\\n*HelmRelease:* `sample-apps/orders-api` · *File:* `apps/dev/a.yaml, apps/base/a.yaml` · *Key:* `revert abc1234`\\n```diff\\n--- a/apps/base/release.yaml\\n+++ b/apps/base/release.yaml\\n-      tag: v1\\n+      tag: v2\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\\n*Cluster: dev*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"4\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"4\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "revert-noclu",
+   "id": 4,
+   "action": "k8s_rollout_undo",
+   "summary": "revert PR",
+   "reason": "bad change",
+   "dryRun": "",
+   "approvers": [],
+   "gitOps": {
+    "path": "apps/dev/a.yaml, apps/base/a.yaml",
+    "valuesKey": "revert abc1234",
+    "helmRelease": {
+     "name": "orders-api",
+     "namespace": "sample-apps"
+    }
+   },
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — revert PR\\n*Why:* bad change\\n*HelmRelease:* `sample-apps/orders-api` · *File:* `apps/dev/a.yaml, apps/base/a.yaml` · *Key:* `revert abc1234`\\n```diff\\n\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"4\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"4\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "unicode",
+   "id": 6,
+   "action": "k8s_rollout_restart",
+   "summary": "restart 🔧 `é/ü`",
+   "reason": "ünï 日本語   x",
+   "dryRun": "ok ✅  ",
+   "approvers": [
+    "U1"
+   ],
+   "gitOps": null,
+   "cluster": "stg",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart 🔧 `é/ü`\\n*Why:* ünï 日本語   x\\n*Dry-run:* ✅ `ok ✅  `\\n*Approval needed from:* <@U1>\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"6\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"6\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  },
+  {
+   "name": "html-chars",
+   "id": 6,
+   "action": "k8s_rollout_restart",
+   "summary": "a<b>&c",
+   "reason": "x\"y'z",
+   "dryRun": "<>&",
+   "approvers": [
+    "U<1>"
+   ],
+   "gitOps": null,
+   "cluster": null,
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — a<b>&c\\n*Why:* x\\\"y'z\\n*Dry-run:* ✅ `<>&`\\n*Approval needed from:* <@U<1>>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"6\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"6\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+  }
+ ],
+ "status": [
+  {
+   "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+  },
+  {
+   "text": "plain",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"plain\"}}]"
+  },
+  {
+   "text": "a <b> & \"q\" 🎉\nline",
+   "out": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"a <b> & \\\"q\\\" 🎉\\nline\"}}]"
+  }
+ ]
+}
