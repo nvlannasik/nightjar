@@ -462,7 +462,7 @@ func TestReformatterPlugsIntoTheMentionReplyPath(t *testing.T) {
 
 // proposeAfterMention logs the decision on BOTH branches, the checks riding on the skip line (TS).
 func TestMentionGateLogsBothBranches(t *testing.T) {
-	var buf bytes.Buffer
+	var buf lockedBuf
 	old := slog.Default()
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	defer slog.SetDefault(old)
@@ -474,4 +474,22 @@ func TestMentionGateLogsBothBranches(t *testing.T) {
 	if !strings.Contains(out, skip) || !strings.Contains(out, prop) {
 		t.Errorf("log = %s", out)
 	}
+}
+
+// lockedBuf: a goroutine of an earlier test may still be logging while the default logger is swapped.
+type lockedBuf struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (l *lockedBuf) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.Write(p)
+}
+
+func (l *lockedBuf) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.String()
 }

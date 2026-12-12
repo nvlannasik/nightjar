@@ -217,15 +217,25 @@ func (g *recGates) Gate(_ context.Context, thread, name, outcome, detail string,
 	g.calls = append(g.calls, []any{thread, name, outcome, detail})
 }
 
-type recCards struct{ calls []any }
+type recCards struct {
+	mu    sync.Mutex
+	calls []any
+}
 
 func (c *recCards) RecordCard(_ context.Context, id int64, channel, ts, thread string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	c.calls = append(c.calls, []any{id, channel, ts, thread})
 }
 
-type recNotes struct{ calls []any }
+type recNotes struct {
+	mu    sync.Mutex
+	calls []any
+}
 
 func (n *recNotes) note(_ context.Context, thread, note string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
 	n.calls = append(n.calls, []any{thread, note})
 }
 
