@@ -201,7 +201,7 @@ func TestAwaitingCheckWatchesWithoutSpendingAttempts(t *testing.T) {
 }
 
 // An unmerged PR is not a fix that failed: expired with NO verdict, and recall never reads it.
-func TestUnmergedPRExpiresWithoutVerdict(t *testing.T) {
+func TestUnmergedPRExpiresWithoutVerdictInStore(t *testing.T) {
 	pool := newDB(t)
 	s, c, ctx := NewStore(pool), NewCheckStore(pool), context.Background()
 	inc := seedIncident(t, pool, "A", sp("ns"), nil)

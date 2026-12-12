@@ -13,6 +13,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/gitops"
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsgitops"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 )
 
 // xTools: a fake MCP whose replies come from a map (string, or {throw}); it records every call as
@@ -169,7 +170,7 @@ type nullMem struct{}
 func (nullMem) Get(context.Context, string) ([]wire.Message, error) { return nil, nil }
 
 // newExec builds a Remediator for the execute/poller paths: the LLM is never called.
-func newExec(tools *xTools, st RemediationStore, ch CheckScheduler, gc gitops.Client, reg *cluster.Registry, now time.Time) *Remediator {
+func newExec(tools mcpclient.Tools, st RemediationStore, ch CheckScheduler, gc gitops.Client, reg *cluster.Registry, now time.Time) *Remediator {
 	return New(Deps{Tools: tools, LLM: noLLM{}, Store: st, Checks: ch, GitOps: gc, Memory: nullMem{}, Clusters: reg,
 		Timeline: nilTimeline, Now: func() time.Time { return now }})
 }
