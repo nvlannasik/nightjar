@@ -15,7 +15,8 @@ import (
 )
 
 // RemediationStore is the remediations table as the Remediator uses it: the duplicate-card lookup and
-// the proposal insert (Task 12), the approval claim, the reject and the finish (Task 14). *Store is it.
+// the proposal insert (Task 12), the approval claim, the reject, the finish, the orphan-delete backup and
+// the stale-card sweep (Task 14). *Store is it.
 // Small on purpose: replay's accept-all store and unit fakes plug in without Postgres.
 type RemediationStore interface {
 	Propose(ctx context.Context, incidentID *int64, action string, params map[string]any, cluster string) (int64, ProposeResult)
@@ -23,6 +24,8 @@ type RemediationStore interface {
 	ClaimForExecution(ctx context.Context, id int64, approvedBy string) (ClaimResult, error)
 	Reject(ctx context.Context, id int64, by string) (bool, error)
 	Finish(ctx context.Context, id int64, ok bool, result string)
+	SaveBackup(ctx context.Context, id int64, manifest any)
+	ExpireStale(ctx context.Context) []ExpiredCard
 }
 
 // CheckScheduler is the verification checks as the Remediator uses them (Task 14): schedule one when a
@@ -60,16 +63,15 @@ var (
 type Deps struct {
 	// Tools is the cluster-routed client: a tool call runs on the ctx's cluster.
 	Tools mcpclient.Tools
-	// LLM is the raw client; New wraps it once with trace.InstrumentLLM.
+	// LLM is the raw client; New replaces it with the trace.InstrumentLLM wrapper, so Remediator.LLM is
+	// always the recorded one.
 	LLM    llm.Client
 	Store  RemediationStore
 	Checks CheckScheduler
 	// GitOps nil = the PR flow is off.
 	GitOps gitops.Client
 	Memory History
-	// Incidents is carried for Tasks 12-14; the gate chain never reads it. Nil is allowed.
-	Incidents any
-	Trace     *trace.Recorder
+	Trace  *trace.Recorder
 	// Timeline is the thread's change timeline (changes.TimelineFor), nil when there is none.
 	Timeline func(ctx context.Context, thread string) *changes.ChangeTimeline
 	Usage    UsageRecorder
@@ -81,7 +83,6 @@ type Deps struct {
 // Remediator is the guarded-remediation half of the agent (TS agent/remediation/remediator.ts).
 type Remediator struct {
 	Deps
-	llm llm.Client
 }
 
 // New builds a Remediator. It panics without a required dependency: a wiring fault fails the start,
@@ -95,7 +96,8 @@ func New(d Deps) *Remediator {
 			panic("remediation: Deps." + name + " is required")
 		}
 	}
-	return &Remediator{Deps: d, llm: trace.InstrumentLLM(d.LLM, d.Trace)}
+	d.LLM = trace.InstrumentLLM(d.LLM, d.Trace)
+	return &Remediator{Deps: d}
 }
 
 // KeyCluster is the cluster targetKey locks on: the thread's bound cluster in multi-cluster mode (a

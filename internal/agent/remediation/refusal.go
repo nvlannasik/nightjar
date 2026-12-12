@@ -10,6 +10,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/gates"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/proposal"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
+	"github.com/nvlannasik/nightjar/pkg/logger"
 )
 
 // RefusalContext is what the chain needs beside the proposal. Thread is the Slack thread whose tool
@@ -79,8 +80,9 @@ func (r *Remediator) RefusalFor(ctx context.Context, p gates.Proposal, rc Refusa
 }
 
 // RecordRefusal is the one trace line a refusal gets (TS records it in proposeRemediation's callback):
-// the gate event `remediation-<gate>`, outcome "refused", the reason as detail.
-func (r *Remediator) RecordRefusal(ctx context.Context, thread string, f *proposal.Refusal) {
+// the gate event `remediation-<gate>`, outcome "refused", the reason as detail, and TS's log line.
+func (r *Remediator) RecordRefusal(ctx context.Context, thread string, p gates.Proposal, f *proposal.Refusal) {
+	logger.FromContext(ctx).Info("[remediation] " + f.Gate + " refused " + p.Summary + ": " + f.Reason)
 	r.Trace.Gate(ctx, thread, trace.RefusalGate(f.Gate), "refused", f.Reason, nil)
 }
 
