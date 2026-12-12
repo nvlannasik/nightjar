@@ -19,13 +19,19 @@ func TestApproveTwiceExecutesOnceDB(t *testing.T) {
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	var texts []string
-	start := make(chan struct{})
+	// Deterministic overlap: a second connection holds the row; both clicks queue behind it.
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM remediations WHERE id = $1 FOR UPDATE`, id); err != nil {
+		t.Fatal(err)
+	}
 	for range 2 {
 		r := mk()
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			<-start
 			out, err := r.Execute(ctx, id, "U1")
 			if err != nil {
 				t.Error(err)
@@ -35,7 +41,16 @@ func TestApproveTwiceExecutesOnceDB(t *testing.T) {
 			mu.Unlock()
 		}()
 	}
-	close(start)
+	deadline := time.Now().Add(10 * time.Second)
+	for scalar[int](t, pool, `SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE 'UPDATE remediations SET status = ''executing''%'`) < 2 {
+		if time.Now().After(deadline) {
+			t.Fatal("both clicks should be queued behind the row lock")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if err := tx.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
 	wg.Wait()
 	if len(tools.calls) != 1 {
 		t.Fatalf("%d write calls, want 1 (%q)", len(tools.calls), texts)

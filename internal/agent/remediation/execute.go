@@ -77,8 +77,24 @@ func (r *Remediator) onCluster(ctx context.Context, stored string) context.Conte
 
 // cleanup is the ctx for what must land after the click's own ctx is gone: recording the outcome.
 func cleanup(ctx context.Context) (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+	return context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
 }
+
+func refusalText(k ClaimKind) string {
+	switch k {
+	case ClaimExpired:
+		return textExpired
+	case ClaimTaken:
+		return textTaken
+	}
+	return textNotFound
+}
+
+// cleanupTimeout bounds recording an outcome (a var so a test can shrink it).
+var cleanupTimeout = 15 * time.Second
+
+// toolTimeout is pkg/mcpclient's default tool timeout (MCP_TOOL_TIMEOUT_SECONDS, 45 s).
+const toolTimeout = 45 * time.Second
 
 // Execute is the approve path: atomically claim the row (double click / multi-pod safe), replay the
 // stored action on the row's cluster, record the outcome. The error is only a failed claim; every
@@ -88,13 +104,8 @@ func (r *Remediator) Execute(ctx context.Context, id int64, approvedBy string) (
 	if err != nil {
 		return ExecResult{}, err
 	}
-	switch claim.Kind {
-	case ClaimNone:
-		return ExecResult{Text: textNotFound}, nil
-	case ClaimExpired:
-		return ExecResult{Text: textExpired}, nil
-	case ClaimTaken:
-		return ExecResult{Text: textTaken}, nil
+	if claim.Kind != ClaimWon {
+		return ExecResult{Text: refusalText(claim.Kind)}, nil
 	}
 	ctx = r.onCluster(ctx, claim.Cluster)
 	var out ExecResult
@@ -133,9 +144,14 @@ func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy stri
 		// A VM restart is queued, not run: the id is how the VM's report finds this card's thread.
 		args["remediation_id"] = float64(id)
 	}
+	// Once approved the write is not the turn's to cancel: a drain mid-call would record "failed" for a
+	// write the server may already have applied. It is bounded like any tool call instead.
+	actx, stop := context.WithTimeout(context.WithoutCancel(ctx), toolTimeout)
+	result, err := r.Tools.CallTool(actx, claim.Action, args)
+	stop()
+	// AFTER the call: the recording gets its full budget however long the call took.
 	cctx, cancel := cleanup(ctx)
 	defer cancel()
-	result, err := r.Tools.CallTool(ctx, claim.Action, args)
 	if err != nil {
 		r.Store.Finish(cctx, id, false, err.Error())
 		return ExecResult{Text: fmt.Sprintf("❌ *Remediation failed* — %s: %s", label, jsstr.Truncate(err.Error(), 300))}

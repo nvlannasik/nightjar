@@ -29,7 +29,7 @@ func ExpiredLine(c ExpiredCard) string {
 // ExpiredNote is what the agent is told about a swept card, so "what happened to that card?" is not
 // answered from the last thing it knew.
 func ExpiredNote(c ExpiredCard) string {
-	return fmt.Sprintf("The approval card for %q EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again.", c.Summary)
+	return fmt.Sprintf("The approval card for \"%s\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again.", c.Summary)
 }
 
 // VerificationNote is the thread note that follows a verdict post.

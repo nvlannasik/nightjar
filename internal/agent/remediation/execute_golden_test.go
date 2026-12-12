@@ -222,11 +222,11 @@ func TestRejectAndAppStringsMatchTS(t *testing.T) {
 			t.Fatalf("flipped=%v: %q %v, want %q", c.Flipped, got, err, c.Text)
 		}
 	}
-	count(t, "strings", len(g.Strings), 6)
+	count(t, "strings", len(g.Strings), 7)
 	card := ExpiredCard{ID: 4, Summary: "restart web"}
 	manifest := indentedBackup(`{"backupManifest":{"b":1,"apiVersion":"v1","metadata":{"name":"x","labels":{}},"list":[],"n":[1,2]}}`)
 	for k, got := range map[string]string{
-		"expiredLine": ExpiredLine(card), "expiredNote": ExpiredNote(card), "progress": ProgressText(7, "U1"),
+		"expiredLine": ExpiredLine(card), "expiredNoteQuoted": ExpiredNote(ExpiredCard{Summary: `set image to "nginx:1.25"`}), "expiredNote": ExpiredNote(card), "progress": ProgressText(7, "U1"),
 		"backup": BackupText(7, manifest), "backupManifest": manifest, "notePrefix": VerificationNote(""),
 	} {
 		if got != g.Strings[k] {

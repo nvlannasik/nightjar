@@ -176,3 +176,15 @@ func newExec(tools mcpclient.Tools, st RemediationStore, ch CheckScheduler, gc g
 }
 
 func nilTimeline(context.Context, string) *changes.ChangeTimeline { return nil }
+
+// schedChecks records what Schedule is handed.
+type schedChecks struct {
+	xChecks
+	delay  time.Duration
+	before *gitops.PodHealth
+}
+
+func (c *schedChecks) Schedule(_ context.Context, _ int64, _, _ string, _ Target, b *gitops.PodHealth, d time.Duration) bool {
+	c.delay, c.before = d, b
+	return true
+}

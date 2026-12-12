@@ -3230,6 +3230,7 @@
   }
  ],
  "strings": {
+  "expiredNoteQuoted": "The approval card for \"set image to \"nginx:1.25\"\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again.",
   "expiredLine": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: restart web. Nothing ran. Ask again if it still matters.",
   "expiredNote": "The approval card for \"restart web\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again.",
   "progress": "⏳ Executing remediation 7 — approved by <@U1>...",

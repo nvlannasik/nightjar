@@ -85,7 +85,7 @@ func (r *Remediator) executeGitOps(ctx context.Context, id int64, approvedBy str
 		w = &gitops.Workload{Namespace: ns, Name: name}
 	}
 	checks := r.preflight(ctx, w, hr, prefix, container, changes)
-	payload, err := gitops.OpenPR(ctx, r.GitOps, gitops.ChangeBody{HelmRelease: hr, Action: strOf(p, "action"), Container: container,
+	payload, err := gitops.OpenPR(context.WithoutCancel(ctx), r.GitOps, gitops.ChangeBody{HelmRelease: hr, Action: strOf(p, "action"), Container: container,
 		Component: strOf(p, "component"), Changes: changes, PathPrefix: prefix, Incident: incident(p, checks)})
 	switch {
 	case err != nil:
@@ -132,7 +132,7 @@ func (r *Remediator) executeRevert(ctx context.Context, id int64, approvedBy, la
 		w = &gitops.Workload{Namespace: ns, Name: name}
 	}
 	checks := r.preflight(ctx, w, hr, prefix, "", nil)
-	payload, err := gitops.RevertPR(ctx, r.GitOps, hr, strOf(p, "sha"), prefix, false, incident(p, checks))
+	payload, err := gitops.RevertPR(context.WithoutCancel(ctx), r.GitOps, hr, strOf(p, "sha"), prefix, false, incident(p, checks))
 	if err != nil {
 		return r.failPR(ctx, id, "Revert PR not opened", label, err.Error())
 	}
