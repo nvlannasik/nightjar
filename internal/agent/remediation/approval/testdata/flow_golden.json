@@ -1,0 +1,3353 @@
+{
+ "cpRefusal": "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead.",
+ "cases": [
+  {
+   "kind": "propose",
+   "name": "null",
+   "in": {
+    "name": "null",
+    "outcome": null
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "null",
+      ""
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "refused-hidden",
+   "in": {
+    "name": "refused-hidden",
+    "outcome": {
+     "refused": "Setting the image to `x:v1.2` is refused"
+    }
+   },
+   "log": {
+    "calls": [],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: Setting the image to `x:v1.2` is refused — do not promise an approval card for this action again; explain the refusal if asked."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-hidden",
+      "Setting the image to `x:v1.2` is refused"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "refused-posted",
+   "in": {
+    "name": "refused-posted",
+    "outcome": {
+     "refused": "Namespace is not allowed"
+    },
+    "userRequested": true
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": ":denied: *Remediation not proposed* — Namespace is not allowed",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: Namespace is not allowed — do not promise an approval card for this action again; explain the refusal instead."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-posted",
+      "Namespace is not allowed"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": true,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "refused-posted-long",
+   "in": {
+    "name": "refused-posted-long",
+    "outcome": {
+     "refused": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLé🎉"
+    },
+    "userRequested": true,
+    "offer": "restart `a/b/c`"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": ":denied: *Remediation not proposed* — LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL...[truncated 203 chars]",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL...[truncated 403 chars] — do not promise an approval card for this action again; explain the refusal instead."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-posted",
+      "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL...[truncated 503 chars]"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": true,
+       "threadId": "1.1",
+       "offer": "restart `a/b/c`"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "refused-note-long",
+   "in": {
+    "name": "refused-note-long",
+    "outcome": {
+     "refused": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+    },
+    "userRequested": false
+   },
+   "log": {
+    "calls": [],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN...[truncated 100 chars] — do not promise an approval card for this action again; explain the refusal if asked."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-hidden",
+      "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN...[truncated 200 chars]"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "cp-corrected",
+   "in": {
+    "name": "cp-corrected",
+    "outcome": {
+     "refused": "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead."
+    },
+    "rca": "Immediate: cordon master3-vm"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": ":no_entry: *Do not cordon or drain `master3-vm`* — the analysis above suggests it, but `master3-vm` is a control-plane node: its pods are the API server, scheduler and controller manager, and a cordon frees no memory. The agent refuses this action whoever asks. Under pressure the fix is the machine's capacity (more memory or CPU) or moving workload pods off it.",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: `master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead. — the thread was told not to cordon or drain it; do not recommend that again."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-corrected",
+      "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's...[truncated 96 chars]"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "Immediate: cordon master3-vm",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "cp-quiet",
+   "in": {
+    "name": "cp-quiet",
+    "outcome": {
+     "refused": "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead."
+    },
+    "rca": "nothing about it"
+   },
+   "log": {
+    "calls": [],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: `master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead. — do not promise an approval card for this action again; explain the refusal if asked."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-hidden",
+      "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's...[truncated 96 chars]"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "nothing about it",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "cp-user",
+   "in": {
+    "name": "cp-user",
+    "outcome": {
+     "refused": "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead."
+    },
+    "rca": "Immediate: cordon master3-vm",
+    "userRequested": true
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": ":denied: *Remediation not proposed* — `master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead.",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "Remediation was REFUSED by the server: `master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's capacity (more memory or CPU for the machine) or moving workload pods off it; say that instead. — do not promise an approval card for this action again; explain the refusal instead."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-posted",
+      "`master3-vm` is a control-plane node — it is never cordoned or drained by this agent, whoever asks. Its pods are the API server, scheduler and controller manager. Under pressure, the fix is the node's...[truncated 96 chars]"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "Immediate: cordon master3-vm",
+      {
+       "userRequested": true,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-direct",
+   "in": {
+    "name": "card-direct",
+    "outcome": {
+     "id": 7,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "rolling restart of `sample-apps/api`"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "approvers": [],
+    "oncall": []
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: rolling restart of `sample-apps/api` — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `sample-apps/api`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"7\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"7\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: rolling restart of `sample-apps/api`. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "rolling restart of `sample-apps/api`"
+     ]
+    ],
+    "cards": [
+     [
+      7,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-approvers",
+   "in": {
+    "name": "card-approvers",
+    "outcome": {
+     "id": 8,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "rolling restart of `a/b`"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "approvers": [
+     "U1",
+     "U2"
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: rolling restart of `a/b` — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `a/b`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@U1> <@U2>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"8\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"8\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: rolling restart of `a/b`. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "rolling restart of `a/b`"
+     ]
+    ],
+    "cards": [
+     [
+      8,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-oncall-fallback",
+   "in": {
+    "name": "card-oncall-fallback",
+    "outcome": {
+     "id": 8,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "rolling restart of `a/b`"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "oncall": [
+     "UO"
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: rolling restart of `a/b` — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `a/b`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@UO>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"8\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"8\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: rolling restart of `a/b`. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "rolling restart of `a/b`"
+     ]
+    ],
+    "cards": [
+     [
+      8,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-approvers-win",
+   "in": {
+    "name": "card-approvers-win",
+    "outcome": {
+     "id": 8,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "rolling restart of `a/b`"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "approvers": [
+     "UA"
+    ],
+    "oncall": [
+     "UO"
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: rolling restart of `a/b` — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — rolling restart of `a/b`\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Approval needed from:* <@UA>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"8\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"8\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: rolling restart of `a/b`. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "rolling restart of `a/b`"
+     ]
+    ],
+    "cards": [
+     [
+      8,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-strict-stg",
+   "in": {
+    "name": "card-strict-stg",
+    "outcome": {
+     "id": 9,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "restart"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "strict": true,
+    "threadCluster": "stg"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: restart — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\\n*Cluster: stg*\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: restart. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "restart"
+     ]
+    ],
+    "cards": [
+     [
+      9,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-strict-none",
+   "in": {
+    "name": "card-strict-none",
+    "outcome": {
+     "id": 9,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "restart"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "strict": true,
+    "threadCluster": null
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: restart — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: restart. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "restart"
+     ]
+    ],
+    "cards": [
+     [
+      9,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-notstrict",
+   "in": {
+    "name": "card-notstrict",
+    "outcome": {
+     "id": 9,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "restart"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "strict": false,
+    "threadCluster": "stg"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: restart — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"9\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"9\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: restart. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "restart"
+     ]
+    ],
+    "cards": [
+     [
+      9,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-gitops",
+   "in": {
+    "name": "card-gitops",
+    "outcome": {
+     "id": 10,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "set image → repo:2"
+     },
+     "dryRunSummary": "--- a\n+++ b\n-tag: v1\n+tag: v2",
+     "gitOps": {
+      "path": "apps/base/release.yaml",
+      "valuesKey": "tag",
+      "helmRelease": {
+       "name": "ingress-nginx",
+       "namespace": "nginx-ingress"
+      }
+     }
+    },
+    "approvers": [
+     "U1"
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed (GitOps PR): set image → repo:2 — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔀 *Remediation needed (GitOps PR)* — set image → repo:2\\n*Why:* stuck worker\\n*HelmRelease:* `nginx-ingress/ingress-nginx` · *File:* `apps/base/release.yaml` · *Key:* `tag`\\n```diff\\n--- a\\n+++ b\\n-tag: v1\\n+tag: v2\\n```\\n_Approve opens a PR; merge applies it (Flux syncs after merge)._\\n*Approval needed from:* <@U1>\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"10\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"10\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: set image → repo:2. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "set image → repo:2"
+     ]
+    ],
+    "cards": [
+     [
+      10,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-no-ts",
+   "in": {
+    "name": "card-no-ts",
+    "outcome": {
+     "id": 11,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "restart"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "noTs": true
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: restart — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"11\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"11\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: restart. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "restart"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "card-incident-null",
+   "in": {
+    "name": "card-incident-null",
+    "outcome": {
+     "id": 12,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "restart"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "incident": null,
+    "offer": "o"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: restart — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"12\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"12\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "An approval card was posted for: restart. A human must click Approve — nothing has been executed yet."
+     ]
+    ],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "posted",
+      "restart"
+     ]
+    ],
+    "cards": [
+     [
+      12,
+      "C1",
+      "9.1",
+      "1.1"
+     ]
+    ],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      null,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": "o"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "throws",
+   "in": {
+    "name": "throws",
+    "outcome": null,
+    "proposeThrows": true
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "post-fails",
+   "in": {
+    "name": "post-fails",
+    "outcome": {
+     "id": 13,
+     "proposal": {
+      "action": "k8s_rollout_restart",
+      "namespace": "ns",
+      "name": "web",
+      "reason": "stuck worker",
+      "toolParams": {},
+      "summary": "restart"
+     },
+     "dryRunSummary": "validated (nothing was changed)"
+    },
+    "failMethod": "postMessage"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "🔧 Remediation needed: restart — approve or reject",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🔧 *Remediation needed* — restart\\n*Why:* stuck worker\\n*Dry-run:* ✅ `validated (nothing was changed)`\"}},{\"type\":\"actions\",\"elements\":[{\"type\":\"button\",\"action_id\":\"approve_remediation\",\"style\":\"primary\",\"text\":{\"type\":\"plain_text\",\"text\":\"✅ Approve\",\"emoji\":true},\"value\":\"13\"},{\"type\":\"button\",\"action_id\":\"reject_remediation\",\"style\":\"danger\",\"text\":{\"type\":\"plain_text\",\"text\":\"🚫 Reject\",\"emoji\":true},\"value\":\"13\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"mrkdwn\",\"text\":\"Expires in 15 minutes · nothing runs without approval\"}]}]"
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": false,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "propose",
+   "name": "refused-post-fails",
+   "in": {
+    "name": "refused-post-fails",
+    "outcome": {
+     "refused": "x"
+    },
+    "userRequested": true,
+    "failMethod": "postMessage"
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": ":denied: *Remediation not proposed* — x",
+      "blocks": null
+     }
+    ],
+    "notes": [],
+    "gates": [
+     [
+      "1.1",
+      "proposal",
+      "refused-posted",
+      "x"
+     ]
+    ],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": [
+     [
+      42,
+      {
+       "alertname": "A"
+      },
+      "rca",
+      {
+       "userRequested": true,
+       "threadId": "1.1",
+       "offer": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "click",
+   "name": "reject",
+   "in": {
+    "name": "reject",
+    "approve": false,
+    "value": "7",
+    "rejectText": "🚫 Remediation rejected by <@U1>. Nothing was executed.",
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "🚫 Remediation rejected by <@U1>. Nothing was executed.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"🚫 Remediation rejected by <@U1>. Nothing was executed.\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "🚫 Remediation rejected by <@U1>. Nothing was executed."
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "reject-no-thread",
+   "in": {
+    "name": "reject-no-thread",
+    "approve": false,
+    "value": "7",
+    "rejectText": "⚠️ Already handled (or expired).",
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⚠️ Already handled (or expired).",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⚠️ Already handled (or expired).\"}}]"
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-direct",
+   "in": {
+    "name": "approve-direct",
+    "approve": true,
+    "value": "7",
+    "exec": {
+     "text": "✅ *Remediation executed*",
+     "target": {
+      "namespace": "ns",
+      "name": "app"
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "✅ *Remediation executed*",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ *Remediation executed*\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "✅ *Remediation executed*"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "check",
+      7,
+      "C1",
+      "1.1",
+      {
+       "namespace": "ns",
+       "name": "app"
+      },
+      null
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-direct-cluster",
+   "in": {
+    "name": "approve-direct-cluster",
+    "approve": true,
+    "value": "7",
+    "exec": {
+     "text": "✅ *Remediation executed*",
+     "target": {
+      "namespace": "ns",
+      "name": "app"
+     },
+     "cluster": "stg"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "✅ *Remediation executed*",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ *Remediation executed*\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "✅ *Remediation executed*"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "check",
+      7,
+      "C1",
+      "1.1",
+      {
+       "namespace": "ns",
+       "name": "app"
+      },
+      "stg"
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-gitops",
+   "in": {
+    "name": "approve-gitops",
+    "approve": true,
+    "value": "7",
+    "exec": {
+     "text": "✅ *GitOps PR opened*",
+     "awaitApply": {
+      "target": {
+       "namespace": "ns",
+       "name": "app",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "replicas": 3
+      }
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "✅ *GitOps PR opened*",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ *GitOps PR opened*\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "✅ *GitOps PR opened*"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "await",
+      7,
+      "C1",
+      "1.1",
+      {
+       "target": {
+        "namespace": "ns",
+        "name": "app",
+        "kind": "Deployment"
+       },
+       "expect": {
+        "replicas": 3
+       }
+      }
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-nothing-to-watch",
+   "in": {
+    "name": "approve-nothing-to-watch",
+    "approve": true,
+    "value": "7",
+    "exec": {
+     "text": "⚠️ *Already handled*"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⚠️ *Already handled*",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⚠️ *Already handled*\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "⚠️ *Already handled*"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-no-thread",
+   "in": {
+    "name": "approve-no-thread",
+    "approve": true,
+    "value": "7",
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2"
+     }
+    },
+    "exec": {
+     "text": "ok",
+     "target": {
+      "namespace": "ns",
+      "name": "app"
+     },
+     "backup": {
+      "kind": "Service"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "ok",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"ok\"}}]"
+     },
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "2.2",
+      "ts": null,
+      "user": null,
+      "text": "♻️ *Backup of the deleted object* — remediation `7`. Restore with `kubectl apply -f -` and this manifest:\n```\n{\n  \"kind\": \"Service\"\n}\n```",
+      "blocks": null
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "check",
+      7,
+      "C1",
+      "2.2",
+      {
+       "namespace": "ns",
+       "name": "app"
+      },
+      null
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-backup",
+   "in": {
+    "name": "approve-backup",
+    "approve": true,
+    "value": "7",
+    "exec": {
+     "text": "✅ deleted",
+     "backup": {
+      "kind": "Service",
+      "metadata": {
+       "name": "x",
+       "labels": {
+        "a": "b"
+       }
+      },
+      "spec": {
+       "ports": [
+        1,
+        2
+       ]
+      }
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "✅ deleted",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ deleted\"}}]"
+     },
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "♻️ *Backup of the deleted object* — remediation `7`. Restore with `kubectl apply -f -` and this manifest:\n```\n{\n  \"kind\": \"Service\",\n  \"metadata\": {\n    \"name\": \"x\",\n    \"labels\": {\n      \"a\": \"b\"\n    }\n  },\n  \"spec\": {\n    \"ports\": [\n      1,\n      2\n    ]\n  }\n}\n```",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "✅ deleted"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-backup-big",
+   "in": {
+    "name": "approve-backup-big",
+    "approve": true,
+    "value": "7",
+    "exec": {
+     "text": "✅ deleted",
+     "backup": {
+      "kind": "Service",
+      "metadata": {
+       "name": "x"
+      },
+      "data": [
+       "zzzzzzzzzzzzzzzz0",
+       "zzzzzzzzzzzzzzzz1",
+       "zzzzzzzzzzzzzzzz2",
+       "zzzzzzzzzzzzzzzz3",
+       "zzzzzzzzzzzzzzzz4",
+       "zzzzzzzzzzzzzzzz5",
+       "zzzzzzzzzzzzzzzz6",
+       "zzzzzzzzzzzzzzzz7",
+       "zzzzzzzzzzzzzzzz8",
+       "zzzzzzzzzzzzzzzz9",
+       "zzzzzzzzzzzzzzzz10",
+       "zzzzzzzzzzzzzzzz11",
+       "zzzzzzzzzzzzzzzz12",
+       "zzzzzzzzzzzzzzzz13",
+       "zzzzzzzzzzzzzzzz14",
+       "zzzzzzzzzzzzzzzz15",
+       "zzzzzzzzzzzzzzzz16",
+       "zzzzzzzzzzzzzzzz17",
+       "zzzzzzzzzzzzzzzz18",
+       "zzzzzzzzzzzzzzzz19",
+       "zzzzzzzzzzzzzzzz20",
+       "zzzzzzzzzzzzzzzz21",
+       "zzzzzzzzzzzzzzzz22",
+       "zzzzzzzzzzzzzzzz23",
+       "zzzzzzzzzzzzzzzz24",
+       "zzzzzzzzzzzzzzzz25",
+       "zzzzzzzzzzzzzzzz26",
+       "zzzzzzzzzzzzzzzz27",
+       "zzzzzzzzzzzzzzzz28",
+       "zzzzzzzzzzzzzzzz29",
+       "zzzzzzzzzzzzzzzz30",
+       "zzzzzzzzzzzzzzzz31",
+       "zzzzzzzzzzzzzzzz32",
+       "zzzzzzzzzzzzzzzz33",
+       "zzzzzzzzzzzzzzzz34",
+       "zzzzzzzzzzzzzzzz35",
+       "zzzzzzzzzzzzzzzz36",
+       "zzzzzzzzzzzzzzzz37",
+       "zzzzzzzzzzzzzzzz38",
+       "zzzzzzzzzzzzzzzz39",
+       "zzzzzzzzzzzzzzzz40",
+       "zzzzzzzzzzzzzzzz41",
+       "zzzzzzzzzzzzzzzz42",
+       "zzzzzzzzzzzzzzzz43",
+       "zzzzzzzzzzzzzzzz44",
+       "zzzzzzzzzzzzzzzz45",
+       "zzzzzzzzzzzzzzzz46",
+       "zzzzzzzzzzzzzzzz47",
+       "zzzzzzzzzzzzzzzz48",
+       "zzzzzzzzzzzzzzzz49",
+       "zzzzzzzzzzzzzzzz50",
+       "zzzzzzzzzzzzzzzz51",
+       "zzzzzzzzzzzzzzzz52",
+       "zzzzzzzzzzzzzzzz53",
+       "zzzzzzzzzzzzzzzz54",
+       "zzzzzzzzzzzzzzzz55",
+       "zzzzzzzzzzzzzzzz56",
+       "zzzzzzzzzzzzzzzz57",
+       "zzzzzzzzzzzzzzzz58",
+       "zzzzzzzzzzzzzzzz59",
+       "zzzzzzzzzzzzzzzz60",
+       "zzzzzzzzzzzzzzzz61",
+       "zzzzzzzzzzzzzzzz62",
+       "zzzzzzzzzzzzzzzz63",
+       "zzzzzzzzzzzzzzzz64",
+       "zzzzzzzzzzzzzzzz65",
+       "zzzzzzzzzzzzzzzz66",
+       "zzzzzzzzzzzzzzzz67",
+       "zzzzzzzzzzzzzzzz68",
+       "zzzzzzzzzzzzzzzz69",
+       "zzzzzzzzzzzzzzzz70",
+       "zzzzzzzzzzzzzzzz71",
+       "zzzzzzzzzzzzzzzz72",
+       "zzzzzzzzzzzzzzzz73",
+       "zzzzzzzzzzzzzzzz74",
+       "zzzzzzzzzzzzzzzz75",
+       "zzzzzzzzzzzzzzzz76",
+       "zzzzzzzzzzzzzzzz77",
+       "zzzzzzzzzzzzzzzz78",
+       "zzzzzzzzzzzzzzzz79",
+       "zzzzzzzzzzzzzzzz80",
+       "zzzzzzzzzzzzzzzz81",
+       "zzzzzzzzzzzzzzzz82",
+       "zzzzzzzzzzzzzzzz83",
+       "zzzzzzzzzzzzzzzz84",
+       "zzzzzzzzzzzzzzzz85",
+       "zzzzzzzzzzzzzzzz86",
+       "zzzzzzzzzzzzzzzz87",
+       "zzzzzzzzzzzzzzzz88",
+       "zzzzzzzzzzzzzzzz89",
+       "zzzzzzzzzzzzzzzz90",
+       "zzzzzzzzzzzzzzzz91",
+       "zzzzzzzzzzzzzzzz92",
+       "zzzzzzzzzzzzzzzz93",
+       "zzzzzzzzzzzzzzzz94",
+       "zzzzzzzzzzzzzzzz95",
+       "zzzzzzzzzzzzzzzz96",
+       "zzzzzzzzzzzzzzzz97",
+       "zzzzzzzzzzzzzzzz98",
+       "zzzzzzzzzzzzzzzz99",
+       "zzzzzzzzzzzzzzzz100",
+       "zzzzzzzzzzzzzzzz101",
+       "zzzzzzzzzzzzzzzz102",
+       "zzzzzzzzzzzzzzzz103",
+       "zzzzzzzzzzzzzzzz104",
+       "zzzzzzzzzzzzzzzz105",
+       "zzzzzzzzzzzzzzzz106",
+       "zzzzzzzzzzzzzzzz107",
+       "zzzzzzzzzzzzzzzz108",
+       "zzzzzzzzzzzzzzzz109",
+       "zzzzzzzzzzzzzzzz110",
+       "zzzzzzzzzzzzzzzz111",
+       "zzzzzzzzzzzzzzzz112",
+       "zzzzzzzzzzzzzzzz113",
+       "zzzzzzzzzzzzzzzz114",
+       "zzzzzzzzzzzzzzzz115",
+       "zzzzzzzzzzzzzzzz116",
+       "zzzzzzzzzzzzzzzz117",
+       "zzzzzzzzzzzzzzzz118",
+       "zzzzzzzzzzzzzzzz119",
+       "zzzzzzzzzzzzzzzz120",
+       "zzzzzzzzzzzzzzzz121",
+       "zzzzzzzzzzzzzzzz122",
+       "zzzzzzzzzzzzzzzz123",
+       "zzzzzzzzzzzzzzzz124",
+       "zzzzzzzzzzzzzzzz125",
+       "zzzzzzzzzzzzzzzz126",
+       "zzzzzzzzzzzzzzzz127",
+       "zzzzzzzzzzzzzzzz128",
+       "zzzzzzzzzzzzzzzz129",
+       "zzzzzzzzzzzzzzzz130",
+       "zzzzzzzzzzzzzzzz131",
+       "zzzzzzzzzzzzzzzz132",
+       "zzzzzzzzzzzzzzzz133",
+       "zzzzzzzzzzzzzzzz134",
+       "zzzzzzzzzzzzzzzz135",
+       "zzzzzzzzzzzzzzzz136",
+       "zzzzzzzzzzzzzzzz137",
+       "zzzzzzzzzzzzzzzz138",
+       "zzzzzzzzzzzzzzzz139",
+       "zzzzzzzzzzzzzzzz140",
+       "zzzzzzzzzzzzzzzz141",
+       "zzzzzzzzzzzzzzzz142",
+       "zzzzzzzzzzzzzzzz143",
+       "zzzzzzzzzzzzzzzz144",
+       "zzzzzzzzzzzzzzzz145",
+       "zzzzzzzzzzzzzzzz146",
+       "zzzzzzzzzzzzzzzz147",
+       "zzzzzzzzzzzzzzzz148",
+       "zzzzzzzzzzzzzzzz149",
+       "zzzzzzzzzzzzzzzz150",
+       "zzzzzzzzzzzzzzzz151",
+       "zzzzzzzzzzzzzzzz152",
+       "zzzzzzzzzzzzzzzz153",
+       "zzzzzzzzzzzzzzzz154",
+       "zzzzzzzzzzzzzzzz155",
+       "zzzzzzzzzzzzzzzz156",
+       "zzzzzzzzzzzzzzzz157",
+       "zzzzzzzzzzzzzzzz158",
+       "zzzzzzzzzzzzzzzz159",
+       "zzzzzzzzzzzzzzzz160",
+       "zzzzzzzzzzzzzzzz161",
+       "zzzzzzzzzzzzzzzz162",
+       "zzzzzzzzzzzzzzzz163",
+       "zzzzzzzzzzzzzzzz164",
+       "zzzzzzzzzzzzzzzz165",
+       "zzzzzzzzzzzzzzzz166",
+       "zzzzzzzzzzzzzzzz167",
+       "zzzzzzzzzzzzzzzz168",
+       "zzzzzzzzzzzzzzzz169",
+       "zzzzzzzzzzzzzzzz170",
+       "zzzzzzzzzzzzzzzz171",
+       "zzzzzzzzzzzzzzzz172",
+       "zzzzzzzzzzzzzzzz173",
+       "zzzzzzzzzzzzzzzz174",
+       "zzzzzzzzzzzzzzzz175",
+       "zzzzzzzzzzzzzzzz176",
+       "zzzzzzzzzzzzzzzz177",
+       "zzzzzzzzzzzzzzzz178",
+       "zzzzzzzzzzzzzzzz179",
+       "zzzzzzzzzzzzzzzz180",
+       "zzzzzzzzzzzzzzzz181",
+       "zzzzzzzzzzzzzzzz182",
+       "zzzzzzzzzzzzzzzz183",
+       "zzzzzzzzzzzzzzzz184",
+       "zzzzzzzzzzzzzzzz185",
+       "zzzzzzzzzzzzzzzz186",
+       "zzzzzzzzzzzzzzzz187",
+       "zzzzzzzzzzzzzzzz188",
+       "zzzzzzzzzzzzzzzz189",
+       "zzzzzzzzzzzzzzzz190",
+       "zzzzzzzzzzzzzzzz191",
+       "zzzzzzzzzzzzzzzz192",
+       "zzzzzzzzzzzzzzzz193",
+       "zzzzzzzzzzzzzzzz194",
+       "zzzzzzzzzzzzzzzz195",
+       "zzzzzzzzzzzzzzzz196",
+       "zzzzzzzzzzzzzzzz197",
+       "zzzzzzzzzzzzzzzz198",
+       "zzzzzzzzzzzzzzzz199",
+       "zzzzzzzzzzzzzzzz200",
+       "zzzzzzzzzzzzzzzz201",
+       "zzzzzzzzzzzzzzzz202",
+       "zzzzzzzzzzzzzzzz203",
+       "zzzzzzzzzzzzzzzz204",
+       "zzzzzzzzzzzzzzzz205",
+       "zzzzzzzzzzzzzzzz206",
+       "zzzzzzzzzzzzzzzz207",
+       "zzzzzzzzzzzzzzzz208",
+       "zzzzzzzzzzzzzzzz209",
+       "zzzzzzzzzzzzzzzz210",
+       "zzzzzzzzzzzzzzzz211",
+       "zzzzzzzzzzzzzzzz212",
+       "zzzzzzzzzzzzzzzz213",
+       "zzzzzzzzzzzzzzzz214",
+       "zzzzzzzzzzzzzzzz215",
+       "zzzzzzzzzzzzzzzz216",
+       "zzzzzzzzzzzzzzzz217",
+       "zzzzzzzzzzzzzzzz218",
+       "zzzzzzzzzzzzzzzz219",
+       "zzzzzzzzzzzzzzzz220",
+       "zzzzzzzzzzzzzzzz221",
+       "zzzzzzzzzzzzzzzz222",
+       "zzzzzzzzzzzzzzzz223",
+       "zzzzzzzzzzzzzzzz224",
+       "zzzzzzzzzzzzzzzz225",
+       "zzzzzzzzzzzzzzzz226",
+       "zzzzzzzzzzzzzzzz227",
+       "zzzzzzzzzzzzzzzz228",
+       "zzzzzzzzzzzzzzzz229",
+       "zzzzzzzzzzzzzzzz230",
+       "zzzzzzzzzzzzzzzz231",
+       "zzzzzzzzzzzzzzzz232",
+       "zzzzzzzzzzzzzzzz233",
+       "zzzzzzzzzzzzzzzz234",
+       "zzzzzzzzzzzzzzzz235",
+       "zzzzzzzzzzzzzzzz236",
+       "zzzzzzzzzzzzzzzz237",
+       "zzzzzzzzzzzzzzzz238",
+       "zzzzzzzzzzzzzzzz239",
+       "zzzzzzzzzzzzzzzz240",
+       "zzzzzzzzzzzzzzzz241",
+       "zzzzzzzzzzzzzzzz242",
+       "zzzzzzzzzzzzzzzz243",
+       "zzzzzzzzzzzzzzzz244",
+       "zzzzzzzzzzzzzzzz245",
+       "zzzzzzzzzzzzzzzz246",
+       "zzzzzzzzzzzzzzzz247",
+       "zzzzzzzzzzzzzzzz248",
+       "zzzzzzzzzzzzzzzz249",
+       "zzzzzzzzzzzzzzzz250",
+       "zzzzzzzzzzzzzzzz251",
+       "zzzzzzzzzzzzzzzz252",
+       "zzzzzzzzzzzzzzzz253",
+       "zzzzzzzzzzzzzzzz254",
+       "zzzzzzzzzzzzzzzz255",
+       "zzzzzzzzzzzzzzzz256",
+       "zzzzzzzzzzzzzzzz257",
+       "zzzzzzzzzzzzzzzz258",
+       "zzzzzzzzzzzzzzzz259",
+       "zzzzzzzzzzzzzzzz260",
+       "zzzzzzzzzzzzzzzz261",
+       "zzzzzzzzzzzzzzzz262",
+       "zzzzzzzzzzzzzzzz263",
+       "zzzzzzzzzzzzzzzz264",
+       "zzzzzzzzzzzzzzzz265",
+       "zzzzzzzzzzzzzzzz266",
+       "zzzzzzzzzzzzzzzz267",
+       "zzzzzzzzzzzzzzzz268",
+       "zzzzzzzzzzzzzzzz269",
+       "zzzzzzzzzzzzzzzz270",
+       "zzzzzzzzzzzzzzzz271",
+       "zzzzzzzzzzzzzzzz272",
+       "zzzzzzzzzzzzzzzz273",
+       "zzzzzzzzzzzzzzzz274",
+       "zzzzzzzzzzzzzzzz275",
+       "zzzzzzzzzzzzzzzz276",
+       "zzzzzzzzzzzzzzzz277",
+       "zzzzzzzzzzzzzzzz278",
+       "zzzzzzzzzzzzzzzz279",
+       "zzzzzzzzzzzzzzzz280",
+       "zzzzzzzzzzzzzzzz281",
+       "zzzzzzzzzzzzzzzz282",
+       "zzzzzzzzzzzzzzzz283",
+       "zzzzzzzzzzzzzzzz284",
+       "zzzzzzzzzzzzzzzz285",
+       "zzzzzzzzzzzzzzzz286",
+       "zzzzzzzzzzzzzzzz287",
+       "zzzzzzzzzzzzzzzz288",
+       "zzzzzzzzzzzzzzzz289",
+       "zzzzzzzzzzzzzzzz290",
+       "zzzzzzzzzzzzzzzz291",
+       "zzzzzzzzzzzzzzzz292",
+       "zzzzzzzzzzzzzzzz293",
+       "zzzzzzzzzzzzzzzz294",
+       "zzzzzzzzzzzzzzzz295",
+       "zzzzzzzzzzzzzzzz296",
+       "zzzzzzzzzzzzzzzz297",
+       "zzzzzzzzzzzzzzzz298",
+       "zzzzzzzzzzzzzzzz299",
+       "zzzzzzzzzzzzzzzz300",
+       "zzzzzzzzzzzzzzzz301",
+       "zzzzzzzzzzzzzzzz302",
+       "zzzzzzzzzzzzzzzz303",
+       "zzzzzzzzzzzzzzzz304",
+       "zzzzzzzzzzzzzzzz305",
+       "zzzzzzzzzzzzzzzz306",
+       "zzzzzzzzzzzzzzzz307",
+       "zzzzzzzzzzzzzzzz308",
+       "zzzzzzzzzzzzzzzz309",
+       "zzzzzzzzzzzzzzzz310",
+       "zzzzzzzzzzzzzzzz311",
+       "zzzzzzzzzzzzzzzz312",
+       "zzzzzzzzzzzzzzzz313",
+       "zzzzzzzzzzzzzzzz314",
+       "zzzzzzzzzzzzzzzz315",
+       "zzzzzzzzzzzzzzzz316",
+       "zzzzzzzzzzzzzzzz317",
+       "zzzzzzzzzzzzzzzz318",
+       "zzzzzzzzzzzzzzzz319",
+       "zzzzzzzzzzzzzzzz320",
+       "zzzzzzzzzzzzzzzz321",
+       "zzzzzzzzzzzzzzzz322",
+       "zzzzzzzzzzzzzzzz323",
+       "zzzzzzzzzzzzzzzz324",
+       "zzzzzzzzzzzzzzzz325",
+       "zzzzzzzzzzzzzzzz326",
+       "zzzzzzzzzzzzzzzz327",
+       "zzzzzzzzzzzzzzzz328",
+       "zzzzzzzzzzzzzzzz329",
+       "zzzzzzzzzzzzzzzz330",
+       "zzzzzzzzzzzzzzzz331",
+       "zzzzzzzzzzzzzzzz332",
+       "zzzzzzzzzzzzzzzz333",
+       "zzzzzzzzzzzzzzzz334",
+       "zzzzzzzzzzzzzzzz335",
+       "zzzzzzzzzzzzzzzz336",
+       "zzzzzzzzzzzzzzzz337",
+       "zzzzzzzzzzzzzzzz338",
+       "zzzzzzzzzzzzzzzz339",
+       "zzzzzzzzzzzzzzzz340",
+       "zzzzzzzzzzzzzzzz341",
+       "zzzzzzzzzzzzzzzz342",
+       "zzzzzzzzzzzzzzzz343",
+       "zzzzzzzzzzzzzzzz344",
+       "zzzzzzzzzzzzzzzz345",
+       "zzzzzzzzzzzzzzzz346",
+       "zzzzzzzzzzzzzzzz347",
+       "zzzzzzzzzzzzzzzz348",
+       "zzzzzzzzzzzzzzzz349",
+       "zzzzzzzzzzzzzzzz350",
+       "zzzzzzzzzzzzzzzz351",
+       "zzzzzzzzzzzzzzzz352",
+       "zzzzzzzzzzzzzzzz353",
+       "zzzzzzzzzzzzzzzz354",
+       "zzzzzzzzzzzzzzzz355",
+       "zzzzzzzzzzzzzzzz356",
+       "zzzzzzzzzzzzzzzz357",
+       "zzzzzzzzzzzzzzzz358",
+       "zzzzzzzzzzzzzzzz359",
+       "zzzzzzzzzzzzzzzz360",
+       "zzzzzzzzzzzzzzzz361",
+       "zzzzzzzzzzzzzzzz362",
+       "zzzzzzzzzzzzzzzz363",
+       "zzzzzzzzzzzzzzzz364",
+       "zzzzzzzzzzzzzzzz365",
+       "zzzzzzzzzzzzzzzz366",
+       "zzzzzzzzzzzzzzzz367",
+       "zzzzzzzzzzzzzzzz368",
+       "zzzzzzzzzzzzzzzz369",
+       "zzzzzzzzzzzzzzzz370",
+       "zzzzzzzzzzzzzzzz371",
+       "zzzzzzzzzzzzzzzz372",
+       "zzzzzzzzzzzzzzzz373",
+       "zzzzzzzzzzzzzzzz374",
+       "zzzzzzzzzzzzzzzz375",
+       "zzzzzzzzzzzzzzzz376",
+       "zzzzzzzzzzzzzzzz377",
+       "zzzzzzzzzzzzzzzz378",
+       "zzzzzzzzzzzzzzzz379",
+       "zzzzzzzzzzzzzzzz380",
+       "zzzzzzzzzzzzzzzz381",
+       "zzzzzzzzzzzzzzzz382",
+       "zzzzzzzzzzzzzzzz383",
+       "zzzzzzzzzzzzzzzz384",
+       "zzzzzzzzzzzzzzzz385",
+       "zzzzzzzzzzzzzzzz386",
+       "zzzzzzzzzzzzzzzz387",
+       "zzzzzzzzzzzzzzzz388",
+       "zzzzzzzzzzzzzzzz389",
+       "zzzzzzzzzzzzzzzz390",
+       "zzzzzzzzzzzzzzzz391",
+       "zzzzzzzzzzzzzzzz392",
+       "zzzzzzzzzzzzzzzz393",
+       "zzzzzzzzzzzzzzzz394",
+       "zzzzzzzzzzzzzzzz395",
+       "zzzzzzzzzzzzzzzz396",
+       "zzzzzzzzzzzzzzzz397",
+       "zzzzzzzzzzzzzzzz398",
+       "zzzzzzzzzzzzzzzz399"
+      ]
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "✅ deleted",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ deleted\"}}]"
+     },
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "♻️ *Backup of the deleted object* — remediation `7`. Restore with `kubectl apply -f -` and this manifest:\n```\n{\n  \"kind\": \"Service\",\n  \"metadata\": {\n    \"name\": \"x\"\n  },\n  \"data\": [\n    \"zzzzzzzzzzzzzzzz0\",\n    \"zzzzzzzzzzzzzzzz1\",\n    \"zzzzzzzzzzzzzzzz2\",\n    \"zzzzzzzzzzzzzzzz3\",\n    \"zzzzzzzzzzzzzzzz4\",\n    \"zzzzzzzzzzzzzzzz5\",\n    \"zzzzzzzzzzzzzzzz6\",\n    \"zzzzzzzzzzzzzzzz7\",\n    \"zzzzzzzzzzzzzzzz8\",\n    \"zzzzzzzzzzzzzzzz9\",\n    \"zzzzzzzzzzzzzzzz10\",\n    \"zzzzzzzzzzzzzzzz11\",\n    \"zzzzzzzzzzzzzzzz12\",\n    \"zzzzzzzzzzzzzzzz13\",\n    \"zzzzzzzzzzzzzzzz14\",\n    \"zzzzzzzzzzzzzzzz15\",\n    \"zzzzzzzzzzzzzzzz16\",\n    \"zzzzzzzzzzzzzzzz17\",\n    \"zzzzzzzzzzzzzzzz18\",\n    \"zzzzzzzzzzzzzzzz19\",\n    \"zzzzzzzzzzzzzzzz20\",\n    \"zzzzzzzzzzzzzzzz21\",\n    \"zzzzzzzzzzzzzzzz22\",\n    \"zzzzzzzzzzzzzzzz23\",\n    \"zzzzzzzzzzzzzzzz24\",\n    \"zzzzzzzzzzzzzzzz25\",\n    \"zzzzzzzzzzzzzzzz26\",\n    \"zzzzzzzzzzzzzzzz27\",\n    \"zzzzzzzzzzzzzzzz28\",\n    \"zzzzzzzzzzzzzzzz29\",\n    \"zzzzzzzzzzzzzzzz30\",\n    \"zzzzzzzzzzzzzzzz31\",\n    \"zzzzzzzzzzzzzzzz32\",\n    \"zzzzzzzzzzzzzzzz33\",\n    \"zzzzzzzzzzzzzzzz34\",\n    \"zzzzzzzzzzzzzzzz35\",\n    \"zzzzzzzzzzzzzzzz36\",\n    \"zzzzzzzzzzzzzzzz37\",\n    \"zzzzzzzzzzzzzzzz38\",\n    \"zzzzzzzzzzzzzzzz39\",\n    \"zzzzzzzzzzzzzzzz40\",\n    \"zzzzzzzzzzzzzzzz41\",\n    \"zzzzzzzzzzzzzzzz42\",\n    \"zzzzzzzzzzzzzzzz43\",\n    \"zzzzzzzzzzzzzzzz44\",\n    \"zzzzzzzzzzzzzzzz45\",\n    \"zzzzzzzzzzzzzzzz46\",\n    \"zzzzzzzzzzzzzzzz47\",\n    \"zzzzzzzzzzzzzzzz48\",\n    \"zzzzzzzzzzzzzzzz49\",\n    \"zzzzzzzzzzzzzzzz50\",\n    \"zzzzzzzzzzzzzzzz51\",\n    \"zzzzzzzzzzzzzzzz52\",\n    \"zzzzzzzzzzzzzzzz53\",\n    \"zzzzzzzzzzzzzzzz54\",\n    \"zzzzzzzzzzzzzzzz55\",\n    \"zzzzzzzzzzzzzzzz56\",\n    \"zzzzzzzzzzzzzzzz57\",\n    \"zzzzzzzzzzzzzzzz58\",\n    \"zzzzzzzzzzzzzzzz59\",\n    \"zzzzzzzzzzzzzzzz60\",\n    \"zzzzzzzzzzzzzzzz61\",\n    \"zzzzzzzzzzzzzzzz62\",\n    \"zzzzzzzzzzzzzzzz63\",\n    \"zzzzzzzzzzzzzzzz64\",\n    \"zzzzzzzzzzzzzzzz65\",\n    \"zzzzzzzzzzzzzzzz66\",\n    \"zzzzzzzzzzzzzzzz67\",\n    \"zzzzzzzzzzzzzzzz68\",\n    \"zzzzzzzzzzzzzzzz69\",\n    \"zzzzzzzzzzzzzzzz70\",\n    \"zzzzzzzzzzzzzzzz71\",\n    \"zzzzzzzzzzzzzzzz72\",\n    \"zzzzzzzzzzzzzzzz73\",\n    \"zzzzzzzzzzzzzzzz74\",\n    \"zzzzzzzzzzzzzzzz75\",\n    \"zzzzzzzzzzzzzzzz76\",\n    \"zzzzzzzzzzzzzzzz77\",\n    \"zzzzzzzzzzzzzzzz78\",\n    \"zzzzzzzzzzzzzzzz79\",\n    \"zzzzzzzzzzzzzzzz80\",\n    \"zzzzzzzzzzzzzzzz81\",\n    \"zzzzzzzzzzzzzzzz82\",\n    \"zzzzzzzzzzzzzzzz83\",\n    \"zzzzzzzzzzzzzzzz84\",\n    \"zzzzzzzzzzzzzzzz85\",\n    \"zzzzzzzzzzzzzzzz86\",\n    \"zzzzzzzzzzzzzzzz87\",\n    \"zzzzzzzzzzzzzzzz88\",\n    \"zzzzzzzzzzzzzzzz89\",\n    \"zzzzzzzzzzzzzzzz90\",\n    \"zzzzzzzzzzzzzzzz91\",\n    \"zzzzzzzzzzzzzzzz92\",\n    \"zzzzzzzzzzzzzzzz93\",\n    \"zzzzzzzzzzzzzzzz94\",\n    \"zzzzzzzzzzzzzzzz95\",\n    \"zzzzzzzzzzzzzzzz96\",\n    \"zzzzzzzzzzzzzzzz97\",\n    \"zzzzzzzzzzzzzzzz98\",\n    \"zzzzzzzzzzzzzzzz99\",\n    \"zzzzzzzzzzzzzzzz100\",\n    \"zzzzzzzzzzzzzzzz101\",\n    \"zzzzzzzzzzzzzzzz102\",\n    \"zzzzzzzzzzzzzzzz103\",\n    \"zzzzzzzzzzzzzzzz104\",\n    \"zzzzzzzzzzzzzzzz105\",\n    \"zzzzzzzzzzzzzzzz106\",\n    \"zzzzzzzzzzzzzzzz107\",\n    \"zzzzzzzzzzzzzzzz108\",\n    \"zzzzzzzzzzzzzzzz109\",\n    \"zzzzzzzzzzzzzzzz110\",\n    \"zzzzzzzzzzzzzzzz111\",\n    \"zzzzzzzzzzzzzzzz112\",\n    \"zzzzzzzzzzzzzzzz113\",\n    \"zzzzzzzzzzzzzzzz114\",\n    \"zzzzzzzzzzzzzzzz115\",\n    \"zzzzzzzzzzzzzzzz116\",\n    \"zzzzzzzzzzzzzzzz117\",\n    \"zzzzzzzzzzzzzzzz118\",\n    \"zzzzzzzzzzzzzzzz119\",\n    \"zzzzzzzzzzzzzzzz120\",\n    \"zzzzzzzzzzzzzzzz121\",\n    \"zzzzzzzzzzzzzzzz122\",\n    \"zzzzzzzzzzzzzzzz123\",\n    \"zzzzzzzzzzzzzzzz124\",\n    \"zzzzzzzzzzzzzzzz125\",\n    \"zzzzzzzzzzzzzzzz126\",\n    \"zzzzzzzzzzzzzzzz127\",\n    \"zzzzzzzzzzzzzzzz128\",\n    \"zzzzzzzzzzzzzzzz129\",\n    \"zzzzzzzzzzzzzzzz130\",\n    \"zzzzzzzzzzzzzzzz131\",\n    \"zzzzzzzzzzzzzzzz132\",\n    \"zzzzzzzzzzzzzzzz133\",\n    \"zzzzzzzzzzzzzzzz134\",\n    \"zzzzzzzzzzzzzzzz135\",\n    \"zzzzzzzzzzzzzzzz136\",\n    \"zzzzzzzzzzzzzzzz137\",\n```",
+      "blocks": null
+     },
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "```\n    \"zzzzzzzzzzzzzzzz138\",\n    \"zzzzzzzzzzzzzzzz139\",\n    \"zzzzzzzzzzzzzzzz140\",\n    \"zzzzzzzzzzzzzzzz141\",\n    \"zzzzzzzzzzzzzzzz142\",\n    \"zzzzzzzzzzzzzzzz143\",\n    \"zzzzzzzzzzzzzzzz144\",\n    \"zzzzzzzzzzzzzzzz145\",\n    \"zzzzzzzzzzzzzzzz146\",\n    \"zzzzzzzzzzzzzzzz147\",\n    \"zzzzzzzzzzzzzzzz148\",\n    \"zzzzzzzzzzzzzzzz149\",\n    \"zzzzzzzzzzzzzzzz150\",\n    \"zzzzzzzzzzzzzzzz151\",\n    \"zzzzzzzzzzzzzzzz152\",\n    \"zzzzzzzzzzzzzzzz153\",\n    \"zzzzzzzzzzzzzzzz154\",\n    \"zzzzzzzzzzzzzzzz155\",\n    \"zzzzzzzzzzzzzzzz156\",\n    \"zzzzzzzzzzzzzzzz157\",\n    \"zzzzzzzzzzzzzzzz158\",\n    \"zzzzzzzzzzzzzzzz159\",\n    \"zzzzzzzzzzzzzzzz160\",\n    \"zzzzzzzzzzzzzzzz161\",\n    \"zzzzzzzzzzzzzzzz162\",\n    \"zzzzzzzzzzzzzzzz163\",\n    \"zzzzzzzzzzzzzzzz164\",\n    \"zzzzzzzzzzzzzzzz165\",\n    \"zzzzzzzzzzzzzzzz166\",\n    \"zzzzzzzzzzzzzzzz167\",\n    \"zzzzzzzzzzzzzzzz168\",\n    \"zzzzzzzzzzzzzzzz169\",\n    \"zzzzzzzzzzzzzzzz170\",\n    \"zzzzzzzzzzzzzzzz171\",\n    \"zzzzzzzzzzzzzzzz172\",\n    \"zzzzzzzzzzzzzzzz173\",\n    \"zzzzzzzzzzzzzzzz174\",\n    \"zzzzzzzzzzzzzzzz175\",\n    \"zzzzzzzzzzzzzzzz176\",\n    \"zzzzzzzzzzzzzzzz177\",\n    \"zzzzzzzzzzzzzzzz178\",\n    \"zzzzzzzzzzzzzzzz179\",\n    \"zzzzzzzzzzzzzzzz180\",\n    \"zzzzzzzzzzzzzzzz181\",\n    \"zzzzzzzzzzzzzzzz182\",\n    \"zzzzzzzzzzzzzzzz183\",\n    \"zzzzzzzzzzzzzzzz184\",\n    \"zzzzzzzzzzzzzzzz185\",\n    \"zzzzzzzzzzzzzzzz186\",\n    \"zzzzzzzzzzzzzzzz187\",\n    \"zzzzzzzzzzzzzzzz188\",\n    \"zzzzzzzzzzzzzzzz189\",\n    \"zzzzzzzzzzzzzzzz190\",\n    \"zzzzzzzzzzzzzzzz191\",\n    \"zzzzzzzzzzzzzzzz192\",\n    \"zzzzzzzzzzzzzzzz193\",\n    \"zzzzzzzzzzzzzzzz194\",\n    \"zzzzzzzzzzzzzzzz195\",\n    \"zzzzzzzzzzzzzzzz196\",\n    \"zzzzzzzzzzzzzzzz197\",\n    \"zzzzzzzzzzzzzzzz198\",\n    \"zzzzzzzzzzzzzzzz199\",\n    \"zzzzzzzzzzzzzzzz200\",\n    \"zzzzzzzzzzzzzzzz201\",\n    \"zzzzzzzzzzzzzzzz202\",\n    \"zzzzzzzzzzzzzzzz203\",\n    \"zzzzzzzzzzzzzzzz204\",\n    \"zzzzzzzzzzzzzzzz205\",\n    \"zzzzzzzzzzzzzzzz206\",\n    \"zzzzzzzzzzzzzzzz207\",\n    \"zzzzzzzzzzzzzzzz208\",\n    \"zzzzzzzzzzzzzzzz209\",\n    \"zzzzzzzzzzzzzzzz210\",\n    \"zzzzzzzzzzzzzzzz211\",\n    \"zzzzzzzzzzzzzzzz212\",\n    \"zzzzzzzzzzzzzzzz213\",\n    \"zzzzzzzzzzzzzzzz214\",\n    \"zzzzzzzzzzzzzzzz215\",\n    \"zzzzzzzzzzzzzzzz216\",\n    \"zzzzzzzzzzzzzzzz217\",\n    \"zzzzzzzzzzzzzzzz218\",\n    \"zzzzzzzzzzzzzzzz219\",\n    \"zzzzzzzzzzzzzzzz220\",\n    \"zzzzzzzzzzzzzzzz221\",\n    \"zzzzzzzzzzzzzzzz222\",\n    \"zzzzzzzzzzzzzzzz223\",\n    \"zzzzzzzzzzzzzzzz224\",\n    \"zzzzzzzzzzzzzzzz225\",\n    \"zzzzzzzzzzzzzzzz226\",\n    \"zzzzzzzzzzzzzzzz227\",\n    \"zzzzzzzzzzzzzzzz228\",\n    \"zzzzzzzzzzzzzzzz229\",\n    \"zzzzzzzzzzzzzzzz230\",\n    \"zzzzzzzzzzzzzzzz231\",\n    \"zzzzzzzzzzzzzzzz232\",\n    \"zzzzzzzzzzzzzzzz233\",\n    \"zzzzzzzzzzzzzzzz234\",\n    \"zzzzzzzzzzzzzzzz235\",\n    \"zzzzzzzzzzzzzzzz236\",\n    \"zzzzzzzzzzzzzzzz237\",\n    \"zzzzzzzzzzzzzzzz238\",\n    \"zzzzzzzzzzzzzzzz239\",\n    \"zzzzzzzzzzzzzzzz240\",\n    \"zzzzzzzzzzzzzzzz241\",\n    \"zzzzzzzzzzzzzzzz242\",\n    \"zzzzzzzzzzzzzzzz243\",\n    \"zzzzzzzzzzzzzzzz244\",\n    \"zzzzzzzzzzzzzzzz245\",\n    \"zzzzzzzzzzzzzzzz246\",\n    \"zzzzzzzzzzzzzzzz247\",\n    \"zzzzzzzzzzzzzzzz248\",\n    \"zzzzzzzzzzzzzzzz249\",\n    \"zzzzzzzzzzzzzzzz250\",\n    \"zzzzzzzzzzzzzzzz251\",\n    \"zzzzzzzzzzzzzzzz252\",\n    \"zzzzzzzzzzzzzzzz253\",\n    \"zzzzzzzzzzzzzzzz254\",\n    \"zzzzzzzzzzzzzzzz255\",\n    \"zzzzzzzzzzzzzzzz256\",\n    \"zzzzzzzzzzzzzzzz257\",\n    \"zzzzzzzzzzzzzzzz258\",\n    \"zzzzzzzzzzzzzzzz259\",\n    \"zzzzzzzzzzzzzzzz260\",\n    \"zzzzzzzzzzzzzzzz261\",\n    \"zzzzzzzzzzzzzzzz262\",\n    \"zzzzzzzzzzzzzzzz263\",\n    \"zzzzzzzzzzzzzzzz264\",\n    \"zzzzzzzzzzzzzzzz265\",\n    \"zzzzzzzzzzzzzzzz266\",\n    \"zzzzzzzzzzzzzzzz267\",\n    \"zzzzzzzzzzzzzzzz268\",\n    \"zzzzzzzzzzzzzzzz269\",\n    \"zzzzzzzzzzzzzzzz270\",\n    \"zzzzzzzzzzzzzzzz271\",\n    \"zzzzzzzzzzzzzzzz272\",\n    \"zzzzzzzzzzzzzzzz273\",\n    \"zzzzzzzzzzzzzzzz274\",\n    \"zzzzzzzzzzzzzzzz275\",\n    \"zzzzzzzzzzzzzzzz276\",\n    \"zzzzzzzzzzzzzzzz277\",\n```",
+      "blocks": null
+     },
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "```\n    \"zzzzzzzzzzzzzzzz278\",\n    \"zzzzzzzzzzzzzzzz279\",\n    \"zzzzzzzzzzzzzzzz280\",\n    \"zzzzzzzzzzzzzzzz281\",\n    \"zzzzzzzzzzzzzzzz282\",\n    \"zzzzzzzzzzzzzzzz283\",\n    \"zzzzzzzzzzzzzzzz284\",\n    \"zzzzzzzzzzzzzzzz285\",\n    \"zzzzzzzzzzzzzzzz286\",\n    \"zzzzzzzzzzzzzzzz287\",\n    \"zzzzzzzzzzzzzzzz288\",\n    \"zzzzzzzzzzzzzzzz289\",\n    \"zzzzzzzzzzzzzzzz290\",\n    \"zzzzzzzzzzzzzzzz291\",\n    \"zzzzzzzzzzzzzzzz292\",\n    \"zzzzzzzzzzzzzzzz293\",\n    \"zzzzzzzzzzzzzzzz294\",\n    \"zzzzzzzzzzzzzzzz295\",\n    \"zzzzzzzzzzzzzzzz296\",\n    \"zzzzzzzzzzzzzzzz297\",\n    \"zzzzzzzzzzzzzzzz298\",\n    \"zzzzzzzzzzzzzzzz299\",\n    \"zzzzzzzzzzzzzzzz300\",\n    \"zzzzzzzzzzzzzzzz301\",\n    \"zzzzzzzzzzzzzzzz302\",\n    \"zzzzzzzzzzzzzzzz303\",\n    \"zzzzzzzzzzzzzzzz304\",\n    \"zzzzzzzzzzzzzzzz305\",\n    \"zzzzzzzzzzzzzzzz306\",\n    \"zzzzzzzzzzzzzzzz307\",\n    \"zzzzzzzzzzzzzzzz308\",\n    \"zzzzzzzzzzzzzzzz309\",\n    \"zzzzzzzzzzzzzzzz310\",\n    \"zzzzzzzzzzzzzzzz311\",\n    \"zzzzzzzzzzzzzzzz312\",\n    \"zzzzzzzzzzzzzzzz313\",\n    \"zzzzzzzzzzzzzzzz314\",\n    \"zzzzzzzzzzzzzzzz315\",\n    \"zzzzzzzzzzzzzzzz316\",\n    \"zzzzzzzzzzzzzzzz317\",\n    \"zzzzzzzzzzzzzzzz318\",\n    \"zzzzzzzzzzzzzzzz319\",\n    \"zzzzzzzzzzzzzzzz320\",\n    \"zzzzzzzzzzzzzzzz321\",\n    \"zzzzzzzzzzzzzzzz322\",\n    \"zzzzzzzzzzzzzzzz323\",\n    \"zzzzzzzzzzzzzzzz324\",\n    \"zzzzzzzzzzzzzzzz325\",\n    \"zzzzzzzzzzzzzzzz326\",\n    \"zzzzzzzzzzzzzzzz327\",\n    \"zzzzzzzzzzzzzzzz328\",\n    \"zzzzzzzzzzzzzzzz329\",\n    \"zzzzzzzzzzzzzzzz330\",\n    \"zzzzzzzzzzzzzzzz331\",\n    \"zzzzzzzzzzzzzzzz332\",\n    \"zzzzzzzzzzzzzzzz333\",\n    \"zzzzzzzzzzzzzzzz334\",\n    \"zzzzzzzzzzzzzzzz335\",\n    \"zzzzzzzzzzzzzzzz336\",\n    \"zzzzzzzzzzzzzzzz337\",\n    \"zzzzzzzzzzzzzzzz338\",\n    \"zzzzzzzzzzzzzzzz339\",\n    \"zzzzzzzzzzzzzzzz340\",\n    \"zzzzzzzzzzzzzzzz341\",\n    \"zzzzzzzzzzzzzzzz342\",\n    \"zzzzzzzzzzzzzzzz343\",\n    \"zzzzzzzzzzzzzzzz344\",\n    \"zzzzzzzzzzzzzzzz345\",\n    \"zzzzzzzzzzzzzzzz346\",\n    \"zzzzzzzzzzzzzzzz347\",\n    \"zzzzzzzzzzzzzzzz348\",\n    \"zzzzzzzzzzzzzzzz349\",\n    \"zzzzzzzzzzzzzzzz350\",\n    \"zzzzzzzzzzzzzzzz351\",\n    \"zzzzzzzzzzzzzzzz352\",\n    \"zzzzzzzzzzzzzzzz353\",\n    \"zzzzzzzzzzzzzzzz354\",\n    \"zzzzzzzzzzzzzzzz355\",\n    \"zzzzzzzzzzzzzzzz356\",\n    \"zzzzzzzzzzzzzzzz357\",\n    \"zzzzzzzzzzzzzzzz358\",\n    \"zzzzzzzzzzzzzzzz359\",\n    \"zzzzzzzzzzzzzzzz360\",\n    \"zzzzzzzzzzzzzzzz361\",\n    \"zzzzzzzzzzzzzzzz362\",\n    \"zzzzzzzzzzzzzzzz363\",\n    \"zzzzzzzzzzzzzzzz364\",\n    \"zzzzzzzzzzzzzzzz365\",\n    \"zzzzzzzzzzzzzzzz366\",\n    \"zzzzzzzzzzzzzzzz367\",\n    \"zzzzzzzzzzzzzzzz368\",\n    \"zzzzzzzzzzzzzzzz369\",\n    \"zzzzzzzzzzzzzzzz370\",\n    \"zzzzzzzzzzzzzzzz371\",\n    \"zzzzzzzzzzzzzzzz372\",\n    \"zzzzzzzzzzzzzzzz373\",\n    \"zzzzzzzzzzzzzzzz374\",\n    \"zzzzzzzzzzzzzzzz375\",\n    \"zzzzzzzzzzzzzzzz376\",\n    \"zzzzzzzzzzzzzzzz377\",\n    \"zzzzzzzzzzzzzzzz378\",\n    \"zzzzzzzzzzzzzzzz379\",\n    \"zzzzzzzzzzzzzzzz380\",\n    \"zzzzzzzzzzzzzzzz381\",\n    \"zzzzzzzzzzzzzzzz382\",\n    \"zzzzzzzzzzzzzzzz383\",\n    \"zzzzzzzzzzzzzzzz384\",\n    \"zzzzzzzzzzzzzzzz385\",\n    \"zzzzzzzzzzzzzzzz386\",\n    \"zzzzzzzzzzzzzzzz387\",\n    \"zzzzzzzzzzzzzzzz388\",\n    \"zzzzzzzzzzzzzzzz389\",\n    \"zzzzzzzzzzzzzzzz390\",\n    \"zzzzzzzzzzzzzzzz391\",\n    \"zzzzzzzzzzzzzzzz392\",\n    \"zzzzzzzzzzzzzzzz393\",\n    \"zzzzzzzzzzzzzzzz394\",\n    \"zzzzzzzzzzzzzzzz395\",\n    \"zzzzzzzzzzzzzzzz396\",\n    \"zzzzzzzzzzzzzzzz397\",\n    \"zzzzzzzzzzzzzzzz398\",\n    \"zzzzzzzzzzzzzzzz399\"\n  ]\n}\n```",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "✅ deleted"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-backup-post-fails",
+   "in": {
+    "name": "approve-backup-post-fails",
+    "approve": true,
+    "value": "7",
+    "failMethod": "postMessage",
+    "exec": {
+     "text": "✅ deleted",
+     "backup": {
+      "a": 1
+     },
+     "target": {
+      "namespace": "ns",
+      "name": "app"
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "✅ deleted",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"✅ deleted\"}}]"
+     },
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "♻️ *Backup of the deleted object* — remediation `7`. Restore with `kubectl apply -f -` and this manifest:\n```\n{\n  \"a\": 1\n}\n```",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "✅ deleted"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "check",
+      7,
+      "C1",
+      "1.1",
+      {
+       "namespace": "ns",
+       "name": "app"
+      },
+      null
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-value-prefix",
+   "in": {
+    "name": "approve-value-prefix",
+    "approve": true,
+    "value": "7abc",
+    "exec": {
+     "text": "ok"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "ok",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"ok\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "ok"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-value-bad",
+   "in": {
+    "name": "approve-value-bad",
+    "approve": true,
+    "value": "abc",
+    "exec": {
+     "text": "ok"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-value-missing",
+   "in": {
+    "name": "approve-value-missing",
+    "approve": true,
+    "value": null,
+    "exec": {
+     "text": "ok"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-no-channel",
+   "in": {
+    "name": "approve-no-channel",
+    "approve": true,
+    "value": "7",
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "message": {
+      "ts": "2.2"
+     }
+    },
+    "exec": {
+     "text": "ok"
+    }
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-no-user",
+   "in": {
+    "name": "approve-no-user",
+    "approve": true,
+    "value": "7",
+    "body": {
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2"
+     }
+    },
+    "exec": {
+     "text": "ok"
+    }
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "approve-no-ts",
+   "in": {
+    "name": "approve-no-ts",
+    "approve": true,
+    "value": "7",
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     }
+    },
+    "exec": {
+     "text": "ok"
+    }
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "unauthorized",
+   "in": {
+    "name": "unauthorized",
+    "approve": true,
+    "value": "7",
+    "approvers": [
+     "UA"
+    ],
+    "exec": {
+     "text": "ok"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postEphemeral",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": null,
+      "user": "U1",
+      "text": ":denied: You're not authorized to approve/reject remediations (SLACK_APPROVER_USERS).",
+      "blocks": null
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "unauthorized-reject",
+   "in": {
+    "name": "unauthorized-reject",
+    "approve": false,
+    "value": "7",
+    "approvers": [
+     "UA"
+    ],
+    "rejectText": "x",
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postEphemeral",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": null,
+      "user": "U1",
+      "text": ":denied: You're not authorized to approve/reject remediations (SLACK_APPROVER_USERS).",
+      "blocks": null
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "oncall-fallback-denied",
+   "in": {
+    "name": "oncall-fallback-denied",
+    "approve": true,
+    "value": "7",
+    "oncall": [
+     "UO"
+    ],
+    "exec": {
+     "text": "ok"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postEphemeral",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": null,
+      "user": "U1",
+      "text": ":denied: You're not authorized to approve/reject remediations (SLACK_APPROVER_USERS).",
+      "blocks": null
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "authorized",
+   "in": {
+    "name": "authorized",
+    "approve": true,
+    "value": "7",
+    "approvers": [
+     "U1",
+     "U2"
+    ],
+    "exec": {
+     "text": "ok",
+     "target": {
+      "namespace": "n",
+      "name": "a"
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "ok",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"ok\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "ok"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "check",
+      7,
+      "C1",
+      "1.1",
+      {
+       "namespace": "n",
+       "name": "a"
+      },
+      null
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "exec-throws",
+   "in": {
+    "name": "exec-throws",
+    "approve": true,
+    "value": "7",
+    "execThrows": true,
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⚠️ *I could not handle this remediation* — an internal error: `claim failed`.\nDetails are in the agent log.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⚠️ *I could not handle this remediation* — an internal error: `claim failed`.\\nDetails are in the agent log.\"}}]"
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "sched-throws",
+   "in": {
+    "name": "sched-throws",
+    "approve": true,
+    "value": "7",
+    "schedThrows": true,
+    "exec": {
+     "text": "ok",
+     "target": {
+      "namespace": "n",
+      "name": "a"
+     }
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "ok",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"ok\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "ok"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [
+     [
+      "check",
+      7,
+      "C1",
+      "1.1",
+      {
+       "namespace": "n",
+       "name": "a"
+      },
+      null
+     ]
+    ],
+    "exec": [
+     [
+      7,
+      "U1"
+     ]
+    ],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "click",
+   "name": "progress-update-fails",
+   "in": {
+    "name": "progress-update-fails",
+    "approve": true,
+    "value": "7",
+    "failMethod": "update",
+    "failNth": 1,
+    "exec": {
+     "text": "ok"
+    },
+    "body": {
+     "user": {
+      "id": "U1"
+     },
+     "channel": {
+      "id": "C1"
+     },
+     "message": {
+      "ts": "2.2",
+      "thread_ts": "1.1"
+     }
+    }
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⏳ Executing remediation 7 — approved by <@U1>...",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⏳ Executing remediation 7 — approved by <@U1>...\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": "⚠️ *I could not handle this remediation* — an internal error: `slack boom`.\nDetails are in the agent log.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"⚠️ *I could not handle this remediation* — an internal error: `slack boom`.\\nDetails are in the agent log.\"}}]"
+     }
+    ],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-empty",
+   "in": {
+    "name": "tick-empty"
+   },
+   "log": {
+    "calls": [],
+    "notes": [],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-verdicts",
+   "in": {
+    "name": "tick-verdicts",
+    "due": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "✅ *Verified* — recovered"
+     },
+     {
+      "channel": "C2",
+      "threadTs": "5.5",
+      "text": "⚠️ worse"
+     }
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "✅ *Verified* — recovered",
+      "blocks": null
+     },
+     {
+      "method": "postMessage",
+      "channel": "C2",
+      "thread_ts": "5.5",
+      "ts": null,
+      "user": null,
+      "text": "⚠️ worse",
+      "blocks": null
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "Post-remediation verification: ✅ *Verified* — recovered"
+     ],
+     [
+      "5.5",
+      "Post-remediation verification: ⚠️ worse"
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-expired",
+   "in": {
+    "name": "tick-expired",
+    "expired": [
+     {
+      "id": 3,
+      "channel": "C1",
+      "ts": "2.2",
+      "threadTs": "1.1",
+      "summary": "restart `a/b`"
+     },
+     {
+      "id": 4,
+      "channel": null,
+      "ts": null,
+      "threadTs": "1.2",
+      "summary": "no card ts"
+     },
+     {
+      "id": 5,
+      "channel": "C1",
+      "ts": "3.3",
+      "threadTs": null,
+      "summary": "set image to \"nginx:1.25\""
+     }
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: restart `a/b`. Nothing ran. Ask again if it still matters.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\":hourglass: *Expired* — nobody approved this within the window, so it was closed: restart `a/b`. Nothing ran. Ask again if it still matters.\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "3.3",
+      "user": null,
+      "text": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: set image to \"nginx:1.25\". Nothing ran. Ask again if it still matters.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\":hourglass: *Expired* — nobody approved this within the window, so it was closed: set image to \\\"nginx:1.25\\\". Nothing ran. Ask again if it still matters.\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "The approval card for \"restart `a/b`\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again."
+     ],
+     [
+      "1.2",
+      "The approval card for \"no card ts\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again."
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-expired-update-fails",
+   "in": {
+    "name": "tick-expired-update-fails",
+    "expired": [
+     {
+      "id": 3,
+      "channel": "C1",
+      "ts": "2.2",
+      "threadTs": "1.1",
+      "summary": "a"
+     },
+     {
+      "id": 4,
+      "channel": "C1",
+      "ts": "2.3",
+      "threadTs": "1.1",
+      "summary": "b"
+     }
+    ],
+    "failMethod": "update",
+    "failNth": 1
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: a. Nothing ran. Ask again if it still matters.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\":hourglass: *Expired* — nobody approved this within the window, so it was closed: a. Nothing ran. Ask again if it still matters.\"}}]"
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.3",
+      "user": null,
+      "text": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: b. Nothing ran. Ask again if it still matters.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\":hourglass: *Expired* — nobody approved this within the window, so it was closed: b. Nothing ran. Ask again if it still matters.\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "The approval card for \"a\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again."
+     ],
+     [
+      "1.1",
+      "The approval card for \"b\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again."
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  },
+  {
+   "kind": "tick",
+   "name": "tick-both",
+   "in": {
+    "name": "tick-both",
+    "due": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "t"
+     }
+    ],
+    "expired": [
+     {
+      "id": 3,
+      "channel": "C1",
+      "ts": "2.2",
+      "threadTs": "1.1",
+      "summary": "a"
+     }
+    ]
+   },
+   "log": {
+    "calls": [
+     {
+      "method": "postMessage",
+      "channel": "C1",
+      "thread_ts": "1.1",
+      "ts": null,
+      "user": null,
+      "text": "t",
+      "blocks": null
+     },
+     {
+      "method": "update",
+      "channel": "C1",
+      "thread_ts": null,
+      "ts": "2.2",
+      "user": null,
+      "text": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: a. Nothing ran. Ask again if it still matters.",
+      "blocks": "[{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\":hourglass: *Expired* — nobody approved this within the window, so it was closed: a. Nothing ran. Ask again if it still matters.\"}}]"
+     }
+    ],
+    "notes": [
+     [
+      "1.1",
+      "Post-remediation verification: t"
+     ],
+     [
+      "1.1",
+      "The approval card for \"a\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again."
+     ]
+    ],
+    "gates": [],
+    "cards": [],
+    "sched": [],
+    "exec": [],
+    "reject": [],
+    "propose": []
+   }
+  }
+ ]
+}

@@ -106,3 +106,22 @@ func AlertContext(timeline, memory, rca string) string {
 	}
 	return strings.Join(head, "\n\n") + "\n\n---\n\n" + rca
 }
+
+// previousTurnChars bounds the previous turn the proposal sees: BuildPrompt keeps the TAIL of what it is
+// given (Recommended Actions live there), so an unbounded history would push this turn out of the window.
+const previousTurnChars = 1500
+
+// MentionContext is buildProposalContext (app/mention.ts): what the proposal call is asked to act on after
+// a mention, this turn plus the turn that set it up. An approval turn is two sentences long ("ya", and an
+// offer) while everything that justifies the action was said the turn before.
+func MentionContext(userText, reply, offer, previousReply string) string {
+	prior := ""
+	if p := jsstr.Trim(previousReply); p != "" {
+		prior = "Previous turn — the agent's own findings, which this request is answering:\n" + jsstr.Truncate(p, previousTurnChars) + "\n\n"
+	}
+	out := prior + "User request: " + userText + "\n\nAgent reply:\n" + reply
+	if offer != "" {
+		out += "\n\nAgent offered: " + offer
+	}
+	return out
+}

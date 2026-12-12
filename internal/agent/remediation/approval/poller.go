@@ -1,0 +1,67 @@
+package approval
+
+import (
+	"context"
+	"log/slog"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/agent/remediation"
+	"github.com/nvlannasik/nightjar/internal/agent/slack"
+	"github.com/nvlannasik/nightjar/internal/agent/slack/blocks"
+	"github.com/nvlannasik/nightjar/pkg/slackx"
+)
+
+const (
+	defaultPoll = 30 * time.Second
+	// tickTimeout bounds one pass: a verdict claimed from Postgres must still be posted when shutdown begins.
+	tickTimeout = 2 * time.Minute
+)
+
+// Poll runs a pass every PollEvery until ctx ends (TS startVerificationPoller). The schedule is in Postgres,
+// not here: it only asks "is anything due", so a check outlives the pod that scheduled it. The timer is re-armed
+// AFTER the work, so one slow pass cannot overlap the next. A pass in progress when ctx ends finishes.
+func (f *Flow) Poll(ctx context.Context) {
+	every := f.PollEvery
+	if every <= 0 {
+		every = defaultPoll
+	}
+	slog.InfoContext(ctx, "[remediation] verification poller", "everySeconds", int(every.Seconds()))
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(every):
+		}
+		tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tickTimeout)
+		if err := slack.Guard(tctx, "remediation poll", func() error { f.Tick(tctx); return nil }); err != nil {
+			slog.ErrorContext(tctx, "[remediation] verification poll failed", "err", err)
+		}
+		cancel()
+	}
+}
+
+// Tick is one pass: post each due verdict into its own thread (and tell the agent, so it knows its own fix did
+// not hold before the next follow-up), then close the cards whose approval window passed. The two halves are
+// independent: one failing post must not stop the rest.
+func (f *Flow) Tick(ctx context.Context) {
+	t := f.Remediation.RunDueChecks(ctx)
+	for _, p := range t.Posts {
+		if err := f.say(ctx, p.Channel, p.ThreadTS, p.Text); err != nil {
+			slog.ErrorContext(ctx, "[remediation] could not post a verdict", "thread", p.ThreadTS, "err", err)
+			continue
+		}
+		f.note(ctx, p.ThreadTS, remediation.VerificationNote(p.Text))
+	}
+	for _, c := range t.Expired {
+		slog.InfoContext(ctx, "[remediation] expired card — the approval window passed without a click", "id", c.ID)
+		// The agent is told too, for the same reason a refusal is: the loop never sees a lifecycle event.
+		f.note(ctx, c.ThreadTS, remediation.ExpiredNote(c))
+		if c.Channel == "" || c.TS == "" {
+			continue
+		}
+		text := remediation.ExpiredLine(c)
+		if err := f.Poster.Update(ctx, slackx.Message{Channel: c.Channel, TS: c.TS, Text: text, Blocks: blocks.RemediationStatus(text)}); err != nil {
+			slog.ErrorContext(ctx, "[remediation] could not close the card in Slack", "id", c.ID, "err", err)
+		}
+	}
+}
