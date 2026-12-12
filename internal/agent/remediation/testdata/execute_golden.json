@@ -1,0 +1,3240 @@
+{
+ "fixedNowMs": 1796083200000,
+ "delaySeconds": 300,
+ "exec": [
+  {
+   "input": {
+    "name": "claim none",
+    "claim": "null"
+   },
+   "output": {
+    "result": {
+     "text": "⚠️ Remediation not found (or the store is unavailable)."
+    },
+    "calls": [],
+    "events": [],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "claim expired",
+    "claim": "expired"
+   },
+   "output": {
+    "result": {
+     "text": "⌛ This approval window (15 min) has passed — re-run the investigation for a fresh proposal."
+    },
+    "calls": [],
+    "events": [],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "claim taken",
+    "claim": "taken"
+   },
+   "output": {
+    "result": {
+     "text": "⚠️ This remediation was already handled by another approver or process."
+    },
+    "calls": [],
+    "events": [],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "direct ok",
+    "claim": {
+     "action": "k8s_rollout_restart",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "kind": "deployment",
+      "summary": "restart web",
+      "reason": "r"
+     }
+    },
+    "mcp": {
+     "k8s_rollout_restart": "restarted deployment/default/web"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — restart web (approved by <@U1>)\n`restarted deployment/default/web`",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     }
+    },
+    "calls": [
+     "{\"name\":\"k8s_rollout_restart\",\"input\":{\"namespace\":\"default\",\"name\":\"web\",\"kind\":\"deployment\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "restarted deployment/default/web"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "direct ok no summary",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "replicas": 3
+     }
+    },
+    "mcp": {
+     "k8s_scale": "scaled"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — k8s_scale (approved by <@U1>)\n`scaled`",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     }
+    },
+    "calls": [
+     "{\"name\":\"k8s_scale\",\"input\":{\"namespace\":\"default\",\"name\":\"web\",\"replicas\":3},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "scaled"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "direct ok long result",
+    "claim": {
+     "action": "k8s_set_image",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "summary": "s"
+     }
+    },
+    "mcp": {
+     "k8s_set_image": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — s (approved by <@U1>)\n`xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...[truncated 500 chars]`",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     }
+    },
+    "calls": [
+     "{\"name\":\"k8s_set_image\",\"input\":{\"namespace\":\"default\",\"name\":\"web\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "direct error result",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "summary": "scale"
+     }
+    },
+    "mcp": {
+     "k8s_scale": "Error: forbidden: xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *Remediation failed* — scale:\n`Error: forbidden: xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy...[truncated 200 chars]`"
+    },
+    "calls": [
+     "{\"name\":\"k8s_scale\",\"input\":{\"namespace\":\"default\",\"name\":\"web\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "Error: forbidden: xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "direct throws",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "summary": "scale"
+     }
+    },
+    "mcp": {
+     "k8s_scale": {
+      "throw": "MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down "
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *Remediation failed* — scale: MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP...[truncated 240 chars]"
+    },
+    "calls": [
+     "{\"name\":\"k8s_scale\",\"input\":{\"namespace\":\"default\",\"name\":\"web\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down MCP down "
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "delete_pod target drops the suffix",
+    "claim": {
+     "action": "k8s_delete_pod",
+     "params": {
+      "namespace": "default",
+      "pod": "web-7d9f8c6b5-x2k4q",
+      "summary": "delete the pod"
+     }
+    },
+    "mcp": {
+     "k8s_delete_pod": "deleted"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — delete the pod (approved by <@U1>)\n`deleted`",
+     "target": {
+      "namespace": "default",
+      "name": "web-7d9f8c6b5"
+     }
+    },
+    "calls": [
+     "{\"name\":\"k8s_delete_pod\",\"input\":{\"namespace\":\"default\",\"pod\":\"web-7d9f8c6b5-x2k4q\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "deleted"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "orphan delete with backup",
+    "claim": {
+     "action": "k8s_delete_orphan",
+     "params": {
+      "namespace": "default",
+      "name": "leftover",
+      "kind": "ConfigMap",
+      "summary": "delete leftover"
+     }
+    },
+    "mcp": {
+     "k8s_delete_orphan": "{\"deleted\":true,\"backupManifest\":{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"leftover\",\"namespace\":\"default\"},\"data\":{\"b\":\"2\",\"a\":\"1\"}}}"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — delete leftover (approved by <@U1>)\n`{\"deleted\":true,\"backupManifest\":{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"leftover\",\"namespace\":\"default\"},\"data\":{\"b\":\"2\",\"a\":\"1\"}}}`",
+     "backup": {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+       "name": "leftover",
+       "namespace": "default"
+      },
+      "data": {
+       "b": "2",
+       "a": "1"
+      }
+     }
+    },
+    "calls": [
+     "{\"name\":\"k8s_delete_orphan\",\"input\":{\"namespace\":\"default\",\"name\":\"leftover\",\"kind\":\"ConfigMap\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "saveBackup",
+      "id": 7,
+      "backup": {
+       "apiVersion": "v1",
+       "kind": "ConfigMap",
+       "metadata": {
+        "name": "leftover",
+        "namespace": "default"
+       },
+       "data": {
+        "b": "2",
+        "a": "1"
+       }
+      }
+     },
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "{\"deleted\":true,\"backupManifest\":{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"leftover\",\"namespace\":\"default\"},\"data\":{\"b\":\"2\",\"a\":\"1\"}}}"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "orphan delete unparseable backup",
+    "claim": {
+     "action": "k8s_delete_orphan",
+     "params": {
+      "namespace": "default",
+      "name": "leftover",
+      "kind": "ConfigMap",
+      "summary": "delete leftover"
+     }
+    },
+    "mcp": {
+     "k8s_delete_orphan": "deleted it, no json"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — delete leftover (approved by <@U1>)\n`deleted it, no json`"
+    },
+    "calls": [
+     "{\"name\":\"k8s_delete_orphan\",\"input\":{\"namespace\":\"default\",\"name\":\"leftover\",\"kind\":\"ConfigMap\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "deleted it, no json"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "orphan delete error keeps no backup",
+    "claim": {
+     "action": "k8s_delete_orphan",
+     "params": {
+      "namespace": "default",
+      "name": "leftover"
+     }
+    },
+    "mcp": {
+     "k8s_delete_orphan": "Error: {\"deleted\":true,\"backupManifest\":{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"leftover\",\"namespace\":\"default\"},\"data\":{\"b\":\"2\",\"a\":\"1\"}}}"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *Remediation failed* — k8s_delete_orphan:\n`Error: {\"deleted\":true,\"backupManifest\":{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"leftover\",\"namespace\":\"default\"},\"data\":{\"b\":\"2\",\"a\":\"1\"}}}`"
+    },
+    "calls": [
+     "{\"name\":\"k8s_delete_orphan\",\"input\":{\"namespace\":\"default\",\"name\":\"leftover\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "Error: {\"deleted\":true,\"backupManifest\":{\"apiVersion\":\"v1\",\"kind\":\"ConfigMap\",\"metadata\":{\"name\":\"leftover\",\"namespace\":\"default\"},\"data\":{\"b\":\"2\",\"a\":\"1\"}}}"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "node cordon has no pod target",
+    "claim": {
+     "action": "k8s_cordon",
+     "params": {
+      "node": "worker1",
+      "summary": "cordon worker1"
+     }
+    },
+    "mcp": {
+     "k8s_cordon": "cordoned worker1"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — cordon worker1 (approved by <@U1>)\n`cordoned worker1`"
+    },
+    "calls": [
+     "{\"name\":\"k8s_cordon\",\"input\":{\"node\":\"worker1\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "cordoned worker1"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "node drain has no pod target",
+    "claim": {
+     "action": "k8s_drain",
+     "params": {
+      "node": "worker1",
+      "namespace": "x",
+      "summary": "drain"
+     }
+    },
+    "mcp": {
+     "k8s_drain": "evicted 3"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — drain (approved by <@U1>)\n`evicted 3`"
+    },
+    "calls": [
+     "{\"name\":\"k8s_drain\",\"input\":{\"node\":\"worker1\",\"namespace\":\"x\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "evicted 3"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "vm restart carries the id",
+    "claim": {
+     "action": "vm_restart_service",
+     "params": {
+      "host": "master3-vm",
+      "unit": "etcd",
+      "summary": "restart etcd on master3-vm"
+     }
+    },
+    "mcp": {
+     "vm_restart_service": "queued for master3-vm"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — restart etcd on master3-vm (approved by <@U1>)\n`queued for master3-vm`"
+    },
+    "calls": [
+     "{\"name\":\"vm_restart_service\",\"input\":{\"host\":\"master3-vm\",\"unit\":\"etcd\",\"remediation_id\":7},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "queued for master3-vm"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "flux reconcile keeps a target",
+    "claim": {
+     "action": "flux_reconcile",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "kind": "deployment",
+      "target": "flux_reconcile:default/web",
+      "summary": "reconcile"
+     }
+    },
+    "mcp": {
+     "flux_reconcile": "reconciled"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — reconcile (approved by <@U1>)\n`reconciled`",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     }
+    },
+    "calls": [
+     "{\"name\":\"flux_reconcile\",\"input\":{\"namespace\":\"default\",\"name\":\"web\",\"kind\":\"deployment\",\"target\":\"flux_reconcile:default/web\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "reconciled"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "strict stg row",
+    "clusters": "strict",
+    "claim": {
+     "action": "k8s_rollout_restart",
+     "cluster": "stg",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "summary": "restart web"
+     }
+    },
+    "mcp": {
+     "k8s_rollout_restart": "ok"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — restart web (approved by <@U1>)\n`ok`",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "cluster": "stg"
+    },
+    "calls": [
+     "{\"name\":\"k8s_rollout_restart\",\"input\":{\"namespace\":\"default\",\"name\":\"web\"},\"cluster\":\"stg\"}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "ok"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "strict NULL row is local",
+    "clusters": "strict",
+    "claim": {
+     "action": "k8s_rollout_restart",
+     "params": {
+      "namespace": "default",
+      "name": "web",
+      "summary": "restart web"
+     }
+    },
+    "mcp": {
+     "k8s_rollout_restart": "ok"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Remediation executed* — restart web (approved by <@U1>)\n`ok`",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "cluster": "dev"
+    },
+    "calls": [
+     "{\"name\":\"k8s_rollout_restart\",\"input\":{\"namespace\":\"default\",\"name\":\"web\"},\"cluster\":\"dev\"}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "ok"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "gitops client absent",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": null
+   },
+   "output": {
+    "result": {
+     "text": "❌ *PR not opened* — scale web to 3: the GitOps PR client is not enabled on this agent."
+    },
+    "calls": [],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "gitops client not available"
+     }
+    ],
+    "requests": []
+   }
+  },
+  {
+   "input": {
+    "name": "gitops open_pr ok",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "open_pr",
+      "prUrl": "https://ghe/pr/1"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *GitOps PR opened* — scale web to 3 (approved by <@U1>)\nhttps://ghe/pr/1\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n❔ not checked: Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "default",
+       "name": "web",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "replicas",
+         "value": 3
+        }
+       ]
+      }
+     }
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "https://ghe/pr/1"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops open_pr ok with a warning",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3",
+      "pathPrefix": "clusters/dev"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "open_pr",
+      "prUrl": "https://ghe/pr/2"
+     }
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":false,\"restarts\":9}]"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *GitOps PR opened* — scale web to 3 (approved by <@U1>)\nhttps://ghe/pr/2\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n❔ not checked: Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "default",
+       "name": "web",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "replicas",
+         "value": 3
+        }
+       ]
+      }
+     }
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "https://ghe/pr/2"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "pathPrefix": "clusters/dev",
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "0/1 pods ready, 9 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops open_pr stg row",
+    "clusters": "strict",
+    "claim": {
+     "action": "k8s_scale",
+     "cluster": "stg",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3",
+      "pathPrefix": "clusters/stg"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "open_pr",
+      "prUrl": "https://ghe/pr/3"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *GitOps PR opened* — scale web to 3 (approved by <@U1>)\nhttps://ghe/pr/3\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n❔ not checked: Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "default",
+       "name": "web",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "replicas",
+         "value": 3
+        }
+       ]
+      }
+     },
+     "cluster": "stg"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":\"stg\"}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":\"stg\"}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":\"stg\"}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "https://ghe/pr/3"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "pathPrefix": "clusters/stg",
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops open_pr refused",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": false,
+      "reason": "key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found "
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *PR not opened* — scale web to 3: key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key no...[truncated 260 chars]"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found key not found "
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops open_pr wrong op",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "dry_run",
+      "diff": "d"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *PR not opened* — scale web to 3: unexpected worker response."
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "unexpected worker response"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops open_pr throws",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "throw": "GitOps worker error: timed out"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *PR not opened* — scale web to 3: GitOps worker error: timed out"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "GitOps worker error: timed out"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops env change expects nothing",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "set_env",
+      "container": "web",
+      "workload": "deployment/default/web",
+      "changes": [
+       {
+        "field": "env.MODE",
+        "from": "a",
+        "to": "b"
+       }
+      ],
+      "target": "k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "open_pr",
+      "prUrl": "u"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *GitOps PR opened* — scale web to 3 (approved by <@U1>)\nu\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then.\n❔ not checked: Flux release"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "u"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "set_env",
+      "container": "web",
+      "changes": [
+       {
+        "field": "env.MODE",
+        "from": "a",
+        "to": "b"
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops resources change on a statefulset",
+    "claim": {
+     "action": "k8s_set_resources",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "set_resources",
+      "container": "pg",
+      "workload": "statefulset/db/pg",
+      "changes": [
+       {
+        "field": "limits.memory",
+        "from": "256Mi",
+        "to": "512Mi"
+       }
+      ],
+      "target": "k8s_set_resources:db/pg",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "open_pr",
+      "prUrl": "https://ghe/pr/4"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *GitOps PR opened* — scale web to 3 (approved by <@U1>)\nhttps://ghe/pr/4\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n⚠️ Workload now: no pods named `pg-*` are running\n❔ not checked: Memory limit vs peak, Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "db",
+       "name": "pg",
+       "kind": "StatefulSet"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "pg.resources.limits.memory",
+         "value": "512Mi"
+        }
+       ]
+      }
+     }
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"db\"},\"cluster\":null}",
+     "{\"name\":\"prometheus_query\",\"input\":{\"query\":\"max(max_over_time(container_memory_working_set_bytes{namespace=\\\"db\\\", pod=~\\\"pg-.*\\\", container=\\\"pg\\\"}[7d]))\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "https://ghe/pr/4"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "set_resources",
+      "container": "pg",
+      "changes": [
+       {
+        "field": "limits.memory",
+        "from": "256Mi",
+        "to": "512Mi"
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `pg-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `db/pg`"
+        },
+        {
+         "name": "Memory limit vs peak",
+         "status": "unknown",
+         "detail": "no working-set data for `pg` in the last 7 days"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "gitops no workload falls back to the target key",
+    "claim": {
+     "action": "k8s_scale",
+     "params": {
+      "gitops": true,
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "target": "stg:k8s_scale:default/web",
+      "reason": "r",
+      "summary": "scale web to 3"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "open_pr",
+      "prUrl": "u"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *GitOps PR opened* — scale web to 3 (approved by <@U1>)\nu\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n❔ not checked: Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "default",
+       "name": "web",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "replicas",
+         "value": 3
+        }
+       ]
+      }
+     }
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"flux-system\",\"name\":\"web\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "u"
+     }
+    ],
+    "requests": [
+     {
+      "op": "open_pr",
+      "helmRelease": {
+       "name": "web",
+       "namespace": "flux-system"
+      },
+      "action": "scale",
+      "container": "web",
+      "changes": [
+       {
+        "field": "replicas",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "incident": {
+       "summary": "scale web to 3",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "info",
+         "detail": "1/2 pods ready, 5 restarts"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "info",
+         "detail": "KubePodCrashLooping"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "revert ok with expectation",
+    "claim": {
+     "action": "k8s_rollout_undo",
+     "params": {
+      "gitops": true,
+      "revert": true,
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc1234",
+      "target": "k8s_rollout_undo:apps/api",
+      "summary": "revert",
+      "applyExpect": {
+       "fields": [
+        {
+         "field": "api.env.MODE",
+         "value": "a"
+        }
+       ]
+      }
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "revert_pr",
+      "dryRun": false,
+      "prUrl": "https://ghe/pr/5",
+      "paths": [
+       "a.yaml"
+      ]
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Revert PR opened* — revert (approved by <@U1>)\nhttps://ghe/pr/5\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n⚠️ Workload now: no pods named `api-*` are running\n❔ not checked: Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "apps",
+       "name": "api",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "api.env.MODE",
+         "value": "a"
+        }
+       ]
+      }
+     }
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"f\",\"name\":\"api\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"apps\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "https://ghe/pr/5"
+     }
+    ],
+    "requests": [
+     {
+      "op": "revert_pr",
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc1234",
+      "dryRun": false,
+      "incident": {
+       "summary": "revert",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `api-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `apps/api`"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "revert stg prefix, cluster prefix in the key",
+    "clusters": "strict",
+    "claim": {
+     "action": "k8s_rollout_undo",
+     "cluster": "stg",
+     "params": {
+      "gitops": true,
+      "revert": true,
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc1234",
+      "pathPrefix": "clusters/stg",
+      "target": "stg:k8s_rollout_undo:apps/api",
+      "summary": "revert",
+      "applyExpect": {
+       "fields": [
+        {
+         "field": "api.image",
+         "value": "r:1"
+        }
+       ]
+      }
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "revert_pr",
+      "dryRun": false,
+      "prUrl": "u",
+      "paths": []
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Revert PR opened* — revert (approved by <@U1>)\nu\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then. Once it runs, I check whether it fixed the problem.\n⚠️ Workload now: no pods named `api-*` are running\n❔ not checked: Flux release",
+     "awaitApply": {
+      "target": {
+       "namespace": "apps",
+       "name": "api",
+       "kind": "Deployment"
+      },
+      "expect": {
+       "fields": [
+        {
+         "field": "api.image",
+         "value": "r:1"
+        }
+       ]
+      }
+     },
+     "cluster": "stg"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":\"stg\"}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"f\",\"name\":\"api\"},\"cluster\":\"stg\"}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"apps\"},\"cluster\":\"stg\"}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "u"
+     }
+    ],
+    "requests": [
+     {
+      "op": "revert_pr",
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc1234",
+      "pathPrefix": "clusters/stg",
+      "dryRun": false,
+      "incident": {
+       "summary": "revert",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `api-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `apps/api`"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "revert with no recorded diff schedules nothing",
+    "claim": {
+     "action": "k8s_rollout_undo",
+     "params": {
+      "gitops": true,
+      "revert": true,
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "target": "k8s_rollout_undo:apps/api",
+      "summary": "revert"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "revert_pr",
+      "dryRun": false,
+      "prUrl": "u",
+      "paths": []
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "✅ *Revert PR opened* — revert (approved by <@U1>)\nu\nReview & merge to apply — Flux syncs after merge; nothing changes on the cluster until then.\n⚠️ Workload now: no pods named `api-*` are running\n❔ not checked: Flux release"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"f\",\"name\":\"api\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"apps\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": true,
+      "result": "u"
+     }
+    ],
+    "requests": [
+     {
+      "op": "revert_pr",
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "dryRun": false,
+      "incident": {
+       "summary": "revert",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `api-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `apps/api`"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "revert refused",
+    "claim": {
+     "action": "k8s_rollout_undo",
+     "params": {
+      "gitops": true,
+      "revert": true,
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "target": "k8s_rollout_undo:apps/api",
+      "summary": "revert"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": false,
+      "reason": "not clean"
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *Revert PR not opened* — revert: not clean"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"f\",\"name\":\"api\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"apps\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "not clean"
+     }
+    ],
+    "requests": [
+     {
+      "op": "revert_pr",
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "dryRun": false,
+      "incident": {
+       "summary": "revert",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `api-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `apps/api`"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "revert answered as a dry run",
+    "claim": {
+     "action": "k8s_rollout_undo",
+     "params": {
+      "gitops": true,
+      "revert": true,
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "target": "k8s_rollout_undo:apps/api",
+      "summary": "revert"
+     }
+    },
+    "gitops": {
+     "reply": {
+      "ok": true,
+      "op": "revert_pr",
+      "dryRun": true,
+      "diff": "d",
+      "paths": []
+     }
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *Revert PR not opened* — revert: unexpected worker response"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"f\",\"name\":\"api\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"apps\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "unexpected worker response"
+     }
+    ],
+    "requests": [
+     {
+      "op": "revert_pr",
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "dryRun": false,
+      "incident": {
+       "summary": "revert",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `api-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `apps/api`"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "revert throws",
+    "claim": {
+     "action": "k8s_rollout_undo",
+     "params": {
+      "gitops": true,
+      "revert": true,
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "target": "k8s_rollout_undo:apps/api",
+      "summary": "revert"
+     }
+    },
+    "gitops": {
+     "throw": "socket hang up"
+    }
+   },
+   "output": {
+    "result": {
+     "text": "❌ *Revert PR not opened* — revert: socket hang up"
+    },
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_get_custom_resources\",\"input\":{\"group\":\"helm.toolkit.fluxcd.io\",\"version\":\"v2\",\"plural\":\"helmreleases\",\"namespace\":\"f\",\"name\":\"api\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"apps\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "finish",
+      "id": 7,
+      "ok": false,
+      "result": "socket hang up"
+     }
+    ],
+    "requests": [
+     {
+      "op": "revert_pr",
+      "helmRelease": {
+       "name": "api",
+       "namespace": "f"
+      },
+      "sha": "abc",
+      "dryRun": false,
+      "incident": {
+       "summary": "revert",
+       "checks": [
+        {
+         "name": "Workload now",
+         "status": "warn",
+         "detail": "no pods named `api-*` are running"
+        },
+        {
+         "name": "Firing alerts",
+         "status": "ok",
+         "detail": "none on `apps/api`"
+        },
+        {
+         "name": "Flux release",
+         "status": "unknown",
+         "detail": "the HelmRelease could not be read"
+        },
+        {
+         "name": "Git changes (24 h)",
+         "status": "ok",
+         "detail": "nobody else changed this HelmRelease"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "poll": [
+  {
+   "input": {
+    "name": "awaiting applied",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v2\"}]}}}}",
+     "k8s_list_pods": "[{\"name\":\"app-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "🔄 *GitOps change applied* · `ns/app` now runs `app.image=repo:v2` — checking in 5m whether it fixed the problem."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"ns\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "markApplied",
+      "id": 3,
+      "before": {
+       "total": 1,
+       "ready": 1,
+       "notReady": 0,
+       "restarts": 0
+      },
+      "delay": 300
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting applied, baseline unreadable",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v2\"}]}}}}",
+     "k8s_list_pods": "not json"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "🔄 *GitOps change applied* · `ns/app` now runs `app.image=repo:v2` — checking in 5m whether it fixed the problem."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"ns\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "markApplied",
+      "id": 3,
+      "before": null,
+      "delay": 300
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting applied, baseline throws",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v2\"}]}}}}",
+     "k8s_list_pods": {
+      "throw": "boom"
+     }
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "🔄 *GitOps change applied* · `ns/app` now runs `app.image=repo:v2` — checking in 5m whether it fixed the problem."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"ns\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "markApplied",
+      "id": 3,
+      "before": null,
+      "delay": 300
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting applied, long expectation",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "a.image",
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+       },
+       {
+        "field": "replicas",
+        "value": 3
+       },
+       {
+        "field": "a.resources.limits.memory",
+        "value": "512Mi"
+       },
+       {
+        "field": "a.env.X",
+        "value": "y"
+       },
+       {
+        "field": "a.env.Z",
+        "value": "w"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":3,\"template\":{\"spec\":{\"containers\":[{\"name\":\"a\",\"image\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"resources\":{\"limits\":{\"memory\":\"512Mi\"}},\"env\":[{\"name\":\"X\",\"value\":\"y\"},{\"name\":\"Z\",\"value\":\"w\"}]}]}}}}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "🔄 *GitOps change applied* · `ns/app` now runs `a.image=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...[truncated 20 chars]`, `replicas=3`, `a.resources.limits.memory=512Mi` and 2 more — checking in 5m whether it fixed the problem."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"ns\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "markApplied",
+      "id": 3,
+      "before": {
+       "total": 0,
+       "ready": 0,
+       "notReady": 0,
+       "restarts": 0
+      },
+      "delay": 300
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting not yet",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v1\"}]}}}}"
+    }
+   },
+   "output": {
+    "posts": [],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "waitMore",
+      "id": 3
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting unreadable",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": {
+      "throw": "MCP timeout"
+     }
+    }
+   },
+   "output": {
+    "posts": [],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "waitMore",
+      "id": 3
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting expired",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-11-30T23:59:59.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v1\"}]}}}}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "⌛ *GitOps change not applied* · `ns/app` still does not run `app.image=repo:v2`, 24h after the PR — so nothing was verified. Merge it (Flux syncs it) or close it."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "expire",
+      "id": 3,
+      "detail": "the PR's change (`app.image=repo:v2`) was never running on ns/app"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting expired at the exact deadline",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T00:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v1\"}]}}}}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "⌛ *GitOps change not applied* · `ns/app` still does not run `app.image=repo:v2`, 24h after the PR — so nothing was verified. Merge it (Flux syncs it) or close it."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "expire",
+      "id": 3,
+      "detail": "the PR's change (`app.image=repo:v2`) was never running on ns/app"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting with no deadline expires",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": null
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v1\"}]}}}}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "⌛ *GitOps change not applied* · `ns/app` still does not run `app.image=repo:v2`, 24h after the PR — so nothing was verified. Merge it (Flux syncs it) or close it."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "expire",
+      "id": 3,
+      "detail": "the PR's change (`app.image=repo:v2`) was never running on ns/app"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting expired without an expectation",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "app",
+      "kind": "Deployment"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": null,
+     "expect": null,
+     "applyBy": "2026-11-30T23:59:59.000Z"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "⌛ *GitOps change not applied* · `ns/app` still does not run the PR's change, 24h after the PR — so nothing was verified. Merge it (Flux syncs it) or close it."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"Deployment\",\"namespace\":\"ns\",\"name\":\"app\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "expire",
+      "id": 3,
+      "detail": "the PR's change (the PR's change) was never running on ns/app"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "awaiting a stateful set on stg",
+    "clusters": "strict",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "A",
+     "namespace": "ns",
+     "target": {
+      "namespace": "ns",
+      "name": "db",
+      "kind": "StatefulSet"
+     },
+     "before": null,
+     "attempts": 0,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "awaiting",
+     "cluster": "stg",
+     "expect": {
+      "fields": [
+       {
+        "field": "app.image",
+        "value": "repo:v2"
+       }
+      ]
+     },
+     "applyBy": "2026-12-01T01:00:00.000Z"
+    },
+    "mcp": {
+     "k8s_get_resource": "{\"spec\":{\"replicas\":2,\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"image\":\"repo:v1\"}]}}}}"
+    }
+   },
+   "output": {
+    "posts": [],
+    "calls": [
+     "{\"name\":\"k8s_get_resource\",\"input\":{\"api_version\":\"apps/v1\",\"kind\":\"StatefulSet\",\"namespace\":\"ns\",\"name\":\"db\"},\"cluster\":\"stg\"}"
+    ],
+    "events": [
+     {
+      "ev": "waitMore",
+      "id": 3
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify recovered",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": {
+      "total": 2,
+      "ready": 1,
+      "notReady": 1,
+      "restarts": 3
+     },
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]",
+     "alertmanager_get_alerts": "{\"groups\":[]}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "✅ *Verified — recovered* · `default/web`, 5m after the remediation\n`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "recovered",
+      "detail": "`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify still firing",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "⚠️ *Verified — not fixed* · `default/web`, 5m after the remediation\n`KubePodCrashLooping` is still firing; 1/1 pods ready, 0 restart(s).\nThis action did not resolve the alert — it is recorded so the same fix isn't proposed again unchanged."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "unchanged",
+      "detail": "`KubePodCrashLooping` is still firing; 1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify worse",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": {
+      "total": 2,
+      "ready": 2,
+      "notReady": 0,
+      "restarts": 0
+     },
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-abc-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":1},{\"name\":\"web-abc-2\",\"status\":\"Running\",\"ready\":false,\"restarts\":4}]",
+     "alertmanager_get_alerts": "{\"groups\":[]}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "🔴 *Verified — worse after remediation* · `default/web`, 5m after the remediation\n`KubePodCrashLooping` is no longer firing; 1/2 pods ready, 5 restart(s); readiness regressed since the remediation: not-ready 0→1.\nThe workload is in a worse state than right after the remediation. Human review recommended."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "worse",
+      "detail": "`KubePodCrashLooping` is no longer firing; 1/2 pods ready, 5 restart(s); readiness regressed since the remediation: not-ready 0→1"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify alertmanager unreadable",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]",
+     "alertmanager_get_alerts": {
+      "throw": "down"
+     }
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "❔ *Could not verify* · `default/web`, 5m after the remediation\ncould not read alert state from Alertmanager; 1/1 pods ready, 0 restart(s).\nTreat this as no evidence either way, not as success."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "inconclusive",
+      "detail": "could not read alert state from Alertmanager; 1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify no alert, pods only",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": null,
+     "namespace": null,
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "✅ *Verified — recovered* · `default/web`, 5m after the remediation\n1/1 pods ready, 0 restart(s)."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "recovered",
+      "detail": "1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify both unreadable",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": {
+      "throw": "x"
+     },
+     "alertmanager_get_alerts": {
+      "throw": "y"
+     }
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "❔ *Could not verify* · `default/web`, 5m after the remediation\ncould not read alert state from Alertmanager; pod state unreadable.\nTreat this as no evidence either way, not as success."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "inconclusive",
+      "detail": "could not read alert state from Alertmanager; pod state unreadable"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify stg ignores a dev alert",
+    "clusters": "strict",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 1,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": "stg"
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]",
+     "alertmanager_get_alerts": "{\"groups\":[{\"alerts\":[{\"name\":\"KubePodCrashLooping\",\"labels\":{\"namespace\":\"default\",\"cluster\":\"dev\"}}]}]}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "✅ *Verified — recovered* · `default/web`, 5m after the remediation\n`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":\"stg\"}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":\"stg\"}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "recovered",
+      "detail": "`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify max attempts",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 4,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "❔ *Could not verify* · `default/web`, 5m after the remediation\nverification kept failing (4 attempts) — the cluster or Alertmanager could not be read.\nTreat this as no evidence either way, not as success."
+     }
+    ],
+    "calls": [],
+    "events": [
+     {
+      "ev": "abandon",
+      "id": 3,
+      "detail": "verification kept failing (4 attempts) — the cluster or Alertmanager could not be read"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify attempts at the limit still verifies",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 3,
+     "createdAt": "2026-11-30T23:55:00.000Z",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]",
+     "alertmanager_get_alerts": "{\"groups\":[]}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "✅ *Verified — recovered* · `default/web`, 5m after the remediation\n`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "recovered",
+      "detail": "`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "name": "verify zero createdAt",
+    "check": {
+     "id": 3,
+     "remediationId": 7,
+     "channel": "C1",
+     "threadTs": "1.1",
+     "alertname": "KubePodCrashLooping",
+     "namespace": "default",
+     "target": {
+      "namespace": "default",
+      "name": "web"
+     },
+     "before": null,
+     "attempts": 1,
+     "createdAt": "not a date",
+     "status": "running",
+     "cluster": null
+    },
+    "mcp": {
+     "k8s_list_pods": "[{\"name\":\"web-1\",\"status\":\"Running\",\"ready\":true,\"restarts\":0}]",
+     "alertmanager_get_alerts": "{\"groups\":[]}"
+    }
+   },
+   "output": {
+    "posts": [
+     {
+      "channel": "C1",
+      "threadTs": "1.1",
+      "text": "✅ *Verified — recovered* · `default/web`, shortly after the remediation\n`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)."
+     }
+    ],
+    "calls": [
+     "{\"name\":\"alertmanager_get_alerts\",\"input\":{},\"cluster\":null}",
+     "{\"name\":\"k8s_list_pods\",\"input\":{\"namespace\":\"default\"},\"cluster\":null}"
+    ],
+    "events": [
+     {
+      "ev": "complete",
+      "id": 3,
+      "verdict": "recovered",
+      "detail": "`KubePodCrashLooping` is no longer firing; 1/1 pods ready, 0 restart(s)"
+     }
+    ]
+   }
+  }
+ ],
+ "reject": [
+  {
+   "flipped": true,
+   "text": "🚫 Remediation rejected by <@U1>. Nothing was executed."
+  },
+  {
+   "flipped": false,
+   "text": "⚠️ Already handled (or expired)."
+  }
+ ],
+ "strings": {
+  "expiredLine": ":hourglass: *Expired* — nobody approved this within the window, so it was closed: restart web. Nothing ran. Ask again if it still matters.",
+  "expiredNote": "The approval card for \"restart web\" EXPIRED — nobody clicked within the window and nothing ran. It is closed; do not say it is still pending. If the change still matters it has to be proposed again.",
+  "progress": "⏳ Executing remediation 7 — approved by <@U1>...",
+  "backup": "♻️ *Backup of the deleted object* — remediation `7`. Restore with `kubectl apply -f -` and this manifest:\n```\n{\n  \"b\": 1,\n  \"apiVersion\": \"v1\",\n  \"metadata\": {\n    \"name\": \"x\",\n    \"labels\": {}\n  },\n  \"list\": [],\n  \"n\": [\n    1,\n    2\n  ]\n}\n```",
+  "backupManifest": "{\n  \"b\": 1,\n  \"apiVersion\": \"v1\",\n  \"metadata\": {\n    \"name\": \"x\",\n    \"labels\": {}\n  },\n  \"list\": [],\n  \"n\": [\n    1,\n    2\n  ]\n}",
+  "notePrefix": "Post-remediation verification: "
+ }
+}

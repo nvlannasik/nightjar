@@ -1,0 +1,219 @@
+package remediation
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/agent/cluster"
+	"github.com/nvlannasik/nightjar/internal/agent/remediation/gates"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/safe"
+)
+
+// ApplyWatch is what an opened GitOps PR leaves for the apply-watch: the workload, and what it should
+// end up running.
+type ApplyWatch struct {
+	Target Target           `json:"target"`
+	Expect ApplyExpectation `json:"expect"`
+}
+
+// ExecResult is how an approval click ended (TS executeRemediation's return).
+type ExecResult struct {
+	// Text is the card's new text and the thread note.
+	Text string
+	// Target is the workload to schedule the pod-readiness check on (ScheduleCheck); nil = none.
+	Target *Target
+	// AwaitApply is a GitOps PR's watch (ScheduleAwaiting); nil = none.
+	AwaitApply *ApplyWatch
+	// Backup is the deleted orphan's manifest (already on the row); BackupJSON is it indented for
+	// the thread (BackupText). Both empty for any other action.
+	Backup     map[string]any
+	BackupJSON string
+	// Cluster is the row's cluster name in multi-cluster mode, "" otherwise: schedule on it.
+	Cluster string
+}
+
+// noPodTarget: actions whose result leaves no pods to measure, so no readiness check is scheduled.
+var noPodTarget = map[string]bool{"k8s_delete_orphan": true, "k8s_cordon": true, "k8s_uncordon": true, "k8s_drain": true, "vm_restart_service": true}
+
+const (
+	textNotFound = "⚠️ Remediation not found (or the store is unavailable)."
+	textExpired  = "⌛ This approval window (15 min) has passed — re-run the investigation for a fresh proposal."
+	textTaken    = "⚠️ This remediation was already handled by another approver or process."
+)
+
+func (r *Remediator) now() time.Time {
+	if r.Now != nil {
+		return r.Now()
+	}
+	return time.Now()
+}
+
+func (r *Remediator) verifyDelay() time.Duration {
+	if r.VerifyDelay > 0 {
+		return r.VerifyDelay
+	}
+	return 300 * time.Second
+}
+
+func (r *Remediator) strict() bool { return r.Clusters != nil && r.Clusters.Strict }
+
+// onCluster runs on a stored cluster (NULL = the local one) in multi-cluster mode; as-is otherwise.
+func (r *Remediator) onCluster(ctx context.Context, stored string) context.Context {
+	if !r.strict() {
+		return ctx
+	}
+	name := cluster.StoredCluster(stored, *r.Clusters)
+	if name == "" {
+		return cluster.WithCluster(ctx, nil)
+	}
+	return cluster.WithCluster(ctx, &name)
+}
+
+// cleanup is the ctx for what must land after the click's own ctx is gone: recording the outcome.
+func cleanup(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+}
+
+// Execute is the approve path: atomically claim the row (double click / multi-pod safe), replay the
+// stored action on the row's cluster, record the outcome. The error is only a failed claim; every
+// execution failure is a failed ExecResult text.
+func (r *Remediator) Execute(ctx context.Context, id int64, approvedBy string) (ExecResult, error) {
+	claim, err := r.Store.ClaimForExecution(ctx, id, approvedBy)
+	if err != nil {
+		return ExecResult{}, err
+	}
+	switch claim.Kind {
+	case ClaimNone:
+		return ExecResult{Text: textNotFound}, nil
+	case ClaimExpired:
+		return ExecResult{Text: textExpired}, nil
+	case ClaimTaken:
+		return ExecResult{Text: textTaken}, nil
+	}
+	ctx = r.onCluster(ctx, claim.Cluster)
+	var out ExecResult
+	if err := safe.Call(ctx, "remediation execute", func() error {
+		out = r.executeClaim(ctx, id, approvedBy, claim)
+		return nil
+	}); err != nil {
+		// A panic after the claim: the row must not stay `executing` for ever.
+		cctx, cancel := cleanup(ctx)
+		defer cancel()
+		r.Store.Finish(cctx, id, false, err.Error())
+		return ExecResult{Text: "❌ *Remediation failed* — " + claim.Action + ": " + jsstr.Truncate(err.Error(), 300)}, nil
+	}
+	if r.strict() {
+		out.Cluster = cluster.StoredCluster(claim.Cluster, *r.Clusters)
+	}
+	return out, nil
+}
+
+func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy string, claim ClaimResult) ExecResult {
+	if g, _ := claim.Params["gitops"].(bool); g {
+		return r.executeGitOps(ctx, id, approvedBy, claim.Params)
+	}
+	// stored params = tool input + display fields; strip the display fields before the call
+	args := map[string]any{}
+	for k, v := range claim.Params {
+		if k != "reason" && k != "summary" {
+			args[k] = v
+		}
+	}
+	label := claim.Action
+	if s, ok := claim.Params["summary"].(string); ok {
+		label = s
+	}
+	if claim.Action == "vm_restart_service" {
+		// A VM restart is queued, not run: the id is how the VM's report finds this card's thread.
+		args["remediation_id"] = float64(id)
+	}
+	cctx, cancel := cleanup(ctx)
+	defer cancel()
+	result, err := r.Tools.CallTool(ctx, claim.Action, args)
+	if err != nil {
+		r.Store.Finish(cctx, id, false, err.Error())
+		return ExecResult{Text: fmt.Sprintf("❌ *Remediation failed* — %s: %s", label, jsstr.Truncate(err.Error(), 300))}
+	}
+	ok := !strings.HasPrefix(result, "Error:")
+	// BEFORE Finish: Finish cuts `result` to 2000 chars, and the manifest is the undo for the one
+	// action that cannot be undone from the cluster. A parse failure never fails a successful delete.
+	var backup map[string]any
+	if ok && claim.Action == "k8s_delete_orphan" {
+		if m, found := gates.BackupFrom(result); found {
+			backup = m
+			r.Store.SaveBackup(cctx, id, m)
+		}
+	}
+	r.Store.Finish(cctx, id, ok, result)
+	if !ok {
+		return ExecResult{Text: fmt.Sprintf("❌ *Remediation failed* — %s:\n`%s`", label, jsstr.Truncate(result, 400))}
+	}
+	out := ExecResult{Text: fmt.Sprintf("✅ *Remediation executed* — %s (approved by <@%s>)\n`%s`", label, approvedBy, jsstr.Truncate(result, 400))}
+	if backup != nil {
+		out.Backup, out.BackupJSON = backup, indentedBackup(result)
+	}
+	if !noPodTarget[claim.Action] {
+		out.Target = &Target{Namespace: jsOr(args["namespace"], ""), Name: targetName(args)}
+	}
+	return out
+}
+
+var podSuffix = regexp.MustCompile(`-[a-z0-9]+$`)
+
+// targetName: delete_pod targets a pod, not a workload; the random suffix goes so verification matches
+// the REPLACEMENT pod.
+func targetName(args map[string]any) string {
+	if n, ok := args["name"]; ok && n != nil {
+		return jsString(n)
+	}
+	return podSuffix.ReplaceAllString(jsOr(args["pod"], ""), "")
+}
+
+// jsOr is String(v ?? def).
+func jsOr(v any, def string) string {
+	if v == nil {
+		return def
+	}
+	return jsString(v)
+}
+
+// indentedBackup is the manifest as JSON.stringify(m, null, 2) prints it, in the tool's own key order.
+// shortcut: numbers and \u escapes keep their source spelling (JS re-prints them); fine for k8s manifests.
+func indentedBackup(result string) string {
+	var top struct {
+		M json.RawMessage `json:"backupManifest"`
+	}
+	var buf bytes.Buffer
+	if json.Unmarshal([]byte(result), &top) != nil || json.Indent(&buf, top.M, "", "  ") != nil {
+		return ""
+	}
+	return buf.String()
+}
+
+// BackupText is the thread post for a deleted object's manifest (before Slack's splitting).
+func BackupText(id int64, manifestJSON string) string {
+	return fmt.Sprintf("♻️ *Backup of the deleted object* — remediation `%d`. Restore with `kubectl apply -f -` and this manifest:\n```\n%s\n```", id, manifestJSON)
+}
+
+// ProgressText is the card while the action runs.
+func ProgressText(id int64, user string) string {
+	return fmt.Sprintf("⏳ Executing remediation %d — approved by <@%s>...", id, user)
+}
+
+// Reject closes a still-proposed card.
+func (r *Remediator) Reject(ctx context.Context, id int64, by string) (string, error) {
+	flipped, err := r.Store.Reject(ctx, id, by)
+	if err != nil {
+		return "", err
+	}
+	if flipped {
+		return fmt.Sprintf("🚫 Remediation rejected by <@%s>. Nothing was executed.", by), nil
+	}
+	return "⚠️ Already handled (or expired).", nil
+}

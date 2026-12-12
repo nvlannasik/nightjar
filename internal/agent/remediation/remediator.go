@@ -78,6 +78,12 @@ type Deps struct {
 	Clusters *cluster.Registry
 	// ThreadCluster is the cluster a thread is bound to; ok=false when it has none.
 	ThreadCluster func(ctx context.Context, thread string) (string, bool)
+	// VerifyDelay is REMEDIATION_VERIFY_DELAY_SECONDS; 0 = 300 s.
+	VerifyDelay time.Duration
+	// Now is the clock (the apply-watch deadline, verdict wording); nil = time.Now.
+	Now func() time.Time
+	// ImageExists answers the preflight's registry lookup; nil = the real one.
+	ImageExists func(ctx context.Context, image string) gitops.ImageAnswer
 }
 
 // Remediator is the guarded-remediation half of the agent (TS agent/remediation/remediator.ts).
