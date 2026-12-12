@@ -211,7 +211,11 @@ func compareLog(t *testing.T, raw json.RawMessage, got map[string]any) {
 func goLog(rg *rig, collected map[string]any, vmFor int) map[string]any {
 	gates := []any{}
 	for _, g := range rg.gates.calls {
-		gates = append(gates, []string{g.Thread, g.Name, g.Outcome, g.Detail})
+		extra := g.Extra
+		if extra == nil {
+			extra = map[string]any{} // TS recordGate's default
+		}
+		gates = append(gates, []any{g.Thread, g.Name, g.Outcome, g.Detail, extra})
 	}
 	l := map[string]any{"gates": gates, "investigate": goInvestigate(rg), "stored": nil, "markRepeat": nil, "bound": nil,
 		"propose": nil, "collect": nil, "vmFor": vmFor}

@@ -115,17 +115,20 @@ func (m *fakeIncidentMem) MarkRepeat(_ context.Context, id, of int64) error {
 	return nil
 }
 
-type gateCall struct{ Thread, Name, Outcome, Detail string }
+type gateCall struct {
+	Thread, Name, Outcome, Detail string
+	Extra                          map[string]any
+}
 
 type fakeGates struct {
 	mu    sync.Mutex
 	calls []gateCall
 }
 
-func (g *fakeGates) Gate(_ context.Context, thread, name, outcome, detail string, _ map[string]any) {
+func (g *fakeGates) Gate(_ context.Context, thread, name, outcome, detail string, extra map[string]any) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	g.calls = append(g.calls, gateCall{thread, name, outcome, detail})
+	g.calls = append(g.calls, gateCall{thread, name, outcome, detail, extra})
 }
 
 type fakeProposer struct {

@@ -95,13 +95,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "checkout-gateway, checkout-gateway-774f8b79dd-lwhs4"
+      "checkout-gateway, checkout-gateway-774f8b79dd-lwhs4",
+      {
+       "count": 2
+      }
      ]
     ],
     "stored": {
@@ -242,13 +246,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "devops-tools, workload-cert, workload-tls, workload-cert-1, letsencrypt-cluster-issuer, selfsigned-issuer, workload-ca-issuer, cert-manager, cert-manager-5fcb9844ff-fsmrq"
+      "devops-tools, workload-cert, workload-tls, workload-cert-1, letsencrypt-cluster-issuer, selfsigned-issuer, workload-ca-issuer, cert-manager, cert-manager-5fcb9844ff-fsmrq",
+      {
+       "count": 9
+      }
      ]
     ],
     "stored": {
@@ -366,13 +374,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "sample-apps, checkout-gateway, orders-api, checkout-gateway-774f8b79dd-lwhs4"
+      "sample-apps, checkout-gateway, orders-api, checkout-gateway-774f8b79dd-lwhs4",
+      {
+       "count": 4
+      }
      ]
     ],
     "stored": {
@@ -492,13 +504,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "checkout-gateway, sample-apps"
+      "checkout-gateway, sample-apps",
+      {
+       "count": 2
+      }
      ]
     ],
     "stored": {
@@ -606,7 +622,8 @@
       "1700000000.000001",
       "rca-structure",
       "conversation",
-      ""
+      "",
+      {}
      ]
     ],
     "stored": {
@@ -709,13 +726,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "checkout-gateway, checkout-gateway-774f8b79dd-lwhs4"
+      "checkout-gateway, checkout-gateway-774f8b79dd-lwhs4",
+      {
+       "count": 2
+      }
      ]
     ],
     "stored": {
@@ -870,13 +891,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "checkout-gateway, checkout-gateway-774f8b79dd-lwhs4"
+      "checkout-gateway, checkout-gateway-774f8b79dd-lwhs4",
+      {
+       "count": 2
+      }
      ]
     ],
     "stored": {
@@ -1016,13 +1041,17 @@
       "1700000000.000001",
       "rca-structure",
       "card",
-      ""
+      "",
+      {}
      ],
      [
       "1700000000.000001",
       "grounding",
       "gap",
-      "sample-apps, checkout-gateway, orders-api, checkout-svc"
+      "sample-apps, checkout-gateway, orders-api, checkout-svc",
+      {
+       "count": 4
+      }
      ]
     ],
     "stored": {
