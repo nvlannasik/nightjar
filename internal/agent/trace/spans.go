@@ -54,6 +54,22 @@ func InvestigateSpan(ctx context.Context, thread string, o SpanOpts) (context.Co
 	return ctx, func(err error) { endSpan(span, err) }
 }
 
+// ProposalSpan opens the span of one remediation proposal (TS withProposalSpan): the RCA's span has
+// already ended, so it is a new trace linked to whatever span is active, found beside the RCA's by the
+// same slack.thread_ts. The returned func ends it, marking ERROR (no message) when err is non-nil.
+func ProposalSpan(ctx context.Context, thread string) (context.Context, func(err error)) {
+	var attrs []attribute.KeyValue
+	if thread != "" {
+		attrs = append(attrs, attribute.String("slack.thread_ts", thread))
+	}
+	opts := []oteltrace.SpanStartOption{oteltrace.WithSpanKind(oteltrace.SpanKindInternal), oteltrace.WithNewRoot(), oteltrace.WithAttributes(attrs...)}
+	if sc := oteltrace.SpanContextFromContext(ctx); sc.IsValid() {
+		opts = append(opts, oteltrace.WithLinks(oteltrace.Link{SpanContext: sc}))
+	}
+	ctx, span := tracer().Start(ctx, "propose_remediation", opts...)
+	return ctx, func(err error) { endSpan(span, err) }
+}
+
 func endSpan(span oteltrace.Span, err error) {
 	if err != nil {
 		span.SetStatus(codes.Error, "")
