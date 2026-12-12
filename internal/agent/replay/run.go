@@ -49,9 +49,12 @@ type Result struct {
 	// InProposal: the divergence is the proposal phase's, the investigation having finished clean.
 	InProposal bool
 	// ProposalUnserved is the first recorded proposal-phase turn or call the run never asked for. It is
-	// not a divergence by itself: the recorded proposals predate the refusal gates, so a refusal stops
-	// short of reads and a dry-run the recording holds (TS replay checks no consumption at all).
+	// not a divergence by itself: a refusal stops before the dry-run a recorded card went on to make.
 	ProposalUnserved string
+	// ProposalUnservedReads is the same without the recorded dry-runs: the only calls a refusal may skip.
+	ProposalUnservedReads string
+	// ProposalCalls is the proposal phase's tool calls in order, `name {args}`.
+	ProposalCalls []string
 }
 
 // Proposal is what the proposal phase ended in: a card's Action (DryRun "unrecorded" when it reached a
@@ -163,6 +166,7 @@ func Replay(ctx context.Context, c Case, cfg config.Config) (res Result) {
 	rec.Drain()
 	res = Result{Outcome: OutcomeCompleted, Answer: answer, Gates: out.gates(), Proposal: prop}
 	settle(&res, err, rl, rm, proposed)
+	res.ProposalCalls = rm.Calls(PhaseProposal)
 	return res
 }
 
@@ -171,7 +175,7 @@ func settle(res *Result, err error, rl *ReplayLLM, rm *ReplayMCP, proposed bool)
 	var d *Diverged
 	// A recorded investigation turn or call left unasked is the investigation's divergence, whatever the
 	// proposal phase then did.
-	unused := cmp.Or(rl.Unserved(PhaseInvestigate), rm.Unserved(PhaseInvestigate))
+	unused := cmp.Or(rl.Unserved(PhaseInvestigate), rm.Unserved(PhaseInvestigate, false))
 	switch where := cmp.Or(rl.DivergedAt(), rm.DivergedAt()); {
 	case proposed && unused != "" && (where != "" || errors.As(err, &d)): // proposed: any divergence now is the proposal's
 		res.Outcome, res.Where = OutcomeDiverged, unused
@@ -185,7 +189,8 @@ func settle(res *Result, err error, rl *ReplayLLM, rm *ReplayMCP, proposed bool)
 		if unused != "" {
 			res.Outcome, res.Where = OutcomeDiverged, unused
 		}
-		res.ProposalUnserved = cmp.Or(rl.Unserved(PhaseProposal), rm.Unserved(PhaseProposal))
+		res.ProposalUnserved = cmp.Or(rl.Unserved(PhaseProposal), rm.Unserved(PhaseProposal, false))
+		res.ProposalUnservedReads = cmp.Or(rl.Unserved(PhaseProposal), rm.Unserved(PhaseProposal, true))
 	}
 }
 

@@ -111,9 +111,12 @@ Carried forward:
   - The `UserFacingError` tests must compare exact strings.
   - Use `jsstr.{CaseFoldASCII,LowerASCII,Truncate}`; never copy them.
 - **3e:**
-  - DONE (Task 13): replay runs the proposal phase; goldens now carry the proposal-phase gates and the refusal's sha256
-    (from TS cb8ec30). The recorded proposals predate the refusal gates, so a refusal may leave recorded reads/dry-run
-    unserved, and `alert-cert-healthy-not-renewed` (allowDiverge) diverges on the re-ask turn, as in TS.
+  - DONE (Task 13): replay runs the proposal phase; goldens carry the proposal-phase gates, the refusal's sha256 and the
+    ordered proposal-phase tool calls (from TS cb8ec30). Only the cert and crashloop recordings predate the refusal
+    gates: crashloop's recorded `dry_run` call goes unserved (the one tolerated skip: a refusal may leave only
+    `dry_run` calls unserved); cert (allowDiverge) first diverges on the kind gate's unrecorded
+    `k8s_list_deployments` read, then the re-ask turn has no recording (TS reports the LLM point). The other three
+    cases are fully consumed.
   - `ImageGapRepo`/`ImageGapNotice`/`StripOffer` sit in `loop` (move them, don't change them).
   - Carried TS tests: the real.test.ts remediation-section cases, image-grounding, kind-gate, scale-guard,
     resource-fault, and ungroundedTargetRefusal/offerMismatchRefusal.

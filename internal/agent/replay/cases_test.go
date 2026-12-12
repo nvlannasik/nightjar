@@ -27,22 +27,31 @@ var golden = map[string]struct {
 	answer  string
 	gates   []string
 	refused string
+	// calls is the proposal phase's ordered tool calls, `name {args sorted}`, from the TS replay.
+	calls []string
 }{
 	"alert-cert-healthy-not-renewed": {"b8100a03857407350090dd1cc967b94a9af4390f78911fe22980eab7df65b507",
-		[]string{"log-gap:nudge", "runbook:dropped", "log-gap:accepted", "remediation-replacement:refused"}, ""},
+		[]string{"log-gap:nudge", "runbook:dropped", "log-gap:accepted", "remediation-replacement:refused"}, "", []string{"k8s_list_deployments {\"namespace\":\"devops-tools\"}", "k8s_list_pods {\"namespace\":\"devops-tools\"}"}},
 	"alert-crashloop-resize-unrelated-oom": {"daaa2483401eba77fcea85f6d5c4eb9ee97b5e8a22a7b0d2eb6aa1b23a53602a",
 		[]string{"iteration-ceiling:forced", "unsafe-advice:footer", "remediation-replacement:refused", "remediation-resource-fault:refused"},
-		"f6083d90022ee37be97c4beebaaf6fa93e8f88e6ba5ba08ca3b228a7ca12f3d1"},
+		"f6083d90022ee37be97c4beebaaf6fa93e8f88e6ba5ba08ca3b228a7ca12f3d1", []string{"k8s_list_deployments {\"namespace\":\"default\"}", "k8s_list_pods {\"namespace\":\"default\"}", "k8s_list_deployments {\"namespace\":\"default\"}", "k8s_recommend_resources {\"namespace\":\"default\",\"workload\":\"cloudflared-deployment\"}"}},
 	"alert-error-rate-proposal": {"2a964daf811bdba4b380dd4d59d9453d8975c11ad3dc34bc41a77520fb384dfa",
 		[]string{"rca-completeness:nudge", "confidence-cap:kept-high", "offer:stripped", "rca-completeness:accepted", "remediation-replacement:refused", "remediation-image:refused"},
-		"0296b90aac20329293ad16ad723b1fd2e1277a49f23e8715fe2ad82d7bd057a1"},
+		"0296b90aac20329293ad16ad723b1fd2e1277a49f23e8715fe2ad82d7bd057a1", []string{"k8s_list_deployments {\"namespace\":\"sample-apps\"}", "k8s_list_pods {\"namespace\":\"sample-apps\"}", "k8s_list_deployments {\"namespace\":\"sample-apps\"}", "k8s_list_deployments {\"namespace\":\"sample-apps\"}"}},
 	"alert-latency-proposal": {"07b51bd1c7ba51ccb9fc7a32daf82b521b25639a2c901a701cb56ca7f9531f1a",
 		[]string{"log-gap:nudge", "offer:stripped", "log-gap:accepted", "remediation-replacement:refused", "remediation-image:refused"},
-		"5085f2c0b68df0ed7cb01e353e6673d43146bc85659361b990bbf9b9580c5e87"},
+		"5085f2c0b68df0ed7cb01e353e6673d43146bc85659361b990bbf9b9580c5e87", []string{"k8s_list_deployments {\"namespace\":\"sample-apps\"}", "k8s_list_pods {\"namespace\":\"sample-apps\"}", "k8s_list_deployments {\"namespace\":\"sample-apps\"}", "k8s_list_deployments {\"namespace\":\"sample-apps\"}"}},
 	"alert-log-spike-proposal": {"393078fbebb03109b4846ee0b9f1d39c2fd6ee9217190fc46e5467203388f117",
 		[]string{"offer:stripped", "remediation-scale:refused", "remediation-replacement:refused"},
-		"8aa22bccaf37d38a82e6aebad712c07354e67812884d56e75e09e2ee68bec94d"},
-	"mention-cluster-status-healthy": {"d8e5957c8fe6ace2baf6ebfad843472e8f2492d1375246f4b3ec5a226f4ddaf2", nil, ""},
+		"8aa22bccaf37d38a82e6aebad712c07354e67812884d56e75e09e2ee68bec94d", []string{"k8s_list_deployments {\"namespace\":\"sample-apps\"}", "k8s_list_deployments {\"namespace\":\"sample-apps\"}", "k8s_list_deployments {\"namespace\":\"sample-apps\"}"}},
+	"mention-cluster-status-healthy": {"d8e5957c8fe6ace2baf6ebfad843472e8f2492d1375246f4b3ec5a226f4ddaf2", nil, "", []string{}},
+}
+
+// tsDiverged is the divergence the TS replay reports, per case; no entry = it completes. The cert case's
+// first proposal-phase divergence is the model re-ask; the kind gate's unrecorded
+// k8s_list_deployments read (in its golden calls) comes first but TS reports llm.divergedAt ?? mcp.divergedAt.
+var tsDiverged = map[string]string{
+	"alert-cert-healthy-not-renewed": "LLM #2 on 1790962747.342369 (proposal) — the trace has 1",
 }
 
 // hermeticConfig is the agent's config from its defaults alone: every variable but the OS and Go
@@ -100,7 +109,9 @@ func caseProblems(c Case, r Result) []string {
 		scored.Outcome = OutcomeCompleted
 	case r.Outcome != OutcomeCompleted:
 		p = append(p, "replay "+r.Outcome+": "+r.Where)
-	case r.ProposalUnserved != "" && (r.Proposal == nil || r.Proposal.Refused == ""):
+	case r.Proposal != nil && r.Proposal.Refused != "" && r.ProposalUnservedReads != "":
+		p = append(p, "proposal phase: "+r.ProposalUnservedReads) // a refusal may skip only a recorded dry-run
+	case (r.Proposal == nil || r.Proposal.Refused == "") && r.ProposalUnserved != "":
 		p = append(p, "proposal phase: "+r.ProposalUnserved)
 	}
 	if v := Score(scored, c.Expect); v.Outcome != OutcomePassed {
@@ -120,6 +131,12 @@ func caseProblems(c Case, r Result) []string {
 	if r.Proposal != nil && r.Proposal.Refused != "" {
 		sum := sha256.Sum256([]byte(r.Proposal.Refused))
 		refused = hex.EncodeToString(sum[:])
+	}
+	if !slices.Equal(r.ProposalCalls, g.calls) {
+		p = append(p, fmt.Sprintf("proposal-phase calls %q, TS %q", r.ProposalCalls, g.calls))
+	}
+	if r.Outcome == OutcomeDiverged && r.Where != tsDiverged[c.Name] {
+		p = append(p, fmt.Sprintf("divergence %q, TS %q", r.Where, tsDiverged[c.Name]))
 	}
 	if refused != g.refused {
 		p = append(p, fmt.Sprintf("refusal differs from TS: %+v", r.Proposal))
@@ -175,7 +192,7 @@ func TestProposalPhaseIsScored(t *testing.T) {
 	cfg := hermeticConfig(t)
 	flip := "k8s_rollout_restart"
 	for _, c := range readCases(t) {
-		if c.Expect.Proposal == nil || c.Name == "alert-cert-healthy-not-renewed" {
+		if c.Expect.Proposal == nil {
 			continue
 		}
 		c.Expect.Proposal = &ProposalExpect{Action: &flip}

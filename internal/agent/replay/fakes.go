@@ -146,6 +146,7 @@ type ReplayMCP struct {
 	tools      []wire.ToolDefinition
 	results    map[string][]recordedTool
 	served     map[string]int
+	calls      []string // "phase|name {sorted args}", in call order
 }
 
 // NewReplayMCP indexes every recorded tool event of t; the tool list is the investigation start's.
@@ -198,10 +199,11 @@ func (m *ReplayMCP) CallTool(ctx context.Context, name string, args map[string]a
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	k := m.phase + "|" + thread + "|" + loop.ToolCallKey(name, args)
+	in, _ := json.Marshal(args)
+	m.calls = append(m.calls, m.phase+"|"+name+" "+string(in))
 	recorded := m.results[k]
 	if len(recorded) == 0 {
 		if m.divergedAt == "" {
-			in, _ := json.Marshal(args)
 			m.divergedAt = fmt.Sprintf("tool %s %s on %s (%s) was never recorded", name, in, thread, m.phase)
 		}
 		return "Error: not recorded in this trace (" + name + ")", nil
@@ -222,6 +224,19 @@ func (m *ReplayMCP) SetPhase(p string) {
 	m.phase = p
 }
 
+// Calls is the ordered tool calls of phase, `name {args}` with the args' keys sorted, the unrecorded ones too.
+func (m *ReplayMCP) Calls(phase string) []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []string
+	for _, c := range m.calls {
+		if p, rest, _ := strings.Cut(c, "|"); p == phase {
+			out = append(out, rest)
+		}
+	}
+	return out
+}
+
 // DivergedAt is the first unrecorded call, "" for none.
 func (m *ReplayMCP) DivergedAt() string {
 	m.mu.Lock()
@@ -231,11 +246,14 @@ func (m *ReplayMCP) DivergedAt() string {
 
 // Unserved is the first recorded tool call of phase the run made fewer times than recorded,
 // "" for none. The recording holds only calls that reached the server, so each one is owed.
-func (m *ReplayMCP) Unserved(phase string) string {
+func (m *ReplayMCP) Unserved(phase string, skipDryRun bool) string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, k := range keysOf(m.results, phase) {
 		if n := m.served[k]; n < len(m.results[k]) {
+			if skipDryRun && (strings.Contains(k, `"dry_run":true`) || strings.Contains(k, `"dry_run":"true"`)) {
+				continue
+			}
 			_, rest, _ := strings.Cut(k, "|")
 			thread, call, _ := strings.Cut(rest, "|")
 			name, in, _ := strings.Cut(call, "\x00")
