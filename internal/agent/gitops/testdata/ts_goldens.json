@@ -182,7 +182,18 @@
    },
    "helmRelease": "api",
    "before": "",
-   "wantSha": "new2222"
+   "wantSha": "new2222",
+   "want": {
+    "sha": "new2222",
+    "at": "2026-10-09T03:00:00Z",
+    "author": "a",
+    "message": "m",
+    "url": "u",
+    "paths": [
+     "p"
+    ],
+    "helmRelease": "api"
+   }
   },
   {
    "name": "missing",
@@ -244,14 +255,16 @@
    },
    "helmRelease": "missing",
    "before": "",
-   "wantSha": ""
+   "wantSha": "",
+   "want": null
   },
   {
    "name": "nullTimeline",
    "timeline": null,
    "helmRelease": "api",
    "before": "",
-   "wantSha": ""
+   "wantSha": "",
+   "want": null
   },
   {
    "name": "noBound",
@@ -313,7 +326,18 @@
    },
    "helmRelease": "api",
    "before": "",
-   "wantSha": "new5555"
+   "wantSha": "new5555",
+   "want": {
+    "sha": "new5555",
+    "at": "2026-10-09T05:00:00Z",
+    "author": "a",
+    "message": "m",
+    "url": "u",
+    "paths": [
+     "p"
+    ],
+    "helmRelease": "api"
+   }
   },
   {
    "name": "atEqualsBefore",
@@ -375,7 +399,18 @@
    },
    "helmRelease": "api",
    "before": "2026-10-09T03:00:00Z",
-   "wantSha": "new2222"
+   "wantSha": "new2222",
+   "want": {
+    "sha": "new2222",
+    "at": "2026-10-09T03:00:00Z",
+    "author": "a",
+    "message": "m",
+    "url": "u",
+    "paths": [
+     "p"
+    ],
+    "helmRelease": "api"
+   }
   },
   {
    "name": "beforeMid",
@@ -437,7 +472,18 @@
    },
    "helmRelease": "api",
    "before": "2026-10-09T02:00:00Z",
-   "wantSha": "old1111"
+   "wantSha": "old1111",
+   "want": {
+    "sha": "old1111",
+    "at": "2026-10-09T01:00:00Z",
+    "author": "a",
+    "message": "m",
+    "url": "u",
+    "paths": [
+     "p"
+    ],
+    "helmRelease": "api"
+   }
   },
   {
    "name": "beforeAll",
@@ -499,7 +545,8 @@
    },
    "helmRelease": "api",
    "before": "2026-10-09T00:00:00Z",
-   "wantSha": ""
+   "wantSha": "",
+   "want": null
   },
   {
    "name": "tieFirstWins",
@@ -539,7 +586,18 @@
    },
    "helmRelease": "api",
    "before": "",
-   "wantSha": "aaaa111"
+   "wantSha": "aaaa111",
+   "want": {
+    "sha": "aaaa111",
+    "at": "2026-10-09T03:00:00Z",
+    "author": "a",
+    "message": "m",
+    "url": "u",
+    "paths": [
+     "p"
+    ],
+    "helmRelease": "api"
+   }
   },
   {
    "name": "unparsableAt",
@@ -568,7 +626,8 @@
    },
    "helmRelease": "api",
    "before": "",
-   "wantSha": ""
+   "wantSha": "",
+   "want": null
   },
   {
    "name": "emptyCommits",
@@ -585,7 +644,8 @@
    },
    "helmRelease": "api",
    "before": "",
-   "wantSha": ""
+   "wantSha": "",
+   "want": null
   }
  ]
 }

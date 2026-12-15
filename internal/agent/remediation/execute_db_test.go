@@ -24,6 +24,7 @@ func TestApproveTwiceExecutesOnceDB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer func() { _ = tx.Rollback(ctx) }() // a Fatal below must not leave both clicks blocked on the lock
 	if _, err := tx.Exec(ctx, `SELECT 1 FROM remediations WHERE id = $1 FOR UPDATE`, id); err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +43,7 @@ func TestApproveTwiceExecutesOnceDB(t *testing.T) {
 		}()
 	}
 	deadline := time.Now().Add(10 * time.Second)
-	for scalar[int](t, pool, `SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE 'UPDATE remediations SET status = ''executing''%'`) < 2 {
+	for scalar[int](t, pool, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE 'UPDATE remediations SET status = ''executing''%'`) < 2 {
 		if time.Now().After(deadline) {
 			t.Fatal("both clicks should be queued behind the row lock")
 		}

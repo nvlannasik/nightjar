@@ -98,8 +98,8 @@ func offerLines(s string) (lines, terms []string) {
 	return append(lines, s[start:]), append(terms, "")
 }
 
-// ParseOffer is the `[OFFER] <action> `namespace/Kind/name“ line a reply ends with when it puts ONE change on
-// the table, "" when there is none. Emphasis is tolerated; the target must be backticked and hold a slash.
+// ParseOffer is the "[OFFER] <action> `namespace/Kind/name`" line a reply ends with when it puts ONE change
+// on the table, "" when there is none. Emphasis is tolerated; the target must be backticked and hold a slash.
 func ParseOffer(reply string) string {
 	lines, _ := offerLines(reply)
 	for _, l := range lines {

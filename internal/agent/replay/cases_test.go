@@ -47,9 +47,10 @@ var golden = map[string]struct {
 	"mention-cluster-status-healthy": {"d8e5957c8fe6ace2baf6ebfad843472e8f2492d1375246f4b3ec5a226f4ddaf2", nil, "", []string{}},
 }
 
-// tsDiverged is the divergence the TS replay reports, per case; no entry = it completes. The cert case's
-// first proposal-phase divergence is the model re-ask; the kind gate's unrecorded
-// k8s_list_deployments read (in its golden calls) comes first but TS reports llm.divergedAt ?? mcp.divergedAt.
+// tsDiverged is where the TS replay reports a divergence, per case; no entry = TS completes. Go must agree
+// both ways: it is compared whenever Go diverged OR the case has an entry. The cert case diverges in the
+// proposal phase at the refusal's re-ask of the model; its kind gate's unrecorded k8s_list_deployments read
+// (in its golden calls) comes first, but both replays report the LLM's divergence before the MCP's.
 var tsDiverged = map[string]string{
 	"alert-cert-healthy-not-renewed": "LLM #2 on 1790962747.342369 (proposal) — the trace has 1",
 }
@@ -96,11 +97,12 @@ func readCases(t *testing.T) []Case {
 }
 
 // caseProblems is the phase gate for one replayed case; empty = it passes. The investigation must
-// finish and consume its whole recording. The proposal phase may fall short of its recording in the two
-// ways TS replay tolerates, because the recorded proposals predate the refusal gates (a recorded card
-// is now refused): a refusal that stops before reads and a dry-run the recording holds, and, for a case
-// that allows it (score.ts: allowDiverge), a refusal's re-ask of the model the recording has no turn
-// for. Score, the answer hash and the exact gate list still apply in both.
+// finish and consume its whole recording. The proposal phase may fall short of its recording in two
+// ways, because the recorded proposals predate the refusal gates (a recorded card is now refused): a
+// refusal may leave a recorded dry-run (dry_run: true) unserved, never a read or a model turn; and, for a
+// case that allows it (score.ts: allowDiverge), a refusal's re-ask of the model the recording has no
+// turn for diverges. Score, the answer hash, the exact gate list, the proposal-phase calls, the
+// divergence point and the refusal hash still apply in both.
 func caseProblems(c Case, r Result) []string {
 	var p []string
 	scored := r
@@ -135,8 +137,8 @@ func caseProblems(c Case, r Result) []string {
 	if !slices.Equal(r.ProposalCalls, g.calls) {
 		p = append(p, fmt.Sprintf("proposal-phase calls %q, TS %q", r.ProposalCalls, g.calls))
 	}
-	if r.Outcome == OutcomeDiverged && r.Where != tsDiverged[c.Name] {
-		p = append(p, fmt.Sprintf("divergence %q, TS %q", r.Where, tsDiverged[c.Name]))
+	if want, ts := tsDiverged[c.Name]; (r.Outcome == OutcomeDiverged || ts) && (r.Outcome != OutcomeDiverged || r.Where != want) {
+		p = append(p, fmt.Sprintf("divergence %q (%s), TS %q", r.Where, r.Outcome, want))
 	}
 	if refused != g.refused {
 		p = append(p, fmt.Sprintf("refusal differs from TS: %+v", r.Proposal))
@@ -161,6 +163,26 @@ func TestEveryReplayCasePasses(t *testing.T) {
 				t.Error(p)
 			}
 		})
+	}
+}
+
+// M17: the divergence is compared both ways: a case TS reports diverged fails when Go completes it.
+func TestDivergenceIsComparedBothWays(t *testing.T) {
+	cfg := hermeticConfig(t)
+	checked := 0
+	for _, c := range readCases(t) {
+		if _, ts := tsDiverged[c.Name]; !ts {
+			continue
+		}
+		checked++
+		r := Replay(context.Background(), c, cfg)
+		r.Outcome, r.Where = OutcomeCompleted, ""
+		if !slices.ContainsFunc(caseProblems(c, r), func(p string) bool { return strings.HasPrefix(p, "divergence ") }) {
+			t.Errorf("%s: TS diverges, a Go run that completes passed", c.Name)
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no case TS reports diverged: this test proves nothing")
 	}
 }
 

@@ -59,7 +59,7 @@ var (
 )
 
 // Deps is everything the Remediator reads. Tools, LLM, Store, Checks, Memory and Timeline are required
-// (New panics without one); GitOps, Trace, Clusters, ThreadCluster, Usage and Incidents may be nil.
+// (New panics without one); GitOps, Trace, Usage, Clusters, ThreadCluster and ImageExists may be nil.
 type Deps struct {
 	// Tools is the cluster-routed client: a tool call runs on the ctx's cluster.
 	Tools mcpclient.Tools
