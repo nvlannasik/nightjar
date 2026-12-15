@@ -2,6 +2,87 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-17 — agent sub-plan 3e (remediation) done, not wired
+
+Range: nightjar d67e917..3427cea.
+
+**New packages:**
+- `internal/agent/vm`: host history and balance (moved from `digest`), `Store`, the virtual host tools.
+- `internal/agent/gitops`: one `Client` over the worker or in-process.
+- `internal/agent/remediation/{gates,proposal,approval}`.
+- `internal/agent/remediation`: stores, verification, `Remediator`.
+- `intake.Reformatter`.
+- `pkg/quantity`: TS `parseQuantity`. Its semantics differ from mcp-server capacity and from apimachinery.
+
+**Phase gate met:** replay is 6/6 with the proposal phase on. It is strict:
+- answer sha, ordered gates and refusal sha all match;
+- the ordered proposal-phase tool calls (name + args) are pinned per case from TS cb8ec30;
+- a refusal may leave only recorded `dry_run` calls unserved.
+
+**Rulings:**
+- **The gate chain.** `RefusalFor` is the ONE gate chain for production and replay, and it records nothing. The refuse callback calls `RecordRefusal`, as TS `remediator.ts:155-161` does.
+- **Re-asks.** `proposal.WithRetry` makes up to THREE asks, as TS does: one re-ask for an unparsed answer and one for a refused answer.
+- **`gates.Proposal`** has no Kind; the kind is `ToolParams["kind"]`. `ToolParams` numbers are float64 only.
+- **Card contents.** A GitOps PR card stores `changes` (+ `container`), and its expectation is derived at execute time with `ExpectFromChanges`. Only revert cards store `applyExpect`.
+- **Store interfaces.** The Remediator's `Deps` take small store interfaces, so replay's accept-all store and fakes run without Postgres.
+- **VM restart.** It executes through the `vm_restart_service` virtual tool with `remediation_id` in its args. There is no separate enqueue path. The investigation loop and `remediation.Deps.Tools` must therefore be the SAME `vm.WithTools`-wrapped client.
+- **GitOps mode.** One new env var, `GITOPS_MODE`:
+  - `worker` is the default: SQS to the llm-worker.
+  - `in-process`: the agent runs `internal/gitops` itself and reads the worker's `GITOPS_REPO`/`GITHUB_*` env through the shared `internal/gitops.HandlerFromEnv`. Every request is capped at `SQS_GITOPS_TIMEOUT_SECONDS`.
+- **Off the local cluster,** an unresolved Flux overlay refuses. No GitOps request ever leaves with an empty `pathPrefix`.
+
+**Concurrency and time bounds:**
+- **`afterStore`** (grounding warning, low-confidence ping, `Proposer`) runs on its own ctx bounded by the investigation timeout, never on the store's 10 s.
+- **An approved write survives a drain.** Once the claim is won:
+  - the write runs on `WithoutCancel`, bounded by `Deps.ToolTimeout` (feed it `cfg.MCP.ToolTimeout`; 0 = 45 s) or by the GitOps timeout;
+  - `Finish`, the backup and the schedule run on a 15 s cleanup ctx created after the call, then a 30 s finish ctx;
+  - the claim itself runs on the cleanup ctx;
+  - `App.Wait()` covers clicks.
+- **The poller.** Each `Poll` pass is guarded and bounded at 2 min. The cluster always comes from the row, and NULL is local.
+
+**Deliberate differences from TS (all safer):**
+- A rollback whose card can't be built is refused BEFORE `Store.Propose`. TS stored it, then threw, leaving an orphan `proposed` row that blocked the target for 15 min.
+- A fractional `fromRevision` is refused.
+- An unlisted approver whose ephemeral fails gets only a log line. TS overwrote the card for everyone.
+- A failed result `chat.update` after a write still posts the note, the backup and the schedule. TS dropped them and overwrote the card.
+- `SplitForSlack` terminates on a fenced line longer than the limit. TS loops forever and OOMs.
+- A card section over Slack's 3000-char limit cuts its diff to fit. TS failed with `invalid_blocks`. Cards under the limit are byte-identical.
+- The registry check follows only an `https` token realm, and its errors show the cause, not the URL.
+- A journal read whose result poll errors is expired, not left pending.
+
+**3f must:**
+- **Wire everything:**
+  - `gitops.New` with the ONE shared dispatcher. Worker mode fails boot without it.
+  - `HistorySource`/`LocateSource` only when the client is non-nil.
+  - `OverlayResolverFor(tools)`.
+  - `vm.WithTools` outermost when `VM_AGENT_TOKENS` is set.
+  - `remediation.New(Deps{…, ToolTimeout, VerifyDelay})`.
+  - `approval.Flow` as `intake.WorkerDeps.Proposer`, `slackapp.Deps.Proposer` and `OnAction`.
+  - `approval.Recaller` as `WorkerDeps.Remediations`.
+  - `NewReformatter(...).Reformat` as `WorkerDeps.Reformat`.
+  - `WorkerDeps.InvestigationTimeout` from config.
+  - `go flow.Poll` under a WaitGroup.
+  - Timers for incident reconcile + dedup clear and for trace pruning: the other half of TS's poller tick.
+- **Shutdown order:**
+  1. Set `stopping`.
+  2. Cancel `runCtx`, `resumeCtx` and `pollCtx`.
+  3. Stop HTTP.
+  4. `WaitRouting`.
+  5. `Drain(40s)` → `Notify`.
+  6. `r.Wait()` + `app.Wait()` + the poll WaitGroup.
+  7. `rec.Drain()`.
+  8. `dispatcher.Shutdown()`, only after the waits, because an approved `open_pr` waits for its reply.
+  9. Close MCP.
+  10. Close the pool.
+- **I2, the grace period (open):** the chart's `terminationGracePeriodSeconds` is 60. The worst case is drain 40 s + routing + max(`afterStore` 300 s, approved PR 120+45 s, poll pass 120 s). Choose the grace period, cap `afterStore` once draining, and add a sweeper or alert for rows stuck in `executing`.
+- **Live smoke test:** a card that needs approval, `learn` and ✅, and a two-table card.
+
+Carried after 3f:
+- **One shared JS-value helper.** `remediation/jsval.go` duplicates `gates/proposal.go`, plus three `jsString` variants.
+- **Layering:** `gates`→`vm` for one constant, and `changes.RenderForSlack` (gates→changes→blocks).
+- **Notes from a click or a poll tick** are not serialised with the thread's turns (TS same).
+- **A production replay case that ends in a card.** None of the 6 cases does. Task 12's 48-case golden covers that path.
+
 ## 2026-12-11 — agent sub-plan 3d (incidents, alerts, Slack) done, not wired
 
 Range nightjar 4b8ae3f..6fbfe56. New packages:
