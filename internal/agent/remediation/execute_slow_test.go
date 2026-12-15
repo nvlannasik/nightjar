@@ -63,7 +63,7 @@ func TestSlowToolStillRecordsOutcomeAndBackup(t *testing.T) {
 	st := &ctxStore{xStore: xStore{claim: orphanClaim()}}
 	tools := &slowTools{d: 150 * time.Millisecond, reply: `{"backupManifest":{"a":1}}`}
 	out, _ := newExec(tools, st, &xChecks{}, nil, nil, time.Now()).Execute(context.Background(), 5, "U1")
-	if len(st.lost) != 0 || len(st.events) != 2 || out.Backup == nil {
+	if len(st.lost) != 0 || len(st.events) != 2 || out.BackupJSON == "" {
 		t.Fatalf("lost %v events %v out %+v: the outcome and the backup must land", st.lost, st.events, out)
 	}
 }

@@ -30,9 +30,8 @@ type ExecResult struct {
 	Target *Target
 	// AwaitApply is a GitOps PR's watch (ScheduleAwaiting); nil = none.
 	AwaitApply *ApplyWatch
-	// Backup is the deleted orphan's manifest (already on the row); BackupJSON is it indented for
-	// the thread (BackupText). Both empty for any other action.
-	Backup     map[string]any
+	// BackupJSON is the deleted orphan's manifest (already on the row), indented in the tool's own key
+	// order for the thread (BackupText). Empty for any other action.
 	BackupJSON string
 	// Cluster is the row's cluster name in multi-cluster mode, "" otherwise: schedule on it.
 	Cluster string
@@ -182,7 +181,7 @@ func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy stri
 	}
 	out := ExecResult{Text: fmt.Sprintf("✅ *Remediation executed* — %s (approved by <@%s>)\n`%s`", label, approvedBy, jsstr.Truncate(result, 400))}
 	if backup != nil {
-		out.Backup, out.BackupJSON = backup, indentedBackup(result)
+		out.BackupJSON = indentedBackup(result)
 	}
 	if !noPodTarget[claim.Action] {
 		out.Target = &Target{Namespace: jsOr(args["namespace"], ""), Name: targetName(args)}

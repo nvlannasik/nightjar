@@ -158,7 +158,7 @@ func (f *fakeRem) Execute(_ context.Context, id int64, by string) (remediation.E
 	if len(e.Backup) > 0 {
 		var buf bytes.Buffer
 		_ = json.Indent(&buf, e.Backup, "", "  ")
-		r.Backup, r.BackupJSON = map[string]any{}, buf.String()
+		r.BackupJSON = buf.String()
 	}
 	return r, nil
 }

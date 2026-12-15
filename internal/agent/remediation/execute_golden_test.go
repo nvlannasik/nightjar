@@ -83,8 +83,10 @@ func resultJSON(r ExecResult) any {
 	if r.AwaitApply != nil {
 		m["awaitApply"] = asJSON(r.AwaitApply)
 	}
-	if r.Backup != nil {
-		m["backup"] = asJSON(r.Backup)
+	if r.BackupJSON != "" {
+		var b any
+		_ = json.Unmarshal([]byte(r.BackupJSON), &b)
+		m["backup"] = b
 	}
 	if r.Cluster != "" {
 		m["cluster"] = r.Cluster

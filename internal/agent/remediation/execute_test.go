@@ -166,7 +166,7 @@ func TestOrphanBackupIsSavedBeforeTheResultAndNeverFailsTheDelete(t *testing.T) 
 		t.Fatalf("%q target=%v", out.BackupJSON, out.Target)
 	}
 	out, ev = run("deleted, but this is no json")
-	if len(ev) != 1 || ev[0]["ok"] != true || !strings.HasPrefix(out.Text, "✅") || out.Backup != nil {
+	if len(ev) != 1 || ev[0]["ok"] != true || !strings.HasPrefix(out.Text, "✅") || out.BackupJSON != "" {
 		t.Fatalf("an unparseable backup must not fail the delete: %v %q", ev, out.Text)
 	}
 }
