@@ -1,10 +1,14 @@
 package blocks
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
 // testdata/remediation_golden.json is what TS buildRemediationCard / remediationStatusBlocks wrote for
@@ -91,4 +95,32 @@ func mustJSON(t *testing.T, v any) string {
 		t.Fatal(err)
 	}
 	return s
+}
+
+// M13: a GitOps card whose 2500-char diff, summary and reason pass Slack's 3000 still posts: the diff gives
+// way by what is over (TS's post fails with invalid_blocks and no card exists). Its text stays a fenced diff.
+func TestAnOversizedCardCutsItsDiffToFit(t *testing.T) {
+	g := &GitOpsCardContext{Path: "apps/dev/applications/web/release.yaml", ValuesKey: "image.tag", Namespace: "flux-app", Name: "web"}
+	p := CardProposal{Action: "k8s_set_image", Summary: strings.Repeat("open a PR for `web` ", 15), Reason: strings.Repeat("the tag does not exist ", 15)}
+	diff := strings.Repeat("-  tag: v1.2.3\n+  tag: v1.2.4\n", 90)[:2500]
+	for _, cl := range []string{"", "stg"} {
+		card := RemediationCard(9, p, diff, []string{"U1", "U2"}, g, cl)
+		text := card[0][1].Val.(Block)[1].Val.(string)
+		if n := jsstr.Len16(text); n > 3000 || n < 2990 {
+			t.Errorf("cluster %q: the section is %d chars, want the most that fits under 3000", cl, n)
+		}
+		if !strings.Contains(text, "```diff\n-  tag") || !strings.Contains(text, "\n```\n_Approve opens a PR") || !strings.Contains(text, "<@U2>") ||
+			(cl != "" && !strings.HasSuffix(text, "*Cluster: stg*")) {
+			t.Errorf("cluster %q: the card lost more than diff lines:\n%s", cl, text)
+		}
+		f := &slackx.Fake{}
+		if _, err := f.Post(context.Background(), slackx.Message{Channel: "C", Text: "card", Blocks: card}); err != nil {
+			t.Errorf("cluster %q: the card does not post: %v", cl, err)
+		}
+	}
+	// under the limit nothing moves: the same card with the diff TS would show
+	short := RemediationCard(9, CardProposal{Action: "k8s_set_image", Summary: "s", Reason: "r"}, diff, nil, g, "")
+	if text := short[0][1].Val.(Block)[1].Val.(string); !strings.Contains(text, diff) {
+		t.Error("a card under the limit was cut")
+	}
 }
