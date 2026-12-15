@@ -95,7 +95,7 @@ type fakeRem struct {
 	execs    []any
 	rejects  []any
 	sched    []any
-	gate     func() // runs inside Execute, to cut a turn mid-way
+	gate     func() // runs inside Execute and Reject, to cut a turn mid-way
 	// optional scripts that win over the scenario's
 	card func() remediation.Outcome
 	exec func() remediation.ExecResult
@@ -167,6 +167,9 @@ func (f *fakeRem) Reject(_ context.Context, id int64, by string) (string, error)
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.rejects = append(f.rejects, []any{id, by})
+	if f.gate != nil {
+		f.gate()
+	}
 	return f.s.RejectText, nil
 }
 

@@ -21,6 +21,10 @@ const notAllowed = ":denied: You're not authorized to approve/reject remediation
 // finishTimeout bounds what follows a claimed write: the result must land even when the turn was cut.
 const finishTimeout = 30 * time.Second
 
+func finishCtx(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), finishTimeout)
+}
+
 // OnAction is slackapp.Deps.OnAction for the approve and reject buttons (true = handled). ctx is the turn's
 // (slackapp's Action derives it from the drain). The allowlist is checked FIRST; the click then replaces the
 // card at each stage. Executing twice is Execute's claim to refuse, never this code's.
@@ -61,6 +65,9 @@ func (f *Flow) reject(ctx context.Context, id int64, a slackx.Action) error {
 	if err != nil {
 		return err
 	}
+	// The row is flipped: the card and the note must land even when the drain cut this turn, as approve's do.
+	ctx, cancel := finishCtx(ctx)
+	defer cancel()
 	if err := f.setCard(ctx, a, text); err != nil {
 		return err
 	}
@@ -79,10 +86,12 @@ func (f *Flow) approve(ctx context.Context, id int64, a slackx.Action) error {
 	}
 	// The write ran (or was refused) on its own ctx: the card must not stay on "Executing" because the drain
 	// cut this turn, so what follows runs on a ctx that outlives it.
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), finishTimeout)
+	ctx, cancel := finishCtx(ctx)
 	defer cancel()
+	// A failed card update is logged and the rest still follows: returning would skip the note, the backup
+	// and the check, and `fail` would then overwrite the card of an action that ran (TS does; fixed in Go only).
 	if err := f.setCard(ctx, a, res.Text); err != nil {
-		return err
+		slog.ErrorContext(ctx, "[remediation] could not show the result on the card", "remediation", id, "ts", a.TS, "err", err)
 	}
 	f.note(ctx, a.ThreadTS, res.Text)
 	thread := a.ThreadTS
