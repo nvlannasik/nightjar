@@ -71,7 +71,7 @@ type proposeRun struct {
 // about the world rather than about the model: the registered tool, the duplicate card, the mandatory
 // dry-run, the stale-rollback check, and the GitOps branch the dry-run's preview selects. The error is
 // a TS throw (the LLM, or a dry-run result the card cannot be built from); no card is stored then.
-func (r *Remediator) Propose(ctx context.Context, incidentID *int64, labels map[string]string, rca string, o ProposeOptions) (Outcome, error) {
+func (r *Remediator) Propose(ctx context.Context, incidentID *int64, labels map[string]string, rca string, o ProposeOptions) (out Outcome, err error) {
 	thread := o.Thread
 	if thread == "" {
 		thread = logger.CorrelationID(ctx)
@@ -86,10 +86,9 @@ func (r *Remediator) Propose(ctx context.Context, incidentID *int64, labels map[
 		ctx = cluster.WithCluster(ctx, bound)
 	}
 	ctx, end := trace.ProposalSpan(ctx, thread)
+	defer func() { end(err) }() // deferred: a panic below still ends the span
 	p := &proposeRun{r: r, incident: incidentID, labels: labels, rca: rca, o: o, thread: thread}
-	out, err := p.traced(ctx)
-	end(err)
-	return out, err
+	return p.traced(ctx)
 }
 
 // traced is a run of its own under the thread, phase "proposal": the proposal's LLM call, its guard
@@ -309,7 +308,7 @@ func (p *proposeRun) direct(ctx context.Context, prop gates.Proposal, dry string
 }
 
 // store inserts the card on the ambient cluster (NULL = the local one). label names the kind in the
-// log ("", "gitops", "revert", "flux_reconcile"); ok=false is TS's null, not a refusal.
+// log ("" for a direct card, "gitops", "revert", "flux_reconcile"); ok=false is TS's null, not a refusal.
 func (p *proposeRun) store(ctx context.Context, label, action string, params map[string]any) (int64, bool) {
 	cl, _, _ := cluster.Current(ctx)
 	id, res := p.r.Store.Propose(ctx, p.incident, action, params, cl)
@@ -320,9 +319,9 @@ func (p *proposeRun) store(ctx context.Context, label, action string, params map
 	if res == ProposeDuplicate {
 		why = "an active card already exists for this incident"
 	}
-	if label == "" {
-		label = "card"
+	if label != "" {
+		label += " "
 	}
-	logger.FromContext(ctx).Info("[remediation] " + label + " not stored: " + why)
+	logger.FromContext(ctx).Info("[remediation] " + label + "not stored: " + why)
 	return 0, false
 }

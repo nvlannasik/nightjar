@@ -105,14 +105,18 @@ func (d PreflightDeps) unread(name string, err error) sqsgitops.Check {
 	return check(name, "unknown", "not read: "+jsstr.Cut16(msg, 120))
 }
 
-// read bounds one source and turns its failure into `unknown`.
+// read bounds one source and turns its failure into `unknown`. Every job is a read, so the whole
+// goroutine is guarded: a panic in the source or in the check built from it is that check's `unknown`.
 func read[T any](d PreflightDeps, name string, fn func(context.Context) (T, error), then func(T) sqsgitops.Check) func(context.Context) sqsgitops.Check {
-	return func(ctx context.Context) sqsgitops.Check {
+	return func(ctx context.Context) (c sqsgitops.Check) {
 		v, err := safe.Within(ctx, d.timeout(), fn)
+		if err == nil {
+			err = safe.Call(ctx, name, func() error { c = then(v); return nil })
+		}
 		if err != nil {
 			return d.unread(name, err)
 		}
-		return then(v)
+		return c
 	}
 }
 
@@ -130,18 +134,15 @@ func (d PreflightDeps) image(image string) func(context.Context) sqsgitops.Check
 }
 
 func (d PreflightDeps) history(card PreflightCard) func(context.Context) sqsgitops.Check {
-	return func(ctx context.Context) sqsgitops.Check {
+	return read(d, historyName, func(c context.Context) (sqsgitops.Payload, error) {
 		// A refused overlay never reaches the worker's whole-repo default (Review Focus 2).
-		if why := OverlayRefusal(ctx, d.Reg, card.HelmRelease, card.PathPrefix != ""); why != "" {
-			return d.unread(historyName, errors.New(why))
+		if why := OverlayRefusal(c, d.Reg, card.HelmRelease, card.PathPrefix != ""); why != "" {
+			return sqsgitops.Payload{}, errors.New(why)
 		}
 		now := time.Now
 		if d.Now != nil {
 			now = d.Now
 		}
-		since := jsstr.ISOString(now().Add(-historyHours * time.Hour))
-		return read(d, historyName, func(c context.Context) (sqsgitops.Payload, error) {
-			return History(c, d.Client, card.HelmRelease, card.PathPrefix, since)
-		}, HistoryCheck)(ctx)
-	}
+		return History(c, d.Client, card.HelmRelease, card.PathPrefix, jsstr.ISOString(now().Add(-historyHours*time.Hour)))
+	}, HistoryCheck)
 }
