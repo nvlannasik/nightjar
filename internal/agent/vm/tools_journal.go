@@ -55,6 +55,7 @@ func (t *vmTools) journal(ctx context.Context, in map[string]any) (string, error
 		}
 		status, result, found, err := t.store.ActionResult(ctx, id)
 		if err != nil {
+			t.retire(ctx, id) // nobody polls it again: it must not run later either
 			return "", err
 		}
 		if !found || status == "pending" || status == "claimed" {
@@ -106,5 +107,10 @@ func journalAnswer(node, unit string, p ReadParams, status string, result map[st
 // retire expires a read nobody waits for any more; only a still-pending row changes, so a read the
 // host already claimed is left to finish. A failure is not the model's problem: the claim's own 15 min bound stays.
 func (t *vmTools) retire(ctx context.Context, id int64) {
-	_ = t.store.ExpireAction(context.WithoutCancel(ctx), id)
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), retireTimeout)
+	defer cancel()
+	_ = t.store.ExpireAction(rctx, id)
 }
+
+// retireTimeout bounds the detached expiry: a hung database must not hold the tool call.
+const retireTimeout = 5 * time.Second

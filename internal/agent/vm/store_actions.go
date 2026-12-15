@@ -125,7 +125,8 @@ func (s *Store) Enqueue(ctx context.Context, host, unit string, remediationID *i
 
 // Claim hands host its next approved action exactly once. Stale ones (15 min) expire first and never
 // run; the claim itself is ONE UPDATE … RETURNING over a FOR UPDATE SKIP LOCKED pick, so two pods
-// never take the same row, and it re-checks the 15 min bound itself.
+// never take the same row, and it re-checks the 15 min bound itself. Params is set only for a
+// journal read, as TS does: a restart's action is always "restart" and carries none.
 func (s *Store) Claim(ctx context.Context, host string) (*ClaimedAction, error) {
 	if s.pool == nil {
 		return nil, nil

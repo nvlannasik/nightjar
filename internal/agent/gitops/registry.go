@@ -133,6 +133,11 @@ func netMessage(err error) string {
 	if errors.Is(err, context.DeadlineExceeded) {
 		return "The operation was aborted due to timeout"
 	}
+	// the cause, not `Head "https://<the whole manifest URL>": …`, which ate the 80 characters
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return ue.Err.Error()
+	}
 	return err.Error()
 }
 
@@ -162,6 +167,10 @@ func anonymousToken(ctx context.Context, hc *http.Client, challenge string, ref 
 	}
 	if !strings.HasPrefix(strings.ToLower(challenge), "bearer") || p["realm"] == "" {
 		return "", "the registry wants credentials", nil
+	}
+	// The realm is the registry's word: never send a request anywhere but https (TS follows any; Go only).
+	if ru, err := url.Parse(p["realm"]); err != nil || ru.Scheme != "https" {
+		return "", "the token realm is not https", nil
 	}
 	scope, hasScope := p["scope"]
 	if !hasScope {

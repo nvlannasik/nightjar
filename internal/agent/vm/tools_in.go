@@ -37,15 +37,10 @@ func jsNumber(v any) float64 {
 		}
 		return 0
 	case string:
-		s := jsstr.Trim(x)
-		if s == "" {
-			return 0
+		if f, ok := jsstr.ToNumber(x); ok {
+			return f
 		}
-		f, err := strconv.ParseFloat(s, 64)
-		if err != nil {
-			return math.NaN()
-		}
-		return f
+		return math.NaN()
 	}
 	if v == nil {
 		return 0 // Number(null); a missing key is undefined, NaN: both fall to the default below
