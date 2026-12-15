@@ -117,7 +117,7 @@ func (m *fakeIncidentMem) MarkRepeat(_ context.Context, id, of int64) error {
 
 type gateCall struct {
 	Thread, Name, Outcome, Detail string
-	Extra                          map[string]any
+	Extra                         map[string]any
 }
 
 type fakeGates struct {
