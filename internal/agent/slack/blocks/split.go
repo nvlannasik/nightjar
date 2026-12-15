@@ -22,11 +22,13 @@ func SplitForSlack(text string, limit int) []string {
 	var chunks []string
 	rest := text
 	for jsstr.Len16(rest) > limit {
-		// the last newline at index <= limit, so lines stay intact; none (or index 0): cut at limit
+		// the last newline at index <= limit, so lines stay intact; none (or index 0): cut at limit.
+		// A chunk that would be only a reopened fence is cut at limit too: else the rest never shrinks
+		// (TS loops forever here; fixed in Go only).
 		head := jsstr.Cut16(rest, limit+1)
 		cut := strings.LastIndex(head, "\n")
 		var chunk string
-		if cut > 0 {
+		if cut > 0 && rest[:cut] != "```" {
 			chunk, rest = rest[:cut], strings.TrimPrefix(rest[cut:], "\n")
 		} else {
 			chunk = jsstr.Cut16(rest, limit)
