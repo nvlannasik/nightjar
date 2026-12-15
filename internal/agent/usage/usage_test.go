@@ -39,6 +39,9 @@ func TestNilPoolIsSilentNoOp(t *testing.T) {
 	s := New(nil)
 	s.Record(context.Background(), Row{ThreadTs: "1.1"})
 	s.LinkToIncident(context.Background(), 1, "1.1")
+	var none *Store // I6: a typed nil wired as remediation's or intake's UsageRecorder is off, not a panic
+	none.Record(context.Background(), Row{ThreadTs: "1.1"})
+	none.LinkToIncident(context.Background(), 1, "1.1")
 	if buf.Len() != 0 {
 		t.Fatalf("logged: %s", buf)
 	}

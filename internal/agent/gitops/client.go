@@ -21,12 +21,16 @@ type Client interface {
 }
 
 // New picks the implementation by cfg.Mode. It is nil, nil when remediation is off. The
-// dispatcher is the process's one (the caller shuts it down); in-process mode does not use it.
+// dispatcher is the process's one (the caller shuts it down); worker mode requires it, in-process
+// mode does not use it.
 func New(cfg config.Gitops, d *sqsrpc.Dispatcher, env func(string) string, hc *http.Client) (Client, error) {
 	if !cfg.Enabled {
 		return nil, nil
 	}
 	if cfg.Mode != "in-process" {
+		if d == nil { // a client without one panics on its first request: fail the start instead
+			return nil, fmt.Errorf("GITOPS_MODE=worker needs the process's SQS dispatcher (SQS_RESPONSE_QUEUE_NAME)")
+		}
 		return NewSQS(d, cfg.RequestQueue, cfg.Timeout), nil
 	}
 	h, err := igitops.HandlerFromEnv(env, hc)

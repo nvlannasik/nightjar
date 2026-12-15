@@ -10,8 +10,8 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
-	"github.com/nvlannasik/nightjar/pkg/logger"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/logger"
 )
 
 type reformLLM struct {
@@ -90,6 +90,15 @@ func TestReformatRecordsUsageWithNoThread(t *testing.T) {
 	}
 	if len(u.rows) != 1 || u.rows[0].ThreadTs != "" || u.rows[0].Usage.InputTokens != 3 || u.rows[0].Route != "light" {
 		t.Errorf("rows = %+v: one row, never a thread", u.rows)
+	}
+}
+
+// I6: 3f wires a typed-nil *usage.Store when the DB is off; recording through it is off, never a panic.
+func TestReformatWithATypedNilUsageStore(t *testing.T) {
+	var none *usage.Store
+	f := &reformLLM{out: "ok", respUsed: &wire.TokenUsage{InputTokens: 3}}
+	if out, err := NewReformatter(f, nil, none).Reformat(context.Background(), "x"); err != nil || out != "ok" {
+		t.Fatalf("%q %v", out, err)
 	}
 }
 

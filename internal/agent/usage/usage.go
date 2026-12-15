@@ -18,7 +18,8 @@ type Row struct {
 	Usage                           wire.TokenUsage
 }
 
-// Store writes to llm_usage; a nil pool makes every method a silent no-op.
+// Store writes to llm_usage; a nil pool, or a nil *Store behind a UsageRecorder interface, makes every
+// method a silent no-op.
 type Store struct{ pool *pgxpool.Pool }
 
 func New(pool *pgxpool.Pool) *Store { return &Store{pool: pool} }
@@ -42,7 +43,7 @@ func detached(ctx context.Context) (context.Context, context.CancelFunc) {
 // Record inserts the row; a failure is logged and swallowed. TS fires and forgets, so the agent loop
 // calls it with `go` once per LLM round; it stays synchronous here (bounded by writeTimeout).
 func (s *Store) Record(ctx context.Context, r Row) {
-	if s.pool == nil {
+	if s == nil || s.pool == nil {
 		return
 	}
 	wctx, cancel := detached(ctx)
@@ -62,7 +63,7 @@ func (s *Store) Record(ctx context.Context, r Row) {
 // keeps a second incident in the same thread from taking the first one's rows; the LIKE arm claims the
 // sub-agents' rows (`<threadTs>/sub-N`), which spent tokens on the parent's incident.
 func (s *Store) LinkToIncident(ctx context.Context, incidentID int64, threadTs string) {
-	if s.pool == nil {
+	if s == nil || s.pool == nil {
 		return
 	}
 	wctx, cancel := detached(ctx)

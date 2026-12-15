@@ -244,10 +244,16 @@ func TestNewPicksTheMode(t *testing.T) {
 	if c, err := New(config.Gitops{Mode: "worker"}, nil, env(nil), nil); c != nil || err != nil {
 		t.Fatalf("disabled: %v %v", c, err)
 	}
-	if c, err := New(config.Gitops{Enabled: true, Mode: "worker", RequestQueue: "g.fifo"}, nil, env(nil), nil); err != nil || c == nil {
+	d := sqsrpc.NewDispatcher(&mute{}, "r.fifo", sqsrpc.Options{PollWaitSeconds: 1})
+	defer d.Shutdown()
+	if c, err := New(config.Gitops{Enabled: true, Mode: "worker", RequestQueue: "g.fifo"}, d, env(nil), nil); err != nil || c == nil {
 		t.Fatalf("worker: %v %v", c, err)
 	} else if _, ok := c.(*sqsClient); !ok {
 		t.Fatalf("worker mode gave %T", c)
+	}
+	// I6: worker mode without the dispatcher fails the start, never the first request with a nil panic
+	if c, err := New(config.Gitops{Enabled: true, Mode: "worker", RequestQueue: "g.fifo"}, nil, env(nil), nil); c != nil || err == nil || !strings.Contains(err.Error(), "dispatcher") {
+		t.Fatalf("worker without a dispatcher: %v %v", c, err)
 	}
 	on := config.Gitops{Enabled: true, Mode: "in-process"}
 	if c, err := New(on, nil, env(map[string]string{"GITHUB_TOKEN": "t", "GITOPS_REPO": "o/r"}), &http.Client{}); err != nil || c == nil {
