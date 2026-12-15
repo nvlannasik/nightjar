@@ -91,7 +91,7 @@ func New(d Deps) *App {
 	return &App{Deps: d, tourSeen: map[string]bool{}}
 }
 
-// Wait blocks until the accepted turns are over: shutdown and tests.
+// Wait blocks until the accepted turns and button presses are over: shutdown and tests.
 func (a *App) Wait() { a.bg.Wait() }
 
 // MayUseAgent is SLACK_ALLOWED_USERS (TS slackUserAllowed): being in the channel is not enough to
@@ -127,7 +127,10 @@ func (a *App) Reaction(ctx context.Context, r slackx.Reaction) {
 }
 
 // Action routes a button press: the RCA feedback buttons are the app's, anything else is OnAction's.
+// Wait covers it, so an approved write in flight at shutdown finishes its row before main returns.
 func (a *App) Action(ctx context.Context, x slackx.Action) {
+	a.bg.Add(1)
+	defer a.bg.Done()
 	ctx, stop := a.TurnCtx(ctx) // see App
 	defer stop()
 	switch x.ID {

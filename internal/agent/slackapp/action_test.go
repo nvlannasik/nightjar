@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/feedback"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
@@ -56,4 +57,30 @@ func TestAButtonTheAppDoesNotOwnGoesToTheHookOrIsDropped(t *testing.T) {
 	}
 	bare := newRig(t)
 	bare.app.Action(ctx, click("approve_remediation", "U1")) // no hook: nothing happens, nothing panics
+}
+
+// I1: an approved write in flight at SIGTERM must finish its row, its backup post and its check before
+// main returns, so App.Wait covers a click the way it covers a turn.
+func TestWaitBlocksUntilAnInFlightClickReturns(t *testing.T) {
+	entered, release := make(chan struct{}), make(chan struct{})
+	g := newRig(t, func(d *Deps) {
+		d.OnAction = func(context.Context, slackx.Action) bool { close(entered); <-release; return true }
+	})
+	clicked := make(chan struct{})
+	go func() { defer close(clicked); g.app.Action(ctx, click("approve_remediation", "U1")) }()
+	<-entered
+	waited := make(chan struct{})
+	go func() { defer close(waited); g.app.Wait() }()
+	select {
+	case <-waited:
+		t.Fatal("Wait returned while an approve click was still running")
+	case <-time.After(100 * time.Millisecond): // a negative check only: Wait must still be blocked
+	}
+	close(release)
+	select {
+	case <-waited:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Wait did not return after the click did")
+	}
+	<-clicked
 }

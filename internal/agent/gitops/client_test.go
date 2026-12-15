@@ -199,7 +199,7 @@ func TestBothModesAnswerAlike(t *testing.T) {
 			viaSQS, _, d := sqsMode(h)
 			defer d.Shutdown()
 			pq, qerr := c.do(viaSQS)
-			pi, ierr := c.do(NewInProcess(igitops.NewHandlerFor(fakeRepo{failHistory: c.failed}, "")))
+			pi, ierr := c.do(NewInProcess(igitops.NewHandlerFor(fakeRepo{failHistory: c.failed}, ""), 2*time.Second))
 			c.check(t, pq, qerr)
 			c.check(t, pi, ierr)
 			if !reflect.DeepEqual(pq, pi) || fmt.Sprint(qerr) != fmt.Sprint(ierr) {

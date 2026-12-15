@@ -36,7 +36,7 @@ func New(cfg config.Gitops, d *sqsrpc.Dispatcher, env func(string) string, hc *h
 	if h == nil {
 		return nil, fmt.Errorf("GITOPS_MODE=in-process needs GITOPS_REPO and GITHUB_TOKEN (or GITHUB_APP_ID and its key)")
 	}
-	return NewInProcess(h), nil
+	return NewInProcess(h, cfg.Timeout), nil
 }
 
 // ChangeBody is a dry_run / open_pr request (GitOpsChangeBody).

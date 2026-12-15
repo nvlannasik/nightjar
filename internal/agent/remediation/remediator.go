@@ -80,6 +80,8 @@ type Deps struct {
 	ThreadCluster func(ctx context.Context, thread string) (string, bool)
 	// VerifyDelay is REMEDIATION_VERIFY_DELAY_SECONDS; 0 = 300 s.
 	VerifyDelay time.Duration
+	// ToolTimeout bounds an approved write: MCP_TOOL_TIMEOUT_SECONDS (3f feeds cfg.MCP.ToolTimeout); 0 = 45 s.
+	ToolTimeout time.Duration
 	// Now is the clock (the apply-watch deadline, verdict wording); nil = time.Now.
 	Now func() time.Time
 	// ImageExists answers the preflight's registry lookup; nil = the real one.

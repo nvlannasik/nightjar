@@ -93,14 +93,22 @@ func refusalText(k ClaimKind) string {
 // cleanupTimeout bounds recording an outcome (a var so a test can shrink it).
 var cleanupTimeout = 15 * time.Second
 
-// toolTimeout is pkg/mcpclient's default tool timeout (MCP_TOOL_TIMEOUT_SECONDS, 45 s).
-const toolTimeout = 45 * time.Second
+// toolTimeout is Deps.ToolTimeout, else pkg/mcpclient's default (MCP_TOOL_TIMEOUT_SECONDS, 45 s).
+func (r *Remediator) toolTimeout() time.Duration {
+	if r.ToolTimeout > 0 {
+		return r.ToolTimeout
+	}
+	return 45 * time.Second
+}
 
 // Execute is the approve path: atomically claim the row (double click / multi-pod safe), replay the
 // stored action on the row's cluster, record the outcome. The error is only a failed claim; every
 // execution failure is a failed ExecResult text.
 func (r *Remediator) Execute(ctx context.Context, id int64, approvedBy string) (ExecResult, error) {
-	claim, err := r.Store.ClaimForExecution(ctx, id, approvedBy)
+	// On the cleanup ctx: a drain landing mid-UPDATE must not leave a committed `executing` row unacted on.
+	cctx, cancel := cleanup(ctx)
+	claim, err := r.Store.ClaimForExecution(cctx, id, approvedBy)
+	cancel()
 	if err != nil {
 		return ExecResult{}, err
 	}
@@ -146,7 +154,9 @@ func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy stri
 	}
 	// Once approved the write is not the turn's to cancel: a drain mid-call would record "failed" for a
 	// write the server may already have applied. It is bounded like any tool call instead.
-	actx, stop := context.WithTimeout(context.WithoutCancel(ctx), toolTimeout)
+	// Created before the MCP client's own timeout of the same length, so this one expires first and the
+	// client never retries a write.
+	actx, stop := context.WithTimeout(context.WithoutCancel(ctx), r.toolTimeout())
 	result, err := r.Tools.CallTool(actx, claim.Action, args)
 	stop()
 	// AFTER the call: the recording gets its full budget however long the call took.
