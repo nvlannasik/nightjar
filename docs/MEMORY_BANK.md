@@ -2,6 +2,81 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-19 — agent sub-plan 3f (wiring and cutover): built, reviewed, cutover prepared
+
+Range: nightjar 3899a7d..a2c89c5, chart `devops-ai-helm-charts` 4412ea2..ca9639e (release v0.9.0), GitOps branch `nightjar-agent-cutover` (local, not pushed at the time of writing).
+
+**What exists now:**
+- `cmd/agent`: config, logger, telemetry, `app.Build`, `Run` on a background ctx, then SIGTERM → `Shutdown`.
+  - Exit codes: 1 on a boot refusal (`Failed to start: …`), 0 on a clean shutdown, 1 on an abandoned step or a `Run` failure.
+- `internal/agent/app`: the composition root.
+  - It honours every 3a–3e "3f must" carry. A second reviewer checked each one at its call site.
+  - One `trace.InstrumentMCP` wraps `vm.WithTools(router)` at the root, as TS `instrumentMCP(withVm(createMcp))` does. Every consumer, the remediator included, holds that one chain.
+- `internal/agent/vm/http`: the `/vm/*` API, mounted only when `VM_AGENT_TOKENS` is set (otherwise 404, as TS).
+- `internal/agent/vm/watch`: host-watch, whose texts are golden-pinned from TS `silence.ts`.
+- Image `nvlannasik/nightjar-agent`, built on distroless/base with `aws_signing_helper`. Every runtime file is `go:embed`.
+
+**Shutdown (`app/shutdown.go`).** It runs under ONE deadline: `ShutdownDeadline` = 110 s = the chart's `terminationGracePeriodSeconds` (120) − 10 s. Change the two together.
+- Order: cancel, then HTTP (5 s), `WaitRouting` (15 s), `Drain` (40 s) and `Notify`, the waits, `recorder.Drain`, then the closes.
+- **On an abandoned step, nothing is closed.** A closed dispatcher would fail an `open_pr` the worker may still open. Rows stay `executing` for the sweeper, checks keep their lease, and process exit closes the sockets.
+- `afterStore` is cut by `intake.WorkerDeps.Cutoff` at the deadline − `CleanupTimeout` (10 s).
+- Host-watch and digest ticks run on `WithTimeout(WithoutCancel)`: 1 min and 90 s. An in-flight tick therefore finishes its claim rather than stranding it.
+
+**Readiness.** `/health` returns 503 with `checks.slack: "down"` until the Slack socket's first `EventTypeConnected`, and logs `[slack] socket mode connected`. The flag is sticky, so a later disconnect never flaps liveness. After the first connection the body is byte-identical to TS. A pod that can never reach Slack fails liveness and restarts; that is TS parity, since TS never listened at all.
+
+**Stuck writes.** `Store.SweepExecuting` resolves a row that has been `executing` for more than 15 min. It posts one note, "outcome unknown — the agent restarted while this ran; check the target before retrying", and replaces the card. TS never swept, so the first Go poll pass also sweeps any historic stuck rows.
+
+**Deliberate differences from TS:**
+- Socket Mode only: `SLACK_APP_TOKEN` unset → Build refuses. TS ran HTTP Mode. The chart keeps the key `optional: true` so that TS still renders.
+- The Go image serves no dashboard (phase 4), so `dashboard.enabled: false`. `agent.annasik.cloud/` (Ingress → 3001) answers 503 until then. It is deliberately NOT repointed to 3000: `/alert` and `/health` stay in-cluster, and only `/vm/` is public.
+- `/vm` and `express.json` edge cases:
+  - a wrong method gets 405, not 404;
+  - `*/*+json` bodies are parsed;
+  - no gzip, and no 415 for a non-utf charset;
+  - a whitespace-only body passes;
+  - |id| ≥ 2^53 gets 400;
+  - error bodies are empty, where TS sent express's HTML page.
+
+  The Python vm-agent sends none of these.
+
+**Process notes:**
+- **The chart.** There is no local `helm` (the download is denied). Chart verification lives in the chart's `lint.yml`: a Go-image render scoped to the agent Deployment via `yq`, an in-process render, and `expect_fail` cases for the `gitops.mode` rules. The grace-period assertion must be scoped, because the worker also renders 120.
+- **Commit identity.** The chart and GitOps repos have no local git identity. Commits pass the repos' existing author identity per commit, copied from nightjar's local config, and never write it to config.
+
+**Cutover status:** prepared and pre-flighted, not run.
+- CI is green at a2c89c5, replay passes 6/6, and `sha-a2c89c5` is published for amd64 and arm64. The GitOps branch pins it with chart 0.9.0.
+- On 2026-12-19 from ~22:33 WIB the cluster API (10.10.10.2:6443) stopped answering and the LAN `/vm/` route answered 502. The cutover waits for it.
+- Rollback is to revert the GitOps commit: `nvlannasik/devops-ai-agent:latest` plus `dashboard.enabled: true`, with no DB change.
+- Live checklist (Task 9 of the plan), plus:
+  1. The slack Secret holds the key `SLACK_APP_TOKEN` (check key names only).
+  2. Run a read-only `SELECT id, executed_at FROM remediations WHERE status='executing'` before the rollout, so you know what the first pass will sweep.
+  3. Wait for `[slack] socket mode connected`.
+  4. Check that a light-lane (`private-llm-agus`) call succeeds over SQS through Roles Anywhere, or that its failover to heavy is logged. This is the first live run of `pkg/aws` in any Nightjar pod.
+  5. Expect `agent.annasik.cloud/` to answer 503.
+
+**Carried after 3f (reviewed, judged able to wait):**
+- **Remediation store and VM API:**
+  - `Finish` has no `AND status='executing'`.
+  - `executing` rows with NULL `executed_at` are never swept.
+  - The vmhttp `onResult` goroutine is untracked at shutdown, so one thread note can be lost at the pool close. The production hook is guarded.
+  - A third copy of the sha256 + `subtle` bearer compare (intake, `pkg/middleware`, vmhttp).
+- **Host-watch:**
+  - It continues past a `Hosts()` error, where TS aborted the tick.
+  - `label`/`labelOf` are duplicates.
+  - Its give-back runs on the tick's bounded ctx. A tick that hits its bound after `ClaimSilent` strands the claim; a 5 s `WithoutCancel` give-back would fix it.
+  - The tick bound also applies outside shutdown: ~4 slow recovery posts cut the rest.
+- **HTTP server:** only `ReadHeaderTimeout` is set. If you add more, use `ReadTimeout` 300 s and an `IdleTimeout` above nginx's 60 s keepalive, not Node's 5 s.
+- **Build:** refusal-test gaps, and the cheap config refusals run after the MCP connect and the migrations.
+- **Run:** a fatal loop halt waits on Slack's handler wait group until liveness fails, instead of starting Shutdown at once.
+- **Tracing:** clicks and poll ticks carry no trace (TS parity).
+- **Chart CI:** a broad `! grep "name: dashboard"` with no positive control; order-dependent `grep -A`; the in-process skip of the worker checks is untested; the README still says `--version 0.8.1`.
+- **Phase 4 (owner, 2026-12-17):**
+  - the dashboard data API, with a ctx deadline on each DB acquire;
+  - the Go bench runner;
+  - replay `tools` mode, export and candidates;
+  - a recorded replay case that ends in a card;
+  - the 3a live `scopeQuery` sample replay.
+
 ## 2026-12-17 — agent sub-plan 3e (remediation) done, not wired
 
 Range: nightjar d67e917..3427cea.
@@ -74,7 +149,7 @@ Range: nightjar d67e917..3427cea.
   8. `dispatcher.Shutdown()`, only after the waits, because an approved `open_pr` waits for its reply.
   9. Close MCP.
   10. Close the pool.
-- **I2, the grace period (open):** the chart's `terminationGracePeriodSeconds` is 60. The worst case is drain 40 s + routing + max(`afterStore` 300 s, approved PR 120+45 s, poll pass 120 s). Choose the grace period, cap `afterStore` once draining, and add a sweeper or alert for rows stuck in `executing`.
+- **I2, the grace period (resolved in 3f: grace 120 s, deadline 110 s, `afterStore` cutoff, 15-min sweeper):** the chart's `terminationGracePeriodSeconds` is 60. The worst case is drain 40 s + routing + max(`afterStore` 300 s, approved PR 120+45 s, poll pass 120 s). Choose the grace period, cap `afterStore` once draining, and add a sweeper or alert for rows stuck in `executing`.
 - **Live smoke test:** a card that needs approval, `learn` and ✅, and a two-table card.
 
 Carried after 3f:
