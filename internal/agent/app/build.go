@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"strconv"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
@@ -49,6 +50,7 @@ func Build(ctx context.Context, cfg config.Config, ext External) (a *Agent, err 
 	ag := &Agent{cfg: cfg, ext: ext}
 	defer func() {
 		if p := recover(); p != nil {
+			slog.ErrorContext(ctx, "wiring panicked", "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
 			a, err = nil, fmt.Errorf("wiring: %v", p)
 		}
 		if err != nil {

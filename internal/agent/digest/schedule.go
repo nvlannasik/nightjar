@@ -26,6 +26,9 @@ const (
 const (
 	firstTick = 30 * time.Second
 	tickEvery = 5 * time.Minute
+	// tickTimeout bounds a tick that shutdown let finish: up to three sources at collect's 20 s each, then
+	// the post (15 s), inside the 110 s shutdown deadline.
+	tickTimeout = 90 * time.Second
 )
 
 // Claimer is the per-day claim and the record of what was posted (Store).
@@ -92,9 +95,12 @@ func (s *Scheduler) Run(ctx context.Context) {
 			return
 		case <-t.C:
 		}
-		if _, err := s.RunIfDue(ctx, s.now()); err != nil && ctx.Err() == nil {
+		// A tick that began finishes (see host-watch): a won claim must reach its post.
+		tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tickTimeout)
+		if _, err := s.RunIfDue(tctx, s.now()); err != nil {
 			log.Error("[digest] tick failed", slog.Any("err", err))
 		}
+		cancel()
 		t.Reset(every)
 	}
 }

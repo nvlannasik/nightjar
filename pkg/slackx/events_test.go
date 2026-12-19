@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/slack-go/slack/socketmode"
 )
 
 type recHandler struct {
@@ -164,5 +165,27 @@ func TestRunReturnsAnErrorWhenSlackRefusesTheToken(t *testing.T) {
 	err := api.client(0).Run(context.Background(), &recHandler{seen: make(chan struct{}, 1)})
 	if err == nil || !strings.Contains(err.Error(), "invalid_auth") {
 		t.Fatalf("err %v", err)
+	}
+}
+
+// The first "connected" event makes the client Ready and logs it; nothing later undoes it (slack-go
+// reconnects on its own, and a readiness probe must not flap).
+func TestConnectedIsSticky(t *testing.T) {
+	c := NewClient(Options{BotToken: "x"})
+	if c.Connected() {
+		t.Fatal("connected before any event")
+	}
+	ctx := context.Background()
+	c.dispatch(ctx, nil, nil, nil, socketmode.Event{Type: socketmode.EventTypeConnected})
+	c.dispatch(ctx, nil, nil, nil, socketmode.Event{Type: socketmode.EventTypeConnected}) // a reconnect: no double close
+	c.dispatch(ctx, nil, nil, nil, socketmode.Event{Type: socketmode.EventTypeConnectionError})
+	c.dispatch(ctx, nil, nil, nil, socketmode.Event{Type: socketmode.EventTypeDisconnect})
+	select {
+	case <-c.Ready():
+	default:
+		t.Fatal("Ready not closed after connected")
+	}
+	if !c.Connected() {
+		t.Fatal("a later disconnect reset Connected")
 	}
 }

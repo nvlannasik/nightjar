@@ -40,9 +40,15 @@ func (a *Agent) Run(ctx context.Context) error {
 		return err
 	}
 	defer context.AfterFunc(ctx, func() { a.halt(nil) })()
-	slog.Info("Slack app started in Socket Mode")
 	slog.Info(fmt.Sprintf("Alert webhook: POST http://0.0.0.0:%d/alert", a.cfg.Port))
 	a.goLoop("http server", func() error { return serveErr(a.server.Serve(ln)) })
+	go func() { // TS awaited app.start(): the line, like /health's 200, waits for the first connection
+		select {
+		case <-a.ext.Slack.Ready():
+			slog.Info("Slack app started in Socket Mode")
+		case <-a.runCtx.Done():
+		}
+	}()
 	a.goLoop("slack socket mode", func() error { return a.ext.Slack.Run(a.runCtx, a.app) })
 	if a.cfg.Incidents.Enabled { // TS: the checks live in Postgres; no DB, no schedule
 		a.goLoop("verification poller", func() error { a.flow.Poll(a.pollCtx); return nil })

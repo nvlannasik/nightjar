@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/nvlannasik/nightjar/pkg/response"
@@ -40,6 +41,23 @@ type Client struct {
 	o Options
 	// sleep is the wait before a rate-limited call is tried again (a real timer; tests count it instead).
 	sleep func(ctx context.Context, d time.Duration) error
+	// ready closes at the first socket connection and never reopens: a later disconnect (slack-go
+	// reconnects on its own) must not take a readiness probe back down.
+	ready     chan struct{}
+	readyOnce sync.Once
+}
+
+// Ready is closed once the socket first connected.
+func (c *Client) Ready() <-chan struct{} { return c.ready }
+
+// Connected reports whether the socket has connected at least once (sticky).
+func (c *Client) Connected() bool {
+	select {
+	case <-c.ready:
+		return true
+	default:
+		return false
+	}
 }
 
 // NewClient returns a Client. It never dials.
@@ -56,7 +74,7 @@ func NewClient(o Options) *Client {
 	if o.HTTPClient == nil {
 		o.HTTPClient = &http.Client{Timeout: o.Timeout}
 	}
-	return &Client{o: o, sleep: sleepCtx}
+	return &Client{o: o, sleep: sleepCtx, ready: make(chan struct{})}
 }
 
 func sleepCtx(ctx context.Context, d time.Duration) error {

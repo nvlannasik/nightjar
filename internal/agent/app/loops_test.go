@@ -18,6 +18,8 @@ type runSlack struct {
 	fail    error
 }
 
+func (*runSlack) Ready() <-chan struct{} { return connected }
+
 func (s *runSlack) Run(ctx context.Context, _ slackx.Handler) error {
 	s.started.Store(true)
 	if s.fail != nil {

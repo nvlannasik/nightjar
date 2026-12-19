@@ -57,6 +57,10 @@ func (c *Client) Run(ctx context.Context, h Handler) error {
 
 func (c *Client) dispatch(ctx context.Context, sm *socketmode.Client, h Handler, wg *sync.WaitGroup, evt socketmode.Event) {
 	switch evt.Type {
+	case socketmode.EventTypeConnected:
+		slog.InfoContext(ctx, "[slack] socket mode connected")
+		c.readyOnce.Do(func() { close(c.ready) })
+		return
 	case socketmode.EventTypeConnectionError, socketmode.EventTypeInvalidAuth, socketmode.EventTypeIncomingError, socketmode.EventTypeErrorWriteFailed:
 		slog.WarnContext(ctx, "[slack] socket mode problem", "event", string(evt.Type), "detail", problem(evt.Data))
 		return

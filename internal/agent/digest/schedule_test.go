@@ -189,3 +189,41 @@ func TestRunIsOffWhenDisabledOrChannelless(t *testing.T) {
 		}
 	}
 }
+
+// gatedPoster signals that the post began, waits for release, then behaves as Slack does with a dead ctx.
+type gatedPoster struct {
+	*slackx.Fake
+	began, release chan struct{}
+	posted         chan struct{}
+}
+
+func (g *gatedPoster) Post(ctx context.Context, _ slackx.Message) (string, error) {
+	g.began <- struct{}{}
+	<-g.release
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	close(g.posted)
+	return "1700.0001", nil
+}
+
+// A shutdown that lands after the claim was won must not lose that day's digest.
+func TestShutdownMidTickStillPosts(t *testing.T) {
+	claims := newMem()
+	g := &gatedPoster{Fake: &slackx.Fake{}, began: make(chan struct{}), release: make(chan struct{}), posted: make(chan struct{})}
+	s := sched(claims, g)
+	s.First, s.Every = time.Millisecond, time.Millisecond
+	s.Now = func() time.Time { return at("2026-11-21T01:00:00Z") }
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { s.Run(ctx); close(done) }()
+	<-g.began
+	cancel()
+	close(g.release)
+	<-done
+	select {
+	case <-g.posted:
+	default:
+		t.Fatal("the won claim's post was cancelled by shutdown")
+	}
+}

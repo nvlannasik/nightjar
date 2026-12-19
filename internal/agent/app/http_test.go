@@ -112,3 +112,31 @@ func TestVMResultTextIsTS(t *testing.T) {
 		}
 	}
 }
+
+// gateSlack is a socket that connects when the test says so.
+type gateSlack struct {
+	fakeSlack
+	ready chan struct{}
+}
+
+func (g gateSlack) Ready() <-chan struct{} { return g.ready }
+
+// TS awaited app.start() before it listened: a pod that never reached Slack was never Ready. Go listens
+// first, so /health answers 503 until the socket first connected, and a later drop never takes it back.
+func TestHealthWaitsForTheSlackSocket(t *testing.T) {
+	srv := fakeMCP(t)
+	g := gateSlack{fakeSlack{&slackx.Fake{}}, make(chan struct{})}
+	ext := external(&slackx.Fake{})
+	ext.Slack = g
+	a := build(t, env(t, srv.URL, nil), ext)
+
+	rec := serve(a, http.MethodGet, "/health", "", "")
+	if rec.Code != http.StatusServiceUnavailable || rec.Body.String() != `{"ok":false,"mode":"socket","checks":{"mcp":"up","slack":"down"}}` {
+		t.Errorf("before connect: %d %s", rec.Code, rec.Body)
+	}
+	close(g.ready)
+	rec = serve(a, http.MethodGet, "/health", "", "")
+	if rec.Code != http.StatusOK || rec.Body.String() != `{"ok":true,"mode":"socket","checks":{"mcp":"up"}}` {
+		t.Errorf("after connect: %d %s", rec.Code, rec.Body)
+	}
+}

@@ -50,6 +50,7 @@ type SlackClient interface {
 	slackx.Poster
 	slackx.Reader
 	Run(ctx context.Context, h slackx.Handler) error
+	Ready() <-chan struct{} // closed at the first socket connection
 }
 
 // External is what the binary injects: the clients that reach outside the process and that Build does

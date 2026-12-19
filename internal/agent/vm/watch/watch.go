@@ -17,7 +17,11 @@ import (
 // channel; a host that reports again is posted in that announcement's thread. It runs in the agent, not in
 // Prometheus, on purpose: when two of three control planes were down every kube_* alert was blind, and
 // the heartbeats were the one signal still arriving.
-const tickEvery = time.Minute
+const (
+	tickEvery = time.Minute
+	// tickTimeout bounds a tick that shutdown let finish (claim, post, give-back are single reads and one post).
+	tickTimeout = time.Minute
+)
 
 // Store is the slice of vm.Store the loop uses.
 type Store interface {
@@ -91,9 +95,13 @@ func (w *Watch) Run(ctx context.Context) {
 			return
 		case <-timer.C:
 		}
-		if err := slack.Guard(ctx, "host-watch tick", func() error { w.Tick(ctx, w.cfg.Now()); return nil }); err != nil {
-			slog.ErrorContext(ctx, "[host-watch] tick failed: "+err.Error())
+		// A tick that began finishes (TS stop() only cleared the timer): cancelling mid-claim would strand
+		// the claim, its give-back included. Bounded, so Shutdown's wait is too.
+		tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tickTimeout)
+		if err := slack.Guard(tctx, "host-watch tick", func() error { w.Tick(tctx, w.cfg.Now()); return nil }); err != nil {
+			slog.ErrorContext(tctx, "[host-watch] tick failed: "+err.Error())
 		}
+		cancel()
 		timer.Reset(w.interval)
 	}
 }

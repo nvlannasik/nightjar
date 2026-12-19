@@ -16,7 +16,7 @@ type healthBody struct {
 
 // health is GET /health (TS agent.healthCheck): one check per configured dependency, "up" or "down", and
 // 503 when any is down so the readiness probe stops routing to a pod that cannot investigate. MCP is the
-// central server only (a remote cluster that is down must not take readiness with it).
+// central server only; "slack" appears only until the socket first connects (never reset by a later drop) (a remote cluster that is down must not take readiness with it).
 func (a *Agent) health(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead { // express router.get: GET and HEAD
 		http.NotFound(w, r)
@@ -29,6 +29,11 @@ func (a *Agent) health(w http.ResponseWriter, r *http.Request) {
 	}
 	if a.cfg.Memory.Backend == "redis" {
 		checks["redis"] = upDown(a.cache.Ping(ctx))
+	}
+	select { // TS awaited app.start() before listening; a pod deaf to Slack must not be Ready. Sticky.
+	case <-a.ext.Slack.Ready():
+	default:
+		checks["slack"] = "down"
 	}
 	body := healthBody{OK: true, Mode: "socket", Checks: checks}
 	for _, s := range checks {

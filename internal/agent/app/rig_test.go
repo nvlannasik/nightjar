@@ -85,6 +85,11 @@ type fakeSlack struct{ *slackx.Fake }
 
 func (fakeSlack) Run(ctx context.Context, _ slackx.Handler) error { <-ctx.Done(); return nil }
 
+// connected is a socket that already connected: most tests are not about readiness.
+var connected = func() chan struct{} { c := make(chan struct{}); close(c); return c }()
+
+func (fakeSlack) Ready() <-chan struct{} { return connected }
+
 func external(sl *slackx.Fake) External {
 	return External{HTTP: &http.Client{Timeout: 5 * time.Second}, Slack: fakeSlack{sl}, Getenv: os.Getenv}
 }
