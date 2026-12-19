@@ -1,0 +1,4931 @@
+{
+ "silence": [
+  {
+   "name": "outage three hosts quorum lost",
+   "silent": [
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:40.000Z"
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:50.000Z"
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:55.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *3 hosts stopped reporting* — `master2-vm`, `master3-vm`, `worker3-vm`, last heard <!date^1795210180^{date_short_pretty} {time}|2026-11-20 21:29 UTC> (5 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 3 members reporting (`master1-raspi`). The Kubernetes API cannot answer until one of `master2-vm`, `master3-vm` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2-vm`, `master3-vm`.\n• They went quiet within 15 s of each other — look at what they share (a hypervisor, a switch, power) before Kubernetes.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "one control plane down quorum held",
+   "silent": [
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:50.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *master3-vm stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210190^{date_short_pretty} {time}|2026-11-20 21:29 UTC> (5 min ago).\n• ⚠️ etcd still has quorum (2 of 3 reporting) — losing one more of `master1-raspi`, `master2-vm` takes the Kubernetes API down.\n• Control plane among them: `master3-vm`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "every host silent",
+   "silent": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *6 hosts stopped reporting* — `master1-raspi`, `master2-vm`, `master3-vm`, `worker1-raspi`, `worker2-raspi`, `worker3-vm`, last heard <!date^1795210100^{date_short_pretty} {time}|2026-11-20 21:28 UTC> (7 min ago).\n• *Every* known host is silent — more likely the hosts cannot reach the agent's `/vm/` endpoint (Ingress, LAN IP) than all of them down at once.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "worker alone",
+   "silent": [
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:55.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *worker3-vm stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210195^{date_short_pretty} {time}|2026-11-20 21:29 UTC> (5 min ago).\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "two hosts far apart in time",
+   "silent": [
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:40.000Z"
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:20:00.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *2 hosts stopped reporting* — `master2-vm`, `worker3-vm`, last heard <!date^1795209600^{date_short_pretty} {time}|2026-11-20 21:20 UTC> (15 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 3 members reporting (`master1-raspi`). The Kubernetes API cannot answer until one of `master2-vm`, `master3-vm` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2-vm`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "two hosts exactly 120s apart",
+   "silent": [
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:40.000Z"
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:27:40.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *2 hosts stopped reporting* — `master2-vm`, `worker3-vm`, last heard <!date^1795210060^{date_short_pretty} {time}|2026-11-20 21:27 UTC> (7 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 3 members reporting (`master1-raspi`). The Kubernetes API cannot answer until one of `master2-vm`, `master3-vm` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2-vm`.\n• They went quiet within 2 min of each other — look at what they share (a hypervisor, a switch, power) before Kubernetes.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "two hosts 121s apart",
+   "silent": [
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:40.000Z"
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:27:39.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *2 hosts stopped reporting* — `master2-vm`, `worker3-vm`, last heard <!date^1795210059^{date_short_pretty} {time}|2026-11-20 21:27 UTC> (7 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 3 members reporting (`master1-raspi`). The Kubernetes API cannot answer until one of `master2-vm`, `master3-vm` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2-vm`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "two clusters one lost quorum",
+   "silent": [
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 600,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:25:00.000Z"
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:24:10.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "m1",
+     "node": "master1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 600,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "w1",
+     "node": "worker1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m1",
+     "node": "master1",
+     "cluster": "stg",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m2",
+     "node": "master2",
+     "cluster": "stg",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.w1",
+     "node": "worker1",
+     "cluster": "stg",
+     "lastSeenSeconds": 7,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *2 hosts stopped reporting* — `master2`, `master3`, last heard <!date^1795209850^{date_short_pretty} {time}|2026-11-20 21:24 UTC> (11 min ago).\n• ⛔ *etcd has lost quorum* in `dev`: 1 of 3 members reporting (`master1`). The Kubernetes API cannot answer until one of `master2`, `master3` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2`, `master3`.\n• They went quiet within 50 s of each other — look at what they share (a hypervisor, a switch, power) before Kubernetes.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "two clusters both with silent members",
+   "silent": [
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 600,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:25:00.000Z"
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:24:10.000Z"
+    },
+    {
+     "name": "s.m2",
+     "node": "master2",
+     "cluster": "stg",
+     "lastSeenSeconds": 900,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:20:00.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "m1",
+     "node": "master1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 600,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "w1",
+     "node": "worker1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m1",
+     "node": "master1",
+     "cluster": "stg",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m2",
+     "node": "master2",
+     "cluster": "stg",
+     "lastSeenSeconds": 900,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m3",
+     "node": "master3",
+     "cluster": "stg",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *3 hosts stopped reporting* — `master2`, `master3`, `master2`, last heard <!date^1795209600^{date_short_pretty} {time}|2026-11-20 21:20 UTC> (15 min ago).\n• ⛔ *etcd has lost quorum* in `dev`: 1 of 3 members reporting (`master1`). The Kubernetes API cannot answer until one of `master2`, `master3` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• ⚠️ etcd still has quorum in `stg` (2 of 3 reporting) — losing one more of `master1`, `master3` takes the Kubernetes API down.\n• Control plane among them: `master2`, `master3`, `master2`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "node label used",
+   "silent": [
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 600,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:25:00.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "m1",
+     "node": "master1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 600,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "w1",
+     "node": "worker1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *master2 stopped reporting* — its devops-vm-agent last heartbeated <!date^1795209900^{date_short_pretty} {time}|2026-11-20 21:25 UTC> (10 min ago).\n• ⛔ *etcd has lost quorum* in `dev`: 1 of 3 members reporting (`master1`). The Kubernetes API cannot answer until one of `master2`, `master3` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "no snapshots",
+   "silent": [
+    {
+     "name": "a",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": null,
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "a",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": null
+    },
+    {
+     "name": "b",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": null
+    },
+    {
+     "name": "c",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": null
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *a stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210100^{date_short_pretty} {time}|2026-11-20 21:28 UTC> (7 min ago).\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "apiserver only host silent",
+   "silent": [
+    {
+     "name": "a",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "a",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "b",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "c",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *a stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210100^{date_short_pretty} {time}|2026-11-20 21:28 UTC> (7 min ago).\n• Control plane among them: `a`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "two members one silent",
+   "silent": [
+    {
+     "name": "e2",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 500,
+     "snapshot": {
+      "processes": [
+       {
+        "name": "etcd",
+        "unit": "kubepods"
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:26:40.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "e1",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "e2",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 500,
+     "snapshot": {
+      "processes": [
+       {
+        "name": "etcd",
+        "unit": "kubepods"
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *e2 stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210000^{date_short_pretty} {time}|2026-11-20 21:26 UTC> (8 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 2 members reporting (`e1`). The Kubernetes API cannot answer until one of `e2` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `e2`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "single known host",
+   "silent": [
+    {
+     "name": "only",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:28:20.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "only",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *only stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210100^{date_short_pretty} {time}|2026-11-20 21:28 UTC> (7 min ago).\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "silent host missing from all",
+   "silent": [
+    {
+     "name": "ghost",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 500,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:26:40.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *ghost stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210000^{date_short_pretty} {time}|2026-11-20 21:26 UTC> (8 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 3 members reporting (`master1-raspi`). The Kubernetes API cannot answer until one of `master2-vm`, `master3-vm` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "short threshold",
+   "silent": [
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-20T21:29:40.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 60,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *master2-vm stopped reporting* — its devops-vm-agent last heartbeated <!date^1795210180^{date_short_pretty} {time}|2026-11-20 21:29 UTC> (5 min ago).\n• ⛔ *etcd has lost quorum*: 1 of 3 members reporting (`master1-raspi`). The Kubernetes API cannot answer until one of `master2-vm`, `master3-vm` is back — expect controllers that need it (Flux, kube-state-metrics, calico-kube-controllers) to restart in a loop and every `kube_*` alert to go quiet.\n• Control plane among them: `master2-vm`.\nI'll post in this thread when each one reports again."
+  },
+  {
+   "name": "long outage hours",
+   "silent": [
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     },
+     "lastSeen": "2026-11-18T02:38:20.000Z"
+    }
+   ],
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 241000,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "🔌 *master2-vm stopped reporting* — its devops-vm-agent last heartbeated <!date^1794969500^{date_short_pretty} {time}|2026-11-18 02:38 UTC> (66 h 57 min ago).\n• *Every* known host is silent — more likely the hosts cannot reach the agent's `/vm/` endpoint (Ingress, LAN IP) than all of them down at once.\nI'll post in this thread when each one reports again."
+  }
+ ],
+ "recovery": [
+  {
+   "name": "etcd member back quorum again",
+   "host": {
+    "name": "master2-vm",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `master2-vm` is reporting again after 66 h 57 min of silence.\netcd has quorum again (2 of 3 reporting) — still silent: `master3-vm`."
+  },
+  {
+   "name": "worker back says nothing of etcd",
+   "host": {
+    "name": "worker3-vm",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `worker3-vm` is reporting again after 66 h 57 min of silence."
+  },
+  {
+   "name": "member back but no quorum yet",
+   "host": {
+    "name": "master1-raspi",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `master1-raspi` is reporting again after 66 h 57 min of silence.\netcd still has NO quorum (1 of 3 reporting) — still silent: `master2-vm`, `master3-vm`."
+  },
+  {
+   "name": "member back all silent else",
+   "host": {
+    "name": "master2-vm",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `master2-vm` is reporting again after 66 h 57 min of silence.\netcd still has NO quorum (1 of 3 reporting) — still silent: `master1-raspi`, `master3-vm`."
+  },
+  {
+   "name": "nothing else silent",
+   "host": {
+    "name": "master2-vm",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `master2-vm` is reporting again after 66 h 57 min of silence.\netcd has quorum again (3 of 3 reporting)."
+  },
+  {
+   "name": "clustered with node label",
+   "host": {
+    "name": "m2",
+    "node": "master2",
+    "cluster": "dev",
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "m1",
+     "node": "master1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "w1",
+     "node": "worker1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `master2` is reporting again after 66 h 57 min of silence.\netcd has quorum again (2 of 3 reporting) — still silent: `master3`."
+  },
+  {
+   "name": "other cluster ignored",
+   "host": {
+    "name": "m2",
+    "node": "master2",
+    "cluster": "dev",
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "m1",
+     "node": "master1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": "master2",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m3",
+     "node": "master3",
+     "cluster": "dev",
+     "lastSeenSeconds": 650,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "w1",
+     "node": "worker1",
+     "cluster": "dev",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m1",
+     "node": "master1",
+     "cluster": "stg",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m2",
+     "node": "master2",
+     "cluster": "stg",
+     "lastSeenSeconds": 900,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "s.m3",
+     "node": "master3",
+     "cluster": "stg",
+     "lastSeenSeconds": 5,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `master2` is reporting again after 66 h 57 min of silence.\netcd has quorum again (2 of 3 reporting) — still silent: `master3`."
+  },
+  {
+   "name": "host unknown to all",
+   "host": {
+    "name": "ghost",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-18T02:38:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `ghost` is reporting again after 66 h 57 min of silence."
+  },
+  {
+   "name": "seconds of silence",
+   "host": {
+    "name": "worker1-raspi",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-20T21:34:15.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `worker1-raspi` is reporting again after 45 s of silence."
+  },
+  {
+   "name": "minutes of silence",
+   "host": {
+    "name": "worker1-raspi",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-20T21:23:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `worker1-raspi` is reporting again after 12 min of silence."
+  },
+  {
+   "name": "whole hours",
+   "host": {
+    "name": "worker1-raspi",
+    "node": null,
+    "cluster": null,
+    "silentSince": "2026-11-20T18:35:00.000Z"
+   },
+   "all": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "now": "2026-11-20T21:35:00Z",
+   "want": "✅ `worker1-raspi` is reporting again after 3 h of silence."
+  }
+ ],
+ "duration": [
+  {
+   "seconds": 0,
+   "want": "0 s"
+  },
+  {
+   "seconds": 0.4,
+   "want": "0 s"
+  },
+  {
+   "seconds": 0.5,
+   "want": "1 s"
+  },
+  {
+   "seconds": 44.5,
+   "want": "45 s"
+  },
+  {
+   "seconds": 45,
+   "want": "45 s"
+  },
+  {
+   "seconds": 59.4,
+   "want": "59 s"
+  },
+  {
+   "seconds": 59.5,
+   "want": "1 min"
+  },
+  {
+   "seconds": 59.6,
+   "want": "1 min"
+  },
+  {
+   "seconds": 60,
+   "want": "1 min"
+  },
+  {
+   "seconds": 89,
+   "want": "1 min"
+  },
+  {
+   "seconds": 90,
+   "want": "2 min"
+  },
+  {
+   "seconds": 720,
+   "want": "12 min"
+  },
+  {
+   "seconds": 3599,
+   "want": "1 h"
+  },
+  {
+   "seconds": 3600,
+   "want": "1 h"
+  },
+  {
+   "seconds": 10800,
+   "want": "3 h"
+  },
+  {
+   "seconds": 10829,
+   "want": "3 h"
+  },
+  {
+   "seconds": 10830,
+   "want": "3 h 1 min"
+  },
+  {
+   "seconds": 241020,
+   "want": "66 h 57 min"
+  },
+  {
+   "seconds": -5,
+   "want": "0 s"
+  },
+  {
+   "seconds": 259200,
+   "want": "72 h"
+  }
+ ],
+ "quorum": [
+  {
+   "hosts": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 20,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 320,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 30,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 40,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 305,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "{\"members\":3,\"alive\":[\"master1-raspi\"],\"silent\":[\"master2-vm\",\"master3-vm\"],\"has\":false}"
+  },
+  {
+   "hosts": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 310,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 10,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "{\"members\":3,\"alive\":[\"master1-raspi\",\"master2-vm\"],\"silent\":[\"master3-vm\"],\"has\":true}"
+  },
+  {
+   "hosts": [
+    {
+     "name": "master1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master2-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "master3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker1-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker2-raspi",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "worker3-vm",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "{\"members\":3,\"alive\":[],\"silent\":[\"master1-raspi\",\"master2-vm\",\"master3-vm\"],\"has\":false}"
+  },
+  {
+   "hosts": [
+    {
+     "name": "m1",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "w1",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "kubelet.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kubelet",
+        "unit": "kubelet.service",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "null"
+  },
+  {
+   "hosts": [
+    {
+     "name": "m1",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 400,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "{\"members\":2,\"alive\":[\"m1\"],\"silent\":[\"m2\"],\"has\":false}"
+  },
+  {
+   "hosts": [
+    {
+     "name": "m1",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m2",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 300,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "m3",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 299,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "{\"members\":3,\"alive\":[\"m1\",\"m3\"],\"silent\":[\"m2\"],\"has\":true}"
+  },
+  {
+   "hosts": [],
+   "silentSeconds": 300,
+   "want": "null"
+  },
+  {
+   "hosts": [
+    {
+     "name": "a",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "processes": [
+       {
+        "name": "etcd",
+        "unit": "kubepods"
+       }
+      ]
+     }
+    },
+    {
+     "name": "b",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "c",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 1,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    },
+    {
+     "name": "d",
+     "node": null,
+     "cluster": null,
+     "lastSeenSeconds": 999,
+     "snapshot": {
+      "units": [
+       {
+        "unit": "etcd.service",
+        "memoryBytes": 1
+       }
+      ],
+      "processes": [
+       {
+        "name": "kube-apiserver",
+        "unit": "kubepods",
+        "rssBytes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "silentSeconds": 300,
+   "want": "{\"members\":4,\"alive\":[\"a\",\"b\",\"c\"],\"silent\":[\"d\"],\"has\":true}"
+  }
+ ],
+ "roles": [
+  {
+   "snapshot": {
+    "units": [
+     {
+      "unit": "etcd.service",
+      "memoryBytes": 1
+     }
+    ],
+    "processes": [
+     {
+      "name": "kube-apiserver",
+      "unit": "kubepods",
+      "rssBytes": 1
+     }
+    ]
+   },
+   "want": "{\"etcd\":true,\"controlPlane\":true}"
+  },
+  {
+   "snapshot": {
+    "units": [],
+    "processes": [
+     {
+      "name": "kube-apiserver",
+      "unit": "kubepods",
+      "rssBytes": 1
+     }
+    ]
+   },
+   "want": "{\"etcd\":false,\"controlPlane\":true}"
+  },
+  {
+   "snapshot": {
+    "units": [
+     {
+      "unit": "kubelet.service",
+      "memoryBytes": 1
+     }
+    ],
+    "processes": [
+     {
+      "name": "kubelet",
+      "unit": "kubelet.service",
+      "rssBytes": 1
+     }
+    ]
+   },
+   "want": "{\"etcd\":false,\"controlPlane\":false}"
+  },
+  {
+   "snapshot": {
+    "processes": [
+     {
+      "name": "etcd",
+      "unit": "kubepods"
+     }
+    ]
+   },
+   "want": "{\"etcd\":true,\"controlPlane\":true}"
+  },
+  {
+   "snapshot": null,
+   "want": "{\"etcd\":false,\"controlPlane\":false}"
+  },
+  {
+   "snapshot": {},
+   "want": "{\"etcd\":false,\"controlPlane\":false}"
+  },
+  {
+   "snapshot": {
+    "units": "x",
+    "processes": 3
+   },
+   "want": "{\"etcd\":false,\"controlPlane\":false}"
+  },
+  {
+   "snapshot": {
+    "units": [
+     null,
+     {
+      "unit": "etcd.service"
+     }
+    ]
+   },
+   "want": "{\"etcd\":true,\"controlPlane\":true}"
+  },
+  {
+   "snapshot": {
+    "processes": [
+     null
+    ]
+   },
+   "want": "{\"etcd\":false,\"controlPlane\":false}"
+  }
+ ]
+}
