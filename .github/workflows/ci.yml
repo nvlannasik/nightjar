@@ -91,3 +91,18 @@ jobs:
             ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-worker:sha-${{ env.SHORT_SHA }}
           cache-from: type=gha,scope=worker
           cache-to: type=gha,mode=max,scope=worker
+      - uses: docker/build-push-action@v7.3.0
+        with:
+          context: .
+          file: build/Dockerfile
+          target: agent
+          platforms: linux/amd64,linux/arm64
+          push: ${{ env.DOCKERHUB_USERNAME != '' }}
+          build-args: |
+            TARGET=agent
+            VERSION=sha-${{ env.SHORT_SHA }}
+          tags: |
+            ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-agent:latest
+            ${{ env.DOCKERHUB_USERNAME || 'nvlannasik' }}/nightjar-agent:sha-${{ env.SHORT_SHA }}
+          cache-from: type=gha,scope=agent
+          cache-to: type=gha,mode=max,scope=agent

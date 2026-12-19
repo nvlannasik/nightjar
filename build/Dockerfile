@@ -33,6 +33,12 @@ COPY --from=aws-tools /aws_signing_helper /usr/local/bin/aws_signing_helper
 COPY --from=build /out/app /app
 ENTRYPOINT ["/app"]
 
+# The agent embeds its migrations, prompts and replay cases (go:embed), so it carries no files beyond the helper.
+FROM gcr.io/distroless/base-debian12:nonroot AS agent
+COPY --from=aws-tools /aws_signing_helper /usr/local/bin/aws_signing_helper
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
+
 FROM gcr.io/distroless/static-debian12:nonroot AS mcp-server
 COPY --from=build /out/app /app
 ENTRYPOINT ["/app"]
