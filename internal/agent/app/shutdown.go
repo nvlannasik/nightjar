@@ -22,7 +22,7 @@ const (
 	cutoffMargin = intake.CleanupTimeout
 )
 
-// step is one named piece of Shutdown: a wait (abandoned at the deadline) or a close (always run).
+// step is one named piece of Shutdown: a wait (abandoned at the deadline) or a close (only once every wait ended).
 type step struct {
 	name string
 	run  func()
@@ -47,8 +47,11 @@ type stopper struct {
 // ShutdownDeadline). Nothing new arrives, accepted work gets the drain, what it cut is told and its
 // alerts kept for the next pod, every wait ends, and only then do the clients close: the dispatcher
 // after the waits, since an approved open_pr waits on its reply. A wait still running at the deadline
-// is abandoned, and the error names it; the clients close anyway. What it abandoned recovers: a cut
-// investigation from the resume queue, a write left executing through the stuck-execution sweeper.
+// is abandoned, and the error names it. Then nothing is closed: the abandoned work still holds those
+// clients (a closed dispatcher would fail an open_pr the worker may still open, a closed MCP would let
+// a poll pass record a check on failed reads, pool.Close would block until its connections return).
+// The process exit releases them, and what was abandoned recovers: a cut investigation from the
+// resume queue, a write left executing through the stuck-execution sweeper, a claimed check after its lease.
 func (a *Agent) Shutdown(ctx context.Context) error { return a.stopper().run(ctx) }
 
 func (a *Agent) stopper() stopper {
@@ -61,8 +64,9 @@ func (a *Agent) stopper() stopper {
 	}
 }
 
-// closers are Shutdown's last steps, in order: the dispatcher only after the work that waits on it, the MCP clients
-// before the bridges' dispatcher, then the cache and the pool. A nil one closes as a no-op.
+// closers are Shutdown's last steps, run only once every wait ended (and by Build when it fails, with nothing
+// running): the dispatcher after the work that waits on it, the MCP clients before the bridges' dispatcher,
+// then the cache and the pool. A nil one closes as a no-op.
 func (a *Agent) closers() []step {
 	return []step{
 		{"sqs dispatcher", func() {
@@ -111,19 +115,17 @@ func (s stopper) run(ctx context.Context) error {
 		{"the loops (poller, digest, host-watch, resumer)", s.loopsWait},
 		{"trace writes", s.recorder},
 	}
-	var err error
 	for _, w := range waits {
 		if !within(ctx, w.run) {
 			slog.Error(fmt.Sprintf("[shutdown] deadline passed while waiting for %s — abandoned, and the waits after it skipped; "+
-				"closing the clients. A cut investigation resumes from the resume queue, a write left executing is swept", w.name))
-			err = fmt.Errorf("shutdown deadline passed while waiting for %s", w.name)
-			break
+				"the clients stay open for the process exit. A cut investigation resumes from the resume queue, a write left executing is swept", w.name))
+			return fmt.Errorf("shutdown deadline passed while waiting for %s", w.name)
 		}
 	}
 	for _, c := range s.closes {
 		c.run()
 	}
-	return err
+	return nil
 }
 
 // routing waits for webhook routing in flight, bounded: past routingBudget the drain goes on without it.

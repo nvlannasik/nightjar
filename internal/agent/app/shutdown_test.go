@@ -78,6 +78,7 @@ type live struct {
 	pollCtx              context.Context
 	cancelPoll           context.CancelFunc
 	writeDone, tickDone  chan struct{} // close to let the write / the tick finish
+	serverStopped        chan struct{} // the fake server closes it: routing finishes only after
 }
 
 func newLive(t *testing.T) *live {
@@ -90,7 +91,7 @@ func newLive(t *testing.T) *live {
 	}
 	t.Cleanup(c.Close)
 	w := &live{l: &ledger{inUse: map[string]int{}}, sl: &slackx.Fake{}, mr: mr, work: slack.NewInFlightWork[slack.Accepted](),
-		writeDone: make(chan struct{}), tickDone: make(chan struct{})}
+		writeDone: make(chan struct{}), tickDone: make(chan struct{}), serverStopped: make(chan struct{})}
 	w.notifier = &slack.CutNotifier{Poster: w.sl, Resume: alerts.NewResumeQueue(c), InFlight: alerts.NewInFlight(c)}
 	w.work.Timer = func(time.Duration) (<-chan time.Time, func()) { return time.After(150 * time.Millisecond), func() {} }
 	w.pollCtx, w.cancelPoll = context.WithCancel(context.Background())
@@ -100,7 +101,7 @@ func newLive(t *testing.T) *live {
 
 func (w *live) start() {
 	w.routing.Add(1) // a webhook still routing when the signal lands
-	go func() { defer w.routing.Done(); time.Sleep(20 * time.Millisecond); w.l.add("routing finished") }()
+	go func() { defer w.routing.Done(); <-w.serverStopped; w.l.add("routing finished") }()
 
 	w.router.Add(1)
 	accepted := w.work.Track(slack.Accepted{Channel: "C-ALERTS", ThreadTs: "1.1", Kind: slack.KindAlert,
@@ -133,7 +134,7 @@ func (w *live) stopper() stopper {
 	return stopper{
 		cancel: func() { l.add("cancel"); w.cancelPoll() },
 		cutoff: func() { l.add("cutoff") },
-		server: func(context.Context) error { l.add("http server"); return nil },
+		server: func(context.Context) error { l.add("http server"); close(w.serverStopped); return nil },
 		waitRouting: func(ctx context.Context) bool {
 			done := make(chan struct{})
 			go func() { w.routing.Wait(); close(done) }()
@@ -198,7 +199,7 @@ func TestShutdownOrderNeverClosesUnderLiveWork(t *testing.T) {
 		w.keptForTheNextPod(t)
 	})
 
-	t.Run("a step that never returns is abandoned at the deadline, and the clients still close", func(t *testing.T) {
+	t.Run("a step that never returns is abandoned at the deadline, and no client is closed under it", func(t *testing.T) {
 		w := newLive(t)
 		t.Cleanup(func() { close(w.writeDone) }) // the write never finishes while Shutdown waits
 		close(w.tickDone)
@@ -219,7 +220,17 @@ func TestShutdownOrderNeverClosesUnderLiveWork(t *testing.T) {
 		if w.l.at("write finished") >= 0 || w.l.at("recorder drained") >= 0 {
 			t.Errorf("the abandoned step or one after it ran to the end: %v", w.l.events)
 		}
-		closedInOrder(t, w.l, w.l.at("investigation cut"))
+		// The abandoned write still holds the dispatcher and the pool: closing them would fail its open_pr
+		// (row failed, "PR not opened") while the worker may still open it, and pool.Close would block exit.
+		// Process exit releases them; the row stays executing for the sweeper.
+		for _, n := range closeOrder {
+			if i := w.l.at("close " + n); i >= 0 {
+				t.Errorf("%s closed after an abandon: %v", n, w.l.events)
+			}
+		}
+		if len(w.l.bad) > 0 {
+			t.Errorf("a client closed under abandoned work: %v", w.l.bad)
+		}
 		w.keptForTheNextPod(t)
 	})
 }
@@ -293,7 +304,13 @@ func TestShutdownStopsARunningAgent(t *testing.T) {
 		_ = r.Body.Close()
 		t.Error("the agent still serves after Shutdown")
 	}
-	if wk, ok := a.router.Investigator.(*intake.Worker); !ok || wk.Cutoff == nil || wk.Cutoff.Err() == nil {
+	wk, ok := a.router.Investigator.(*intake.Worker)
+	if !ok || wk.Cutoff == nil {
+		t.Fatal("the alert worker has no Cutoff")
+	}
+	select {
+	case <-wk.Cutoff.Done():
+	case <-time.After(2 * time.Second):
 		t.Error("the alert worker's Cutoff is not the ctx Shutdown ends")
 	}
 	var names []string
