@@ -76,32 +76,6 @@ func unitsOf(body map[string]json.RawMessage) []string {
 	return out
 }
 
-// jsString is JS String(v) for a decoded JSON value; null and absent are "" (the `?? ""`).
-func jsString(v any) string {
-	switch x := v.(type) {
-	case nil:
-		return ""
-	case string:
-		return x
-	case float64:
-		return jsstr.NumberString(x)
-	case bool:
-		if x {
-			return "true"
-		}
-		return "false"
-	case []any:
-		parts := make([]string, len(x))
-		for i, e := range x {
-			if e != nil {
-				parts[i] = jsString(e)
-			}
-		}
-		return strings.Join(parts, ",")
-	}
-	return "[object Object]"
-}
-
 // snapshotOf is the snapshot when it is a JSON object whose compact JSON fits the cap, else nil.
 func snapshotOf(body map[string]json.RawMessage) map[string]any {
 	raw := body["snapshot"]

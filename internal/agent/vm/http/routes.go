@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
+	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
 // Store is what the routes need of vm.Store.
@@ -27,7 +28,7 @@ type OnResult func(ctx context.Context, host string, id int64, remediationID *in
 func Routes(store Store, tokens map[string]string, onResult OnResult) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /vm/heartbeat", guard(tokens, func(w http.ResponseWriter, r *http.Request, vmName string, body map[string]json.RawMessage) {
-		err := store.Heartbeat(r.Context(), vmName, unitsOf(body), jsString(decode(body["version"])), snapshotOf(body), placeOf(body))
+		err := store.Heartbeat(r.Context(), vmName, unitsOf(body), jsstr.String(decode(body["version"])), snapshotOf(body), placeOf(body))
 		reply(w, err, "heartbeat")
 	}))
 	mux.HandleFunc("POST /vm/actions/claim", guard(tokens, func(w http.ResponseWriter, r *http.Request, vmName string, _ map[string]json.RawMessage) {
@@ -41,7 +42,7 @@ func Routes(store Store, tokens map[string]string, onResult OnResult) http.Handl
 	}))
 	mux.HandleFunc("POST /vm/actions/{id}/result", guard(tokens, func(w http.ResponseWriter, r *http.Request, vmName string, body map[string]json.RawMessage) {
 		id, ok := idOf(r.PathValue("id"))
-		status := vm.Status(jsString(decode(body["status"])))
+		status := vm.Status(jsstr.String(decode(body["status"])))
 		if !ok || (status != vm.StatusSucceeded && status != vm.StatusFailed && status != vm.StatusRefused) {
 			w.WriteHeader(http.StatusBadRequest)
 			return

@@ -76,7 +76,7 @@ func (s *Scheduler) Run(ctx context.Context) {
 		log.Info("[digest] off — no DIGEST_CHANNEL or SLACK_ALERT_CHANNEL")
 		return
 	}
-	log.Info("[digest] scheduled", slog.String("time", c.Time), slog.String("zone", c.TimeZone), slog.String("channel", c.Channel))
+	log.Info("[digest] daily at " + c.Time + " " + c.TimeZone + " to " + c.Channel) // TS's line
 	first, every := s.First, s.Every
 	if first == 0 {
 		first = firstTick

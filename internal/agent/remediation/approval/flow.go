@@ -59,6 +59,9 @@ type Flow struct {
 	ThreadCluster func(ctx context.Context, thread string) string
 	// PollEvery is REMEDIATION_VERIFY_POLL_SECONDS (zero: 30 s).
 	PollEvery time.Duration
+	// AfterTick is the rest of TS's verification tick (incident reconcile, trace retention): it runs after
+	// Tick in every Poll pass, under the pass's bound and its own recover. nil = nothing.
+	AfterTick func(ctx context.Context)
 }
 
 var (

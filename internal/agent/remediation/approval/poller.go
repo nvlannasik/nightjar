@@ -2,6 +2,7 @@ package approval
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -17,15 +18,16 @@ const (
 	tickTimeout = 2 * time.Minute
 )
 
-// Poll runs a pass every PollEvery until ctx ends (TS startVerificationPoller). The schedule is in Postgres,
-// not here: it only asks "is anything due", so a check outlives the pod that scheduled it. The timer is re-armed
-// AFTER the work, so one slow pass cannot overlap the next. A pass in progress when ctx ends finishes.
+// Poll runs a pass every PollEvery until ctx ends (TS startVerificationPoller); AfterTick, when set, ends each
+// pass under the same bound. The schedule is in Postgres, not here: it only asks "is anything due", so a check
+// outlives the pod that scheduled it. The timer is re-armed AFTER the work, so one slow pass cannot overlap the
+// next. A pass in progress when ctx ends finishes.
 func (f *Flow) Poll(ctx context.Context) {
 	every := f.PollEvery
 	if every <= 0 {
 		every = defaultPoll
 	}
-	slog.InfoContext(ctx, "[remediation] verification poller", "everySeconds", int(every.Seconds()))
+	slog.InfoContext(ctx, fmt.Sprintf("[remediation] verification poller every %ds", int(every.Round(time.Second).Seconds()))) // TS's line
 	for {
 		select {
 		case <-ctx.Done():
@@ -35,6 +37,9 @@ func (f *Flow) Poll(ctx context.Context) {
 		tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tickTimeout)
 		if err := slack.Guard(tctx, "remediation poll", func() error { f.Tick(tctx); return nil }); err != nil {
 			slog.ErrorContext(tctx, "[remediation] verification poll failed", "err", err)
+		}
+		if f.AfterTick != nil { // its own guard: a failed verdict post must not stop the rest of the pass
+			_ = slack.Guard(tctx, "poll tick", func() error { f.AfterTick(tctx); return nil })
 		}
 		cancel()
 	}
