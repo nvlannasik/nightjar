@@ -2,6 +2,7 @@ package intake
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -207,3 +208,28 @@ func TestStepsAfterTheStoreGetTheInvestigationTimeout(t *testing.T) {
 type proposerFunc func(context.Context)
 
 func (f proposerFunc) Propose(c context.Context, _ Proposal) { f(c) }
+
+// I2: once shutdown can wait no longer (Cutoff ends), the steps after the store end with it, whatever is
+// left of their own INVESTIGATION_TIMEOUT: a proposal then stops through its own ctx, not a SIGKILL.
+func TestStepsAfterTheStoreEndWithTheCutoff(t *testing.T) {
+	w := newWorld(t)
+	cutoff, cut := context.WithCancel(context.Background())
+	defer cut()
+	g := newRig(w, func(d *WorkerDeps) { d.Cutoff = cutoff })
+	var ended error
+	g.wk.Proposer = proposerFunc(func(c context.Context) {
+		if c.Err() != nil {
+			t.Errorf("Propose started on a dead ctx (%v): the cutoff has not ended yet", c.Err())
+		}
+		cut() // shutdown reaches its deadline minus the margin while the proposal runs
+		select {
+		case <-c.Done():
+			ended = c.Err()
+		case <-time.After(5 * time.Second):
+		}
+	})
+	g.start(plainJob())
+	if !errors.Is(ended, context.Canceled) {
+		t.Errorf("Propose's ctx ended with %v, want Canceled once the cutoff ended", ended)
+	}
+}

@@ -83,6 +83,9 @@ type WorkerDeps struct {
 	// InvestigationTimeout (INVESTIGATION_TIMEOUT_SECONDS) also bounds the steps after the store (the
 	// proposal is an LLM call plus reads); zero is the config default, 300 s.
 	InvestigationTimeout time.Duration
+	// Cutoff ends when shutdown can wait no longer (its deadline minus a margin): the steps after the
+	// store end with it too, through their own ctx rather than a SIGKILL mid-write (nil = never).
+	Cutoff context.Context
 
 	Repeat            config.Repeat
 	Oncall            []string // SLACK_ONCALL_USERS

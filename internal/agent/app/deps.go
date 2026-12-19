@@ -1,6 +1,6 @@
 // Package app is the agent's composition root (TS index.ts, src/app/index.ts and DevOpsAgent's
 // constructor + initialize()): Build wires the 3a–3e packages in their binding order, Handler serves
-// /alert, /health and /vm/*, and Run starts the loops TS started. Shutdown (and cmd/agent) are Task 5's.
+// /alert, /health and /vm/*, and Run starts the loops TS started. Shutdown stops it in the 3e order.
 package app
 
 import (
@@ -64,7 +64,7 @@ type External struct {
 	Getenv func(string) string // the router's LLM_BACKEND_* registry and GITOPS_MODE=in-process; nil = os.Getenv
 }
 
-// Agent is the wired agent. Its fields are what Task 5's Shutdown runs the 3e SIGTERM order over.
+// Agent is the wired agent. Its fields are what Shutdown runs the 3e SIGTERM order over.
 type Agent struct {
 	cfg config.Config
 	ext External
@@ -117,6 +117,7 @@ type Agent struct {
 	runCtx, resumeCtx, pollCtx          context.Context
 	cancelRun, cancelResume, cancelPoll context.CancelFunc
 	loops                               sync.WaitGroup
+	cancelCutoff                        context.CancelFunc // ends intake's steps after the store (Shutdown, I2)
 	stopping                            atomic.Bool
 	fatalMu                             sync.Mutex
 	fatal                               error
@@ -167,6 +168,8 @@ func (a *Agent) buildSlack(context.Context) error {
 	dedup, inflight, resume := alerts.NewDedup(a.cache), alerts.NewInFlight(a.cache), alerts.NewResumeQueue(a.cache)
 	a.shared = slack.Shared{Queue: slack.NewThreadQueue(slack.NewLock(a.cache, slack.Options{})),
 		Sem: slack.NewSemaphore(cfg.MaxConcurrentInvestigations), Work: slack.NewInFlightWork[slack.Accepted]()}
+	cutoff, cancelCutoff := context.WithCancel(context.Background())
+	a.cancelCutoff = cancelCutoff
 	cd := changes.Deps{Tools: a.tools, History: history, Overlay: overlay, Reg: a.reg, Cache: a.timelines}
 	w := intake.NewWorker(intake.WorkerDeps{
 		Runner: a.inv, Memory: a.mem, Incidents: a.incidents, Gates: a.recorder, Proposer: a.flow,
@@ -176,7 +179,7 @@ func (a *Agent) buildSlack(context.Context) error {
 		},
 		VMFor: a.vmFor(), ToolNames: a.toolNames, SkillNames: a.skillNames,
 		Reformat:             intake.NewReformatter(a.llm, a.recorder, a.usage).Reformat,
-		InvestigationTimeout: cfg.InvestigationTimeout, Repeat: cfg.Repeat, Oncall: cfg.Slack.OncallUsers,
+		InvestigationTimeout: cfg.InvestigationTimeout, Cutoff: cutoff, Repeat: cfg.Repeat, Oncall: cfg.Slack.OncallUsers,
 		MentionToolRounds: cfg.MentionToolRounds,
 	})
 	a.router = intake.New(intake.Deps{Shared: a.shared, Channel: cfg.Slack.AlertChannel, Token: cfg.AlertWebhookToken,

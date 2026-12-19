@@ -43,9 +43,13 @@ func (w *Worker) alert(ctx context.Context, job Job, stored *bool, posted func()
 	*stored = id != 0
 	// Its own budget, not the store's 10 s: Propose is an LLM call plus reads. WithoutCancel because the
 	// posted answer untracked the run, so a drain with nothing else open ends at once and cancels the turn
-	// ctx; shutdown is then bounded by r.Wait() plus this timeout.
+	// ctx. This timeout (300 s) outlives the grace period, so Cutoff ends it once shutdown can wait no
+	// longer (I2): it stops through its own ctx, not a SIGKILL mid-write.
 	actx, acancel := context.WithTimeout(context.WithoutCancel(ctx), w.afterStoreTimeout())
 	defer acancel()
+	if w.Cutoff != nil {
+		defer context.AfterFunc(w.Cutoff, acancel)()
+	}
 	w.afterStore(actx, a, rca, id)
 	return nil
 }

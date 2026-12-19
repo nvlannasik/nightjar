@@ -17,7 +17,7 @@ import (
 // haltTimeout bounds the HTTP server's close when Run ends without Shutdown (its ctx, a fatal loop).
 const haltTimeout = 5 * time.Second
 
-// buildLoops makes what Run starts and Task 5's Shutdown stops: the HTTP server on PORT (node's 60 s
+// buildLoops makes what Run starts and Shutdown stops: the HTTP server on PORT (node's 60 s
 // header timeout) and one context per shutdown step (the Slack run, the resumer, the pollers).
 func (a *Agent) buildLoops() {
 	a.server = &http.Server{Addr: port(a.cfg), Handler: a.newHandler(), ReadHeaderTimeout: 60 * time.Second}
@@ -90,24 +90,10 @@ func (a *Agent) halt(err error) {
 	_ = a.server.Shutdown(ctx)
 }
 
-// closeClients closes what Build opened, in Shutdown's order (steps 7–10): the dispatcher only after the
-// work that waits on it, the MCP clients before the bridges' dispatcher, then the cache and the pool.
-// Build calls it when it fails; nil fields are skipped.
+// closeClients closes what Build opened, in Shutdown's order (closers). Build calls it when it fails.
 func (a *Agent) closeClients() {
-	if a.dispatcher != nil {
-		a.dispatcher.Shutdown()
-	}
-	if a.tools != nil {
-		_ = a.tools.Close()
-	}
-	if a.mcpDispatcher != nil {
-		a.mcpDispatcher.Shutdown()
-	}
-	if a.cache != nil {
-		a.cache.Close()
-	}
-	if a.pool != nil {
-		a.pool.Close()
+	for _, c := range a.closers() {
+		c.run()
 	}
 }
 
