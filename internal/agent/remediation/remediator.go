@@ -26,6 +26,7 @@ type RemediationStore interface {
 	Finish(ctx context.Context, id int64, ok bool, result string)
 	SaveBackup(ctx context.Context, id int64, manifest any)
 	ExpireStale(ctx context.Context) []ExpiredCard
+	SweepExecuting(ctx context.Context, olderThan time.Duration) ([]Swept, error)
 }
 
 // CheckScheduler is the verification checks as the Remediator uses them (Task 14): schedule one when a

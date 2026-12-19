@@ -66,6 +66,8 @@ func (m *memStore) set(row *memRow, s string) {
 	m.cmu.Unlock()
 }
 
+func (m *memStore) SweepExecuting(context.Context, time.Duration) ([]Swept, error) { return nil, nil }
+
 func (m *memStore) ExpireStale(context.Context) []ExpiredCard {
 	m.cmu.Lock()
 	defer m.cmu.Unlock()

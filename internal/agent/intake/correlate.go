@@ -213,6 +213,9 @@ func (r *Router) followUp(ctx context.Context, channel, threadTs, question, name
 	if r.Followup == nil {
 		return
 	}
+	if r.Draining() {
+		slog.WarnContext(ctx, "[intake] follow-up started after the drain — it will be dropped past WaitRouting", "thread", threadTs, "alert", name)
+	}
 	ctx, stop := r.TurnCtx(ctx) // cancelled at the end of the drain: a cut turn answers nothing
 	done := r.Track(slack.Accepted{Channel: channel, ThreadTs: threadTs, Kind: slack.KindMention})
 	r.bg.Add(1)

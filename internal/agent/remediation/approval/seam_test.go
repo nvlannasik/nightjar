@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"log/slog"
 	"os"
 	"strings"
@@ -90,7 +91,7 @@ func TestAlertPathProposesThroughTheWorker(t *testing.T) {
 	shared := slack.Shared{Queue: slack.NewThreadQueue(nil), Sem: slack.NewSemaphore(2), Work: work}
 	memory1700 := strings.Repeat("m", 1700)
 	w := intake.NewWorker(intake.WorkerDeps{Runner: answerRunner{rcaAnswer(t)}, Memory: threadMem{}, Incidents: incMem{recall: memory1700}, Proposer: r.flow})
-	router := intake.New(intake.Deps{Channel: "C-ALERTS", Poster: r.slack, InFlight: alerts.NewInFlight(nil), Shared: shared, Investigator: w})
+	router := intake.New(intake.Deps{Channel: "C-ALERTS", Poster: r.slack, InFlight: alerts.NewInFlight(nil), Dedup: alerts.NewDedup(nil), Store: (*incidents.Store)(nil), Tools: struct{ mcpclient.Tools }{}, Shared: shared, Investigator: w})
 	w.Attach(router)
 	labels := map[string]string{"alertname": "SampleAppHighErrorRate", "namespace": "sample-apps"}
 	job := intake.Job{Channel: "C-ALERTS", ThreadTs: "1700.1", IssueText: "alert text", Labels: labels,
@@ -163,7 +164,7 @@ func slackApp(r *rig, answer string, mut ...func(*intake.WorkerDeps)) *slackapp.
 	}
 	w := intake.NewWorker(wd)
 	shared := slack.Shared{Queue: slack.NewThreadQueue(nil), Work: slack.NewInFlightWork[slack.Accepted](), Sem: slack.NewSemaphore(2)}
-	w.Attach(intake.New(intake.Deps{Poster: r.slack, Shared: shared}))
+	w.Attach(intake.New(intake.Deps{Poster: r.slack, Shared: shared, Dedup: alerts.NewDedup(nil), InFlight: alerts.NewInFlight(nil), Store: (*incidents.Store)(nil), Tools: struct{ mcpclient.Tools }{}, Investigator: w}))
 	return slackapp.New(slackapp.Deps{Shared: shared, Poster: r.slack, Reader: r.slack, Inv: seamInv{answer}, Replies: w, Mem: mem, Incidents: seamIncidents{},
 		Postmortems: seamPM{}, Drafter: seamPM{}, Proposer: r.flow, OnAction: r.flow.OnAction, MentionToolRounds: 2, TourToolRounds: 6})
 }
@@ -492,4 +493,22 @@ func (l *lockedBuf) String() string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.b.String()
+}
+
+// A swept execution gets one thread note, the card's blocks replaced, and the agent told.
+func TestTickSaysAStuckExecutionOnce(t *testing.T) {
+	r := newRig(&scenario{})
+	w := remediation.Swept{ID: 5, Channel: "C1", TS: "2.2", ThreadTS: "1.1", Summary: "restart `a/b`"}
+	r.rem.due = func() remediation.Tick { return remediation.Tick{Swept: []remediation.Swept{w}} }
+	r.flow.Tick(bg)
+	posts, ups := r.slack.Of(slackx.MethodPost), r.slack.Of(slackx.MethodUpdate)
+	if len(posts) != 1 || posts[0].ThreadTS != "1.1" || posts[0].Text != remediation.SweptLine(w) {
+		t.Fatalf("posts = %+v", posts)
+	}
+	if len(ups) != 1 || ups[0].TS != "2.2" || ups[0].Text != remediation.SweptLine(w) || ups[0].Blocks == "" {
+		t.Errorf("updates = %+v", ups)
+	}
+	if !containsNote(r.notes.calls, "outcome is UNKNOWN") {
+		t.Errorf("notes = %v", r.notes.calls)
+	}
 }

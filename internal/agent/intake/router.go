@@ -122,9 +122,19 @@ type Router struct {
 	followUps map[string]time.Time // parent thread -> last subject-merge follow-up (this replica)
 }
 
-// New returns a Router; it never starts anything. It panics without Shared.Queue.
+// New returns a Router; it never starts anything. It panics naming the first missing required
+// dependency (Deps' doc comment lists them): a wiring fault fails the start, never the first alert.
 func New(d Deps) *Router {
 	d.Require("intake")
+	for _, m := range []struct {
+		name    string
+		missing bool
+	}{{"Poster", d.Poster == nil}, {"Dedup", d.Dedup == nil}, {"InFlight", d.InFlight == nil},
+		{"Store", d.Store == nil}, {"Tools", d.Tools == nil}, {"Investigator", d.Investigator == nil}} {
+		if m.missing {
+			panic("intake: Deps." + m.name + " is required")
+		}
+	}
 	if d.Now == nil {
 		d.Now = time.Now
 	}

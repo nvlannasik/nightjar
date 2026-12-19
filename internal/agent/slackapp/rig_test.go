@@ -2,6 +2,8 @@ package slackapp
 
 import (
 	"context"
+	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"sync"
 	"testing"
 	"time"
@@ -204,7 +206,7 @@ func newRig(t *testing.T, mut ...func(*Deps)) *rig {
 	for _, m := range mut {
 		m(&d)
 	}
-	w.Attach(intake.New(intake.Deps{Poster: g.slack, Shared: d.Shared})) // the router shares the app's queue, slots and drain
+	w.Attach(intake.New(intake.Deps{Poster: g.slack, Shared: d.Shared, Dedup: alerts.NewDedup(nil), InFlight: alerts.NewInFlight(nil), Store: (*incidents.Store)(nil), Tools: struct{ mcpclient.Tools }{}, Investigator: w})) // the router shares the app's queue, slots and drain
 	g.app = New(d)
 	return g
 }

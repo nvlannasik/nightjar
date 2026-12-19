@@ -96,6 +96,9 @@ func (r *Router) holdResolve(ctx context.Context, labels map[string]string, reso
 }
 
 func (r *Router) postResolved(ctx context.Context, t incidents.ResolvedThread, labels map[string]string, resolved []correlation.AlertItem) error {
+	if r.Draining() {
+		slog.WarnContext(ctx, "[intake] resolved post started after the drain — it will be dropped past WaitRouting", "thread", t.ThreadTs)
+	}
 	text := resolvedText(labels, resolved, r.LearnReaction)
 	var blocks any
 	if b := feedback.ResolvedBlocks(text, t.ID, t.HasRootCause); b != nil {

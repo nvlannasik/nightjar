@@ -64,4 +64,25 @@ func (f *Flow) Tick(ctx context.Context) {
 			slog.ErrorContext(ctx, "[remediation] could not close the card in Slack", "id", c.ID, "err", err)
 		}
 	}
+	for _, w := range t.Swept {
+		f.swept(ctx, w)
+	}
+}
+
+// swept closes one stuck execution: the thread hears it once, the card stops offering anything.
+func (f *Flow) swept(ctx context.Context, w remediation.Swept) {
+	slog.WarnContext(ctx, "[remediation] stuck execution closed as outcome unknown", "id", w.ID, "cluster", w.Cluster)
+	f.note(ctx, w.ThreadTS, remediation.SweptNote(w))
+	text := remediation.SweptLine(w)
+	if w.Channel != "" && w.ThreadTS != "" {
+		if err := f.say(ctx, w.Channel, w.ThreadTS, text); err != nil {
+			slog.ErrorContext(ctx, "[remediation] could not post a stuck-execution note", "id", w.ID, "err", err)
+		}
+	}
+	if w.Channel == "" || w.TS == "" {
+		return
+	}
+	if err := f.Poster.Update(ctx, slackx.Message{Channel: w.Channel, TS: w.TS, Text: text, Blocks: blocks.RemediationStatus(text)}); err != nil {
+		slog.ErrorContext(ctx, "[remediation] could not close the card in Slack", "id", w.ID, "err", err)
+	}
 }

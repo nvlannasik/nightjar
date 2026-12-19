@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"os"
 	"testing"
 	"time"
@@ -165,7 +167,7 @@ func runGoldenCase(t *testing.T, c goldenCase) *rig {
 		thread = *c.Event.ThreadTS
 	}
 	w := intake.NewWorker(intake.WorkerDeps{Memory: g.mem, Oncall: c.Oncall})
-	w.Attach(intake.New(intake.Deps{Poster: g.slack, Shared: g.app.Shared}))
+	w.Attach(intake.New(intake.Deps{Poster: g.slack, Shared: g.app.Shared, Dedup: alerts.NewDedup(nil), InFlight: alerts.NewInFlight(nil), Store: (*incidents.Store)(nil), Tools: struct{ mcpclient.Tools }{}, Investigator: w}))
 	g.app.Replies = w
 	g.inv.answer = c.Answer
 	if c.Throws != "" {

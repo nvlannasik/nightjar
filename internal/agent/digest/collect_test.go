@@ -152,3 +152,16 @@ func TestCollectPanickingSourceIsUnreadNotACrash(t *testing.T) {
 		t.Error("the other sources still arrive")
 	}
 }
+
+func TestDigestNilSourcesAreNotRead(t *testing.T) {
+	d := CollectDigest(context.Background(), Deps{TimeZone: "UTC", Now: nowJakarta8})
+	for _, want := range []string{"incidents (", "incidents (7 days) (", "open incidents (", "Alertmanager (", "Flux ("} {
+		found := false
+		for _, u := range d.Unread {
+			found = found || len(u) >= len(want) && u[:len(want)] == want
+		}
+		if !found {
+			t.Errorf("unread %v lacks %q", d.Unread, want)
+		}
+	}
+}

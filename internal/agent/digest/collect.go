@@ -86,11 +86,14 @@ func CollectDigest(ctx context.Context, deps Deps) DigestData {
 	d.Day, _, _ = LocalClock(now, deps.TimeZone)
 	srcs := []*source{
 		slot("host history", tmo, &d.Hosts, func(c context.Context) ([]HostDigest, error) { return readHosts(c, deps.Hosts, now) }),
-		slot("incidents", tmo, &d.Incidents24h, func(c context.Context) ([]IncidentCount, error) { return deps.Incidents.IncidentCounts(c, 24, 1) }),
-		slot("incidents (7 days)", tmo, &d.Repeat7d, func(c context.Context) ([]IncidentCount, error) {
-			return deps.Incidents.IncidentCounts(c, historyHours, 3)
+		slot("incidents", tmo, &d.Incidents24h, counts(deps.Incidents, 24, 1)),
+		slot("incidents (7 days)", tmo, &d.Repeat7d, counts(deps.Incidents, historyHours, 3)),
+		slot("open incidents", tmo, &d.OpenTotal, func(c context.Context) (*int, error) {
+			if deps.Incidents == nil {
+				return nil, errNoSource
+			}
+			return deps.Incidents.OpenTotal(c)
 		}),
-		slot("open incidents", tmo, &d.OpenTotal, deps.Incidents.OpenTotal),
 		slot("Alertmanager", tmo, &d.Firing, func(c context.Context) ([]FiringAlert, error) { return readFiring(c, deps.Tools) }),
 		slot("Flux", tmo, &d.Gitops, func(c context.Context) (*FluxDigest, error) { return readFlux(c, deps.Tools) }),
 	}
@@ -179,7 +182,22 @@ func readHosts(ctx context.Context, src HostSource, now time.Time) ([]HostDigest
 	return out, nil
 }
 
+var errNoSource = errors.New("no source")
+
+// counts reads the incident counts; a nil source is unread, never a panic.
+func counts(src IncidentSource, hours, minCount int) func(context.Context) ([]IncidentCount, error) {
+	return func(c context.Context) ([]IncidentCount, error) {
+		if src == nil {
+			return nil, errNoSource
+		}
+		return src.IncidentCounts(c, hours, minCount)
+	}
+}
+
 func readFiring(ctx context.Context, t ToolCaller) ([]FiringAlert, error) {
+	if t == nil {
+		return nil, errNoSource
+	}
 	raw, err := t.CallTool(ctx, "alertmanager_get_alerts", map[string]any{})
 	if err != nil {
 		return nil, err
@@ -192,6 +210,9 @@ func readFiring(ctx context.Context, t ToolCaller) ([]FiringAlert, error) {
 }
 
 func readFlux(ctx context.Context, t ToolCaller) (*FluxDigest, error) {
+	if t == nil {
+		return nil, errNoSource
+	}
 	var hr, ks string
 	var herr, kerr error
 	var wg sync.WaitGroup

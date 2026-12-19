@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -96,4 +98,58 @@ func (s *Store) SaveBackup(ctx context.Context, id int64, manifest any) {
 	if err != nil {
 		slog.Error("[remediation] backup save failed", "id", id, "error", err)
 	}
+}
+
+// SweptResult is the result a stuck 'executing' row is closed with.
+const SweptResult = "outcome unknown — the agent restarted while this ran; check the target before retrying"
+
+// SweepAfter is how long a row may stay 'executing' before the sweeper calls it stuck: longer than any
+// write bound (tool 45 s, GitOps 120 s, plus the 15 s cleanup and 30 s finish contexts).
+const SweepAfter = 15 * time.Minute
+
+// Swept is a stuck execution closed by SweepExecuting and where its card is (empty when never recorded).
+type Swept struct {
+	ID                    int64
+	Channel, TS, ThreadTS string
+	Summary, Cluster      string
+}
+
+// SweepExecuting fails every row that has been 'executing' for longer than olderThan: a SIGKILL past
+// the grace period strands an approved write, and nothing else ever ends it. The write may or may not
+// have happened, so the row says so; it is never re-run (ClaimForExecution only takes 'proposed').
+// ONE UPDATE, so under several replicas exactly one gets each row and posts about it.
+func (s *Store) SweepExecuting(ctx context.Context, olderThan time.Duration) ([]Swept, error) {
+	if s.pool == nil {
+		return nil, nil
+	}
+	rows, err := s.pool.Query(ctx,
+		`UPDATE remediations SET status = 'failed', result = $2
+          WHERE status = 'executing' AND executed_at < now() - make_interval(secs => $1)
+      RETURNING id, card_channel, card_ts, card_thread_ts, coalesce(params->>'summary', action), cluster`,
+		olderThan.Seconds(), SweptResult)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Swept
+	for rows.Next() {
+		var w Swept
+		var ch, ts, th, cl *string
+		if err := rows.Scan(&w.ID, &ch, &ts, &th, &w.Summary, &cl); err != nil {
+			return out, err
+		}
+		w.Channel, w.TS, w.ThreadTS, w.Cluster = deref(ch), deref(ts), deref(th), deref(cl)
+		out = append(out, w)
+	}
+	return out, rows.Err()
+}
+
+// SweptLine is the text a swept card's Slack message is replaced with, and the thread note's text.
+func SweptLine(w Swept) string {
+	return fmt.Sprintf(":warning: *Outcome unknown* — the agent restarted while this ran: %s. Check the target before retrying; it was not re-run.", w.Summary)
+}
+
+// SweptNote is what the agent is told about a swept card.
+func SweptNote(w Swept) string {
+	return fmt.Sprintf("The approved change \"%s\" was cut by an agent restart while it ran: its outcome is UNKNOWN and it was NOT re-run. Do not say it succeeded or failed; the target has to be checked before it is retried.", w.Summary)
 }

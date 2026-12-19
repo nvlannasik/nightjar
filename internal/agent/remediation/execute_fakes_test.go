@@ -99,7 +99,8 @@ func (s *xStore) SaveBackup(_ context.Context, id int64, m any) {
 	defer s.mu.Unlock()
 	s.events = append(s.events, map[string]any{"ev": "saveBackup", "id": float64(id), "backup": m})
 }
-func (s *xStore) ExpireStale(context.Context) []ExpiredCard { return s.expired }
+func (s *xStore) ExpireStale(context.Context) []ExpiredCard                      { return s.expired }
+func (s *xStore) SweepExecuting(context.Context, time.Duration) ([]Swept, error) { return nil, nil }
 
 // xGitops: replies with the scripted payload (or error); records every non-history request as decoded JSON.
 type xGitops struct {

@@ -19,6 +19,7 @@ type Post struct{ Channel, ThreadTS, Text string }
 type Tick struct {
 	Posts   []Post
 	Expired []ExpiredCard
+	Swept   []Swept // executions stuck past SweepAfter, closed as outcome unknown
 }
 
 // ExpiredLine is the text a swept card's Slack message is replaced with.
@@ -108,6 +109,10 @@ func (r *Remediator) RunDueChecks(ctx context.Context) Tick {
 		}
 	}
 	t.Expired = r.Store.ExpireStale(ctx)
+	var err error
+	if t.Swept, err = r.Store.SweepExecuting(ctx, SweepAfter); err != nil {
+		logger.FromContext(ctx).Error(fmt.Sprintf("[remediation] stuck-execution sweep failed: %v", err))
+	}
 	return t
 }
 

@@ -2,6 +2,7 @@ package slackapp
 
 import (
 	"context"
+	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"testing"
 	"time"
 
@@ -46,7 +47,7 @@ func TestAlertAndMentionsShareOneQueueOneSemaphoreAndOneDrain(t *testing.T) {
 	})
 	inv := blockedAlert{started: make(chan struct{})}
 	wk := intake.NewWorker(intake.WorkerDeps{Runner: inv, Memory: g.mem, Incidents: noIncidents{}})
-	r := intake.New(intake.Deps{Channel: "C1", Poster: g.slack, Dedup: alerts.NewDedup(nil), InFlight: alerts.NewInFlight(nil),
+	r := intake.New(intake.Deps{Channel: "C1", Poster: g.slack, Dedup: alerts.NewDedup(nil), InFlight: alerts.NewInFlight(nil), Store: (*incidents.Store)(nil), Tools: struct{ mcpclient.Tools }{},
 		Shared: g.app.Shared, Investigator: wk})
 	wk.Attach(r)
 	job := intake.Job{Channel: "C1", ThreadTs: "T.0", IssueText: "ALERT", Labels: map[string]string{"alertname": "A", "namespace": "n"},
