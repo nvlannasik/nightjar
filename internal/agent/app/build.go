@@ -233,7 +233,8 @@ func (a *Agent) connectTools(ctx context.Context) error {
 }
 
 // buildInvestigation is step 3: the embedded skills (TS logs each at boot), the recorder (a sink only
-// with Postgres and TRACE_ENABLED), the investigator and its second budget check once MCP is connected.
+// with Postgres and TRACE_ENABLED) wrapped around the tool chain, the investigator and its second budget
+// check once MCP is connected.
 func (a *Agent) buildInvestigation(ctx context.Context) error {
 	sk, err := skills.Load(prompts.Skills())
 	if err != nil {
@@ -248,6 +249,10 @@ func (a *Agent) buildInvestigation(ctx context.Context) error {
 		sink = a.traceStore
 	}
 	a.recorder = trace.New(sink, "prod", a.cfg.Trace.SHA)
+	// TS instrumentMCP(withVm(createMcp)): ONE recorded chain, before any consumer takes it, so the
+	// remediator's reads, dry-runs and writes, the change timeline, correlation, onboarding and the vm
+	// tools are recorded inside an open run. loop.New's own wrap is then a no-op (no double events).
+	a.tools = trace.InstrumentMCP(a.tools, a.recorder)
 	d := &a.loopDeps
 	d.LLM, d.MCP, d.Memory, d.Skills, d.Recorder, d.Usage = a.llm, a.tools, a.mem, sk, a.recorder, a.usage
 	d.Clusters, d.Config = a.reg, a.cfg

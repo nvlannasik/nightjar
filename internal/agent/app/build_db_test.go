@@ -8,6 +8,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/migrations"
 	"github.com/nvlannasik/nightjar/pkg/db/dbtest"
+	"github.com/nvlannasik/nightjar/pkg/logger"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -31,6 +32,17 @@ func TestBuildWithPostgresMigratesAndChecksIt(t *testing.T) {
 	}
 	if !a.recorder.Enabled() {
 		t.Error("the trace recorder has no sink with Postgres and TRACE_ENABLED unset")
+	}
+	// A proposal-phase run: the remediator's tool call lands in agent_events beside the run's start.
+	thread := "1700000000.000042"
+	a.recorder.Start(thread, map[string]any{"phase": "proposal"})
+	if _, err := a.remediator.Tools.CallTool(logger.WithCorrelationID(context.Background(), thread), "k8s_list_pods", map[string]any{}); err != nil {
+		t.Fatal(err)
+	}
+	a.recorder.Finish(context.Background(), thread)
+	var tools int
+	if err := fresh.QueryRow(context.Background(), `SELECT count(*) FROM agent_events WHERE thread_ts = $1 AND kind = 'tool' AND name = 'k8s_list_pods'`, thread).Scan(&tools); err != nil || tools != 1 {
+		t.Errorf("tool events recorded for the remediator's call = %d, %v; want 1", tools, err)
 	}
 	rec := serve(a, http.MethodGet, "/health", "", "")
 	if rec.Code != http.StatusOK || rec.Body.String() != `{"ok":true,"mode":"socket","checks":{"mcp":"up","postgres":"up"}}` {
