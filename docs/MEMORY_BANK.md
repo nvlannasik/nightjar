@@ -69,11 +69,17 @@ Range: nightjar 3899a7d..a2c89c5, chart `devops-ai-helm-charts` 4412ea2..ca9639e
     - a mention answer;
     - the 08:00 digest;
     - remediation card, `learn`, ✅, two-table card.
+- **Live checks after attempt 2 (2026-12-20):**
+  - **Mention:** a thread with no cluster asks which one, then investigates and answers.
+  - **Synthetic alert (owner's OK):** investigation, then an RCA card with two tables posted in the thread, then the resolve updated the thread and cleared dedup. The first synthetic alert could not post, because of worker2's link flaps; the retry posted.
+  - **Roles Anywhere:** SQS requests are signed live.
+- **worker2's eth0 flaps.** It went down 10 times between 12-19 and 12-20 and renegotiates at 100 Mbps, which points to the cable or switch port. Each flap kills open connections. Go's default HTTP/2 transport has no health ping, so it kept reusing a dead connection to Slack for about 7 min. Fixed in 3f9698d: `telemetry.PingedTransport()` (HTTP/2 `SendPingTimeout` 10 s, `PingTimeout` 5 s) on the Slack client and `External.HTTP`. It is live as gitops ffbfdbe. The worker's clients do not have it yet.
+- **`private-llm-agus` (light lane, external SQS worker) never answers.** Every call since at least 12-16 has failed, under TS too: a 240 s timeout, then failover. That adds about 8 min to every mention. It also used up the 600 s post-RCA budget, so the synthetic alert's proposal flow failed with "all backends failed on the light chain". Whether to keep it in `routes.light` is the owner's call.
 - **Pre-flight facts:**
   - The Slack Secret holds `SLACK_APP_TOKEN`.
   - No `remediations` row was `executing`.
   - Rollback target: TS `devops-ai-agent:latest` @sha256:e8d60558…
-- **Rollback:** revert gitops 82837a1, with no DB change.
+- **Rollback:** revert gitops ffbfdbe and 82837a1 (newest first), with no DB change.
 - **The cluster API outage before the cutover:** on 2026-12-19 ~22:33 → 2026-12-20 ~20:30 WIB, master1's 6443 stopped accepting TCP while ping, SSH and the kubelet answered. The owner restarted master1. The Flux controllers piled up 569–3041 restarts during the outage.
 
 **Carried after 3f (reviewed, judged able to wait):**
