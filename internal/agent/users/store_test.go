@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/migrations"
@@ -311,5 +312,45 @@ func TestLongUsernameKey(t *testing.T) {
 	_ = th.Fail(ctx, strings.Repeat("a", 500), "", now)
 	if w, _ := th.Wait(ctx, strings.Repeat("a", 64)+"b", "", now); w != time.Second {
 		t.Fatalf("keys not truncated to 64 bytes: %v", w)
+	}
+}
+
+func TestUserKeyKeepsValidUTF8(t *testing.T) {
+	ctx := context.Background()
+	th := NewThrottle(newDB(t))
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	for _, name := range []string{strings.Repeat("a", 63) + "é", strings.Repeat("a", 62) + "😀"} {
+		if k := userKey(name); !utf8.ValidString(k) {
+			t.Fatalf("invalid UTF-8 key for %q", name)
+		}
+		if err := th.Fail(ctx, name, "5.5.5.5", now); err != nil {
+			t.Fatalf("Fail: %v", err)
+		}
+		if _, err := th.Wait(ctx, name, "5.5.5.5", now); err != nil {
+			t.Fatalf("Wait: %v", err)
+		}
+		if err := th.Succeed(ctx, name); err != nil {
+			t.Fatalf("Succeed: %v", err)
+		}
+	}
+	var n int
+	_ = th.pool.QueryRow(ctx, `SELECT failures FROM login_throttle WHERE key = 'ip:5.5.5.5'`).Scan(&n)
+	if n != 2 {
+		t.Fatalf("ip counter %d, want 2", n)
+	}
+}
+
+func TestFailIsAtomic(t *testing.T) {
+	ctx := context.Background()
+	th := NewThrottle(newDB(t))
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	// a NUL byte makes Postgres reject the second (ip:) statement
+	if err := th.Fail(ctx, "ann", "1.1.1.1\x00", now); err == nil {
+		t.Fatal("Fail should error")
+	}
+	var n int
+	_ = th.pool.QueryRow(ctx, `SELECT count(*) FROM login_throttle`).Scan(&n)
+	if n != 0 {
+		t.Fatalf("u: row survived a failed ip: write (%d rows)", n)
 	}
 }

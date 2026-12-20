@@ -26,6 +26,7 @@ CREATE TABLE sessions (
   ip           text NOT NULL DEFAULT ''
 );
 CREATE INDEX sessions_user_id ON sessions (user_id);
+CREATE INDEX sessions_expires_at ON sessions (expires_at);
 
 -- keys: 'u:<username, first 64 bytes>' and 'ip:<AddressKey>'; window_start is the ip: fixed window
 CREATE TABLE login_throttle (
@@ -34,3 +35,4 @@ CREATE TABLE login_throttle (
   last_failure_at timestamptz NOT NULL,
   window_start    timestamptz NOT NULL
 );
+CREATE INDEX login_throttle_last_failure_at ON login_throttle (last_failure_at);

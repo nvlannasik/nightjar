@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/netip"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -42,7 +43,11 @@ func AddressKey(ip string) string {
 
 func userKey(name string) string {
 	if len(name) > maxKeyName {
-		name = name[:maxKeyName]
+		i := maxKeyName
+		for i > 0 && !utf8.RuneStart(name[i]) { // never cut a rune: Postgres rejects invalid UTF-8
+			i--
+		}
+		name = name[:i]
 	}
 	return "u:" + name
 }
@@ -89,7 +94,12 @@ func (t *Throttle) Wait(ctx context.Context, username, ip string, now time.Time)
 // It must never be called for an attempt that Wait refused: a refused attempt did not run, and
 // counting it would extend the block.
 func (t *Throttle) Fail(ctx context.Context, username, ip string, now time.Time) error {
-	if _, err := t.pool.Exec(ctx,
+	tx, err := t.pool.Begin(ctx) // both counters move together, or neither does
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx,
 		`INSERT INTO login_throttle (key, failures, last_failure_at, window_start) VALUES ($1, 1, $2, $2)
      ON CONFLICT (key) DO UPDATE SET
        failures = CASE WHEN $2 - login_throttle.last_failure_at > $3 * interval '1 second' THEN 1 ELSE login_throttle.failures + 1 END,
@@ -97,17 +107,18 @@ func (t *Throttle) Fail(ctx context.Context, username, ip string, now time.Time)
 		userKey(username), now, userDecay.Seconds()); err != nil {
 		return err
 	}
-	if ip == "" {
-		return nil
-	}
-	_, err := t.pool.Exec(ctx,
-		`INSERT INTO login_throttle (key, failures, last_failure_at, window_start) VALUES ($1, 1, $2, $2)
+	if ip != "" {
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO login_throttle (key, failures, last_failure_at, window_start) VALUES ($1, 1, $2, $2)
      ON CONFLICT (key) DO UPDATE SET
        failures = CASE WHEN $2 - login_throttle.window_start > $3 * interval '1 second' THEN 1 ELSE login_throttle.failures + 1 END,
        window_start = CASE WHEN $2 - login_throttle.window_start > $3 * interval '1 second' THEN $2 ELSE login_throttle.window_start END,
        last_failure_at = $2`,
-		"ip:"+ip, now, ipWindow.Seconds())
-	return err
+			"ip:"+ip, now, ipWindow.Seconds()); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(ctx)
 }
 
 // Succeed clears the username's failures; the address's count stays.
