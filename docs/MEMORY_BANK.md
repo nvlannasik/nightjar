@@ -2,7 +2,7 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
-## 2026-12-19 — agent sub-plan 3f (wiring and cutover): built, reviewed, cutover prepared
+## 2026-12-19/20 — agent sub-plan 3f (wiring and cutover): the Go agent runs in dev
 
 Range: nightjar 3899a7d..a2c89c5, chart `devops-ai-helm-charts` 4412ea2..ca9639e (release v0.9.0), GitOps branch `nightjar-agent-cutover` (local, not pushed at the time of writing).
 
@@ -43,16 +43,38 @@ Range: nightjar 3899a7d..a2c89c5, chart `devops-ai-helm-charts` 4412ea2..ca9639e
 - **The chart.** There is no local `helm` (the download is denied). Chart verification lives in the chart's `lint.yml`: a Go-image render scoped to the agent Deployment via `yq`, an in-process render, and `expect_fail` cases for the `gitops.mode` rules. The grace-period assertion must be scoped, because the worker also renders 120.
 - **Commit identity.** The chart and GitOps repos have no local git identity. Commits pass the repos' existing author identity per commit, copied from nightjar's local config, and never write it to config.
 
-**Cutover status:** prepared and pre-flighted, not run.
-- CI is green at a2c89c5, replay passes 6/6, and `sha-a2c89c5` is published for amd64 and arm64. The GitOps branch pins it with chart 0.9.0.
-- On 2026-12-19 from ~22:33 WIB the cluster API (10.10.10.2:6443) stopped answering and the LAN `/vm/` route answered 502. The cutover waits for it.
-- Rollback is to revert the GitOps commit: `nvlannasik/devops-ai-agent:latest` plus `dashboard.enabled: true`, with no DB change.
-- Live checklist (Task 9 of the plan), plus:
-  1. The slack Secret holds the key `SLACK_APP_TOKEN` (check key names only).
-  2. Run a read-only `SELECT id, executed_at FROM remediations WHERE status='executing'` before the rollout, so you know what the first pass will sweep.
-  3. Wait for `[slack] socket mode connected`.
-  4. Check that a light-lane (`private-llm-agus`) call succeeds over SQS through Roles Anywhere, or that its failover to heavy is logged. This is the first live run of `pkg/aws` in any Nightjar pod.
-  5. Expect `agent.annasik.cloud/` to answer 503.
+**Cutover (2026-12-20):**
+- **Attempt 1 failed and was rolled back.**
+  - At 20:56 WIB the agent pinned to `sha-a2c89c5` booted clean, but `/health` answered 503 with `"mcp":"down"`. Liveness kept restarting the pod.
+  - The TS pod kept serving (`maxUnavailable: 0`).
+  - At 21:01 the revert went in (gitops 7a959b4). The release went back to 0.8.3, with no interruption.
+- **The cause.** go-sdk v1.9.0 and the stateless Go mcp-server negotiate MCP **2026-07-28**, a version that **removed `ping`**.
+  - `ClientSession.Ping` refuses locally with `CodeMethodNotFound`.
+  - The TS client negotiates an older version, so its ping kept working.
+  - The tests missed it because the app rig's server used stateful, old-protocol defaults.
+- **The fix, d820e97.** `pkg/mcpclient` falls back to `server/discover` (`ClientSession.Discover`). The rig now uses the production server options (`Stateless: true`).
+- **Attempt 2 is live.** At 21:27:51 WIB gitops 82837a1 went in: `nightjar-agent:sha-d820e97`, chart 0.9.0, `dashboard.enabled: false`.
+  - The Go pod was Ready at 21:28:32 with 0 restarts, and the HelmRelease was 0.9.0 True at 21:28:48.
+  - Checks that passed:
+    - the boot log (migrations up to date, PG, Valkey, MCP 67 tools, the loops, `[slack] socket mode connected` 1 s after start);
+    - `/health` 200 with mcp, postgres and redis up;
+    - heartbeats from all 3 Pi hosts (v5, with snapshots);
+    - `/vm/` without a token answers 401 on the LAN and publicly;
+    - `agent.annasik.cloud/` answers 503, as expected;
+    - no WARN or ERROR lines.
+  - Footprint: 5m CPU and **12 MiB** RSS.
+  - Still unchecked when this was written, because nothing triggered them (no alert was firing at 21:30):
+    - alert → investigation → RCA;
+    - the light-lane LLM call over SQS through Roles Anywhere (first live run of `pkg/aws`);
+    - a mention answer;
+    - the 08:00 digest;
+    - remediation card, `learn`, ✅, two-table card.
+- **Pre-flight facts:**
+  - The Slack Secret holds `SLACK_APP_TOKEN`.
+  - No `remediations` row was `executing`.
+  - Rollback target: TS `devops-ai-agent:latest` @sha256:e8d60558…
+- **Rollback:** revert gitops 82837a1, with no DB change.
+- **The cluster API outage before the cutover:** on 2026-12-19 ~22:33 → 2026-12-20 ~20:30 WIB, master1's 6443 stopped accepting TCP while ping, SSH and the kubelet answered. The owner restarted master1. The Flux controllers piled up 569–3041 restarts during the outage.
 
 **Carried after 3f (reviewed, judged able to wait):**
 - **Remediation store and VM API:**
