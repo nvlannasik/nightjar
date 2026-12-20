@@ -307,7 +307,7 @@ func TestUsernameFailuresDecay(t *testing.T) {
 func TestLongUsernameKey(t *testing.T) {
 	ctx := context.Background()
 	th := NewThrottle(newDB(t))
-	now := time.Now()
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
 	_ = th.Fail(ctx, strings.Repeat("a", 500), "", now)
 	if w, _ := th.Wait(ctx, strings.Repeat("a", 64)+"b", "", now); w != time.Second {
 		t.Fatalf("keys not truncated to 64 bytes: %v", w)
