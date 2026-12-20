@@ -19,6 +19,7 @@ var (
 	ErrUsernameTaken = errors.New("users: username taken")
 	ErrEmailTaken    = errors.New("users: email taken")
 	ErrNotFound      = errors.New("users: not found")
+	ErrLastAdmin     = errors.New("users: would leave no active admin")
 )
 
 // User is a dashboard account. Email is "" for NULL.
@@ -126,25 +127,51 @@ func (s *Store) List(ctx context.Context) ([]User, error) {
 	return out, rows.Err()
 }
 
-// Update applies p; ErrNotFound for an unknown id.
+// adminLock serializes updates that could remove an admin; the guard's count then sees committed rows.
+const adminLock = 4_028_001
+
+// Update applies p; ErrNotFound for an unknown id, ErrLastAdmin when it would demote or disable the
+// only active admin. The check and the update run in one transaction behind an advisory lock: a single
+// statement is not enough, because two concurrent ones each count the other admin as still active.
 func (s *Store) Update(ctx context.Context, id int64, p Patch) (User, error) {
 	if p.Email != nil {
 		e := strings.ToLower(*p.Email)
 		p.Email = &e
 	}
-	u, err := scanUser(s.pool.QueryRow(ctx,
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return User{}, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, adminLock); err != nil {
+		return User{}, err
+	}
+	u, err := scanUser(tx.QueryRow(ctx,
 		`UPDATE users SET
        display_name = COALESCE($2, display_name),
        email = CASE WHEN $3::text IS NULL THEN email ELSE NULLIF($3, '') END,
        role = COALESCE($4, role),
        disabled_at = CASE WHEN $5::bool IS NULL THEN disabled_at WHEN $5 THEN COALESCE(disabled_at, now()) END,
        updated_at = now()
-     WHERE id = $1 RETURNING `+userCols,
+     WHERE id = $1 AND (
+       NOT (role = 'admin' AND disabled_at IS NULL AND (($4::text IS NOT NULL AND $4 <> 'admin') OR COALESCE($5::bool, false)))
+       OR EXISTS (SELECT 1 FROM users WHERE role = 'admin' AND disabled_at IS NULL AND id <> $1))
+     RETURNING `+userCols,
 		id, p.DisplayName, p.Email, p.Role, p.Disabled))
 	if errors.Is(err, pgx.ErrNoRows) {
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM users WHERE id = $1)`, id).Scan(&exists); err != nil {
+			return User{}, err
+		}
+		if exists {
+			return User{}, ErrLastAdmin
+		}
 		return User{}, ErrNotFound
 	}
-	return u, mapUnique(err)
+	if err != nil {
+		return User{}, mapUnique(err)
+	}
+	return u, tx.Commit(ctx)
 }
 
 // SetPassword stores a new hash.

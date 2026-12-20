@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/users"
 	"github.com/nvlannasik/nightjar/pkg/response"
 )
 
@@ -36,7 +37,6 @@ func (e *apiError) Error() string { return e.code + ": " + e.msg }
 var (
 	errUnauthenticated = &apiError{http.StatusUnauthorized, "unauthenticated", "sign in first", 0}
 	errForbidden       = &apiError{http.StatusForbidden, "forbidden", "your role cannot do this", 0}
-	errNotImplemented  = &apiError{http.StatusNotImplemented, "not_implemented", "not implemented yet", 0}
 	errInvalidCreds    = &apiError{http.StatusUnauthorized, "invalid_credentials", "wrong username or password", 0}
 	errUnavailable     = &apiError{http.StatusServiceUnavailable, "unavailable", "try again shortly", 0}
 	errBusy            = &apiError{http.StatusServiceUnavailable, "busy", "too many sign-ins at once; try again", 1}
@@ -59,4 +59,31 @@ func writeAPIError(w http.ResponseWriter, _ *http.Request, err error) {
 
 func writeBadRequest(w http.ResponseWriter, _ *http.Request, err error) {
 	writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+}
+
+var (
+	errInvalidUsername = &apiError{http.StatusUnprocessableEntity, "invalid_username", "3 to 32 characters of a-z, 0-9, dot, underscore or dash, starting with a letter or digit", 0}
+	errInvalidEmail    = &apiError{http.StatusUnprocessableEntity, "invalid_email", "not a plain email address", 0}
+	errInvalidRole     = &apiError{http.StatusUnprocessableEntity, "invalid_role", "role must be admin, developer or read_only", 0}
+	errUsernameTaken   = &apiError{http.StatusConflict, "username_taken", "that username is taken", 0}
+	errEmailTaken      = &apiError{http.StatusConflict, "email_taken", "that email is in use", 0}
+	errLastAdmin       = &apiError{http.StatusConflict, "last_admin", "this is the only active admin", 0}
+	errUserNotFound    = &apiError{http.StatusNotFound, "not_found", "no such user", 0}
+)
+
+// validationErr maps a users.Valid* failure to its 422; nil stays nil.
+func validationErr(err error) error {
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, users.ErrInvalidUsername):
+		return errInvalidUsername
+	case errors.Is(err, users.ErrInvalidEmail):
+		return errInvalidEmail
+	case errors.Is(err, users.ErrInvalidRole):
+		return errInvalidRole
+	case errors.Is(err, users.ErrWeakPassword):
+		return errWeakPassword
+	}
+	return err
 }

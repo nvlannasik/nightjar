@@ -2,7 +2,6 @@
 package api
 
 import (
-	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -79,31 +78,5 @@ func (s *Server) recoverer(next http.Handler) http.Handler {
 	})
 }
 
-// handlers is the generated StrictServerInterface: the auth operations are real, the user-management ones
-// answer 501 until Task 4.
-type handlers struct {
-	*Server
-	unimplemented
-}
-
-// unimplemented answers 501 for every operation Task 4 has yet to build.
-type unimplemented struct{}
-
-func (unimplemented) ListUsers(context.Context, gen.ListUsersRequestObject) (gen.ListUsersResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) CreateUser(context.Context, gen.CreateUserRequestObject) (gen.CreateUserResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) GetUser(context.Context, gen.GetUserRequestObject) (gen.GetUserResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) UpdateUser(context.Context, gen.UpdateUserRequestObject) (gen.UpdateUserResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) SetUserPassword(context.Context, gen.SetUserPasswordRequestObject) (gen.SetUserPasswordResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) RevokeUserSessions(context.Context, gen.RevokeUserSessionsRequestObject) (gen.RevokeUserSessionsResponseObject, error) {
-	return nil, errNotImplemented
-}
+// handlers is the generated StrictServerInterface: auth.go and users.go hold the operations.
+type handlers struct{ *Server }

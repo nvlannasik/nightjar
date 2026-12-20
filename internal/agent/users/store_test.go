@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -371,5 +372,81 @@ func TestFailIsAtomic(t *testing.T) {
 	_ = th.pool.QueryRow(ctx, `SELECT count(*) FROM login_throttle`).Scan(&n)
 	if n != 0 {
 		t.Fatalf("u: row survived a failed ip: write (%d rows)", n)
+	}
+}
+
+func mkRole(t *testing.T, s *Store, name, role string) User {
+	t.Helper()
+	u, err := s.Create(context.Background(), NewUser{Username: name, Role: role, PasswordHash: "h"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return u
+}
+
+func TestUpdateRefusesLastAdmin(t *testing.T) {
+	ctx := context.Background()
+	s := NewStore(newDB(t))
+	a := mkRole(t, s, "ann", "admin")
+	dev, off := "developer", true
+	if _, err := s.Update(ctx, a.ID, Patch{Role: &dev}); !errors.Is(err, ErrLastAdmin) {
+		t.Fatalf("demote: %v", err)
+	}
+	if _, err := s.Update(ctx, a.ID, Patch{Disabled: &off}); !errors.Is(err, ErrLastAdmin) {
+		t.Fatalf("disable: %v", err)
+	}
+	if _, err := s.Update(ctx, 9999, Patch{Role: &dev}); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("unknown: %v", err)
+	}
+	name := "Ann"
+	if _, err := s.Update(ctx, a.ID, Patch{DisplayName: &name}); err != nil {
+		t.Fatalf("harmless edit: %v", err)
+	}
+	b := mkRole(t, s, "bob", "admin")
+	if _, err := s.Update(ctx, a.ID, Patch{Role: &dev}); err != nil {
+		t.Fatalf("with a second admin: %v", err)
+	}
+	if _, err := s.Update(ctx, b.ID, Patch{Disabled: &off}); !errors.Is(err, ErrLastAdmin) {
+		t.Fatalf("now bob is last: %v", err)
+	}
+}
+
+// Two admins each demoting the other at once must leave exactly one.
+func TestLastAdminRaceLeavesOne(t *testing.T) {
+	ctx := context.Background()
+	s := NewStore(newDB(t))
+	dev := "developer"
+	for i := range 20 {
+		a := mkRole(t, s, "a"+strings.Repeat("x", i+2), "admin")
+		b := mkRole(t, s, "b"+strings.Repeat("x", i+2), "admin")
+		var errs [2]error
+		var wg sync.WaitGroup
+		for j, id := range []int64{a.ID, b.ID} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				_, errs[j] = s.Update(ctx, id, Patch{Role: &dev})
+			}()
+		}
+		wg.Wait()
+		ok := 0
+		for _, e := range errs {
+			if e == nil {
+				ok++
+			} else if !errors.Is(e, ErrLastAdmin) {
+				t.Fatal(e)
+			}
+		}
+		if n, _ := s.ActiveAdmins(ctx); ok != 1 || n != 1 {
+			t.Fatalf("round %d: %d succeeded, %d admins left", i, ok, n)
+		}
+		// reset: make the survivor a developer so the next round starts clean
+		for _, u := range []User{a, b} {
+			if got, _, _ := s.ByID(ctx, u.ID); got.Role == "admin" {
+				if _, err := s.pool.Exec(ctx, `UPDATE users SET role='developer' WHERE id=$1`, u.ID); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
 	}
 }

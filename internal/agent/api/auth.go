@@ -16,8 +16,6 @@ import (
 const (
 	maxUsername   = 128
 	maxPasswordIn = 1024 // bytes hashed per attempt
-	minNewPW      = 12
-	maxNewPW      = 128
 	sessionMaxAge = 7 * 24 * time.Hour
 )
 
@@ -75,17 +73,20 @@ func (s *Server) enter(ctx context.Context, name, ip string) (release func(), er
 	if _, busy := s.inflight.LoadOrStore(name, struct{}{}); busy {
 		return nil, errThrottledBriefly
 	}
-	release = func() { s.inflight.Delete(name) }
+	// Any exit that returns no release (an error, or a panic in Wait) frees the slot.
+	defer func() {
+		if release == nil {
+			s.inflight.Delete(name)
+		}
+	}()
 	wait, err := s.d.Throttle.Wait(ctx, name, ip, s.d.Now())
 	if err != nil {
-		release()
 		return nil, s.unavailable(ctx, "throttle wait", err)
 	}
 	if wait > 0 {
-		release()
 		return nil, &apiError{http.StatusTooManyRequests, "throttled", "too many attempts; wait and try again", max(1, int((wait+time.Second-1)/time.Second))}
 	}
-	return release, nil
+	return func() { s.inflight.Delete(name) }, nil
 }
 
 func (s *Server) fail(ctx context.Context, name, ip string) error {
@@ -197,7 +198,7 @@ func (s *Server) ChangeOwnPassword(ctx context.Context, req gen.ChangeOwnPasswor
 		return nil, s.unavailable(ctx, "throttle succeed", err)
 	}
 	n := req.Body.NewPassword
-	if l := utf8.RuneCountInString(n); !cleanText(n) || l < minNewPW || l > maxNewPW {
+	if users.ValidPassword(n) != nil {
 		return nil, errWeakPassword
 	}
 	h, err := s.d.Hash(n)

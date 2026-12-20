@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -18,6 +19,7 @@ type fakeUsers struct {
 	byID     map[int64]*users.User
 	err      error
 	deadline time.Time // of the last ByUsername call
+	createdBy *int64   // of the last Create
 }
 
 func newFakeUsers() *fakeUsers { return &fakeUsers{byID: map[int64]*users.User{}} }
@@ -69,6 +71,87 @@ func (f *fakeUsers) TouchLogin(_ context.Context, id int64) error {
 	t := time.Unix(2, 0)
 	f.byID[id].LastLoginAt = &t
 	return nil
+}
+
+func (f *fakeUsers) ActiveAdmins(context.Context) (int, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.activeAdmins(0), nil
+}
+
+// activeAdmins counts enabled admins other than skip.
+func (f *fakeUsers) activeAdmins(skip int64) (n int) {
+	for _, u := range f.byID {
+		if u.Role == "admin" && !u.Disabled && u.ID != skip {
+			n++
+		}
+	}
+	return n
+}
+
+func (f *fakeUsers) Create(_ context.Context, nu users.NewUser) (users.User, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, u := range f.byID {
+		if u.Username == nu.Username {
+			return users.User{}, users.ErrUsernameTaken
+		}
+		if nu.Email != "" && strings.EqualFold(u.Email, nu.Email) {
+			return users.User{}, users.ErrEmailTaken
+		}
+	}
+	f.nextID++
+	u := &users.User{ID: f.nextID, Username: nu.Username, Email: strings.ToLower(nu.Email), DisplayName: nu.DisplayName,
+		Role: nu.Role, PasswordHash: nu.PasswordHash, CreatedAt: time.Unix(1, 0)}
+	f.byID[u.ID] = u
+	f.createdBy = nu.CreatedBy
+	return *u, nil
+}
+
+func (f *fakeUsers) List(context.Context) ([]users.User, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []users.User
+	for id := int64(1); id <= f.nextID; id++ {
+		if u, ok := f.byID[id]; ok {
+			out = append(out, *u)
+		}
+	}
+	return out, f.err
+}
+
+// Update keeps the store's rules: the last active admin cannot be demoted or disabled.
+func (f *fakeUsers) Update(_ context.Context, id int64, p users.Patch) (users.User, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	u, ok := f.byID[id]
+	if !ok {
+		return users.User{}, users.ErrNotFound
+	}
+	risky := (p.Role != nil && *p.Role != "admin") || (p.Disabled != nil && *p.Disabled)
+	if risky && u.Role == "admin" && !u.Disabled && f.activeAdmins(id) == 0 {
+		return users.User{}, users.ErrLastAdmin
+	}
+	if p.Email != nil && *p.Email != "" {
+		for _, o := range f.byID {
+			if o.ID != id && strings.EqualFold(o.Email, *p.Email) {
+				return users.User{}, users.ErrEmailTaken
+			}
+		}
+	}
+	if p.DisplayName != nil {
+		u.DisplayName = *p.DisplayName
+	}
+	if p.Email != nil {
+		u.Email = strings.ToLower(*p.Email)
+	}
+	if p.Role != nil {
+		u.Role = *p.Role
+	}
+	if p.Disabled != nil {
+		u.Disabled = *p.Disabled
+	}
+	return *u, nil
 }
 
 func (f *fakeUsers) disable(id int64) { f.mu.Lock(); f.byID[id].Disabled = true; f.mu.Unlock() }
@@ -157,6 +240,13 @@ func (f *fakeSessions) has(token string) bool {
 	defer f.mu.Unlock()
 	_, ok := f.rows[token]
 	return ok
+}
+
+// panicThrottle panics in Wait.
+type panicThrottle struct{ Throttle }
+
+func (panicThrottle) Wait(context.Context, string, string, time.Time) (time.Duration, error) {
+	panic("wait")
 }
 
 // fakeThrottle keeps the real rules: 1,2,4..60 s per username, 20 failures per 10 min per address.
