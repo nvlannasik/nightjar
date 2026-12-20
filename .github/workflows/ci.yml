@@ -18,6 +18,8 @@ jobs:
       - uses: golangci/golangci-lint-action@v9
         with:
           version: latest
+      - name: Generated API code is fresh
+        run: make api && git diff --exit-code internal/agent/api/gen
 
   test:
     runs-on: ubuntu-latest

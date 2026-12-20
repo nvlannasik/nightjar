@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/internal/agent/api"
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
@@ -83,6 +84,7 @@ type Agent struct {
 	vmStore    *vm.Store
 	pmStore    *postmortem.Store
 	digests    *digest.Store
+	api        *api.Server // nil without Postgres
 
 	// clients (step 2): dispatcher serves the private-llm backends and the GitOps client, mcpDispatcher
 	// the SQS bridges; each nil when nothing needs it. tools is the one chain the loop, the remediator and

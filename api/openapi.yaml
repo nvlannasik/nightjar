@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Nightjar dashboard API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+# Reserved streaming convention (spec 5.6): a path ending in /events answers text/event-stream, one JSON
+# object per `data:` line, under the same session cookie. No path uses it yet.
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200': {description: Signed in, content: {application/json: {schema: {$ref: '#/components/schemas/Me'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '429':
+          description: Throttled (code throttled)
+          headers:
+            Retry-After: {schema: {type: integer}, required: true}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204': {description: Signed out}
+        '401': {$ref: '#/components/responses/Error'}
+  /auth/me:
+    get:
+      operationId: me
+      responses:
+        '200': {description: The signed-in user, content: {application/json: {schema: {$ref: '#/components/schemas/Me'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+  /auth/password:
+    post:
+      operationId: changeOwnPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangePasswordRequest'}
+      responses:
+        '204': {description: Changed}
+        '401': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /users:
+    get:
+      operationId: listUsers
+      responses:
+        '200':
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/User'}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateUserRequest'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /users/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      operationId: getUser
+      responses:
+        '200': {description: The user, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    patch:
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateUserRequest'}
+      responses:
+        '200': {description: Updated, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /users/{id}/password:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    post:
+      operationId: setUserPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SetPasswordRequest'}
+      responses:
+        '204': {description: Changed}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /users/{id}/sessions:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    delete:
+      operationId: revokeUserSessions
+      responses:
+        '204': {description: Revoked}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+components:
+  responses:
+    Error:
+      description: An error (status and code per operation)
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+    Role:
+      type: string
+      enum: [admin, developer, read_only]
+    User:
+      type: object
+      required: [id, username, display_name, email, role, disabled, created_at, last_login_at]
+      properties:
+        id: {type: integer, format: int64}
+        username: {type: string}
+        display_name: {type: string}
+        email: {type: string, nullable: true}
+        role: {$ref: '#/components/schemas/Role'}
+        disabled: {type: boolean}
+        created_at: {type: string, format: date-time}
+        last_login_at: {type: string, format: date-time, nullable: true}
+    Me:
+      type: object
+      required: [user, csrf_token]
+      properties:
+        user: {$ref: '#/components/schemas/User'}
+        csrf_token: {type: string}
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: {type: string}
+        password: {type: string}
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password: {type: string}
+        new_password: {type: string}
+    SetPasswordRequest:
+      type: object
+      required: [password]
+      properties:
+        password: {type: string}
+    CreateUserRequest:
+      type: object
+      required: [username, role, password]
+      properties:
+        username: {type: string}
+        display_name: {type: string}
+        email: {type: string}
+        role: {$ref: '#/components/schemas/Role'}
+        password: {type: string}
+    UpdateUserRequest:
+      type: object
+      properties:
+        display_name: {type: string}
+        email: {type: string}
+        role: {$ref: '#/components/schemas/Role'}
+        disabled: {type: boolean}

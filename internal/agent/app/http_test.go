@@ -140,3 +140,12 @@ func TestHealthWaitsForTheSlackSocket(t *testing.T) {
 		t.Errorf("after connect: %d %s", rec.Code, rec.Body)
 	}
 }
+
+func TestAPIWithoutDatabaseIs503(t *testing.T) {
+	srv := fakeMCP(t)
+	a := build(t, env(t, srv.URL, nil), external(&slackx.Fake{}))
+	rec := serve(a, http.MethodGet, "/api/v1/auth/me", "", "")
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), `"no_database"`) {
+		t.Fatalf("status %d, body %s", rec.Code, rec.Body)
+	}
+}

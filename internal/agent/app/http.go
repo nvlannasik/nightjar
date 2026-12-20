@@ -23,6 +23,11 @@ func (a *Agent) newHandler() http.Handler {
 	if len(a.cfg.VM.Tokens) > 0 {
 		mux.Handle("/vm/", vmhttp.Routes(a.vmStore, a.cfg.VM.Tokens, a.postVMResult))
 	}
+	if a.api != nil {
+		mux.Handle("/api/v1/", a.api.Handler())
+	} else {
+		mux.HandleFunc("/api/v1/", noDatabase)
+	}
 	mux.Handle("/alert", a.router.Handler())
 	mux.HandleFunc("/health", a.health)
 	return mux
@@ -87,4 +92,11 @@ func serveErr(err error) error {
 		return nil
 	}
 	return err
+}
+
+// noDatabase answers /api/v1/ when there is no Postgres: accounts and sessions live there.
+func noDatabase(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusServiceUnavailable)
+	_, _ = w.Write([]byte(`{"error":{"code":"no_database","message":"the dashboard API needs Postgres (DB_HOST)"}}`))
 }

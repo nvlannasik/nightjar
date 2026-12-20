@@ -63,6 +63,8 @@ linters:
               desc: internal/worker never imports internal/mcpserver
   exclusions:
     generated: strict
+    paths:
+      - internal/agent/api/gen/
     rules:
       - path: _test\.go
         linters: [revive, funlen, gocognit, depguard]

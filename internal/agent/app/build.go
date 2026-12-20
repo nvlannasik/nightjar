@@ -10,6 +10,7 @@ import (
 	"runtime/debug"
 	"strconv"
 
+	"github.com/nvlannasik/nightjar/internal/agent/api"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/digest"
@@ -26,6 +27,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
+	"github.com/nvlannasik/nightjar/internal/agent/users"
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"github.com/nvlannasik/nightjar/migrations"
 	"github.com/nvlannasik/nightjar/pkg/cache"
@@ -112,6 +114,9 @@ func (a *Agent) buildStores(ctx context.Context) error {
 	a.vmStore = vm.NewStore(a.pool)
 	a.pmStore = postmortem.NewStore(a.pool)
 	a.digests = digest.NewStore(a.pool)
+	if a.pool != nil {
+		a.api = api.New(api.Deps{Users: users.NewStore(a.pool), Sessions: users.NewSessions(a.pool), Throttle: users.NewThrottle(a.pool)})
+	}
 	return nil
 }
 
