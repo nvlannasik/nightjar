@@ -164,6 +164,25 @@ func TestDeleteForUserRevokes(t *testing.T) {
 	}
 }
 
+func TestDeleteOthersKeepsOne(t *testing.T) {
+	ctx := context.Background()
+	pool := newDB(t)
+	s, ss := NewStore(pool), NewSessions(pool)
+	a := mkUser(t, s, "a")
+	now := time.Now()
+	keep, _, _ := ss.Create(ctx, a.ID, "", "", now)
+	other, _, _ := ss.Create(ctx, a.ID, "", "", now)
+	if err := ss.DeleteOthers(ctx, a.ID, keep); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, ok, _ := ss.Lookup(ctx, keep, now); !ok {
+		t.Fatal("kept session gone")
+	}
+	if _, _, ok, _ := ss.Lookup(ctx, other, now); ok {
+		t.Fatal("other session survived")
+	}
+}
+
 func TestThrottleBackoffAndWindow(t *testing.T) {
 	ctx := context.Background()
 	th := NewThrottle(newDB(t))

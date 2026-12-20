@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/pkg/passhash"
 )
 
 // Deps is what the handlers need; the real stores satisfy the interfaces, tests pass fakes.
@@ -17,10 +18,16 @@ type Deps struct {
 	Throttle Throttle
 	Now      func() time.Time
 	Log      *slog.Logger
+	// Verify and Hash default to passhash's; tests wrap them to count calls or answer ErrBusy.
+	Verify func(password, encoded string) (bool, error)
+	Hash   func(password string) (string, error)
 }
 
 // Server serves /api/v1.
-type Server struct{ d Deps }
+type Server struct {
+	d     Deps
+	dummy string // a real hash no password matches, verified for unknown users so they cost the same time
+}
 
 // New fills Deps' defaults (the clock, the logger).
 func New(d Deps) *Server {
@@ -30,16 +37,28 @@ func New(d Deps) *Server {
 	if d.Log == nil {
 		d.Log = slog.Default()
 	}
-	return &Server{d: d}
+	if d.Verify == nil {
+		d.Verify = passhash.Verify
+	}
+	if d.Hash == nil {
+		d.Hash = passhash.Hash
+	}
+	s := &Server{d: d}
+	var err error
+	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
+		d.Log.Error("api: dummy hash failed; sign-in of unknown users will answer 500", "err", err)
+	}
+	return s
 }
 
-// Handler serves the generated routes under /api/v1 behind recover. Session and CSRF are pass-through
-// hooks until Task 3; the role check is a strict middleware because that is where the operationId is known.
+// Handler serves /api/v1: recover, the 10 s budget, 404/405, the session and CSRF gate (all around the
+// whole generated handler, so an anonymous request is 401 before any body or path parameter is read), then
+// the generated router, whose strict middleware applies the role check.
 func (s *Server) Handler() http.Handler {
-	strict := gen.NewStrictHandlerWithOptions(unimplemented{}, []gen.StrictMiddlewareFunc{roleMiddleware},
+	strict := gen.NewStrictHandlerWithOptions(&handlers{Server: s}, []gen.StrictMiddlewareFunc{roleMiddleware},
 		gen.StrictHTTPServerOptions{RequestErrorHandlerFunc: writeBadRequest, ResponseErrorHandlerFunc: writeAPIError})
 	h := gen.HandlerWithOptions(strict, gen.StdHTTPServerOptions{BaseURL: "/api/v1", ErrorHandlerFunc: writeBadRequest})
-	return s.recoverer(h)
+	return s.recoverer(s.gate(h))
 }
 
 func (s *Server) recoverer(next http.Handler) http.Handler {
@@ -54,21 +73,16 @@ func (s *Server) recoverer(next http.Handler) http.Handler {
 	})
 }
 
-// unimplemented answers 501 for every operation until Tasks 3-4 give them handlers.
+// handlers is the generated StrictServerInterface: the auth operations are real, the user-management ones
+// answer 501 until Task 4.
+type handlers struct {
+	*Server
+	unimplemented
+}
+
+// unimplemented answers 501 for every operation Task 4 has yet to build.
 type unimplemented struct{}
 
-func (unimplemented) Login(context.Context, gen.LoginRequestObject) (gen.LoginResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) Logout(context.Context, gen.LogoutRequestObject) (gen.LogoutResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) Me(context.Context, gen.MeRequestObject) (gen.MeResponseObject, error) {
-	return nil, errNotImplemented
-}
-func (unimplemented) ChangeOwnPassword(context.Context, gen.ChangeOwnPasswordRequestObject) (gen.ChangeOwnPasswordResponseObject, error) {
-	return nil, errNotImplemented
-}
 func (unimplemented) ListUsers(context.Context, gen.ListUsersRequestObject) (gen.ListUsersResponseObject, error) {
 	return nil, errNotImplemented
 }

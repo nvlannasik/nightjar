@@ -100,6 +100,12 @@ func (s *Sessions) DeleteForUser(ctx context.Context, userID int64) error {
 	return err
 }
 
+// DeleteOthers ends every session of a user except the one holding keepToken (password change).
+func (s *Sessions) DeleteOthers(ctx context.Context, userID int64, keepToken string) error {
+	_, err := s.pool.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1 AND id_hash <> $2`, userID, hashToken(keepToken))
+	return err
+}
+
 // Prune deletes sessions that are expired or idle for more than 12 h; it returns how many.
 func (s *Sessions) Prune(ctx context.Context, now time.Time) (int64, error) {
 	tag, err := s.pool.Exec(ctx, `DELETE FROM sessions WHERE expires_at <= $1 OR last_seen_at < $2`, now, now.Add(-sessionIdle))

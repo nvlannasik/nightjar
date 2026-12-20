@@ -1,0 +1,134 @@
+package api
+
+import (
+	"context"
+	"crypto/subtle"
+	"log/slog"
+	"net/http"
+	"net/netip"
+	"net/url"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/agent/users"
+)
+
+const (
+	cookieName    = "nj_session"
+	requestBudget = 10 * time.Second
+	apiPrefix     = "/api/v1"
+)
+
+// reqInfo rides the request context: the handlers need the response writer (Set-Cookie), the request
+// (address, user agent) and the session's token, none of which the strict interface passes them.
+type reqInfo struct {
+	w       http.ResponseWriter
+	r       *http.Request
+	token   string
+	user    users.User
+	session users.Session
+	signed  bool
+}
+
+type infoKey struct{}
+
+func infoFrom(ctx context.Context) *reqInfo {
+	i, _ := ctx.Value(infoKey{}).(*reqInfo)
+	return i
+}
+
+// userFrom is the signed-in user of the request.
+func userFrom(ctx context.Context) (users.User, bool) {
+	if i := infoFrom(ctx); i != nil && i.signed {
+		return i.user, true
+	}
+	return users.User{}, false
+}
+
+var warnNoIP sync.Once
+
+// clientIP is X-Real-IP (nginx sets it from CF-Connecting-IP) when it parses as an address, else "".
+func clientIP(r *http.Request) string {
+	if a, err := netip.ParseAddr(strings.TrimSpace(r.Header.Get("X-Real-IP"))); err == nil {
+		return a.String()
+	}
+	warnNoIP.Do(func() { slog.Warn("[api] no X-Real-IP; per-address sign-in limit is off") })
+	return ""
+}
+
+// gate runs around the whole generated handler: budget, 404/405 in the Error shape, session lookup,
+// 401 for a non-public operation without a user, and CSRF for writes.
+func (s *Server) gate(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), requestBudget)
+		defer cancel()
+		op, allow := resolve(r.Method, strings.TrimPrefix(r.URL.Path, apiPrefix))
+		if op == "" {
+			writeNoRoute(w, allow)
+			return
+		}
+		info := &reqInfo{w: w, r: r}
+		ctx = context.WithValue(ctx, infoKey{}, info)
+		if err := s.authorize(ctx, info, op); err != nil {
+			writeAPIError(w, r, err)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func writeNoRoute(w http.ResponseWriter, allow []string) {
+	if len(allow) == 0 {
+		writeError(w, http.StatusNotFound, "not_found", "no such endpoint")
+		return
+	}
+	w.Header().Set("Allow", strings.Join(allow, ", "))
+	writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+}
+
+// authorize fills info from the session cookie, then refuses what the operation does not allow yet.
+func (s *Server) authorize(ctx context.Context, info *reqInfo, op string) error {
+	if c, err := info.r.Cookie(cookieName); err == nil && c.Value != "" && len(c.Value) <= 256 {
+		info.token = c.Value
+		if err := s.lookup(ctx, info); err != nil {
+			return errUnavailable
+		}
+	}
+	if minRole[op] == public {
+		return nil
+	}
+	if !info.signed {
+		return errUnauthenticated
+	}
+	if info.r.Method != http.MethodGet && !csrfOK(info.r, info.session.CSRF) {
+		return errCSRF
+	}
+	return nil
+}
+
+func (s *Server) lookup(ctx context.Context, info *reqInfo) error {
+	se, u, ok, err := s.d.Sessions.Lookup(ctx, info.token, s.d.Now())
+	if err != nil {
+		s.d.Log.ErrorContext(ctx, "api: session lookup failed", "err", err)
+		return err
+	}
+	info.session, info.user, info.signed = se, u, ok
+	return nil
+}
+
+// csrfOK wants X-CSRF-Token equal to the session's token, and an Origin (when sent) naming this host.
+// Only the host is compared, never the scheme: TLS ends at Cloudflare, so nginx sees http for every
+// request. A missing Origin is allowed; the token still decides.
+func csrfOK(r *http.Request, want string) bool {
+	got := r.Header.Get("X-CSRF-Token")
+	if got == "" || want == "" || subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
+		return false
+	}
+	o := r.Header.Get("Origin")
+	if o == "" {
+		return true
+	}
+	u, err := url.Parse(o)
+	return err == nil && u.Host != "" && strings.EqualFold(u.Host, r.Host)
+}

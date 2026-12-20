@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
-	"github.com/nvlannasik/nightjar/internal/agent/users"
 )
 
 // Role is a user's role: admin includes developer includes read_only.
@@ -39,9 +38,6 @@ var minRole = map[string]Role{
 	"setUserPassword":    RoleAdmin,
 	"revokeUserSessions": RoleAdmin,
 }
-
-// userFrom is the signed-in user of the request. Sessions arrive in Task 3; until then nobody is.
-func userFrom(context.Context) (users.User, bool) { return users.User{}, false }
 
 // roleMiddleware is the strict middleware: the generated code hands it each operation's operationId, so
 // the role check is a lookup in minRole. An operation missing from the map is refused, never allowed.
