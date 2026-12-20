@@ -20,6 +20,12 @@ const usersUsage = "usage: /app users reset-password <username> | create-admin <
 // runUsers is `/app users ...` (kubectl exec into the distroless image): config and the DB pool only, no
 // MCP, Slack or migrations. Exit 0 done, 1 refused or failed, 2 usage.
 func runUsers(args []string, out, errw io.Writer) int {
+	var pool *pgxpool.Pool // closed here, so tests can hand usersCommand a pool that outlives it
+	defer func() {
+		if pool != nil {
+			pool.Close()
+		}
+	}()
 	return usersCommand(context.Background(), args, func(ctx context.Context) (*pgxpool.Pool, error) {
 		cfg, err := config.Load()
 		if err != nil {
@@ -29,7 +35,9 @@ func runUsers(args []string, out, errw io.Writer) int {
 		if !cfg.Incidents.Enabled {
 			return nil, errors.New("no database: set DB_HOST (accounts live in Postgres)")
 		}
-		return db.NewPool(ctx, db.Config{Host: d.Host, Port: d.Port, User: d.User, Password: d.Password, Name: d.Name, SSLMode: d.SSLMode})
+		var err2 error
+		pool, err2 = db.NewPool(ctx, db.Config{Host: d.Host, Port: d.Port, User: d.User, Password: d.Password, Name: d.Name, SSLMode: d.SSLMode})
+		return pool, err2
 	}, out, errw)
 }
 
@@ -49,7 +57,6 @@ func usersCommand(ctx context.Context, args []string, open func(context.Context)
 		fmt.Fprintln(errw, "error:", err)
 		return 1
 	}
-	defer pool.Close()
 	do := resetPassword
 	if args[0] == "create-admin" {
 		do = createAdmin
