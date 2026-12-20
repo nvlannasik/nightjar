@@ -66,12 +66,13 @@ func TestCreateAndLookupUser(t *testing.T) {
 	if n, _ := s.ActiveAdmins(ctx); n != 1 {
 		t.Fatalf("admins %d", n)
 	}
+	mkRole(t, s, "spare", "admin") // the store refuses to remove the last admin
 	role, off := "read_only", true
 	p, err := s.Update(ctx, u.ID, Patch{Role: &role, Disabled: &off})
 	if err != nil || p.Role != "read_only" || !p.Disabled {
 		t.Fatalf("Update: %+v %v", p, err)
 	}
-	if n, _ := s.ActiveAdmins(ctx); n != 0 {
+	if n, _ := s.ActiveAdmins(ctx); n != 1 {
 		t.Fatalf("admins %d", n)
 	}
 	if err := s.SetPassword(ctx, u.ID, "h2"); err != nil {
@@ -84,7 +85,7 @@ func TestCreateAndLookupUser(t *testing.T) {
 	if got.PasswordHash != "h2" || got.LastLoginAt == nil {
 		t.Fatalf("after set/touch: %+v", got)
 	}
-	if l, err := s.List(ctx); err != nil || len(l) != 3 {
+	if l, err := s.List(ctx); err != nil || len(l) != 4 {
 		t.Fatalf("List %d %v", len(l), err)
 	}
 }
