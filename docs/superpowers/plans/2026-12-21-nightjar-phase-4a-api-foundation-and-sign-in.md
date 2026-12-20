@@ -44,7 +44,7 @@
 - The API enforces the minimum role of every operation. The SPA's hiding of routes is never the check.
 
 **Sessions and CSRF**
-- **Cookie:** `nj_session`; HttpOnly, Secure, SameSite=Lax, Path=/.
+- **Cookie:** `__Host-nj_session`; HttpOnly, Secure, SameSite=Lax, Path=/.
 - **Token:** a random 256-bit id; only SHA-256(id) is stored.
 - **Lifetime:** idle 12 h, absolute 7 days.
 - **CSRF:** every non-GET request needs `X-CSRF-Token` equal to the session's token. Its `Origin` header, if present, must equal the request's own scheme+host.
@@ -207,7 +207,7 @@
 - **Produces:**
   - `func clientIP(r *http.Request) string` returns `X-Real-IP` when it parses as an IP, else "". The first "" per process is logged at warn: `[api] no X-Real-IP; per-address sign-in limit is off`.
   - **Budget:** every `/api/v1` request runs under a 10 s `context.WithTimeout`, so each store call has a deadline (spec §5.2).
-  - **Session middleware:** it reads `nj_session`, calls `Lookup`, and puts `(User, Session)` in the request context through `func userFrom(ctx) (users.User, bool)`.
+  - **Session middleware:** it reads `__Host-nj_session`, calls `Lookup`, and puts `(User, Session)` in the request context through `func userFrom(ctx) (users.User, bool)`.
   - **Role middleware:** a strict middleware keyed by operationId through `minRole`. No user on a non-public operation gives 401 `unauthenticated`; a lower role gives 403 `forbidden`.
   - **CSRF middleware:** it applies to non-GET requests except `login`. A missing or wrong `X-CSRF-Token` gives 403 `csrf`, and so does an `Origin` that differs from `scheme://Host` (scheme from `X-Forwarded-Proto` when present, else `http`).
   - **`login`:**
@@ -219,7 +219,7 @@
   - **`changeOwnPassword`:** verifies the current password (401 `invalid_credentials` when wrong), validates the length 12–128 (422 `weak_password`), and hashes. It keeps the current session and deletes the user's other sessions.
 
 - [ ] **Step 1:** Write the tests (fakes, `httptest`, a fixed clock):
-  - `TestLoginSetsSecureCookie`: the `Set-Cookie` header carries `nj_session`, HttpOnly, Secure, SameSite=Lax and Path=/.
+  - `TestLoginSetsSecureCookie`: the `Set-Cookie` header carries `__Host-nj_session`, HttpOnly, Secure, SameSite=Lax and Path=/.
   - `TestLoginDoesNotRevealUsernames` (Review Focus 4): an unknown user and a wrong password give identical status and body bytes, and the dummy verify ran (count calls on a wrapped verifier).
   - `TestLoginThrottled`: after 3 failures for the username, the next attempt answers 429 with `Retry-After: 4`; after 20 failures from `X-Real-IP 203.0.113.7`, another username from that IP answers 429.
   - `TestLoginWithoutRealIPStillThrottlesUsername`.

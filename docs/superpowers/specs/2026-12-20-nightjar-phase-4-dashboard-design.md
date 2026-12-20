@@ -214,7 +214,7 @@ oauth2-proxy the cluster already runs in front of the dashboard, with the agent 
 header from that proxy alone and mapping the email to an admin-created account. The owner decides
 when OAuth is added.
 
-**Sessions.** Cookie `nj_session`: HttpOnly, Secure, SameSite=Lax, Path=/; idle timeout 12 h, absolute
+**Sessions.** Cookie `__Host-nj_session`: HttpOnly, Secure, SameSite=Lax, Path=/; idle timeout 12 h, absolute
 lifetime 7 days (builder may tune; §8). Sign-out deletes the row. CSRF: every non-GET request must carry
 `X-CSRF-Token` equal to a per-session token returned by `GET /auth/me` (double submit bound to the
 session), and the Origin header must be the dashboard's own.
