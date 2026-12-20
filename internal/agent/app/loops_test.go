@@ -95,3 +95,24 @@ func TestRunReturnsAFailedSocketClient(t *testing.T) {
 		t.Fatal("Run kept going without its socket client")
 	}
 }
+
+// The poll tick prunes sign-in records: throttle rows older than a day, expired sessions, each in its
+// own guard so one failing (a deadlock) neither stops the other nor the tick.
+func TestTickPrunesSignInRecords(t *testing.T) {
+	now := time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
+	var throttleCut, sessionsAt time.Time
+	a := &Agent{now: func() time.Time { return now },
+		pruneThrottle: func(_ context.Context, cut time.Time) (int64, error) {
+			throttleCut = cut
+			return 0, errors.New("deadlock detected")
+		},
+		pruneSessions: func(_ context.Context, at time.Time) (int64, error) { sessionsAt = at; return 3, nil }}
+	a.reconcileAndPrune(context.Background()) // the router and trace store are nil: their guards recover
+	if want := now.Add(-24 * time.Hour); !throttleCut.Equal(want) {
+		t.Errorf("throttle cut %v, want %v", throttleCut, want)
+	}
+	if !sessionsAt.Equal(now) {
+		t.Errorf("sessions pruned at %v, want %v", sessionsAt, now)
+	}
+	(&Agent{}).reconcileAndPrune(context.Background()) // no Postgres: nothing to prune, no panic
+}

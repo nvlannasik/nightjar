@@ -222,3 +222,12 @@ func TestCacheGatedOnMemoryBackend(t *testing.T) {
 		t.Fatalf("redis backend: %+v", got)
 	}
 }
+
+func TestAuthFirstAdminEnv(t *testing.T) {
+	t.Setenv("NIGHTJAR_ADMIN_USERNAME", "root")
+	t.Setenv("NIGHTJAR_ADMIN_PASSWORD", "pw")
+	c, err := Load()
+	if err != nil || c.Auth.AdminUsername != "root" || c.Auth.AdminPassword != "pw" {
+		t.Fatalf("%+v %v", c.Auth, err)
+	}
+}

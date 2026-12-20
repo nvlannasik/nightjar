@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/nvlannasik/nightjar/migrations"
@@ -47,5 +48,18 @@ func TestBuildWithPostgresMigratesAndChecksIt(t *testing.T) {
 	rec := serve(a, http.MethodGet, "/health", "", "")
 	if rec.Code != http.StatusOK || rec.Body.String() != `{"ok":true,"mode":"socket","checks":{"mcp":"up","postgres":"up"}}` {
 		t.Errorf("health: %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestBuildFailsOnInvalidBootstrapEnv(t *testing.T) {
+	fresh := dbtest.NewDB(t)
+	cc := fresh.Config().ConnConfig
+	srv := fakeMCP(t)
+	cfg := env(t, srv.URL, map[string]string{"DB_HOST": cc.Host, "DB_PORT": strconv.Itoa(int(cc.Port)),
+		"DB_USERNAME": cc.User, "DB_PASSWORD": cc.Password, "DB_NAME": cc.Database,
+		"NIGHTJAR_ADMIN_USERNAME": "root", "NIGHTJAR_ADMIN_PASSWORD": "short"})
+	_, err := Build(context.Background(), cfg, external(&slackx.Fake{}))
+	if err == nil || !strings.Contains(err.Error(), "NIGHTJAR_ADMIN_PASSWORD") {
+		t.Fatalf("err %v, want one naming NIGHTJAR_ADMIN_PASSWORD", err)
 	}
 }

@@ -113,6 +113,34 @@ func (a *Agent) reconcileAndPrune(ctx context.Context) {
 		}
 		return nil
 	})
+	a.pruneSignIn(ctx)
+}
+
+// throttleKeep is how long a throttle row stays: far past the 10 min window, so no live one is deleted.
+const throttleKeep = 24 * time.Hour
+
+// pruneSignIn deletes old sign-in records, each in its own guard: an error (a deadlock too) is logged and
+// retried next tick. Without Postgres there is nothing to prune.
+func (a *Agent) pruneSignIn(ctx context.Context) {
+	if a.pruneThrottle == nil || a.pruneSessions == nil {
+		return
+	}
+	now := a.now()
+	for _, p := range []struct {
+		what string
+		fn   func(context.Context, time.Time) (int64, error)
+		at   time.Time
+	}{{"throttle", a.pruneThrottle, now.Add(-throttleKeep)}, {"sessions", a.pruneSessions, now}} {
+		_ = slack.Guard(ctx, "prune sign-in "+p.what, func() error {
+			n, err := p.fn(ctx, p.at)
+			if err != nil {
+				slog.WarnContext(ctx, "[users] prune "+p.what+" failed, retrying next tick: "+err.Error())
+			} else if n > 0 {
+				slog.InfoContext(ctx, fmt.Sprintf("[users] pruned %d %s row(s)", n, p.what))
+			}
+			return nil
+		})
+	}
 }
 
 // healthDigest is TS healthDigest: built from data on the local cluster, no LLM.

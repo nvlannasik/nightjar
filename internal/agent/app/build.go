@@ -9,6 +9,7 @@ import (
 	"os"
 	"runtime/debug"
 	"strconv"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
@@ -115,12 +116,23 @@ func (a *Agent) buildStores(ctx context.Context) error {
 	a.pmStore = postmortem.NewStore(a.pool)
 	a.digests = digest.NewStore(a.pool)
 	if a.pool != nil {
-		srv, err := api.New(api.Deps{Users: users.NewStore(a.pool), Sessions: users.NewSessions(a.pool), Throttle: users.NewThrottle(a.pool)})
-		if err != nil {
-			return fmt.Errorf("dashboard API: %w", err)
-		}
-		a.api = srv
+		return a.buildAccounts(ctx)
 	}
+	return nil
+}
+
+// buildAccounts runs after the migrations (openPool): the first admin from the environment, the API, and
+// the housekeeping hooks the poll tick calls.
+func (a *Agent) buildAccounts(ctx context.Context) error {
+	st, ss, th := users.NewStore(a.pool), users.NewSessions(a.pool), users.NewThrottle(a.pool)
+	if _, err := users.Bootstrap(ctx, st, a.cfg.Auth.AdminUsername, a.cfg.Auth.AdminPassword); err != nil {
+		return fmt.Errorf("first admin: %w", err)
+	}
+	srv, err := api.New(api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now})
+	if err != nil {
+		return fmt.Errorf("dashboard API: %w", err)
+	}
+	a.api, a.now, a.pruneThrottle, a.pruneSessions = srv, time.Now, th.Prune, ss.Prune
 	return nil
 }
 

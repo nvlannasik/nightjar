@@ -45,6 +45,7 @@ func Load() (Config, error) {
 		Incidents:                   loadIncidents(),
 		Postmortem:                  Postmortem{AutoSeverities: autoSeverities()},
 		Dashboard:                   loadDashboard(),
+		Auth:                        Auth{AdminUsername: os.Getenv("NIGHTJAR_ADMIN_USERNAME"), AdminPassword: os.Getenv("NIGHTJAR_ADMIN_PASSWORD")},
 		MaxConcurrentInvestigations: env.Int("MAX_CONCURRENT_INVESTIGATIONS", 5),
 		MentionToolRounds:           env.Int("MENTION_TOOL_ROUNDS", 2),
 		TourToolRounds:              env.Int("TOUR_TOOL_ROUNDS", 4),

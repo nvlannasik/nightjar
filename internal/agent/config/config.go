@@ -31,6 +31,7 @@ type Config struct {
 	Digest               Digest
 	Postmortem           Postmortem
 	Dashboard            Dashboard
+	Auth                 Auth
 
 	MaxConcurrentInvestigations int
 	MentionToolRounds           int
@@ -160,6 +161,9 @@ type Digest struct {
 
 // Postmortem lists the severities that get an automatic draft.
 type Postmortem struct{ AutoSeverities []string }
+
+// Auth is the first admin, used only while the users table is empty (never a default password).
+type Auth struct{ AdminUsername, AdminPassword string }
 
 // Dashboard is the read-only incident dashboard.
 type Dashboard struct {

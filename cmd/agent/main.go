@@ -30,6 +30,9 @@ const serviceName = "devops-ai-agent"
 
 func main() {
 	logger.New(logLevel(os.Getenv))
+	if len(os.Args) > 1 && os.Args[1] == "users" {
+		os.Exit(runUsers(os.Args[2:], os.Stdout, os.Stderr))
+	}
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
 	os.Exit(run(sig))

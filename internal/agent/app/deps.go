@@ -86,6 +86,11 @@ type Agent struct {
 	digests    *digest.Store
 	api        *api.Server // nil without Postgres
 
+	// sign-in housekeeping, set only with Postgres; now is the clock (time.Now unless a test sets it).
+	now           func() time.Time
+	pruneThrottle func(context.Context, time.Time) (int64, error)
+	pruneSessions func(context.Context, time.Time) (int64, error)
+
 	// clients (step 2): dispatcher serves the private-llm backends and the GitOps client, mcpDispatcher
 	// the SQS bridges; each nil when nothing needs it. tools is the one chain the loop, the remediator and
 	// intake share (vm.WithTools outermost); llm is masked and NOT instrumented (each consumer wraps it).
