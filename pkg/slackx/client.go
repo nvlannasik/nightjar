@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/pkg/response"
+	"github.com/nvlannasik/nightjar/pkg/telemetry"
 )
 
 // Defaults of the real client.
@@ -72,7 +73,7 @@ func NewClient(o Options) *Client {
 		o.Timeout = DefaultTimeout
 	}
 	if o.HTTPClient == nil {
-		o.HTTPClient = &http.Client{Timeout: o.Timeout}
+		o.HTTPClient = &http.Client{Timeout: o.Timeout, Transport: telemetry.PingedTransport()}
 	}
 	return &Client{o: o, sleep: sleepCtx, ready: make(chan struct{})}
 }

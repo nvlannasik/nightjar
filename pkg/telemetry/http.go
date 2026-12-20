@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"net/http"
+	"time"
 
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
@@ -25,4 +26,13 @@ func HTTPHandler(h http.Handler, operation string) http.Handler {
 // removed on export by NewRedactingExporter. A nil rt means http.DefaultTransport.
 func Transport(rt http.RoundTripper) http.RoundTripper {
 	return otelhttp.NewTransport(rt, otelhttp.WithSpanNameFormatter(spanName))
+}
+
+// PingedTransport is http.DefaultTransport plus HTTP/2 health checks: a connection silent for 10 s
+// gets a ping and is closed if unanswered for 5 s, so a link flap cannot leave a dead connection
+// serving every later request until the OS gives up. Nothing else differs from the default.
+func PingedTransport() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.HTTP2 = &http.HTTP2Config{SendPingTimeout: 10 * time.Second, PingTimeout: 5 * time.Second}
+	return t
 }

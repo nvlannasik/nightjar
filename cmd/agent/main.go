@@ -122,7 +122,7 @@ func external(cfg config.Config) app.External {
 			}
 			return c, nil
 		},
-		HTTP:  &http.Client{Transport: telemetry.Transport(nil)},
+		HTTP:  &http.Client{Transport: telemetry.Transport(telemetry.PingedTransport())},
 		Slack: slackx.NewClient(slackx.Options{BotToken: cfg.Slack.BotToken, AppToken: cfg.Slack.AppToken}),
 	}
 }

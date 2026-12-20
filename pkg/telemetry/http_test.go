@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -157,5 +158,12 @@ func TestResourceDefaultsLikeTS(t *testing.T) {
 		if kv.Key == "deployment.environment.name" && kv.Value.Emit() != "prd" {
 			t.Errorf("DEPLOYMENT_ENV wins: %v", kv.Value.Emit())
 		}
+	}
+}
+
+func TestPingedTransportHealthChecksHTTP2(t *testing.T) {
+	h := PingedTransport().HTTP2
+	if h == nil || h.SendPingTimeout != 10*time.Second || h.PingTimeout != 5*time.Second {
+		t.Fatalf("HTTP2 = %+v, want 10s send / 5s ping timeouts", h)
 	}
 }

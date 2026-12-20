@@ -344,3 +344,10 @@ func TestTheDefaultHTTPClientHasADeadline(t *testing.T) {
 		t.Fatal(c.o.HTTPClient.Timeout)
 	}
 }
+
+func TestDefaultHTTPClientPingsHTTP2(t *testing.T) {
+	tr, ok := NewClient(Options{}).o.HTTPClient.Transport.(*http.Transport)
+	if !ok || tr.HTTP2 == nil || tr.HTTP2.SendPingTimeout == 0 || tr.HTTP2.PingTimeout == 0 {
+		t.Fatalf("default Slack transport has no HTTP/2 health pings: %#v", tr)
+	}
+}
