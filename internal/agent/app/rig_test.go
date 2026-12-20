@@ -34,7 +34,9 @@ func fakeMCP(t *testing.T) *httptest.Server {
 				return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "[]"}}}, nil
 			})
 	}
-	srv := httptest.NewServer(mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, nil))
+	srv := httptest.NewServer(mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s },
+		// the production options (internal/mcpserver/transport): MCP 2026-07-28, where ping was removed
+		&mcp.StreamableHTTPOptions{Stateless: true, DisableLocalhostProtection: true}))
 	t.Cleanup(func() { srv.CloseClientConnections(); srv.Close() })
 	return srv
 }

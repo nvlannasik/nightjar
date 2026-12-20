@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/nvlannasik/nightjar/pkg/llm"
@@ -256,10 +257,17 @@ func (c *HTTPClient) Ping(ctx context.Context) error {
 }
 
 // pingSession pings cs and marks the client disconnected only if cs is still the current session.
+// MCP 2026-07-28 removed ping: go-sdk refuses it locally with MethodNotFound, and the protocol's
+// round trip is server/discover, so that error falls through to Discover.
 func (c *HTTPClient) pingSession(ctx context.Context, cs *mcp.ClientSession) error {
 	ctx, cancel := context.WithTimeout(ctx, pingTimeout)
 	defer cancel()
-	if err := cs.Ping(ctx, nil); err != nil {
+	err := cs.Ping(ctx, nil)
+	var je *jsonrpc.Error
+	if errors.As(err, &je) && je.Code == jsonrpc.CodeMethodNotFound {
+		_, err = cs.Discover(ctx, nil)
+	}
+	if err != nil {
 		c.mu.Lock()
 		if c.session == cs { // a reconnect may already have replaced the session we pinged
 			c.connected = false

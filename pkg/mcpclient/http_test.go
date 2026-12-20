@@ -344,3 +344,46 @@ func TestCallToolHonoursCtxWhileReconnectBusy(t *testing.T) {
 		t.Fatalf("err=%v after %v", err, time.Since(start))
 	}
 }
+
+// statelessServer mirrors internal/mcpserver/transport/http.go's production options; the client
+// negotiates MCP 2026-07-28 against it, where ping no longer exists.
+func statelessServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	s := mcp.NewServer(&mcp.Implementation{Name: "fake", Version: "1"}, nil)
+	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s },
+		&mcp.StreamableHTTPOptions{Stateless: true, DisableLocalhostProtection: true})
+	srv := httptest.NewServer(h)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestPingOnNewProtocolUsesDiscover(t *testing.T) {
+	srv := statelessServer(t)
+	c := NewHTTP(srv.URL, "", HTTPOptions{})
+	t.Cleanup(func() { _ = c.Close() })
+	if err := c.Connect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if v := c.current().InitializeResult().ProtocolVersion; v < "2026-07-28" {
+		t.Fatalf("test needs the new protocol, negotiated %s", v)
+	}
+	for i := range 2 {
+		if err := c.Ping(context.Background()); err != nil {
+			t.Fatalf("ping %d: %v", i, err)
+		}
+		if !c.isConnected() {
+			t.Fatalf("ping %d left the client disconnected", i)
+		}
+	}
+}
+
+// The stateful server above (newMCP) negotiates the legacy protocol: Ping must keep using ping.
+func TestPingOnLegacyProtocolStillPings(t *testing.T) {
+	c := connected(t, newFake(t), "", fast)
+	if v := c.current().InitializeResult().ProtocolVersion; v >= "2026-07-28" {
+		t.Skipf("stateful server negotiated %s, not a legacy session", v)
+	}
+	if err := c.Ping(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
