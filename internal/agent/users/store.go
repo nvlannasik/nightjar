@@ -1,11 +1,13 @@
 // Package users is the Postgres side of dashboard accounts: users, sessions and the sign-in throttle
 // (migration 028). Every method's ctx carries a deadline from the caller; the stores add none (the
-// API middleware gives each request 10 s). Time is always passed in, never read here.
+// API middleware gives each request 10 s). Session and throttle logic takes `now` as a parameter; the
+// only clock read here is the database's now() for created_at, updated_at and last_login_at.
 package users
 
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -59,7 +61,7 @@ func scanUser(row pgx.Row) (User, error) {
 func mapUnique(err error) error {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		if pgErr.ConstraintName == "users_email_key" {
+		if pgErr.ConstraintName == "users_email_lower" {
 			return ErrEmailTaken
 		}
 		return ErrUsernameTaken
@@ -84,7 +86,7 @@ func (s *Store) Create(ctx context.Context, nu NewUser) (User, error) {
 	u, err := scanUser(s.pool.QueryRow(ctx,
 		`INSERT INTO users (username, email, display_name, role, password_hash, created_by)
      VALUES ($1, NULLIF($2, ''), $3, $4, $5, $6) RETURNING `+userCols,
-		nu.Username, nu.Email, nu.DisplayName, nu.Role, nu.PasswordHash, nu.CreatedBy))
+		nu.Username, strings.ToLower(nu.Email), nu.DisplayName, nu.Role, nu.PasswordHash, nu.CreatedBy))
 	return u, mapUnique(err)
 }
 
@@ -126,6 +128,10 @@ func (s *Store) List(ctx context.Context) ([]User, error) {
 
 // Update applies p; ErrNotFound for an unknown id.
 func (s *Store) Update(ctx context.Context, id int64, p Patch) (User, error) {
+	if p.Email != nil {
+		e := strings.ToLower(*p.Email)
+		p.Email = &e
+	}
 	u, err := scanUser(s.pool.QueryRow(ctx,
 		`UPDATE users SET
        display_name = COALESCE($2, display_name),

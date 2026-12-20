@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -200,5 +201,115 @@ func TestThrottleBackoffAndWindow(t *testing.T) {
 	}
 	if w, _ := th.Wait(ctx, "ann", "2.2.2.2", now.Add(11*time.Minute)); w != 0 {
 		t.Fatalf("ip window not expired: %v", w)
+	}
+}
+
+func TestEmailCaseInsensitiveUnique(t *testing.T) {
+	ctx := context.Background()
+	s := NewStore(newDB(t))
+	u, err := s.Create(ctx, NewUser{Username: "a", Email: "Ann@Example.com", Role: "admin", PasswordHash: "h"})
+	if err != nil || u.Email != "ann@example.com" {
+		t.Fatalf("%+v %v", u, err)
+	}
+	if _, err := s.Create(ctx, NewUser{Username: "b", Email: "ANN@example.COM", Role: "admin", PasswordHash: "h"}); !errors.Is(err, ErrEmailTaken) {
+		t.Fatalf("dup: %v", err)
+	}
+	b := mkUser(t, s, "c")
+	e := "ANN@EXAMPLE.COM"
+	if _, err := s.Update(ctx, b.ID, Patch{Email: &e}); !errors.Is(err, ErrEmailTaken) {
+		t.Fatalf("update dup: %v", err)
+	}
+}
+
+func TestLookupOmitsPasswordHash(t *testing.T) {
+	ctx := context.Background()
+	pool := newDB(t)
+	u := mkUser(t, NewStore(pool), "ann")
+	ss := NewSessions(pool)
+	now := time.Now()
+	tok, _, _ := ss.Create(ctx, u.ID, "", "", now)
+	_, got, ok, err := ss.Lookup(ctx, tok, now)
+	if err != nil || !ok || got.PasswordHash != "" {
+		t.Fatalf("%+v %v %v", got, ok, err)
+	}
+}
+
+func TestPruneThrottleAndSessions(t *testing.T) {
+	ctx := context.Background()
+	pool := newDB(t)
+	ss, th := NewSessions(pool), NewThrottle(pool)
+	u := mkUser(t, NewStore(pool), "ann")
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	old, _, _ := ss.Create(ctx, u.ID, "", "", now.Add(-13*time.Hour)) // idle > 12h
+	live, _, _ := ss.Create(ctx, u.ID, "", "", now.Add(-time.Hour))
+	expired, _, _ := ss.Create(ctx, u.ID, "", "", now.Add(-8*24*time.Hour))
+	if n, err := ss.Prune(ctx, now); err != nil || n != 2 {
+		t.Fatalf("sessions pruned %d %v", n, err)
+	}
+	if _, _, ok, _ := ss.Lookup(ctx, live, now); !ok {
+		t.Fatal("live session pruned")
+	}
+	_, _ = old, expired
+	_ = th.Fail(ctx, "old", "1.1.1.1", now.Add(-2*time.Hour))
+	_ = th.Fail(ctx, "new", "2.2.2.2", now)
+	if n, err := th.Prune(ctx, now.Add(-time.Hour)); err != nil || n != 2 {
+		t.Fatalf("throttle pruned %d %v", n, err)
+	}
+	var left int
+	_ = pool.QueryRow(ctx, `SELECT count(*) FROM login_throttle`).Scan(&left)
+	if left != 2 {
+		t.Fatalf("left %d", left)
+	}
+}
+
+func TestThrottleFixedWindow(t *testing.T) {
+	ctx := context.Background()
+	th := NewThrottle(newDB(t))
+	t0 := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	for i := 0; i < 19; i++ {
+		_ = th.Fail(ctx, "x", "1.1.1.1", t0.Add(time.Duration(i)*10*time.Second))
+	}
+	if w, _ := th.Wait(ctx, "y", "1.1.1.1", t0.Add(time.Minute)); w != 0 {
+		t.Fatalf("19 failures block: %v", w)
+	}
+	_ = th.Fail(ctx, "x", "1.1.1.1", t0.Add(time.Minute))
+	w, _ := th.Wait(ctx, "y", "1.1.1.1", t0.Add(time.Minute))
+	if w != 9*time.Minute {
+		t.Fatalf("20th: wait %v, want the 9m left in the window", w)
+	}
+	if w, _ := th.Wait(ctx, "y", "1.1.1.1", t0.Add(10*time.Minute+time.Second)); w != 0 {
+		t.Fatalf("after window: %v", w)
+	}
+	// failures 9 minutes apart never accumulate
+	for i := 0; i < 30; i++ {
+		_ = th.Fail(ctx, "z", "3.3.3.3", t0.Add(time.Duration(i)*9*time.Minute))
+	}
+	var n int
+	_ = th.pool.QueryRow(ctx, `SELECT failures FROM login_throttle WHERE key = 'ip:3.3.3.3'`).Scan(&n)
+	if n > 2 {
+		t.Fatalf("spaced failures accumulated: %d", n)
+	}
+}
+
+func TestUsernameFailuresDecay(t *testing.T) {
+	ctx := context.Background()
+	th := NewThrottle(newDB(t))
+	t0 := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+	for i := 0; i < 5; i++ {
+		_ = th.Fail(ctx, "ann", "", t0)
+	}
+	_ = th.Fail(ctx, "ann", "", t0.Add(16*time.Minute))
+	if w, _ := th.Wait(ctx, "ann", "", t0.Add(16*time.Minute)); w != time.Second {
+		t.Fatalf("after decay: %v", w)
+	}
+}
+
+func TestLongUsernameKey(t *testing.T) {
+	ctx := context.Background()
+	th := NewThrottle(newDB(t))
+	now := time.Now()
+	_ = th.Fail(ctx, strings.Repeat("a", 500), "", now)
+	if w, _ := th.Wait(ctx, strings.Repeat("a", 64)+"b", "", now); w != time.Second {
+		t.Fatalf("keys not truncated to 64 bytes: %v", w)
 	}
 }

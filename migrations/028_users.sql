@@ -2,7 +2,7 @@
 CREATE TABLE users (
   id            bigserial PRIMARY KEY,
   username      text NOT NULL UNIQUE,
-  email         text UNIQUE,
+  email         text,
   display_name  text NOT NULL DEFAULT '',
   role          text NOT NULL CHECK (role IN ('admin', 'developer', 'read_only')),
   password_hash text NOT NULL,
@@ -12,6 +12,8 @@ CREATE TABLE users (
   updated_at    timestamptz NOT NULL DEFAULT now(),
   last_login_at timestamptz
 );
+
+CREATE UNIQUE INDEX users_email_lower ON users (lower(email));
 
 CREATE TABLE sessions (
   id_hash      bytea PRIMARY KEY,
@@ -25,9 +27,10 @@ CREATE TABLE sessions (
 );
 CREATE INDEX sessions_user_id ON sessions (user_id);
 
--- keys: 'u:<username>' and 'ip:<address>'
+-- keys: 'u:<username, first 64 bytes>' and 'ip:<AddressKey>'; window_start is the ip: fixed window
 CREATE TABLE login_throttle (
   key             text PRIMARY KEY,
   failures        int NOT NULL,
-  last_failure_at timestamptz NOT NULL
+  last_failure_at timestamptz NOT NULL,
+  window_start    timestamptz NOT NULL
 );
