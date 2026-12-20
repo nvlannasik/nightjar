@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	cookieName    = "nj_session"
+	cookieName    = "__Host-nj_session"
 	requestBudget = 10 * time.Second
 	apiPrefix     = "/api/v1"
 )
@@ -95,13 +95,17 @@ func (s *Server) authorize(ctx context.Context, info *reqInfo, op string) error 
 			return errUnavailable
 		}
 	}
-	if minRole[op] == public {
+	write := info.r.Method != http.MethodGet
+	if minRole[op] == public { // login: no token, but a foreign Origin must not set a session cookie
+		if write && !originOK(info.r) {
+			return errCSRF
+		}
 		return nil
 	}
 	if !info.signed {
 		return errUnauthenticated
 	}
-	if info.r.Method != http.MethodGet && !csrfOK(info.r, info.session.CSRF) {
+	if write && !(originOK(info.r) && tokenOK(info.r, info.session.CSRF)) {
 		return errCSRF
 	}
 	return nil
@@ -117,18 +121,19 @@ func (s *Server) lookup(ctx context.Context, info *reqInfo) error {
 	return nil
 }
 
-// csrfOK wants X-CSRF-Token equal to the session's token, and an Origin (when sent) naming this host.
-// Only the host is compared, never the scheme: TLS ends at Cloudflare, so nginx sees http for every
-// request. A missing Origin is allowed; the token still decides.
-func csrfOK(r *http.Request, want string) bool {
-	got := r.Header.Get("X-CSRF-Token")
-	if got == "" || want == "" || subtle.ConstantTimeCompare([]byte(got), []byte(want)) != 1 {
-		return false
-	}
+// originOK: an Origin header, when sent, must name this host. Only the host is compared, never the scheme:
+// TLS ends at Cloudflare, so nginx sees http for every request. A missing Origin is allowed.
+func originOK(r *http.Request) bool {
 	o := r.Header.Get("Origin")
 	if o == "" {
 		return true
 	}
 	u, err := url.Parse(o)
 	return err == nil && u.Host != "" && strings.EqualFold(u.Host, r.Host)
+}
+
+// tokenOK wants X-CSRF-Token equal to the session's token.
+func tokenOK(r *http.Request, want string) bool {
+	got := r.Header.Get("X-CSRF-Token")
+	return got != "" && want != "" && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
 }

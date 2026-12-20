@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -17,25 +18,30 @@ import (
 const goodPW = "correct horse battery"
 
 type rig struct {
-	t      *testing.T
-	h      http.Handler
-	users  *fakeUsers
-	sess   *fakeSessions
-	thr    *fakeThrottle
-	now    time.Time
-	verify int // calls to the verifier
-	vErr   error
-	hErr   error
+	t              *testing.T
+	h              http.Handler
+	users          *fakeUsers
+	sess           *fakeSessions
+	thr            *fakeThrottle
+	now            time.Time
+	verify         int // calls to the verifier
+	vErr           error
+	hErr           error
+	entered, block chan struct{} // when set, the verifier announces itself and waits
 }
 
 func newRig(t *testing.T) *rig {
 	t.Helper()
 	r := &rig{t: t, users: newFakeUsers(), thr: newFakeThrottle(), now: time.Unix(1_800_000_000, 0)}
 	r.sess = newFakeSessions(r.users)
-	r.h = New(Deps{
+	srv, err := New(Deps{
 		Users: r.users, Sessions: r.sess, Throttle: r.thr, Now: func() time.Time { return r.now },
 		Verify: func(p, e string) (bool, error) {
 			r.verify++
+			if r.entered != nil {
+				r.entered <- struct{}{}
+				<-r.block
+			}
 			if r.vErr != nil {
 				return false, r.vErr
 			}
@@ -47,7 +53,11 @@ func newRig(t *testing.T) *rig {
 			}
 			return passhash.Hash(p)
 		},
-	}).Handler()
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.h = srv.Handler()
 	return r
 }
 
@@ -128,6 +138,9 @@ func TestLoginSetsSecureCookie(t *testing.T) {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 	sc := rec.Header().Get("Set-Cookie")
+	if !strings.HasPrefix(sc, "__Host-nj_session=") {
+		t.Errorf("cookie name: %q", sc)
+	}
 	for _, want := range []string{cookieName + "=", "HttpOnly", "Secure", "SameSite=Lax", "Path=/"} {
 		if !strings.Contains(sc, want) {
 			t.Errorf("Set-Cookie %q lacks %q", sc, want)
@@ -155,6 +168,9 @@ func TestLoginDoesNotRevealUsernames(t *testing.T) {
 	unknown2 := r.login("nobody2", "whatever-password", nil)
 	if r.verify != before+1 {
 		t.Fatalf("unknown user: dummy verify ran %d times", r.verify-before)
+	}
+	if r.thr.fails != 3 {
+		t.Fatalf("Fail ran %d times, want 3", r.thr.fails)
 	}
 	for _, rec := range []*httptest.ResponseRecorder{unknown, wrong, unknown2} {
 		if rec.Code != 401 || errCode(t, rec) != "invalid_credentials" {
@@ -340,6 +356,7 @@ func TestChangeOwnPasswordKeepsThisSessionOnly(t *testing.T) {
 	rec := r.login("ann", goodPW, nil)
 	other := rec.Result().Cookies()[0].Value
 	change := func(cur, next string) *httptest.ResponseRecorder {
+		r.now = r.now.Add(time.Minute) // past any backoff
 		b, _ := json.Marshal(map[string]string{"current_password": cur, "new_password": next})
 		return r.do(req{method: "POST", path: "/api/v1/auth/password", body: string(b), token: tok, csrf: csrf})
 	}
@@ -368,5 +385,99 @@ func TestChangeOwnPasswordKeepsThisSessionOnly(t *testing.T) {
 	r.hErr = passhash.ErrBusy
 	if rec := change("another long password", "a third long password"); rec.Code != 503 || errCode(t, rec) != "busy" {
 		t.Fatalf("busy: %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestLoginRefusesForeignOrigin(t *testing.T) {
+	r := newRig(t)
+	r.addUser("ann", "developer")
+	for origin, want := range map[string]int{
+		"https://evil.example": 403, "null": 403, "https://example.com:8443": 403,
+		"https://EXAMPLE.com": 200, "http://example.com": 200, "": 200,
+	} {
+		r.now = r.now.Add(time.Minute)
+		hdr := map[string]string{}
+		if origin != "" {
+			hdr["Origin"] = origin
+		}
+		rec := r.login("ann", goodPW, hdr)
+		if rec.Code != want || want == 403 && errCode(t, rec) != "csrf" {
+			t.Errorf("origin %q: %d %s", origin, rec.Code, rec.Body)
+		}
+		if want == 403 && rec.Header().Get("Set-Cookie") != "" {
+			t.Errorf("origin %q: cookie set", origin)
+		}
+	}
+}
+
+func TestConcurrentAttemptsForOneUsernameAre429(t *testing.T) {
+	r := newRig(t)
+	r.addUser("ann", "developer")
+	r.entered, r.block = make(chan struct{}), make(chan struct{})
+	done := make(chan *httptest.ResponseRecorder)
+	go func() { done <- r.login("ann", goodPW, nil) }()
+	<-r.entered // the first attempt sits in the verifier
+	failsBefore := r.thr.fails
+	rec := r.login("ann", goodPW, nil)
+	if rec.Code != 429 || rec.Header().Get("Retry-After") != "1" || errCode(t, rec) != "throttled" {
+		t.Fatalf("%d %q %s", rec.Code, rec.Header().Get("Retry-After"), rec.Body)
+	}
+	if r.thr.fails != failsBefore {
+		t.Error("refused attempt counted as a failure")
+	}
+	r.block <- struct{}{}
+	if first := <-done; first.Code != 200 {
+		t.Fatalf("first attempt: %d", first.Code)
+	}
+	r.entered = nil // released: the next attempt runs
+	r.now = r.now.Add(time.Minute)
+	if rec := r.login("ann", goodPW, nil); rec.Code != 200 {
+		t.Fatalf("after release: %d", rec.Code)
+	}
+}
+
+func TestChangeOwnPasswordIsThrottled(t *testing.T) {
+	r := newRig(t)
+	tok, csrf := r.signIn("ann", "developer")
+	change := func(cur string) *httptest.ResponseRecorder {
+		b, _ := json.Marshal(map[string]string{"current_password": cur, "new_password": "another long password"})
+		return r.do(req{method: "POST", path: "/api/v1/auth/password", body: string(b), token: tok, csrf: csrf})
+	}
+	if rec := change("wrong-password-here"); rec.Code != 401 {
+		t.Fatalf("%d", rec.Code)
+	}
+	failsBefore := r.thr.fails
+	rec := change(goodPW) // right password, but inside the backoff
+	if rec.Code != 429 || rec.Header().Get("Retry-After") != "1" || errCode(t, rec) != "throttled" {
+		t.Fatalf("%d %q %s", rec.Code, rec.Header().Get("Retry-After"), rec.Body)
+	}
+	if r.thr.fails != failsBefore {
+		t.Error("refused attempt counted")
+	}
+	r.now = r.now.Add(time.Minute)
+	r.thr.err = errBoom
+	if rec := change(goodPW); rec.Code != 503 || errCode(t, rec) != "unavailable" {
+		t.Fatalf("throttle error: %d %s", rec.Code, rec.Body)
+	}
+	r.thr.err = nil
+	if rec := change(goodPW); rec.Code != 204 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestNewFailsWithoutDummyHash(t *testing.T) {
+	_, err := New(Deps{Hash: func(string) (string, error) { return "", errBoom }})
+	if !errors.Is(err, errBoom) {
+		t.Fatalf("err %v", err)
+	}
+}
+
+func TestRequestBudgetReachesStores(t *testing.T) {
+	r := newRig(t)
+	r.addUser("ann", "developer")
+	r.login("ann", goodPW, nil)
+	d := r.users.deadline
+	if d.IsZero() || time.Until(d) < 8*time.Second || time.Until(d) > 11*time.Second {
+		t.Fatalf("deadline %v", d)
 	}
 }

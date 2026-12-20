@@ -67,6 +67,34 @@ func (s *Server) unavailable(ctx context.Context, what string, err error) error 
 	return errUnavailable
 }
 
+var errThrottledBriefly = &apiError{http.StatusTooManyRequests, "throttled", "another attempt for this user is running", 1}
+
+// enter starts a password attempt for name: one at a time per username, then the throttle's Wait. The
+// returned release must run on every exit path. A refused attempt (error) holds nothing and must never Fail.
+func (s *Server) enter(ctx context.Context, name, ip string) (release func(), err error) {
+	if _, busy := s.inflight.LoadOrStore(name, struct{}{}); busy {
+		return nil, errThrottledBriefly
+	}
+	release = func() { s.inflight.Delete(name) }
+	wait, err := s.d.Throttle.Wait(ctx, name, ip, s.d.Now())
+	if err != nil {
+		release()
+		return nil, s.unavailable(ctx, "throttle wait", err)
+	}
+	if wait > 0 {
+		release()
+		return nil, &apiError{http.StatusTooManyRequests, "throttled", "too many attempts; wait and try again", max(1, int((wait+time.Second-1)/time.Second))}
+	}
+	return release, nil
+}
+
+func (s *Server) fail(ctx context.Context, name, ip string) error {
+	if err := s.d.Throttle.Fail(ctx, name, ip, s.d.Now()); err != nil {
+		return s.unavailable(ctx, "throttle fail", err)
+	}
+	return errInvalidCreds
+}
+
 // Login signs a user in. Every failure that depends on the username or password answers the same 401.
 func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.LoginResponseObject, error) {
 	if req.Body == nil || !validUsername(req.Body.Username) || !validPassword(req.Body.Password) {
@@ -74,14 +102,11 @@ func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.Log
 	}
 	name, pw, info := req.Body.Username, req.Body.Password, infoFrom(ctx)
 	ip := users.AddressKey(clientIP(info.r))
-	now := s.d.Now()
-	wait, err := s.d.Throttle.Wait(ctx, name, ip, now)
+	release, err := s.enter(ctx, name, ip)
 	if err != nil {
-		return nil, s.unavailable(ctx, "throttle wait", err)
+		return nil, err
 	}
-	if wait > 0 {
-		return nil, &apiError{http.StatusTooManyRequests, "throttled", "too many attempts; wait and try again", max(1, int((wait+time.Second-1)/time.Second))}
-	}
+	defer release()
 	u, found, err := s.d.Users.ByUsername(ctx, name)
 	if err != nil {
 		return nil, s.unavailable(ctx, "user lookup", err)
@@ -95,16 +120,13 @@ func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.Log
 		return nil, s.hashErr(ctx, err)
 	}
 	if !ok || !found || u.Disabled {
-		if err := s.d.Throttle.Fail(ctx, name, ip, now); err != nil {
-			return nil, s.unavailable(ctx, "throttle fail", err)
-		}
-		return nil, errInvalidCreds
+		return nil, s.fail(ctx, name, ip)
 	}
 	if err := s.d.Throttle.Succeed(ctx, name); err != nil {
 		return nil, s.unavailable(ctx, "throttle succeed", err)
 	}
 	s.afterSignIn(ctx, u, pw)
-	token, csrf, err := s.d.Sessions.Create(ctx, u.ID, bound(info.r.UserAgent(), 256), bound(ip, 64), now)
+	token, csrf, err := s.d.Sessions.Create(ctx, u.ID, bound(info.r.UserAgent(), 256), bound(ip, 64), s.d.Now())
 	if err != nil {
 		return nil, s.unavailable(ctx, "session create", err)
 	}
@@ -151,6 +173,12 @@ func (s *Server) ChangeOwnPassword(ctx context.Context, req gen.ChangeOwnPasswor
 	if req.Body == nil || !validPassword(req.Body.CurrentPassword) {
 		return nil, errInvalidCreds
 	}
+	ip := users.AddressKey(clientIP(info.r))
+	release, err := s.enter(ctx, info.user.Username, ip)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	u, found, err := s.d.Users.ByID(ctx, info.user.ID)
 	if err != nil {
 		return nil, s.unavailable(ctx, "user lookup", err)
@@ -163,7 +191,10 @@ func (s *Server) ChangeOwnPassword(ctx context.Context, req gen.ChangeOwnPasswor
 		return nil, s.hashErr(ctx, err)
 	}
 	if !ok {
-		return nil, errInvalidCreds
+		return nil, s.fail(ctx, u.Username, ip)
+	}
+	if err := s.d.Throttle.Succeed(ctx, u.Username); err != nil {
+		return nil, s.unavailable(ctx, "throttle succeed", err)
 	}
 	n := req.Body.NewPassword
 	if l := utf8.RuneCountInString(n); !cleanText(n) || l < minNewPW || l > maxNewPW {

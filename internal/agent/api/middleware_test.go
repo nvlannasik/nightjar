@@ -158,13 +158,13 @@ func TestRouteTableMatchesSpec(t *testing.T) {
 // Every generated operation name must resolve in minRole: an unknown one is refused even for an admin.
 func TestEveryGeneratedOperationResolvesInMinRole(t *testing.T) {
 	r := newRig(t)
-	tk, cs := r.signIn("root", "admin")
-	for _, rt := range routes {
+	for i, rt := range routes {
+		tk, cs := r.signIn("root"+strconv.Itoa(i), "admin") // logout ends its own session
 		if _, ok := minRole[rt.op]; !ok {
 			t.Errorf("%s not in minRole", rt.op)
 		}
 		rec := r.do(req{method: rt.method, path: routeURL(rt), body: "{}", token: tk, csrf: cs})
-		if rec.Code == http.StatusForbidden {
+		if rec.Code == http.StatusForbidden || rec.Code == http.StatusUnauthorized && codeOf(rec) == "unauthenticated" {
 			t.Errorf("%s refused for admin: %s", rt.op, rec.Body)
 		}
 	}

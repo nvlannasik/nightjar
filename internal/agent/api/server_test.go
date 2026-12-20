@@ -8,7 +8,11 @@ import (
 )
 
 func TestAPIMountedAndUnauthenticatedIs401(t *testing.T) {
-	h := New(Deps{}).Handler()
+	srv, err := New(Deps{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := srv.Handler()
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/auth/me", nil))
 	if rec.Code != http.StatusUnauthorized {

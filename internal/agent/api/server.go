@@ -3,8 +3,10 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
@@ -25,12 +27,16 @@ type Deps struct {
 
 // Server serves /api/v1.
 type Server struct {
-	d     Deps
-	dummy string // a real hash no password matches, verified for unknown users so they cost the same time
+	d Deps
+	// inflight holds usernames with a sign-in or password check between Wait and Fail/Succeed. In-process
+	// only, which is right while the agent runs a single replica.
+	inflight sync.Map
+	dummy    string // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
-// New fills Deps' defaults (the clock, the logger).
-func New(d Deps) *Server {
+// New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
+// of unknown users would then differ in timing, so the server must not start.
+func New(d Deps) (*Server, error) {
 	if d.Now == nil {
 		d.Now = time.Now
 	}
@@ -46,9 +52,9 @@ func New(d Deps) *Server {
 	s := &Server{d: d}
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
-		d.Log.Error("api: dummy hash failed; sign-in of unknown users will answer 500", "err", err)
+		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)
 	}
-	return s
+	return s, nil
 }
 
 // Handler serves /api/v1: recover, the 10 s budget, 404/405, the session and CSRF gate (all around the

@@ -115,7 +115,11 @@ func (a *Agent) buildStores(ctx context.Context) error {
 	a.pmStore = postmortem.NewStore(a.pool)
 	a.digests = digest.NewStore(a.pool)
 	if a.pool != nil {
-		a.api = api.New(api.Deps{Users: users.NewStore(a.pool), Sessions: users.NewSessions(a.pool), Throttle: users.NewThrottle(a.pool)})
+		srv, err := api.New(api.Deps{Users: users.NewStore(a.pool), Sessions: users.NewSessions(a.pool), Throttle: users.NewThrottle(a.pool)})
+		if err != nil {
+			return fmt.Errorf("dashboard API: %w", err)
+		}
+		a.api = srv
 	}
 	return nil
 }

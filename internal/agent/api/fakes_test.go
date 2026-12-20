@@ -13,10 +13,11 @@ import (
 // fakeUsers is the users table in memory; ByUsername and ByID return the hash, as the real store does.
 type fakeUsers struct {
 	UserStore
-	mu     sync.Mutex
-	nextID int64
-	byID   map[int64]*users.User
-	err    error
+	mu       sync.Mutex
+	nextID   int64
+	byID     map[int64]*users.User
+	err      error
+	deadline time.Time // of the last ByUsername call
 }
 
 func newFakeUsers() *fakeUsers { return &fakeUsers{byID: map[int64]*users.User{}} }
@@ -44,7 +45,10 @@ func (f *fakeUsers) find(match func(*users.User) bool) (users.User, bool, error)
 	return users.User{}, false, nil
 }
 
-func (f *fakeUsers) ByUsername(_ context.Context, n string) (users.User, bool, error) {
+func (f *fakeUsers) ByUsername(ctx context.Context, n string) (users.User, bool, error) {
+	f.mu.Lock()
+	f.deadline, _ = ctx.Deadline()
+	f.mu.Unlock()
 	return f.find(func(u *users.User) bool { return u.Username == n })
 }
 
