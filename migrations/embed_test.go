@@ -8,6 +8,7 @@ import (
 )
 
 // pinned from devops-ai-agent/migrations (the TS repo is not in CI).
+// 028+ are Go-only (no TS counterpart).
 var want = map[string]string{
 	"001_init_incidents.sql":            "6fe352e45b5d164571d006243dad10482ace8682c4b1f83fab9f9d9da665e7d0",
 	"002_remediations_and_feedback.sql": "19ec3f5ee9a3e6ce77d35a5501a233919adda164e7a08da5ca7ecbaaab813f88",
@@ -36,6 +37,7 @@ var want = map[string]string{
 	"025_vm_action_params.sql":          "9e40cbfd4a5add7a9fd792ded4efb7b06cd1664379a7e5edc8de9ff29a05a2ac",
 	"026_digest_text.sql":               "fb2e5b8912bb67c1db9d56b7282155369d2f3185d0a70b35038782fdaf684bf7",
 	"027_agent_events_columns.sql":      "4dbebb2d8b91b120757258df952f28a2fdde819ca61f4ce61ada2c1d4b766e46",
+	"028_users.sql":                     "25878e71be3ae7ec9c31dc992d1928ee5b137860096789434bba4abaadee2d35",
 }
 
 func TestMigrationsAreByteIdentical(t *testing.T) {

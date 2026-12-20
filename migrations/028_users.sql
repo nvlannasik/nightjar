@@ -1,0 +1,33 @@
+-- Dashboard accounts (phase 4a). Go-only: the TS agent never reads these tables.
+CREATE TABLE users (
+  id            bigserial PRIMARY KEY,
+  username      text NOT NULL UNIQUE,
+  email         text UNIQUE,
+  display_name  text NOT NULL DEFAULT '',
+  role          text NOT NULL CHECK (role IN ('admin', 'developer', 'read_only')),
+  password_hash text NOT NULL,
+  disabled_at   timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  created_by    bigint REFERENCES users(id),
+  updated_at    timestamptz NOT NULL DEFAULT now(),
+  last_login_at timestamptz
+);
+
+CREATE TABLE sessions (
+  id_hash      bytea PRIMARY KEY,
+  user_id      bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  csrf_token   text NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  last_seen_at timestamptz NOT NULL DEFAULT now(),
+  expires_at   timestamptz NOT NULL,
+  user_agent   text NOT NULL DEFAULT '',
+  ip           text NOT NULL DEFAULT ''
+);
+CREATE INDEX sessions_user_id ON sessions (user_id);
+
+-- keys: 'u:<username>' and 'ip:<address>'
+CREATE TABLE login_throttle (
+  key             text PRIMARY KEY,
+  failures        int NOT NULL,
+  last_failure_at timestamptz NOT NULL
+);

@@ -1,0 +1,154 @@
+// Package users is the Postgres side of dashboard accounts: users, sessions and the sign-in throttle
+// (migration 028). Every method's ctx carries a deadline from the caller; the stores add none (the
+// API middleware gives each request 10 s). Time is always passed in, never read here.
+package users
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var (
+	ErrUsernameTaken = errors.New("users: username taken")
+	ErrEmailTaken    = errors.New("users: email taken")
+	ErrNotFound      = errors.New("users: not found")
+)
+
+// User is a dashboard account. Email is "" for NULL.
+type User struct {
+	ID                                 int64
+	Username, Email, DisplayName, Role string
+	Disabled                           bool
+	CreatedAt                          time.Time
+	LastLoginAt                        *time.Time
+	PasswordHash                       string
+}
+
+// NewUser is the input of Create.
+type NewUser struct {
+	Username, Email, DisplayName, Role, PasswordHash string
+	CreatedBy                                        *int64
+}
+
+// Patch changes the non-nil fields; Email pointing at "" clears it.
+type Patch struct {
+	DisplayName, Email, Role *string
+	Disabled                 *bool
+}
+
+// Store is the users table.
+type Store struct{ pool *pgxpool.Pool }
+
+// NewStore wraps pool.
+func NewStore(pool *pgxpool.Pool) *Store { return &Store{pool: pool} }
+
+const userCols = `id, username, COALESCE(email, ''), display_name, role, disabled_at IS NOT NULL, created_at, last_login_at, password_hash`
+
+func scanUser(row pgx.Row) (User, error) {
+	var u User
+	err := row.Scan(&u.ID, &u.Username, &u.Email, &u.DisplayName, &u.Role, &u.Disabled, &u.CreatedAt, &u.LastLoginAt, &u.PasswordHash)
+	return u, err
+}
+
+// mapUnique turns the two unique violations into their sentinel errors.
+func mapUnique(err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		if pgErr.ConstraintName == "users_email_key" {
+			return ErrEmailTaken
+		}
+		return ErrUsernameTaken
+	}
+	return err
+}
+
+// Count is the number of users (the first-admin check).
+func (s *Store) Count(ctx context.Context) (n int, err error) {
+	err = s.pool.QueryRow(ctx, `SELECT count(*) FROM users`).Scan(&n)
+	return
+}
+
+// ActiveAdmins counts enabled admins (the last-admin guard).
+func (s *Store) ActiveAdmins(ctx context.Context) (n int, err error) {
+	err = s.pool.QueryRow(ctx, `SELECT count(*) FROM users WHERE role = 'admin' AND disabled_at IS NULL`).Scan(&n)
+	return
+}
+
+// Create inserts a user; an empty Email is stored as NULL.
+func (s *Store) Create(ctx context.Context, nu NewUser) (User, error) {
+	u, err := scanUser(s.pool.QueryRow(ctx,
+		`INSERT INTO users (username, email, display_name, role, password_hash, created_by)
+     VALUES ($1, NULLIF($2, ''), $3, $4, $5, $6) RETURNING `+userCols,
+		nu.Username, nu.Email, nu.DisplayName, nu.Role, nu.PasswordHash, nu.CreatedBy))
+	return u, mapUnique(err)
+}
+
+func (s *Store) one(ctx context.Context, where string, arg any) (User, bool, error) {
+	u, err := scanUser(s.pool.QueryRow(ctx, `SELECT `+userCols+` FROM users WHERE `+where, arg))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return User{}, false, nil
+	}
+	return u, err == nil, err
+}
+
+// ByUsername finds a user by exact username.
+func (s *Store) ByUsername(ctx context.Context, name string) (User, bool, error) {
+	return s.one(ctx, `username = $1`, name)
+}
+
+// ByID finds a user by id.
+func (s *Store) ByID(ctx context.Context, id int64) (User, bool, error) {
+	return s.one(ctx, `id = $1`, id)
+}
+
+// List is every user, oldest first.
+func (s *Store) List(ctx context.Context) ([]User, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+userCols+` FROM users ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []User
+	for rows.Next() {
+		u, err := scanUser(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, u)
+	}
+	return out, rows.Err()
+}
+
+// Update applies p; ErrNotFound for an unknown id.
+func (s *Store) Update(ctx context.Context, id int64, p Patch) (User, error) {
+	u, err := scanUser(s.pool.QueryRow(ctx,
+		`UPDATE users SET
+       display_name = COALESCE($2, display_name),
+       email = CASE WHEN $3::text IS NULL THEN email ELSE NULLIF($3, '') END,
+       role = COALESCE($4, role),
+       disabled_at = CASE WHEN $5::bool IS NULL THEN disabled_at WHEN $5 THEN COALESCE(disabled_at, now()) END,
+       updated_at = now()
+     WHERE id = $1 RETURNING `+userCols,
+		id, p.DisplayName, p.Email, p.Role, p.Disabled))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return User{}, ErrNotFound
+	}
+	return u, mapUnique(err)
+}
+
+// SetPassword stores a new hash.
+func (s *Store) SetPassword(ctx context.Context, id int64, hash string) error {
+	_, err := s.pool.Exec(ctx, `UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, id, hash)
+	return err
+}
+
+// TouchLogin stamps last_login_at.
+func (s *Store) TouchLogin(ctx context.Context, id int64) error {
+	_, err := s.pool.Exec(ctx, `UPDATE users SET last_login_at = now() WHERE id = $1`, id)
+	return err
+}
