@@ -98,7 +98,7 @@ HostCard:    {id, name, cluster?, roles: [string], control_plane: bool, holds: [
 HostAction:  {id: int64, host, unit, action, status, created_at, finished_at?, exit_code?: int}
 HostHistory: {lowest: [{at: date-time, mi?: int}], moved: [{name, start, end, change}],
               root_disk?: {used_percent: double, change_per_day?, days_to_full?: double, forecast?}, gaps: [string]}
-Topology:    {inbound: [TopologyNode], outbound: [TopologyNode], provider, registry_error?, active_client?: TopologyNode,
+Topology:    {inbound: [TopologyNode], outbound: [TopologyNode], provider, registry_error?, tools_error?, active_client?: TopologyNode,
               backends: [{name, kind, model, endpoint, route: [heavy, light, unrouted], via_worker: bool}],
               capabilities: [{name, tools: [{name, write: bool, summary?}]}]}
 TopologyNode:{id?, label, detail, meta, configured: bool, icon?, children: [{id?, label, detail}]}
@@ -150,7 +150,7 @@ func RedisKeys() []Store                 // from the writers' exported lists
 - [ ] **Step 1: Port TS `topology.test.ts` and `stores.test.ts` first**, then `Build`. The text is the Go agent's truth where the two agents differ (Slack is Socket Mode only; an in-process GitOps mode has no queue): each difference from TS is a line in the report.
 - [ ] **Step 2: Pin Review Focus 2** as `TestTopologyNeverLeaks`: a config in which every string field holds a distinct marker; the marshalled Topology contains the markers of an explicit allowlist of fields and no other.
 - [ ] **Step 3: Pin the derived lists:** every table names an embedded migration that creates it; a test greps the non-test sources for a literal key prefix that reaches the cache client without being in `RedisKeys()`.
-- [ ] **Step 4: `/topology`:** tools from `cluster.LocalTools`, cached 60 s; a tool list that cannot be read gives no capabilities and the page still answers.
+- [ ] **Step 4: `/topology`:** tools from `cluster.LocalTools`, cached 60 s; a tool list that cannot be read gives no capabilities and says why in `tools_error`, and the page still answers.
 - [ ] **Step 5: `/clusters` and `/clusters/{name}/inventory`, test first:** the raw inventory is decoded into its own types with every field the contract names (`onboarding.Inventory` drops several); lists are `[]` when absent. A good answer is cached 60 s per cluster, a failure never. No answer in 10 s, or an `Error: …` text, is 503 `cluster_unreachable` with the reason in the message.
 - [ ] **Step 6: `/clusters/{name}/model`:** `ClusterModelCache.Peek` on the cache the Slack tour already uses; null while it is being built; never waits.
 - [ ] **Step 7:** No operation answers 501. Lint, test, commit `feat(api): topology and clusters`, push, CI green, image for both architectures.
