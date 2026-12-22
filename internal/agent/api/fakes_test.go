@@ -14,12 +14,12 @@ import (
 // fakeUsers is the users table in memory; ByUsername and ByID return the hash, as the real store does.
 type fakeUsers struct {
 	UserStore
-	mu       sync.Mutex
-	nextID   int64
-	byID     map[int64]*users.User
-	err      error
-	deadline time.Time // of the last ByUsername call
-	createdBy *int64   // of the last Create
+	mu        sync.Mutex
+	nextID    int64
+	byID      map[int64]*users.User
+	err       error
+	deadline  time.Time // of the last ByUsername call
+	createdBy *int64    // of the last Create
 }
 
 func newFakeUsers() *fakeUsers { return &fakeUsers{byID: map[int64]*users.User{}} }
