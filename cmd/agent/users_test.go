@@ -48,15 +48,26 @@ func TestResetPasswordCommand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	th := users.NewThrottle(pool)
+	for _, ip := range []string{"203.0.113.66", "", "203.0.113.66", "", "203.0.113.66", ""} {
+		if err := th.Fail(ctx, "alice", ip, time.Now().Add(time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
 	var logs bytes.Buffer
 	old := slog.Default()
 	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
 	defer slog.SetDefault(old)
 
-	code, out, _ := runCmd(t, pool, "reset-password", "alice")
+	code, out, errOut := runCmd(t, pool, "reset-password", "alice")
 	m := oneTime.FindStringSubmatch(out)
-	if code != 0 || m == nil {
-		t.Fatalf("code %d, stdout %q", code, out)
+	if code != 0 || m == nil || errOut != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
+	}
+	for _, ip := range []string{"203.0.113.66", ""} {
+		if w, err := th.Wait(ctx, "alice", ip, time.Now()); err != nil || w != 0 {
+			t.Errorf("still throttled from %q: %v %v", ip, w, err)
+		}
 	}
 	if _, _, ok, _ := ss.Lookup(ctx, tok, time.Now()); ok {
 		t.Error("the old session survived")
@@ -70,6 +81,24 @@ func TestResetPasswordCommand(t *testing.T) {
 	}
 	if code, _, _ := runCmd(t, pool, "reset-password", "nobody"); code != 1 {
 		t.Errorf("unknown user: exit %d, want 1", code)
+	}
+}
+
+func TestResetPasswordOfADisabledUserSaysSo(t *testing.T) {
+	ctx := context.Background()
+	pool := usersDB(t)
+	st := users.NewStore(pool)
+	u, err := st.Create(ctx, users.NewUser{Username: "alice", Role: "developer", PasswordHash: "h"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	off := true
+	if _, err := st.Update(ctx, u.ID, users.Patch{Disabled: &off}); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := runCmd(t, pool, "reset-password", "alice")
+	if code != 0 || !oneTime.MatchString(out) || !strings.Contains(errOut, "alice is disabled") || !strings.Contains(errOut, "re-enable") {
+		t.Errorf("code %d, stdout %q, stderr %q", code, out, errOut)
 	}
 }
 

@@ -61,7 +61,7 @@ func usersCommand(ctx context.Context, args []string, open func(context.Context)
 	if args[0] == "create-admin" {
 		do = createAdmin
 	}
-	pw, err := do(ctx, users.NewStore(pool), users.NewSessions(pool), args[1])
+	pw, err := do(ctx, pool, args[1], errw)
 	if err != nil {
 		fmt.Fprintln(errw, "error:", err)
 		return 1
@@ -70,7 +70,9 @@ func usersCommand(ctx context.Context, args []string, open func(context.Context)
 	return 0
 }
 
-func resetPassword(ctx context.Context, st *users.Store, ss *users.Sessions, name string) (string, error) {
+// resetPassword also clears the username's backoff, first: if anything fails, no new password is left unprinted.
+func resetPassword(ctx context.Context, pool *pgxpool.Pool, name string, errw io.Writer) (string, error) {
+	st := users.NewStore(pool)
 	u, ok, err := st.ByUsername(ctx, name)
 	if err != nil {
 		return "", err
@@ -82,17 +84,21 @@ func resetPassword(ctx context.Context, st *users.Store, ss *users.Sessions, nam
 	if err != nil {
 		return "", err
 	}
-	if err := st.SetPassword(ctx, u.ID, hash); err != nil {
+	if err := users.NewThrottle(pool).ClearUser(ctx, name); err != nil {
 		return "", err
 	}
-	if err := ss.DeleteForUser(ctx, u.ID); err != nil {
-		return "", fmt.Errorf("password set but sessions not revoked: %w", err)
+	if err := st.SetPasswordAndRevoke(ctx, u.ID, hash, ""); err != nil {
+		return "", err
+	}
+	if u.Disabled {
+		fmt.Fprintf(errw, "note: %s is disabled; an admin must re-enable them before they can sign in\n", name)
 	}
 	return pw, nil
 }
 
 // createAdmin is the recovery for "the bootstrap env was never set": it refuses once an active admin exists.
-func createAdmin(ctx context.Context, st *users.Store, _ *users.Sessions, name string) (string, error) {
+func createAdmin(ctx context.Context, pool *pgxpool.Pool, name string, _ io.Writer) (string, error) {
+	st := users.NewStore(pool)
 	n, err := st.ActiveAdmins(ctx)
 	if err != nil {
 		return "", err
