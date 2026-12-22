@@ -23,7 +23,7 @@ func Bootstrap(ctx context.Context, s *Store, username, password string) (create
 		}
 		return false, nil
 	case !set:
-		slog.WarnContext(ctx, "[users] no users yet — set NIGHTJAR_ADMIN_USERNAME and NIGHTJAR_ADMIN_PASSWORD, or run: /app users reset-password")
+		slog.WarnContext(ctx, "[users] no users yet — set NIGHTJAR_ADMIN_USERNAME and NIGHTJAR_ADMIN_PASSWORD, or run: /app users create-admin <username>")
 		return false, nil
 	}
 	if err := ValidUsername(username); err != nil {

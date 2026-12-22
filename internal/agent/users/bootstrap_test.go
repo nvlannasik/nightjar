@@ -65,7 +65,8 @@ func TestBootstrapOnlyOnEmptyTable(t *testing.T) {
 		if err != nil || created {
 			t.Fatalf("created=%v err=%v", created, err)
 		}
-		if !strings.Contains(logs.String(), "level=WARN") || !strings.Contains(logs.String(), "[users] no users yet") {
+		if !strings.Contains(logs.String(), "level=WARN") || !strings.Contains(logs.String(), "[users] no users yet") ||
+			!strings.Contains(logs.String(), "/app users create-admin <username>") {
 			t.Errorf("log: %s", logs)
 		}
 	})

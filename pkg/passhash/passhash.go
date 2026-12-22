@@ -13,8 +13,9 @@ import (
 	"golang.org/x/crypto/argon2"
 )
 
-// Params is the cost of new hashes: 19 MiB, the OWASP minimum for argon2id t=2 p=1. Measured on
-// this Pi (4 cores, idle-ish, 20 runs): ~177 ms per hash; re-measure before changing.
+// Params is the cost of new hashes: 19 MiB, the OWASP minimum for argon2id t=2 p=1. Measured on a Pi:
+// ~177 ms per hash unthrottled; under the pod's 500m CPU limit one hash took ~460 ms and two in parallel
+// ~950 ms. Re-measure under the limit before changing.
 var Params = struct {
 	Memory  uint32
 	Time    uint32
