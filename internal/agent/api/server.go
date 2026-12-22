@@ -10,6 +10,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
+	"github.com/nvlannasik/nightjar/internal/agent/overview"
 	"github.com/nvlannasik/nightjar/pkg/passhash"
 )
 
@@ -27,6 +28,8 @@ type Deps struct {
 	Usage        UsageReader
 	Trace        TraceReader
 	Postmortems  PostmortemReader
+	Overview     OverviewReader
+	Digests      DigestReader
 	Names        NameLookup
 	Prices       map[string]llm.Price
 	TracingURL   string
@@ -45,6 +48,7 @@ type Server struct {
 	inflight  sync.Map
 	slots     chan struct{} // one per request in flight, maxInFlight in all
 	openCache *ttlCache[struct{}, openCount]
+	overCache *ttlCache[overview.Range, overview.Overview]
 	dummy     string // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
@@ -63,7 +67,8 @@ func New(d Deps) (*Server, error) {
 	if d.Hash == nil {
 		d.Hash = passhash.Hash
 	}
-	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now)}
+	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now),
+		overCache: newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now)}
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)

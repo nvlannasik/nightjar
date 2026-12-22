@@ -16,6 +16,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
+	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
@@ -58,11 +59,28 @@ func (f *fakeTrace) OtelTraceID(context.Context, string) (string, error) {
 }
 
 type fakePM struct {
-	has bool
-	err error
+	has    bool
+	err    error
+	draft  *postmortem.Draft
+	list   []postmortem.Summary
+	failAt string // Latest or List
 }
 
 func (f *fakePM) HasDraft(context.Context, int64) (bool, error) { return f.has, f.err }
+
+func (f *fakePM) Latest(context.Context, int64) (*postmortem.Draft, error) {
+	if f.failAt == "Latest" {
+		return nil, errBoom
+	}
+	return f.draft, nil
+}
+
+func (f *fakePM) List(context.Context) ([]postmortem.Summary, error) {
+	if f.failAt == "List" {
+		return nil, errBoom
+	}
+	return f.list, nil
+}
 
 type fakeNames struct {
 	names map[string]string

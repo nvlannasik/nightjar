@@ -4,7 +4,9 @@ import (
 	"context"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/digest"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/overview"
 	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
@@ -53,6 +55,17 @@ type TraceReader interface {
 
 type PostmortemReader interface {
 	HasDraft(ctx context.Context, incidentID int64) (bool, error)
+	Latest(ctx context.Context, incidentID int64) (*postmortem.Draft, error)
+	List(ctx context.Context) ([]postmortem.Summary, error)
+}
+
+// OverviewReader is *overview.Store; DigestReader is the archive of *digest.Store.
+type OverviewReader interface {
+	Load(ctx context.Context, r overview.Range) (overview.Overview, error)
+}
+
+type DigestReader interface {
+	Archive(ctx context.Context) ([]digest.Entry, error)
 }
 
 // NameLookup answers a Slack id's name; an id it cannot name is absent.
@@ -84,6 +97,8 @@ var (
 	_ UsageReader       = (*usage.Store)(nil)
 	_ TraceReader       = (*trace.Store)(nil)
 	_ PostmortemReader  = (*postmortem.Store)(nil)
+	_ OverviewReader    = (*overview.Store)(nil)
+	_ DigestReader      = (*digest.Store)(nil)
 	_ NameLookup        = (*people.Directory)(nil)
 	_ SessionStore      = (*users.Sessions)(nil)
 	_ Throttle          = (*users.Throttle)(nil)

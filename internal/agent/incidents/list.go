@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/nvlannasik/nightjar/pkg/db"
 )
 
 // The dashboard's incident list (TS dashboard/queries.ts list() and openIncidents()).
@@ -69,7 +70,7 @@ func (s *Store) List(ctx context.Context, f Filter) (Page, error) {
 		append(args, PageSize+1, offset)...)
 	b.Queue(`SELECT count(*) FROM (SELECT 1 FROM incidents `+listWhere+` LIMIT $10) c`, append(args, CountCap+1)...)
 	out := Page{Rows: []Row{}}
-	err := s.readOnly(ctx, b, func(br pgx.BatchResults) error {
+	err := db.ReadOnly(ctx, s.pool, b, func(br pgx.BatchResults) error {
 		rows, err := br.Query()
 		if err != nil {
 			return err
@@ -112,20 +113,4 @@ func (s *Store) CountOpen(ctx context.Context) (n int, capped bool, err error) {
 		n = OpenCap
 	}
 	return n, capped, err
-}
-
-// readOnly runs b in one REPEATABLE READ, READ ONLY transaction: reads that must agree share a snapshot and
-// hold one pool connection instead of one per statement.
-func (s *Store) readOnly(ctx context.Context, b *pgx.Batch, read func(pgx.BatchResults) error) error {
-	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-	br := tx.SendBatch(ctx, b)
-	if err := read(br); err != nil {
-		_ = br.Close()
-		return err
-	}
-	return br.Close()
 }

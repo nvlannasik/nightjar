@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
@@ -92,4 +93,32 @@ func (s *Store) OpenTotal(ctx context.Context) (*int, error) {
 		return nil, err
 	}
 	return &n, nil
+}
+
+// Entry is one day's digest as it went to Slack; PostedAt is when the day was claimed.
+type Entry struct {
+	Day, Text string
+	PostedAt  time.Time
+}
+
+// Archive is the digests that have a text, newest day first, at most 30 (TS digests()). A day whose post
+// failed has none and is absent. Never nil.
+func (s *Store) Archive(ctx context.Context) ([]Entry, error) {
+	out := []Entry{}
+	if s.pool == nil {
+		return out, nil
+	}
+	rows, err := s.pool.Query(ctx, `SELECT day::text, text, claimed_at FROM daily_digests WHERE text IS NOT NULL ORDER BY day DESC LIMIT 30`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p Entry
+		if err := rows.Scan(&p.Day, &p.Text, &p.PostedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
 }

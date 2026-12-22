@@ -190,3 +190,30 @@ func TestDigestPostsOncePerDay(t *testing.T) {
 		t.Errorf("day 3: %s %s, %d sent", oa, ob, sent())
 	}
 }
+
+func TestArchiveIsPostedDaysNewestFirst(t *testing.T) {
+	pool, ctx := newDB(t), context.Background()
+	s := NewStore(pool)
+	if got, err := s.Archive(ctx); err != nil || got == nil || len(got) != 0 {
+		t.Fatalf("empty: %v %v", got, err)
+	}
+	if got, err := NewStore(nil).Archive(ctx); err != nil || got == nil {
+		t.Fatalf("nil pool: %v %v", got, err)
+	}
+	for _, d := range []string{"2026-12-01", "2026-12-02", "2026-12-03"} {
+		if ok, err := s.Claim(ctx, d, "C"); err != nil || !ok {
+			t.Fatal(ok, err)
+		}
+	}
+	// the 2nd was claimed but its post failed: no text
+	exec(t, pool, `UPDATE daily_digests SET text = 'one' WHERE day = '2026-12-01'`)
+	exec(t, pool, `UPDATE daily_digests SET text = 'three' WHERE day = '2026-12-03'`)
+	got, err := s.Archive(ctx)
+	if err != nil || len(got) != 2 || got[0].Day != "2026-12-03" || got[0].Text != "three" || got[1].Day != "2026-12-01" || got[0].PostedAt.IsZero() {
+		t.Fatalf("%+v %v", got, err)
+	}
+	exec(t, pool, `INSERT INTO daily_digests (day, channel, text) SELECT date '2026-01-01' + g, 'C', 'x' FROM generate_series(1,40) g`)
+	if got, err = s.Archive(ctx); err != nil || len(got) != 30 {
+		t.Fatalf("%d %v", len(got), err)
+	}
+}

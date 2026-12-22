@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"net/http"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
@@ -48,23 +47,4 @@ func (h *handlers) CountOpenIncidents(ctx context.Context, _ gen.CountOpenIncide
 		return nil, h.unavailable(ctx, "count open incidents", err)
 	}
 	return gen.CountOpenIncidents200JSONResponse{Count: c.n, Capped: c.capped}, nil
-}
-
-var errNotImplemented = &apiError{http.StatusNotImplemented, "not_implemented", "not built yet", 0}
-
-// The rest of the 4b contract answers 501 until its tasks replace these.
-func (h *handlers) GetOverview(context.Context, gen.GetOverviewRequestObject) (gen.GetOverviewResponseObject, error) {
-	return nil, errNotImplemented
-}
-
-func (h *handlers) GetPostmortem(context.Context, gen.GetPostmortemRequestObject) (gen.GetPostmortemResponseObject, error) {
-	return nil, errNotImplemented
-}
-
-func (h *handlers) ListPostmortems(context.Context, gen.ListPostmortemsRequestObject) (gen.ListPostmortemsResponseObject, error) {
-	return nil, errNotImplemented
-}
-
-func (h *handlers) ListDigests(context.Context, gen.ListDigestsRequestObject) (gen.ListDigestsResponseObject, error) {
-	return nil, errNotImplemented
 }
