@@ -61,7 +61,7 @@ func (l *ledger) closer(name string) step {
 
 func (l *ledger) at(e string) int { l.mu.Lock(); defer l.mu.Unlock(); return slices.Index(l.events, e) }
 
-var closeOrder = []string{"sqs dispatcher", "mcp", "mcp dispatcher", "cache", "pool"}
+var closeOrder = []string{"sqs dispatcher", "mcp", "mcp dispatcher", "cache", "api pool", "pool"}
 
 // live is SIGTERM's worst moment: an alert investigation blocked on the model (only the drain stops it),
 // an approved write (remediation.Execute runs on its own ctx, never the drain's) and a poll tick in

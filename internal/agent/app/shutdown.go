@@ -66,7 +66,7 @@ func (a *Agent) stopper() stopper {
 
 // closers are Shutdown's last steps, run only once every wait ended (and by Build when it fails, with nothing
 // running): the dispatcher after the work that waits on it, the MCP clients before the bridges' dispatcher,
-// then the cache and the pool. A nil one closes as a no-op.
+// then the cache and the two pools (the API's, then the agent's). A nil one closes as a no-op.
 func (a *Agent) closers() []step {
 	return []step{
 		{"sqs dispatcher", func() {
@@ -87,6 +87,11 @@ func (a *Agent) closers() []step {
 		{"cache", func() {
 			if a.cache != nil {
 				a.cache.Close()
+			}
+		}},
+		{"api pool", func() {
+			if a.apiPool != nil {
+				a.apiPool.Close()
 			}
 		}},
 		{"pool", func() {

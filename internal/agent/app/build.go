@@ -121,10 +121,20 @@ func (a *Agent) buildStores(ctx context.Context) error {
 	return nil
 }
 
-// buildAccounts runs after the migrations (openPool): the first admin from the environment, the API, and
-// the housekeeping hooks the poll tick calls.
-func (a *Agent) buildAccounts(ctx context.Context) error {
-	st, ss, th := users.NewStore(a.pool), users.NewSessions(a.pool), users.NewThrottle(a.pool)
+// apiMaxConns bounds the dashboard API's own pool (R21): internet traffic waits for these, never for a
+// connection an investigation or /health needs.
+const apiMaxConns = 3
+
+// buildAccounts runs after the migrations (openPool): the API's own pool, the first admin from the
+// environment, the API, and the housekeeping hooks the poll tick calls. The prunes are the agent's work, so
+// they use its pool: a flood that fills the API's cannot stall the tick.
+func (a *Agent) buildAccounts(ctx context.Context) (err error) {
+	dc := a.dbConfig()
+	dc.Max = apiMaxConns
+	if a.apiPool, err = db.NewPool(ctx, dc); err != nil {
+		return fmt.Errorf("dashboard API pool: %w", err)
+	}
+	st, ss, th := users.NewStore(a.apiPool), users.NewSessions(a.apiPool), users.NewThrottle(a.apiPool)
 	if _, err := users.Bootstrap(ctx, st, a.cfg.Auth.AdminUsername, a.cfg.Auth.AdminPassword); err != nil {
 		return fmt.Errorf("first admin: %w", err)
 	}
@@ -132,8 +142,14 @@ func (a *Agent) buildAccounts(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("dashboard API: %w", err)
 	}
-	a.api, a.now, a.pruneThrottle, a.pruneSessions = srv, time.Now, th.Prune, ss.Prune
+	a.api, a.now = srv, time.Now
+	a.pruneThrottle, a.pruneSessions = users.NewThrottle(a.pool).Prune, users.NewSessions(a.pool).Prune
 	return nil
+}
+
+func (a *Agent) dbConfig() db.Config {
+	d := a.cfg.Incidents.DB
+	return db.Config{Host: d.Host, Port: d.Port, User: d.User, Password: d.Password, Name: d.Name, SSLMode: d.SSLMode}
 }
 
 func (a *Agent) openPool(ctx context.Context) error {
@@ -142,7 +158,7 @@ func (a *Agent) openPool(ctx context.Context) error {
 		slog.Info("Incident memory: disabled (set DB_HOST to enable)")
 		return nil
 	}
-	pool, err := db.NewPool(ctx, db.Config{Host: d.Host, Port: d.Port, User: d.User, Password: d.Password, Name: d.Name, SSLMode: d.SSLMode})
+	pool, err := db.NewPool(ctx, a.dbConfig())
 	if err != nil {
 		return fmt.Errorf("postgres %s:%d/%s: %w", d.Host, d.Port, d.Name, err)
 	}

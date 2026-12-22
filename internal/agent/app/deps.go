@@ -74,6 +74,7 @@ type Agent struct {
 
 	// data stores (3d/3e step 1); pool nil without DB_HOST, cache nil unless MEMORY_BACKEND=redis
 	pool       *pgxpool.Pool
+	apiPool    *pgxpool.Pool // the dashboard API's own, so internet traffic never takes one of pool's connections
 	cache      cache.Client
 	mem        *memory.Conversation
 	usage      *usage.Store
