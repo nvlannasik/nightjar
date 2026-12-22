@@ -98,6 +98,13 @@ func (s *Server) fail(ctx context.Context, name, ip string) error {
 	return errInvalidCreds
 }
 
+// audit logs one account event: who acted (0: nobody was signed in), on whom (0: no account matched), and
+// from where. Ids only: a username that matched nothing may be a password typed into the wrong box.
+func (s *Server) audit(ctx context.Context, event string, actor, target int64, more ...any) {
+	s.d.Log.InfoContext(ctx, "[audit] "+event,
+		append([]any{"actor_id", actor, "target_id", target, "address", clientIP(infoFrom(ctx).r)}, more...)...)
+}
+
 // Login signs a user in. Every failure that depends on the username or password answers the same 401.
 func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.LoginResponseObject, error) {
 	if req.Body == nil || !validUsername(req.Body.Username) || !validPassword(req.Body.Password) {
@@ -123,6 +130,7 @@ func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.Log
 		return nil, s.hashErr(ctx, err)
 	}
 	if !ok || !found || u.Disabled {
+		s.audit(ctx, "sign-in failed", 0, u.ID)
 		return nil, s.fail(ctx, name, ip)
 	}
 	if err := s.d.Throttle.Succeed(ctx, name, ip); err != nil {
@@ -133,6 +141,7 @@ func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.Log
 	if err != nil {
 		return nil, s.unavailable(ctx, "session create", err)
 	}
+	s.audit(ctx, "sign-in succeeded", u.ID, u.ID)
 	setCookie(info.w, token, int(sessionMaxAge/time.Second))
 	return gen.Login200JSONResponse{User: toUser(u), CsrfToken: csrf}, nil
 }
@@ -160,6 +169,7 @@ func (s *Server) Logout(ctx context.Context, _ gen.LogoutRequestObject) (gen.Log
 	if err := s.d.Sessions.Delete(ctx, info.token); err != nil {
 		return nil, s.unavailable(ctx, "session delete", err)
 	}
+	s.audit(ctx, "sign-out", info.user.ID, info.user.ID)
 	setCookie(info.w, "", -1)
 	return gen.Logout204Response{}, nil
 }
@@ -210,5 +220,6 @@ func (s *Server) ChangeOwnPassword(ctx context.Context, req gen.ChangeOwnPasswor
 	if err := s.d.Users.SetPasswordAndRevoke(ctx, u.ID, h, info.token); err != nil {
 		return nil, s.unavailable(ctx, "set password", err)
 	}
+	s.audit(ctx, "own password changed", u.ID, u.ID)
 	return gen.ChangeOwnPassword204Response{}, nil
 }

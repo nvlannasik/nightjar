@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -24,7 +25,8 @@ type rig struct {
 	sess           *fakeSessions
 	thr            *fakeThrottle
 	now            time.Time
-	verify         int // calls to the verifier
+	logs           bytes.Buffer // the server's log, JSON lines
+	verify         int          // calls to the verifier
 	vErr           error
 	hErr           error
 	entered, block chan struct{} // when set, the verifier announces itself and waits
@@ -36,6 +38,7 @@ func newRig(t *testing.T) *rig {
 	r.sess = newFakeSessions(r.users)
 	srv, err := New(Deps{
 		Users: r.users, Sessions: r.sess, Throttle: r.thr, Now: func() time.Time { return r.now },
+		Log: slog.New(slog.NewJSONHandler(&r.logs, nil)),
 		Verify: func(p, e string) (bool, error) {
 			r.verify++
 			if r.entered != nil {

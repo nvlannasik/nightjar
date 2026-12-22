@@ -68,6 +68,7 @@ func (s *Server) CreateUser(ctx context.Context, req gen.CreateUserRequestObject
 	if err != nil {
 		return nil, s.storeErr(ctx, "create user", err)
 	}
+	s.audit(ctx, "user created", by, u.ID, "role", u.Role)
 	return gen.CreateUser201JSONResponse(toUser(u)), nil
 }
 
@@ -111,12 +112,28 @@ func (s *Server) UpdateUser(ctx context.Context, req gen.UpdateUserRequestObject
 	if err != nil {
 		return nil, s.storeErr(ctx, "update user", err)
 	}
+	s.auditUpdate(ctx, b, u)
 	if b.Disabled != nil && *b.Disabled {
 		if err := s.d.Sessions.DeleteForUser(ctx, u.ID); err != nil {
 			return nil, s.unavailable(ctx, "revoke sessions", err)
 		}
 	}
 	return gen.UpdateUser200JSONResponse(toUser(u)), nil
+}
+
+// auditUpdate logs the role and access changes an update asked for; a name or email edit is not one.
+func (s *Server) auditUpdate(ctx context.Context, b *gen.UpdateUserRequest, u users.User) {
+	by := userFromCtx(ctx).ID
+	if b.Role != nil {
+		s.audit(ctx, "user role changed", by, u.ID, "role", u.Role)
+	}
+	if b.Disabled != nil {
+		event := "user enabled"
+		if u.Disabled {
+			event = "user disabled"
+		}
+		s.audit(ctx, event, by, u.ID)
+	}
 }
 
 // SetUserPassword replaces a password (no current one needed: the caller is an admin) and ends all the user's sessions.
@@ -137,6 +154,7 @@ func (s *Server) SetUserPassword(ctx context.Context, req gen.SetUserPasswordReq
 	if err := s.d.Users.SetPasswordAndRevoke(ctx, req.Id, hash, ""); err != nil {
 		return nil, s.storeErr(ctx, "set password", err)
 	}
+	s.audit(ctx, "user password set", userFromCtx(ctx).ID, req.Id)
 	return gen.SetUserPassword204Response{}, nil
 }
 
@@ -148,6 +166,7 @@ func (s *Server) RevokeUserSessions(ctx context.Context, req gen.RevokeUserSessi
 	if err := s.d.Sessions.DeleteForUser(ctx, req.Id); err != nil {
 		return nil, s.unavailable(ctx, "revoke sessions", err)
 	}
+	s.audit(ctx, "user sessions revoked", userFromCtx(ctx).ID, req.Id)
 	return gen.RevokeUserSessions204Response{}, nil
 }
 
