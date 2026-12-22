@@ -2,6 +2,7 @@ package api
 
 import (
 	"bufio"
+	"context"
 	"io"
 	"net"
 	"net/http"
@@ -84,5 +85,37 @@ func TestStalledBodyGivesItsSlotBack(t *testing.T) {
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != 400 {
 		t.Errorf("status %d", resp.StatusCode)
+	}
+}
+
+// R22: hanging up while the password is being checked must not skip the failure count.
+func TestHangingUpStillCountsTheFailure(t *testing.T) {
+	r := newRig(t)
+	r.addUser("ann", "developer")
+	r.entered, r.block = make(chan struct{}), make(chan struct{})
+	ctx, hangUp := context.WithCancel(context.Background())
+	hr := httptest.NewRequest("POST", "/api/v1/auth/login", strings.NewReader(`{"username":"ann","password":"wrong-password-here"}`))
+	done := make(chan struct{})
+	go func() { r.h.ServeHTTP(httptest.NewRecorder(), hr.WithContext(ctx)); close(done) }()
+	<-r.entered
+	hangUp()
+	close(r.block)
+	<-done
+	if r.thr.fails != 1 {
+		t.Errorf("failures recorded: %d, want 1", r.thr.fails)
+	}
+}
+
+func TestAbandonedReadStops(t *testing.T) {
+	r := newRig(t)
+	tok, _ := r.signIn("ann", "developer")
+	ctx, hangUp := context.WithCancel(context.Background())
+	hangUp()
+	hr := httptest.NewRequest("GET", "/api/v1/auth/me", nil).WithContext(ctx)
+	hr.AddCookie(&http.Cookie{Name: cookieName, Value: tok})
+	rec := httptest.NewRecorder()
+	r.h.ServeHTTP(rec, hr)
+	if rec.Code != 503 { // the store saw the cancelled context
+		t.Errorf("GET after the client left: %d, want the store to be cancelled", rec.Code)
 	}
 }

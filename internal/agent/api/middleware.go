@@ -80,7 +80,11 @@ func (s *Server) gate(next http.Handler) http.Handler {
 			writeAPIError(w, r, err)
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), requestBudget)
+		ctx := r.Context()
+		if r.Method != http.MethodGet { // a write finishes though its client hung up: a wrong password must be counted
+			ctx = context.WithoutCancel(ctx)
+		}
+		ctx, cancel := context.WithTimeout(ctx, requestBudget)
 		defer cancel()
 		op, allow := resolve(r.Method, strings.TrimPrefix(r.URL.Path, apiPrefix))
 		if op == "" {
