@@ -37,7 +37,7 @@ var want = map[string]string{
 	"025_vm_action_params.sql":          "9e40cbfd4a5add7a9fd792ded4efb7b06cd1664379a7e5edc8de9ff29a05a2ac",
 	"026_digest_text.sql":               "fb2e5b8912bb67c1db9d56b7282155369d2f3185d0a70b35038782fdaf684bf7",
 	"027_agent_events_columns.sql":      "4dbebb2d8b91b120757258df952f28a2fdde819ca61f4ce61ada2c1d4b766e46",
-	"028_users.sql":                     "dbc676b746036d43f307baab10e21752a530e9efd518d08276b2df7a37bfec37",
+	"028_users.sql":                     "7138387da550772b503a07c062ba96d9f46e4ed919559492f7fa5be8a1db9436",
 }
 
 func TestMigrationsAreByteIdentical(t *testing.T) {

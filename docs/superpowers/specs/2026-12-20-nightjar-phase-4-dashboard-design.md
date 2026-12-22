@@ -292,7 +292,7 @@ Each sub-project ends deployed in dev and checked in a browser (light, dark, 390
 - **Contract:** generated code is fresh on both sides (CI), and every endpoint has a Go handler test
   against the generated types.
 - **Roles:** one table-driven test per endpoint × role (allowed, 403, and 401 without a session).
-- **Auth:** brute force (per-username backoff and per-address limit, no lockout), CSRF (missing/wrong token, foreign Origin), session
+- **Auth:** brute force (backoff per username and address and per-address limit, no lockout), CSRF (missing/wrong token, foreign Origin), session
   revocation on disable and sign-out, first-admin bootstrap only on an empty table, the reset command.
 - **Parity:** a page-by-page checklist (§9) checked in a real browser against dev data; the pure TS
   modules keep their ported tests; Go loaders ported from `queries.ts` get table tests with the same
