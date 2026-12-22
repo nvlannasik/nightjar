@@ -71,7 +71,7 @@ var errLoadPanicked = errors.New("cache: load panicked")
 // run loads for f and always finishes the flight, even on a panic (which keeps going up to the recover
 // middleware): a panicking load stores nothing and wakes the waiters, the next of which loads. The load runs
 // detached from the first caller's ctx, so a client that disconnects does not fail it for the others; the
-// request budget still bounds it.
+// cache's own load budget still bounds it.
 func (c *ttlCache[K, V]) run(ctx context.Context, key K, f *flight[V], load func(context.Context) (V, error)) {
 	f.err = errLoadPanicked
 	defer func() {

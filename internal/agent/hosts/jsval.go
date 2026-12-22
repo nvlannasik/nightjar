@@ -39,7 +39,7 @@ func text(m map[string]any, k string) string {
 	return jsstr.String(v)
 }
 
-// strings is `Array.isArray(v) ? v.map(String) : []`.
+// strs is `Array.isArray(v) ? v.map(String) : []`.
 func strs(v any) []string {
 	out := []string{}
 	for _, e := range list(v) {

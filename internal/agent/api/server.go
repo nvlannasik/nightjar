@@ -83,8 +83,8 @@ func New(d Deps) (*Server, error) {
 	return s, nil
 }
 
-// Handler serves /api/v1: recover, the in-flight and body caps, the 10 s budget, 404/405, the session and
-// CSRF gate (all around the whole generated handler, so an anonymous request is 401 before any body or path
+// Handler serves /api/v1: recover, the in-flight and body caps, the route's time budget (10 s unless routes.go
+// says more), 404/405, the session and CSRF gate (all around the whole generated handler, so an anonymous request is 401 before any body or path
 // parameter is parsed), then the generated router, whose strict middleware applies the role check.
 func (s *Server) Handler() http.Handler {
 	strict := gen.NewStrictHandlerWithOptions(&handlers{Server: s}, []gen.StrictMiddlewareFunc{roleMiddleware},
