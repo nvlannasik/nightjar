@@ -39,9 +39,11 @@ var (
 	errForbidden       = &apiError{http.StatusForbidden, "forbidden", "your role cannot do this", 0}
 	errInvalidCreds    = &apiError{http.StatusUnauthorized, "invalid_credentials", "wrong username or password", 0}
 	errUnavailable     = &apiError{http.StatusServiceUnavailable, "unavailable", "try again shortly", 0}
-	errBusy            = &apiError{http.StatusServiceUnavailable, "busy", "too many sign-ins at once; try again", 1}
+	errBusy            = &apiError{http.StatusServiceUnavailable, "busy", "too many requests at once; try again", 1}
 	errWeakPassword    = &apiError{http.StatusUnprocessableEntity, "weak_password", "the new password must be 12 to 128 characters", 0}
 	errCSRF            = &apiError{http.StatusForbidden, "csrf", "missing or wrong CSRF token", 0}
+	errTooLarge        = &apiError{http.StatusRequestEntityTooLarge, "too_large", "the request body is over 16 KiB", 0}
+	errUnreadBody      = &apiError{http.StatusBadRequest, "bad_request", "could not read the request body", 0}
 	errInternal        = &apiError{http.StatusInternalServerError, "internal", "internal error", 0}
 )
 

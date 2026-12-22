@@ -17,7 +17,7 @@ var (
 func TestAnotherAddressCannotKeepTheOwnerOut(t *testing.T) {
 	r := newRig(t)
 	r.addUser("alice", "developer")
-	for i := range 120 {
+	for i := range 70 { // past the 60 s cap
 		r.now = r.now.Add(time.Second)
 		if c := r.login("alice", "wrong-password-here", attacker).Code; c != 401 && c != 429 {
 			t.Fatalf("second %d: attacker got %d", i, c)

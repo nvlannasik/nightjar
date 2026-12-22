@@ -18,6 +18,7 @@ paths:
       responses:
         '200': {description: Signed in, content: {application/json: {schema: {$ref: '#/components/schemas/Me'}}}}
         '401': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
         '429':
           description: Throttled (code throttled)
           headers:
@@ -46,6 +47,7 @@ paths:
       responses:
         '204': {description: Changed}
         '401': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /users:
     get:
@@ -74,6 +76,7 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /users/{id}:
     parameters:
@@ -98,6 +101,7 @@ paths:
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /users/{id}/password:
     parameters:
@@ -114,6 +118,7 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /users/{id}/sessions:
     parameters:

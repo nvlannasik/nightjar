@@ -30,7 +30,8 @@ type Server struct {
 	// inflight holds the users.BackoffKey of each sign-in or password check between Wait and Fail/Succeed.
 	// In-process only, which is right while the agent runs a single replica.
 	inflight sync.Map
-	dummy    string // a real hash no password matches, verified for unknown users so they cost the same time
+	slots    chan struct{} // one per request in flight, maxInFlight in all
+	dummy    string        // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
 // New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
@@ -48,7 +49,7 @@ func New(d Deps) (*Server, error) {
 	if d.Hash == nil {
 		d.Hash = passhash.Hash
 	}
-	s := &Server{d: d}
+	s := &Server{d: d, slots: make(chan struct{}, maxInFlight)}
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)
@@ -56,9 +57,9 @@ func New(d Deps) (*Server, error) {
 	return s, nil
 }
 
-// Handler serves /api/v1: recover, the 10 s budget, 404/405, the session and CSRF gate (all around the
-// whole generated handler, so an anonymous request is 401 before any body or path parameter is read), then
-// the generated router, whose strict middleware applies the role check.
+// Handler serves /api/v1: recover, the in-flight and body caps, the 10 s budget, 404/405, the session and
+// CSRF gate (all around the whole generated handler, so an anonymous request is 401 before any body or path
+// parameter is parsed), then the generated router, whose strict middleware applies the role check.
 func (s *Server) Handler() http.Handler {
 	strict := gen.NewStrictHandlerWithOptions(&handlers{Server: s}, []gen.StrictMiddlewareFunc{roleMiddleware},
 		gen.StrictHTTPServerOptions{RequestErrorHandlerFunc: writeBadRequest, ResponseErrorHandlerFunc: writeAPIError})

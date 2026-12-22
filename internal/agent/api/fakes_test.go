@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"strconv"
@@ -195,7 +196,7 @@ func (f *fakeSessions) Create(_ context.Context, uid int64, ua, ip string, now t
 func (f *fakeSessions) Lookup(ctx context.Context, token string, now time.Time) (users.Session, users.User, bool, error) {
 	f.mu.Lock()
 	s, ok := f.rows[token]
-	err := f.err
+	err := cmp.Or(f.err, ctx.Err()) // like the real store on an ended context
 	f.mu.Unlock()
 	if err != nil {
 		return users.Session{}, users.User{}, false, err
@@ -280,11 +281,11 @@ func (f *fakeThrottle) Wait(_ context.Context, name, ip string, now time.Time) (
 	return max(wait, 0), nil
 }
 
-func (f *fakeThrottle) Fail(_ context.Context, name, ip string, now time.Time) error {
+func (f *fakeThrottle) Fail(ctx context.Context, name, ip string, now time.Time) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.err != nil {
-		return f.err
+	if err := cmp.Or(f.err, ctx.Err()); err != nil { // like the real store on an ended context
+		return err
 	}
 	f.fails++
 	f.userFails[users.BackoffKey(name, ip)]++

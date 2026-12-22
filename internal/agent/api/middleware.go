@@ -1,8 +1,11 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"crypto/subtle"
+	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/netip"
@@ -15,10 +18,15 @@ import (
 )
 
 const (
-	cookieName    = "__Host-nj_session"
-	requestBudget = 10 * time.Second
-	apiPrefix     = "/api/v1"
+	cookieName = "__Host-nj_session"
+	apiPrefix  = "/api/v1"
+
+	// Internet traffic must not starve the agent that shares this process (R21).
+	maxInFlight = 16
+	maxBody     = 16 << 10
 )
+
+var requestBudget = 10 * time.Second // a var so a test can shorten it
 
 // reqInfo rides the request context: the handlers need the response writer (Set-Cookie), the request
 // (address, user agent) and the session's token, none of which the strict interface passes them.
@@ -57,10 +65,21 @@ func clientIP(r *http.Request) string {
 	return ""
 }
 
-// gate runs around the whole generated handler: budget, 404/405 in the Error shape, session lookup,
-// 401 for a non-public operation without a user, and CSRF for writes.
+// gate runs around the whole generated handler: the in-flight and body caps, budget, 404/405 in the Error
+// shape, session lookup, 401 for a non-public operation without a user, and CSRF for writes.
 func (s *Server) gate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case s.slots <- struct{}{}:
+			defer func() { <-s.slots }()
+		default:
+			writeAPIError(w, r, errBusy)
+			return
+		}
+		if err := readBody(w, r); err != nil {
+			writeAPIError(w, r, err)
+			return
+		}
 		ctx, cancel := context.WithTimeout(r.Context(), requestBudget)
 		defer cancel()
 		op, allow := resolve(r.Method, strings.TrimPrefix(r.URL.Path, apiPrefix))
@@ -76,6 +95,25 @@ func (s *Server) gate(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+// readBody reads the whole body before anything else runs, so an oversized one touches no store and a
+// stalled one gives its slot back when the read deadline passes.
+func readBody(w http.ResponseWriter, r *http.Request) error {
+	if r.ContentLength == 0 {
+		return nil
+	}
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(requestBudget)) // unsupported only by test recorders
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	var tooBig *http.MaxBytesError
+	if errors.As(err, &tooBig) {
+		return errTooLarge
+	}
+	if err != nil {
+		return errUnreadBody
+	}
+	r.Body = io.NopCloser(bytes.NewReader(b))
+	return nil
 }
 
 func writeNoRoute(w http.ResponseWriter, allow []string) {
