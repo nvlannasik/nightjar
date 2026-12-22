@@ -21,6 +21,7 @@ type fakeUsers struct {
 	err       error
 	deadline  time.Time // of the last ByUsername call
 	createdBy *int64    // of the last Create
+	sess      *fakeSessions
 }
 
 func newFakeUsers() *fakeUsers { return &fakeUsers{byID: map[int64]*users.User{}} }
@@ -64,6 +65,11 @@ func (f *fakeUsers) SetPassword(_ context.Context, id int64, h string) error {
 	defer f.mu.Unlock()
 	f.byID[id].PasswordHash = h
 	return nil
+}
+
+func (f *fakeUsers) SetPasswordAndRevoke(ctx context.Context, id int64, h, keep string) error {
+	f.sess.deleteOthers(id, keep)
+	return f.SetPassword(ctx, id, h)
 }
 
 func (f *fakeUsers) TouchLogin(_ context.Context, id int64) error {
@@ -177,7 +183,8 @@ type fakeSessions struct {
 }
 
 func newFakeSessions(u *fakeUsers) *fakeSessions {
-	return &fakeSessions{users: u, rows: map[string]*fakeSess{}}
+	u.sess = &fakeSessions{users: u, rows: map[string]*fakeSess{}}
+	return u.sess
 }
 
 func (f *fakeSessions) Create(_ context.Context, uid int64, ua, ip string, now time.Time) (string, string, error) {
@@ -220,10 +227,11 @@ func (f *fakeSessions) Delete(_ context.Context, token string) error {
 }
 
 func (f *fakeSessions) DeleteForUser(_ context.Context, uid int64) error {
-	return f.DeleteOthers(context.Background(), uid, "")
+	f.deleteOthers(uid, "")
+	return nil
 }
 
-func (f *fakeSessions) DeleteOthers(_ context.Context, uid int64, keep string) error {
+func (f *fakeSessions) deleteOthers(uid int64, keep string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for k, s := range f.rows {
@@ -231,7 +239,6 @@ func (f *fakeSessions) DeleteOthers(_ context.Context, uid int64, keep string) e
 			delete(f.rows, k)
 		}
 	}
-	return nil
 }
 
 func (f *fakeSessions) Prune(context.Context, time.Time) (int64, error) { return 0, nil }

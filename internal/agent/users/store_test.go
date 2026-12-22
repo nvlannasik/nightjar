@@ -166,22 +166,37 @@ func TestDeleteForUserRevokes(t *testing.T) {
 	}
 }
 
-func TestDeleteOthersKeepsOne(t *testing.T) {
+func TestSetPasswordAndRevoke(t *testing.T) {
 	ctx := context.Background()
 	pool := newDB(t)
 	s, ss := NewStore(pool), NewSessions(pool)
-	a := mkUser(t, s, "a")
+	a, b := mkUser(t, s, "a"), mkUser(t, s, "b")
 	now := time.Now()
 	keep, _, _ := ss.Create(ctx, a.ID, "", "", now)
 	other, _, _ := ss.Create(ctx, a.ID, "", "", now)
-	if err := ss.DeleteOthers(ctx, a.ID, keep); err != nil {
+	bobs, _, _ := ss.Create(ctx, b.ID, "", "", now)
+	live := func(tok string) bool { _, _, ok, _ := ss.Lookup(ctx, tok, now); return ok }
+	hash := func() string { u, _, _ := s.ByID(ctx, a.ID); return u.PasswordHash }
+
+	if err := s.SetPasswordAndRevoke(ctx, a.ID, "h2", keep); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, ok, _ := ss.Lookup(ctx, keep, now); !ok {
-		t.Fatal("kept session gone")
+	if hash() != "h2" || !live(keep) || live(other) || !live(bobs) {
+		t.Fatalf("own change: hash %q keep %v other %v bob %v", hash(), live(keep), live(other), live(bobs))
 	}
-	if _, _, ok, _ := ss.Lookup(ctx, other, now); ok {
-		t.Fatal("other session survived")
+	// the sessions cannot be deleted: the password must not change either
+	if _, err := pool.Exec(ctx, `CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE 'dropped'; END $$;
+		CREATE TRIGGER refuse BEFORE DELETE ON sessions EXECUTE FUNCTION refuse()`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetPasswordAndRevoke(ctx, a.ID, "h3", ""); err == nil || hash() != "h2" {
+		t.Fatalf("err %v, hash %q: the two writes are not one transaction", err, hash())
+	}
+	if _, err := pool.Exec(ctx, `DROP TRIGGER refuse ON sessions`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetPasswordAndRevoke(ctx, a.ID, "h3", ""); err != nil || hash() != "h3" || live(keep) || !live(bobs) {
+		t.Fatalf("reset: %v hash %q keep %v bob %v", err, hash(), live(keep), live(bobs))
 	}
 }
 

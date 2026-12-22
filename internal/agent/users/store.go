@@ -174,9 +174,18 @@ func (s *Store) Update(ctx context.Context, id int64, p Patch) (User, error) {
 	return u, tx.Commit(ctx)
 }
 
-// SetPassword stores a new hash.
+// SetPassword stores a new hash of the same password (a rehash); a new password goes through SetPasswordAndRevoke.
 func (s *Store) SetPassword(ctx context.Context, id int64, hash string) error {
 	_, err := s.pool.Exec(ctx, `UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, id, hash)
+	return err
+}
+
+// SetPasswordAndRevoke stores a new password's hash and ends the user's sessions, except the one holding
+// keepToken ("" keeps none). One statement, so a failure in between cannot leave the old sessions alive.
+func (s *Store) SetPasswordAndRevoke(ctx context.Context, id int64, hash, keepToken string) error {
+	_, err := s.pool.Exec(ctx,
+		`WITH revoked AS (DELETE FROM sessions WHERE user_id = $1 AND id_hash <> $3)
+     UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1`, id, hash, hashToken(keepToken))
 	return err
 }
 

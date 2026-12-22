@@ -134,11 +134,8 @@ func (s *Server) SetUserPassword(ctx context.Context, req gen.SetUserPasswordReq
 	if err != nil {
 		return nil, s.hashErr(ctx, err)
 	}
-	if err := s.d.Users.SetPassword(ctx, req.Id, hash); err != nil {
+	if err := s.d.Users.SetPasswordAndRevoke(ctx, req.Id, hash, ""); err != nil {
 		return nil, s.storeErr(ctx, "set password", err)
-	}
-	if err := s.d.Sessions.DeleteForUser(ctx, req.Id); err != nil {
-		return nil, s.unavailable(ctx, "revoke sessions", err)
 	}
 	return gen.SetUserPassword204Response{}, nil
 }

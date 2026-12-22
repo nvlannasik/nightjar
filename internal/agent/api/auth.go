@@ -207,11 +207,8 @@ func (s *Server) ChangeOwnPassword(ctx context.Context, req gen.ChangeOwnPasswor
 	if err != nil {
 		return nil, s.hashErr(ctx, err)
 	}
-	if err := s.d.Users.SetPassword(ctx, u.ID, h); err != nil {
+	if err := s.d.Users.SetPasswordAndRevoke(ctx, u.ID, h, info.token); err != nil {
 		return nil, s.unavailable(ctx, "set password", err)
-	}
-	if err := s.d.Sessions.DeleteOthers(ctx, u.ID, info.token); err != nil {
-		return nil, s.unavailable(ctx, "revoke other sessions", err)
 	}
 	return gen.ChangeOwnPassword204Response{}, nil
 }

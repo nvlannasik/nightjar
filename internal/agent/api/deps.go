@@ -17,6 +17,7 @@ type UserStore interface {
 	List(ctx context.Context) ([]users.User, error)
 	Update(ctx context.Context, id int64, p users.Patch) (users.User, error)
 	SetPassword(ctx context.Context, id int64, hash string) error
+	SetPasswordAndRevoke(ctx context.Context, id int64, hash, keepToken string) error
 	TouchLogin(ctx context.Context, id int64) error
 }
 
@@ -26,7 +27,6 @@ type SessionStore interface {
 	Lookup(ctx context.Context, token string, now time.Time) (users.Session, users.User, bool, error)
 	Delete(ctx context.Context, token string) error
 	DeleteForUser(ctx context.Context, userID int64) error
-	DeleteOthers(ctx context.Context, userID int64, keepToken string) error
 	Prune(ctx context.Context, now time.Time) (int64, error)
 }
 

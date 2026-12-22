@@ -94,15 +94,9 @@ func (s *Sessions) Delete(ctx context.Context, token string) error {
 	return err
 }
 
-// DeleteForUser ends every session of a user (password reset, disable).
+// DeleteForUser ends every session of a user (disabled, or an admin revokes them).
 func (s *Sessions) DeleteForUser(ctx context.Context, userID int64) error {
 	_, err := s.pool.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1`, userID)
-	return err
-}
-
-// DeleteOthers ends every session of a user except the one holding keepToken (password change).
-func (s *Sessions) DeleteOthers(ctx context.Context, userID int64, keepToken string) error {
-	_, err := s.pool.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1 AND id_hash <> $2`, userID, hashToken(keepToken))
 	return err
 }
 
