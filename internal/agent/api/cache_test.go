@@ -9,6 +9,22 @@ import (
 	"time"
 )
 
+// queued waits until n callers wait on key's flight, so a test fails if single-flight breaks instead of sleeping.
+func queued[K comparable, V any](t *testing.T, c *ttlCache[K, V], key K, n int32) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		c.mu.Lock()
+		f := c.flights[key]
+		c.mu.Unlock()
+		if f != nil && f.waiters.Load() >= n {
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatalf("%d callers never queued", n)
+}
+
 func TestCacheSingleLoad(t *testing.T) {
 	c := newTTLCache[string, int](time.Minute, time.Now)
 	var loads atomic.Int32
@@ -24,7 +40,7 @@ func TestCacheSingleLoad(t *testing.T) {
 			}
 		}()
 	}
-	time.Sleep(50 * time.Millisecond)
+	queued(t, c, "k", 19)
 	close(release)
 	wg.Wait()
 	if loads.Load() != 1 {
@@ -69,7 +85,7 @@ func TestCacheFailureIsNotKeptAndNextWaiterLoads(t *testing.T) {
 		v, _ := c.get(context.Background(), "k", func(context.Context) (int, error) { return 9, nil })
 		got <- v
 	}()
-	time.Sleep(50 * time.Millisecond) // the second caller is now waiting on the first
+	queued(t, c, "k", 1)
 	close(release)
 	if err := <-failed; err == nil {
 		t.Fatal("the loader's error was swallowed")
@@ -92,5 +108,70 @@ func TestCacheExpires(t *testing.T) {
 	now = now.Add(2)
 	if v, _ := c.get(context.Background(), "k", load); v != 2 {
 		t.Fatal(v)
+	}
+}
+
+func TestCachePanicDoesNotWedgeKey(t *testing.T) {
+	c := newTTLCache[string, int](time.Minute, time.Now)
+	started, release := make(chan struct{}), make(chan struct{})
+	panicked := make(chan any)
+	go func() {
+		defer func() { panicked <- recover() }()
+		_, _ = c.get(context.Background(), "k", func(context.Context) (int, error) { close(started); <-release; panic("boom") })
+	}()
+	<-started
+	got := make(chan int)
+	go func() {
+		v, _ := c.get(context.Background(), "k", func(context.Context) (int, error) { return 3, nil })
+		got <- v
+	}()
+	queued(t, c, "k", 1)
+	close(release)
+	if <-panicked == nil {
+		t.Fatal("the panic did not reach the caller")
+	}
+	if v := <-got; v != 3 {
+		t.Fatalf("the queued waiter: %d", v)
+	}
+	if v, err := c.get(context.Background(), "k2", func(context.Context) (int, error) { return 4, nil }); v != 4 || err != nil {
+		t.Fatal(v, err)
+	}
+	c.mu.Lock()
+	delete(c.entries, "k")
+	c.mu.Unlock()
+	if v, _ := c.get(context.Background(), "k", func(context.Context) (int, error) { return 5, nil }); v != 5 {
+		t.Fatalf("a later caller: %d", v)
+	}
+}
+
+func TestCacheLoadSurvivesFirstCallerLeaving(t *testing.T) {
+	c := newTTLCache[string, int](time.Minute, time.Now)
+	var loads atomic.Int32
+	started, release := make(chan struct{}), make(chan struct{})
+	ctx, cancel := context.WithCancel(context.Background())
+	first := make(chan int)
+	go func() {
+		v, _ := c.get(ctx, "k", func(lctx context.Context) (int, error) {
+			loads.Add(1)
+			close(started)
+			<-release
+			return 8, lctx.Err()
+		})
+		first <- v
+	}()
+	<-started
+	second := make(chan int)
+	go func() {
+		v, _ := c.get(context.Background(), "k", func(context.Context) (int, error) { loads.Add(1); return 0, nil })
+		second <- v
+	}()
+	queued(t, c, "k", 1)
+	cancel() // the client that started the load disconnects
+	close(release)
+	if v := <-second; v != 8 {
+		t.Fatalf("waiter got %d", v)
+	}
+	if v := <-first; v != 8 || loads.Load() != 1 {
+		t.Fatalf("first %d, %d loads", v, loads.Load())
 	}
 }

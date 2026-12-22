@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
-	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 )
 
 // openCountTTL is how long the rail badge's count is reused: every page asks for it.
@@ -39,7 +38,7 @@ func (h *handlers) ListIncidents(ctx context.Context, req gen.ListIncidentsReque
 	return gen.ListIncidents200JSONResponse{Items: items, Total: pg.Total, Capped: pg.Capped, HasMore: pg.HasMore, Clusters: clusters}, nil
 }
 
-// CountOpen answers the rail badge's count, cached.
+// CountOpenIncidents answers the rail badge's count, cached.
 func (h *handlers) CountOpenIncidents(ctx context.Context, _ gen.CountOpenIncidentsRequestObject) (gen.CountOpenIncidentsResponseObject, error) {
 	c, err := h.openCache.get(ctx, struct{}{}, func(ctx context.Context) (openCount, error) {
 		n, capped, err := h.d.Incidents.CountOpen(ctx)
@@ -77,5 +76,3 @@ func (h *handlers) ListPostmortems(context.Context, gen.ListPostmortemsRequestOb
 func (h *handlers) ListDigests(context.Context, gen.ListDigestsRequestObject) (gen.ListDigestsResponseObject, error) {
 	return nil, errNotImplemented
 }
-
-var _ IncidentReader = (*incidents.Store)(nil)

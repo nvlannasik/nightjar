@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"errors"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -23,9 +25,10 @@ type cacheEntry[V any] struct {
 }
 
 type flight[V any] struct {
-	done chan struct{}
-	v    V
-	err  error
+	done    chan struct{}
+	waiters atomic.Int32 // callers queued behind the loader; a test reads it
+	v       V
+	err     error
 }
 
 func newTTLCache[K comparable, V any](ttl time.Duration, now func() time.Time) *ttlCache[K, V] {
@@ -40,6 +43,7 @@ func (c *ttlCache[K, V]) get(ctx context.Context, key K, load func(context.Conte
 			return e.v, nil
 		}
 		if f, ok := c.flights[key]; ok {
+			f.waiters.Add(1)
 			c.mu.Unlock()
 			select {
 			case <-f.done:
@@ -56,8 +60,20 @@ func (c *ttlCache[K, V]) get(ctx context.Context, key K, load func(context.Conte
 		c.flights[key] = f
 		c.mu.Unlock()
 
-		f.v, f.err = load(ctx)
+		c.run(ctx, key, f, load)
+		return f.v, f.err
+	}
+}
 
+var errLoadPanicked = errors.New("cache: load panicked")
+
+// run loads for f and always finishes the flight, even on a panic (which keeps going up to the recover
+// middleware): a panicking load stores nothing and wakes the waiters, the next of which loads. The load runs
+// detached from the first caller's ctx, so a client that disconnects does not fail it for the others; the
+// request budget still bounds it.
+func (c *ttlCache[K, V]) run(ctx context.Context, key K, f *flight[V], load func(context.Context) (V, error)) {
+	f.err = errLoadPanicked
+	defer func() {
 		c.mu.Lock()
 		delete(c.flights, key)
 		if f.err == nil {
@@ -65,6 +81,8 @@ func (c *ttlCache[K, V]) get(ctx context.Context, key K, load func(context.Conte
 		}
 		c.mu.Unlock()
 		close(f.done)
-		return f.v, f.err
-	}
+	}()
+	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), requestBudget)
+	defer cancel()
+	f.v, f.err = load(lctx)
 }
