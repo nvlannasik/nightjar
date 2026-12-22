@@ -25,6 +25,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/mcpsqs"
+	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
 	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
@@ -36,6 +37,7 @@ import (
 	"github.com/nvlannasik/nightjar/migrations"
 	"github.com/nvlannasik/nightjar/pkg/cache"
 	"github.com/nvlannasik/nightjar/pkg/db"
+	wirellm "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"github.com/nvlannasik/nightjar/pkg/sqsrpc"
 	"github.com/nvlannasik/nightjar/prompts"
@@ -148,7 +150,9 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 	if a.reg.Strict {
 		names = a.reg.Names
 	}
-	srv, err := api.New(api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now,
+	routes, routesErr := llm.RouterRegistry(a.cfg.LLM.Provider, a.ext.Getenv)
+	srv, err := api.New(api.Deps{Config: a.cfg, Routes: routes, RoutesErr: routesErr, LocalTools: a.localTools, Model: a.peekModel,
+		Users: st, Sessions: ss, Throttle: th, Now: time.Now,
 		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names,
 		Remediations: remediation.NewStore(a.apiPool), Usage: usage.New(a.apiPool), Trace: trace.NewStore(a.apiPool),
 		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: people.New(a.ext.Slack),
@@ -324,3 +328,19 @@ func (a *Agent) threadCluster(ctx context.Context, thread string) (string, bool)
 }
 
 func port(cfg config.Config) string { return ":" + strconv.Itoa(cfg.Port) }
+
+// localTools is the local cluster's tool list, looked up when asked: the API is built before the MCP client.
+func (a *Agent) localTools(ctx context.Context) ([]wirellm.ToolDefinition, error) {
+	if a.tools == nil {
+		return nil, errors.New("MCP is not connected")
+	}
+	return cluster.LocalTools(ctx, a.reg, a.tools)
+}
+
+// peekModel is the shared model cache's Peek (never waits); none before it is built.
+func (a *Agent) peekModel(ctx context.Context, cl, ns string) *onboarding.ClusterModel {
+	if a.models == nil {
+		return nil
+	}
+	return a.models.Peek(ctx, cl, ns)
+}

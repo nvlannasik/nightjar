@@ -283,19 +283,6 @@ func TestHostsAreForReadOnlyAndUp(t *testing.T) {
 	}
 }
 
-func TestTheOtherFourOperationsAnswer501(t *testing.T) {
-	fx := newHostsRig(t, standardFake())
-	for _, p := range []string{"/topology", "/clusters", "/clusters/dev/inventory", "/clusters/dev/model", "/clusters/dev/model?ns=shop"} {
-		code, body := fx.getAs("read_only", p)
-		if code != 501 || !strings.Contains(body, `"not_implemented"`) {
-			t.Errorf("%s: %d %s", p, code, body)
-		}
-		if c, _ := fx.get(p); c != 501 {
-			t.Errorf("%s as admin: %d", p, c)
-		}
-	}
-}
-
 // A request that waits for the model and runs out of its own budget is a 503; the load goes on for the next.
 func TestHostsRequestPastItsBudgetIs503(t *testing.T) {
 	src := standardFake()

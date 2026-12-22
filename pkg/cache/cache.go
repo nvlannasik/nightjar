@@ -27,6 +27,10 @@ type Config struct {
 	TLS      bool
 }
 
+// KeySpace is one key prefix a writer owns and what its keys hold. Each writing package exports a list of
+// these, and the topology page shows them: the list cannot fall behind the code it describes.
+type KeySpace struct{ Prefix, Holds string }
+
 // Client is the command surface the agent needs. A missing key is (zero, false, nil), never an
 // error. TTLs are whole seconds (SET EX) except SetNX, which leases in milliseconds (PX).
 type Client interface {

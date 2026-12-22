@@ -32,6 +32,15 @@ const (
 	keyVm      = "vm"
 )
 
+// Keys is every prefix this package writes, in the TS REDIS_KEYS order.
+var Keys = []cache.KeySpace{
+	{Prefix: keyConv, Holds: "conversation history, per Slack thread"},
+	{Prefix: keyRca, Holds: "whether an RCA has been sent, per thread"},
+	{Prefix: keySkills, Holds: "playbook names selected for a thread"},
+	{Prefix: keyCluster, Holds: "the cluster a thread is bound to (multi-cluster)"},
+	{Prefix: keyVm, Holds: "the VM a thread is bound to (VM agent)"},
+}
+
 // ThreadSummary is the dashboard's /memory/threads row. TTLSeconds is nil in-process.
 type ThreadSummary struct {
 	ThreadID   string   `json:"threadId"`

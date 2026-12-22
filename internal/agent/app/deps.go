@@ -86,6 +86,9 @@ type Agent struct {
 	pmStore    *postmortem.Store
 	digests    *digest.Store
 	api        *api.Server // nil without Postgres
+	// models is the cluster model cache the Slack tour and the dashboard share; nil until buildSlack, which is
+	// after the API is built, so the API looks it up when asked.
+	models *onboarding.ClusterModelCache
 
 	// sign-in housekeeping, set only with Postgres; now is the clock (time.Now unless a test sets it).
 	now           func() time.Time
@@ -196,10 +199,10 @@ func (a *Agent) buildSlack(context.Context) error {
 		Graphs: graphs, Investigator: w, Followup: w, DelegationHint: a.delegationHint,
 		AutoSeverities: cfg.Postmortem.AutoSeverities, LearnReaction: cfg.Slack.LearnReaction})
 	w.Attach(a.router)
-	models := onboarding.NewClusterModelCache(func(ctx context.Context, cl, ns string) *onboarding.ClusterModel {
+	a.models = onboarding.NewClusterModelCache(func(ctx context.Context, cl, ns string) *onboarding.ClusterModel {
 		return onboarding.BuildClusterModel(ctx, onboarding.Sources{Tools: a.tools, Graphs: graphs, Locator: locator, Overlay: overlay, Reg: a.reg}, cl, ns)
 	}, 0, nil)
-	a.app = slackapp.New(a.appDeps(w, dedup, models))
+	a.app = slackapp.New(a.appDeps(w, dedup, a.models))
 	a.router.Postmortem = a.app.AutoPostmortem
 	a.notifier = &slack.CutNotifier{Poster: a.ext.Slack, Resume: resume, InFlight: inflight, Forget: a.router.Forget}
 	a.resumer = &intake.Resumer{R: a.router, Queue: resume, Stopping: a.stopping.Load}

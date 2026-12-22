@@ -22,6 +22,9 @@ const (
 	renew     = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("pexpire", KEYS[1], ARGV[2]) else return 0 end`
 )
 
+// Keys is the prefix the lock writes.
+var Keys = []cache.KeySpace{{Prefix: keyPrefix, Holds: "which pod is running a Slack thread's turn, 60s lease"}}
+
 // Options are the TS ThreadLockOptions; zero values take the TS defaults. Now, Sleep and Ticker
 // are the injectable clock (nil = real time).
 type Options struct {

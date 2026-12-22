@@ -2,6 +2,7 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -9,9 +10,12 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/hosts"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
+	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
+	wire "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/passhash"
 )
 
@@ -35,10 +39,18 @@ type Deps struct {
 	// Hosts is what the Hosts page reads and HostClusters the clusters it reads them from; both are read only.
 	Hosts        hosts.Source
 	HostClusters hosts.Clusters
-	Prices       map[string]llm.Price
-	TracingURL   string
-	Now          func() time.Time
-	Log          *slog.Logger
+	// Topology: the process's configuration, its router registry (nil unless the provider is the router, or
+	// RoutesErr says why not) and the local MCP server's tool list, read when asked: the API is built before
+	// the MCP client is. Model is the onboarding cache's Peek, which never waits; nil is none built yet.
+	Config     config.Config
+	Routes     *llm.Registry
+	RoutesErr  error
+	LocalTools func(ctx context.Context) ([]wire.ToolDefinition, error)
+	Model      func(ctx context.Context, cluster, ns string) *onboarding.ClusterModel
+	Prices     map[string]llm.Price
+	TracingURL string
+	Now        func() time.Time
+	Log        *slog.Logger
 	// Verify and Hash default to passhash's; tests wrap them to count calls or answer ErrBusy.
 	Verify func(password, encoded string) (bool, error)
 	Hash   func(password string) (string, error)
@@ -55,7 +67,9 @@ type Server struct {
 	overCache *ttlCache[overview.Range, overview.Overview]
 	// hostsCache holds the one model behind the three hosts operations (E1).
 	hostsCache *ttlCache[struct{}, hosts.Model]
-	dummy      string // a real hash no password matches, verified for unknown users so they cost the same time
+	toolsCache *ttlCache[struct{}, []wire.ToolDefinition]
+	invCache   *ttlCache[string, inventory] // by cluster
+	dummy      string                       // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
 // New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
@@ -75,7 +89,9 @@ func New(d Deps) (*Server, error) {
 	}
 	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now, requestBudget),
 		overCache:  newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now, requestBudget),
-		hostsCache: newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget)}
+		hostsCache: newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget),
+		toolsCache: newTTLCache[struct{}, []wire.ToolDefinition](clustersTTL, d.Now, requestBudget),
+		invCache:   newTTLCache[string, inventory](clustersTTL, d.Now, budgetOf("getClusterInventory"))}
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)
