@@ -189,14 +189,15 @@ convenience, never the check.
 the Pi, ~50–100 ms per hash measured on worker1). Admins set an initial password; the user may change
 their own. A disabled user's sessions are deleted at once.
 
-**Sign-in throttling, never lockout** (decided in this design). The page is public, so a hard
-lockout would let anyone who guesses the admin's username keep the only admin out. Instead: per
-username, failures add a growing delay (1 s, 2 s, 4 s … capped at 60 s) before the next attempt for
-that username is answered; per client address, at most 20 attempts per 10 minutes. The client address
-is Cloudflare's `CF-Connecting-IP`, which the dashboard's nginx forwards as `X-Real-IP` after
-overwriting whatever the request carried; the agent trusts it because `/api/v1/` is reachable only
-through that nginx. If the header is missing, the agent falls back to per-username throttling alone
-and logs once. Responses never say whether the username exists.
+**Sign-in throttling, never lockout** (decided in this design; the key was changed by the 4a final
+review, ruling R20). The page is public, so neither a hard lockout nor a delay shared by everyone who
+types a username is safe: either lets a stranger keep the only admin out. Failures therefore add a
+growing delay (1 s, 2 s, 4 s … capped at 60 s) per **username and client address together**, and a
+client address gets at most 20 failures per 10 minutes. The client address is Cloudflare's
+`CF-Connecting-IP`, which the dashboard's nginx forwards as `X-Real-IP` after overwriting whatever the
+request carried; the agent trusts it because `/api/v1/` is reachable only through that nginx. If the
+header is missing, the agent falls back to the username alone and logs once. Responses never say
+whether the username exists.
 
 **Recovery.** A forgotten admin password is reset with the agent binary itself:
 `kubectl exec deploy/<agent> -- /app users reset-password <username>` prints a one-time password

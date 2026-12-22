@@ -52,7 +52,7 @@
 **Passwords and throttling**
 - **Passwords:** argon2id in PHC string form (`$argon2id$v=19$m=…,t=…,p=…$salt$hash`). Length 12–128 characters, no composition rules.
 - **Throttling, never lockout:**
-  - per username, consecutive failures delay the next attempt by 1 s, 2 s, 4 s … capped at 60 s;
+  - per username and client address together (ruling R20), consecutive failures delay the next attempt by 1 s, 2 s, 4 s … capped at 60 s;
   - per client address, at most 20 attempts per 10 minutes;
   - the address comes from `X-Real-IP` (set by the dashboard's nginx from `CF-Connecting-IP`);
   - with no `X-Real-IP`, only per-username throttling applies, and that is logged once.
@@ -439,6 +439,7 @@
 
   If it is skipped, the agent boots with no users. Then run `kubectl exec deploy/<agent> -- /app users create-admin <name>`, which prints a one-time password to that terminal only.
 
+- [ ] **Step 0 (ruling R24):** Hand the Ingress over in two commits. First set the agent's `ingress.enabled: false`, push, and wait until that Ingress is gone; ingress-nginx's admission webhook refuses a second Ingress on the same host and path. Then continue with the dashboard.
 - [ ] **Step 1:** Commit the change, push, reconcile Flux (annotate the GitRepository and Kustomizations as in 3f), and watch both rollouts. The agent pod must be Ready with 0 restarts.
 - [ ] **Step 2:** Run the live checks and record each result in the ledger:
   1. `https://agent.annasik.cloud/` serves the sign-in page.
