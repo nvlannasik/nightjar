@@ -13,6 +13,7 @@ import (
 // the load running for the others.
 type ttlCache[K comparable, V any] struct {
 	ttl     time.Duration
+	budget  time.Duration // what one load may take
 	now     func() time.Time
 	mu      sync.Mutex
 	entries map[K]cacheEntry[V]
@@ -31,8 +32,8 @@ type flight[V any] struct {
 	err     error
 }
 
-func newTTLCache[K comparable, V any](ttl time.Duration, now func() time.Time) *ttlCache[K, V] {
-	return &ttlCache[K, V]{ttl: ttl, now: now, entries: map[K]cacheEntry[V]{}, flights: map[K]*flight[V]{}}
+func newTTLCache[K comparable, V any](ttl time.Duration, now func() time.Time, budget time.Duration) *ttlCache[K, V] {
+	return &ttlCache[K, V]{ttl: ttl, budget: budget, now: now, entries: map[K]cacheEntry[V]{}, flights: map[K]*flight[V]{}}
 }
 
 func (c *ttlCache[K, V]) get(ctx context.Context, key K, load func(context.Context) (V, error)) (V, error) {
@@ -82,7 +83,7 @@ func (c *ttlCache[K, V]) run(ctx context.Context, key K, f *flight[V], load func
 		c.mu.Unlock()
 		close(f.done)
 	}()
-	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), requestBudget)
+	lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), c.budget)
 	defer cancel()
 	f.v, f.err = load(lctx)
 }

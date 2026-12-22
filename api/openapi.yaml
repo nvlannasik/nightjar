@@ -242,6 +242,127 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /hosts:
+    get:
+      operationId: listHosts
+      description: Every host that reports, grouped by cluster, with each Kubernetes node's live half. One model, read at most every 15 s.
+      responses:
+        '200': {description: The fleet, content: {application/json: {schema: {$ref: '#/components/schemas/Fleet'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /clusters/{name}/hosts:
+    parameters:
+      - {name: name, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: listClusterHosts
+      responses:
+        '200':
+          description: One cluster's hosts and the host actions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [group, actions, unavailable]
+                properties:
+                  group: {$ref: '#/components/schemas/HostGroup'}
+                  actions: {type: array, items: {$ref: '#/components/schemas/HostAction'}}
+                  unavailable: {type: array, items: {type: string}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /hosts/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getHost
+      description: One host by its id (or, for a standalone host, its name), with its 7-day history read outside the cache.
+      responses:
+        '200':
+          description: The host
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [host, history, actions, unavailable]
+                properties:
+                  host: {$ref: '#/components/schemas/HostCard'}
+                  history: {nullable: true, allOf: [{$ref: '#/components/schemas/HostHistory'}]}
+                  actions: {type: array, items: {$ref: '#/components/schemas/HostAction'}}
+                  unavailable: {type: array, items: {type: string}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /topology:
+    get:
+      operationId: getTopology
+      description: What the agent is wired to. No secret is ever emitted; a secret is "set" or "not set".
+      responses:
+        '200': {description: The wiring, content: {application/json: {schema: {$ref: '#/components/schemas/Topology'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '501': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /clusters:
+    get:
+      operationId: listClusters
+      responses:
+        '200':
+          description: The clusters the agent can read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [name, local]
+                      properties:
+                        name: {type: string}
+                        local: {type: boolean}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '501': {$ref: '#/components/responses/Error'}
+  /clusters/{name}/inventory:
+    parameters:
+      - {name: name, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getClusterInventory
+      responses:
+        '200': {description: What the cluster runs, content: {application/json: {schema: {$ref: '#/components/schemas/Inventory'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '501': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /clusters/{name}/model:
+    parameters:
+      - {name: name, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getClusterModel
+      parameters:
+        - {name: ns, in: query, description: One namespace, schema: {type: string}}
+      responses:
+        '200':
+          description: The dependency model of one namespace, null when none has been built
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [model]
+                properties:
+                  model: {nullable: true, allOf: [{$ref: '#/components/schemas/ClusterModel'}]}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '501': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
 components:
   responses:
     Error:
@@ -573,3 +694,390 @@ components:
         day: {type: string, description: YYYY-MM-DD}
         text: {type: string, description: Slack mrkdwn}
         posted_at: {type: string, format: date-time}
+    Tone:
+      type: string
+      enum: ['', ok, warning, critical]
+      x-enum-varnames: [ToneNone, ToneOk, ToneWarning, ToneCritical]
+    Fleet:
+      type: object
+      required: [clusters, standalone, actions, unavailable, summary]
+      properties:
+        clusters: {type: array, items: {$ref: '#/components/schemas/HostGroup'}}
+        standalone: {type: array, items: {$ref: '#/components/schemas/HostCard'}}
+        actions: {type: array, items: {$ref: '#/components/schemas/HostAction'}}
+        unavailable: {type: array, items: {type: string}}
+        summary: {$ref: '#/components/schemas/FleetSummary'}
+    FleetSummary:
+      type: object
+      required: [hosts, clusters, standalone, reporting, need_look, unreachable]
+      properties:
+        hosts: {type: integer}
+        clusters: {type: integer}
+        standalone: {type: integer}
+        reporting: {type: integer}
+        need_look: {type: array, items: {type: string}}
+        unreachable: {type: array, items: {type: string}}
+    HostGroup:
+      type: object
+      required: [name, reachable, note, holders, cards]
+      properties:
+        name: {type: string}
+        reachable: {type: boolean}
+        note: {type: string, nullable: true, description: Why the Kubernetes half is missing, when it is}
+        holders: {type: array, items: {$ref: '#/components/schemas/HostHolder'}}
+        cards: {type: array, items: {$ref: '#/components/schemas/HostCard'}}
+    HostHolder:
+      type: object
+      description: A leader Lease and the node holding it
+      required: [label, node]
+      properties:
+        label: {type: string}
+        node: {type: string}
+    HostCard:
+      type: object
+      required: [id, name, cluster, roles, control_plane, holds, k8s, pods, agent, host, budget, last_action, flags]
+      properties:
+        id: {type: string, description: The host's agent name when one reports, else the Kubernetes node name}
+        name: {type: string}
+        cluster: {type: string, nullable: true}
+        roles: {type: array, items: {type: string}}
+        control_plane: {type: boolean}
+        holds: {type: array, items: {type: string}}
+        k8s: {nullable: true, allOf: [{$ref: '#/components/schemas/HostK8s'}]}
+        pods: {nullable: true, allOf: [{$ref: '#/components/schemas/HostPods'}]}
+        agent: {nullable: true, allOf: [{$ref: '#/components/schemas/HostAgent'}]}
+        host: {nullable: true, allOf: [{$ref: '#/components/schemas/HostMachine'}]}
+        budget: {nullable: true, allOf: [{$ref: '#/components/schemas/HostBudget'}]}
+        last_action: {nullable: true, allOf: [{$ref: '#/components/schemas/HostAction'}]}
+        flags:
+          type: array
+          description: What on this card deserves a look, worst first
+          items: {$ref: '#/components/schemas/HostFlag'}
+    HostK8s:
+      type: object
+      required: [ready, pressure, cordoned, taints]
+      properties:
+        ready: {type: string, nullable: true}
+        pressure: {type: array, items: {type: string}}
+        cordoned: {type: boolean}
+        taints: {type: array, items: {type: string}}
+    HostPods:
+      type: object
+      description: The pods' working set against allocatable, the kubelet's pod-allocatable MemoryPressure signal
+      required: [count, working_set_mi, allocatable_mi, headroom_mi, tone]
+      properties:
+        count: {type: integer}
+        working_set_mi: {type: integer}
+        allocatable_mi: {type: integer}
+        headroom_mi: {type: integer}
+        tone: {$ref: '#/components/schemas/Tone'}
+    HostAgent:
+      type: object
+      required: [version, last_seen_seconds, units]
+      properties:
+        version: {type: string, nullable: true}
+        last_seen_seconds: {type: integer}
+        units: {type: array, items: {type: string}}
+    HostMachine:
+      type: object
+      required: [age_seconds, stale, total_mi, available_mi, anon_mi, cache_mi, swap, all_pods_mi, load, uptime_hours, disk, services, processes]
+      properties:
+        age_seconds: {type: integer}
+        stale: {type: boolean}
+        total_mi: {type: integer}
+        available_mi: {type: integer}
+        anon_mi: {type: integer}
+        cache_mi: {type: integer}
+        swap: {type: string}
+        all_pods_mi: {type: integer, nullable: true}
+        load: {type: array, items: {type: number, format: double}}
+        uptime_hours: {type: number, format: double, nullable: true}
+        disk: {nullable: true, allOf: [{$ref: '#/components/schemas/HostDisk'}]}
+        services: {type: array, items: {$ref: '#/components/schemas/HostService'}}
+        processes: {type: array, items: {$ref: '#/components/schemas/HostProcess'}}
+    HostDisk:
+      type: object
+      required: [total_gi, available_gi, used_pct, tone]
+      properties:
+        total_gi: {type: number, format: double}
+        available_gi: {type: number, format: double}
+        used_pct: {type: integer}
+        tone: {$ref: '#/components/schemas/Tone'}
+    HostService:
+      type: object
+      required: [unit, mi]
+      properties:
+        unit: {type: string}
+        mi: {type: integer}
+    HostProcess:
+      type: object
+      required: [name, pid, mi, where]
+      properties:
+        name: {type: string}
+        pid: {type: integer}
+        mi: {type: integer}
+        where: {type: string}
+    HostBudget:
+      type: object
+      description: A control plane's whole memory as one budget, bottom (pods) to top (available)
+      required: [parts, total_mi, allocatable_mi]
+      properties:
+        parts: {type: array, items: {$ref: '#/components/schemas/BudgetPart'}}
+        total_mi: {type: integer}
+        allocatable_mi: {type: integer}
+    BudgetPart:
+      type: object
+      required: [key, label, mi]
+      properties:
+        key: {type: string}
+        label: {type: string}
+        mi: {type: integer}
+    HostFlag:
+      type: object
+      required: [text, tone]
+      properties:
+        text: {type: string}
+        tone: {$ref: '#/components/schemas/Tone'}
+    HostAction:
+      type: object
+      required: [id, host, unit, action, status, created_at, finished_at, exit_code]
+      properties:
+        id: {type: integer, format: int64}
+        host: {type: string}
+        unit: {type: string}
+        action: {type: string}
+        status: {type: string}
+        created_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time, nullable: true}
+        exit_code: {type: integer, nullable: true}
+    HostHistory:
+      type: object
+      required: [lowest, moved, root_disk, gaps]
+      properties:
+        lowest:
+          type: array
+          description: The lowest available memory per 6 h bucket over 7 days, oldest first; mi is null for a bucket with no report. Empty when the host has no history points at all
+          items: {$ref: '#/components/schemas/LowestBucket'}
+        moved:
+          type: array
+          description: Services and processes that moved by 10Mi or more in 24 h
+          items: {$ref: '#/components/schemas/MovedRow'}
+        root_disk: {nullable: true, allOf: [{$ref: '#/components/schemas/RootDisk'}]}
+        gaps: {type: array, items: {type: string}}
+    LowestBucket:
+      type: object
+      required: [at, mi]
+      properties:
+        at: {type: string, format: date-time, description: The end of the bucket}
+        mi: {type: integer, nullable: true}
+    MovedRow:
+      type: object
+      required: [name, start, end, change]
+      properties:
+        name: {type: string}
+        start: {type: string}
+        end: {type: string}
+        change: {type: string}
+    RootDisk:
+      type: object
+      required: [used_percent, change_per_day, days_to_full, forecast]
+      properties:
+        used_percent: {type: number, format: double}
+        change_per_day: {type: string, nullable: true}
+        days_to_full: {type: number, format: double, nullable: true}
+        forecast: {type: string, nullable: true}
+    Topology:
+      type: object
+      required: [inbound, outbound, provider, registry_error, tools_error, active_client, backends, capabilities]
+      properties:
+        inbound: {type: array, items: {$ref: '#/components/schemas/TopologyNode'}}
+        outbound: {type: array, items: {$ref: '#/components/schemas/TopologyNode'}}
+        provider: {type: string}
+        registry_error: {type: string, nullable: true}
+        tools_error: {type: string, nullable: true, description: The tool list could not be read; capabilities is then empty and this says why}
+        active_client: {nullable: true, allOf: [{$ref: '#/components/schemas/TopologyNode'}]}
+        backends:
+          type: array
+          items:
+            type: object
+            required: [name, kind, model, endpoint, route, via_worker]
+            properties:
+              name: {type: string}
+              kind: {type: string}
+              model: {type: string}
+              endpoint: {type: string}
+              route: {type: string, enum: [heavy, light, unrouted]}
+              via_worker: {type: boolean}
+        capabilities:
+          type: array
+          items:
+            type: object
+            required: [name, tools]
+            properties:
+              name: {type: string}
+              tools:
+                type: array
+                items:
+                  type: object
+                  required: [name, write, summary]
+                  properties:
+                    name: {type: string}
+                    write: {type: boolean}
+                    summary: {type: string, nullable: true}
+    TopologyNode:
+      type: object
+      required: [id, label, detail, meta, configured, icon, children]
+      properties:
+        id: {type: string, nullable: true}
+        label: {type: string}
+        detail: {type: string}
+        meta: {type: string}
+        configured: {type: boolean}
+        icon: {type: string, nullable: true}
+        children:
+          type: array
+          items:
+            type: object
+            required: [id, label, detail]
+            properties:
+              id: {type: string, nullable: true}
+              label: {type: string}
+              detail: {type: string}
+    Inventory:
+      type: object
+      required: [scanned, namespaces]
+      properties:
+        scanned:
+          type: object
+          required: [namespaces, complete]
+          properties:
+            namespaces: {type: integer}
+            complete: {type: boolean}
+        namespaces:
+          type: array
+          items:
+            type: object
+            required: [name, system, workloads, services, ingresses]
+            properties:
+              name: {type: string}
+              system: {type: boolean}
+              workloads:
+                type: array
+                items:
+                  type: object
+                  required: [kind, name, ready, desired, images, managed_by, schedule]
+                  properties:
+                    kind: {type: string}
+                    name: {type: string}
+                    ready: {type: integer, nullable: true}
+                    desired: {type: integer, nullable: true}
+                    images: {type: array, items: {type: string}}
+                    managed_by:
+                      type: object
+                      required: [type, name, namespace, chart, path]
+                      properties:
+                        type: {type: string, enum: [helmrelease, kustomization, helm, unmanaged]}
+                        name: {type: string, nullable: true}
+                        namespace: {type: string, nullable: true}
+                        chart: {type: string, nullable: true}
+                        path: {type: string, nullable: true}
+                    schedule: {type: string, nullable: true}
+              services:
+                type: array
+                items:
+                  type: object
+                  required: [name, type, ports, serves]
+                  properties:
+                    name: {type: string}
+                    type: {type: string}
+                    ports: {type: array, items: {type: string}}
+                    serves: {type: array, items: {type: string}}
+              ingresses:
+                type: array
+                items:
+                  type: object
+                  required: [name, hosts, backends]
+                  properties:
+                    name: {type: string}
+                    hosts: {type: array, items: {type: string}}
+                    backends:
+                      type: array
+                      items:
+                        type: object
+                        required: [host, service]
+                        properties:
+                          host: {type: string}
+                          service: {type: string}
+    GitKey:
+      type: object
+      required: [path, line, key, git_value, drift]
+      properties:
+        path: {type: string}
+        line: {type: integer}
+        key: {type: string}
+        git_value: {type: string}
+        drift: {type: boolean}
+    ClusterModel:
+      type: object
+      required: [snapshot, nodes, edges, external, unknowns, change_at]
+      properties:
+        snapshot:
+          type: object
+          required: [at, applied_revision, repo_revision]
+          properties:
+            at: {type: string, format: date-time}
+            applied_revision: {type: string, nullable: true}
+            repo_revision: {type: string, nullable: true}
+        nodes:
+          type: array
+          items:
+            type: object
+            required: [id, kind, namespace, host, name, workload_kind]
+            properties:
+              id: {type: string}
+              kind: {type: string}
+              namespace: {type: string}
+              host: {type: string, nullable: true}
+              name: {type: string, nullable: true}
+              workload_kind: {type: string, nullable: true}
+        edges:
+          type: array
+          items:
+            type: object
+            required: [from, to, kind, certainty, role, evidence]
+            properties:
+              from: {type: string}
+              to: {type: string}
+              kind: {type: string}
+              certainty: {type: string}
+              role: {type: string, nullable: true}
+              evidence:
+                type: array
+                items:
+                  type: object
+                  required: [type, ref, query, workload, via]
+                  properties:
+                    type: {type: string}
+                    ref: {type: string, nullable: true}
+                    query: {type: string, nullable: true}
+                    workload: {type: string, nullable: true}
+                    via: {type: string, nullable: true}
+        external:
+          type: array
+          items:
+            type: object
+            required: [workload, host, via]
+            properties:
+              workload: {type: string}
+              host: {type: string}
+              via: {type: string}
+        unknowns: {type: array, items: {type: string}}
+        change_at:
+          type: object
+          description: Where each workload's image and replicas are set in Git, by node id
+          additionalProperties:
+            type: object
+            required: [image, replicas]
+            properties:
+              image: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}
+              replicas: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}

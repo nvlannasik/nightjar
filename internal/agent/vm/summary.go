@@ -244,8 +244,9 @@ func sampleRows(points []StoredPoint) []Obj {
 	return out
 }
 
-func gapsOf(points []StoredPoint) []any {
-	var gaps []any
+// Gaps is the last five stretches (TS summarizeHistory's `gaps`) in which the host reported nothing.
+func Gaps(points []StoredPoint) []string {
+	var gaps []string
 	for i := 1; i < len(points); i++ {
 		s := float64(points[i].At.UnixMilli()-points[i-1].At.UnixMilli()) / 1000
 		if s > gapSeconds {
@@ -305,7 +306,7 @@ func SummarizeHistory(node string, points []StoredPoint, hours int) Obj {
 	if d := DiskTrendOf(points); d != nil {
 		out.Set("rootDisk", d.Map())
 	}
-	if g := gapsOf(points); len(g) > 0 {
+	if g := Gaps(points); len(g) > 0 {
 		out.Set("gaps", g)
 	}
 	out.Set("notes", []any{

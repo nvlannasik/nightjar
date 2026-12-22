@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/hosts"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
 	"github.com/nvlannasik/nightjar/pkg/passhash"
@@ -31,6 +32,9 @@ type Deps struct {
 	Overview     OverviewReader
 	Digests      DigestReader
 	Names        NameLookup
+	// Hosts is what the Hosts page reads and HostClusters the clusters it reads them from; both are read only.
+	Hosts        hosts.Source
+	HostClusters hosts.Clusters
 	Prices       map[string]llm.Price
 	TracingURL   string
 	Now          func() time.Time
@@ -49,7 +53,9 @@ type Server struct {
 	slots     chan struct{} // one per request in flight, maxInFlight in all
 	openCache *ttlCache[struct{}, openCount]
 	overCache *ttlCache[overview.Range, overview.Overview]
-	dummy     string // a real hash no password matches, verified for unknown users so they cost the same time
+	// hostsCache holds the one model behind the three hosts operations (E1).
+	hostsCache *ttlCache[struct{}, hosts.Model]
+	dummy      string // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
 // New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
@@ -67,8 +73,9 @@ func New(d Deps) (*Server, error) {
 	if d.Hash == nil {
 		d.Hash = passhash.Hash
 	}
-	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now),
-		overCache: newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now)}
+	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now, requestBudget),
+		overCache:  newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now, requestBudget),
+		hostsCache: newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget)}
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)

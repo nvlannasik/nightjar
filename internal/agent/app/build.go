@@ -152,6 +152,7 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names,
 		Remediations: remediation.NewStore(a.apiPool), Usage: usage.New(a.apiPool), Trace: trace.NewStore(a.apiPool),
 		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: people.New(a.ext.Slack),
+		Hosts: hostsSource{vm.NewStore(a.apiPool), a}, HostClusters: a.hostClusters(),
 		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")})
 	if err != nil {
 		return fmt.Errorf("dashboard API: %w", err)

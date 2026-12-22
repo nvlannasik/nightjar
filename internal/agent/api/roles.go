@@ -46,6 +46,14 @@ var minRole = map[string]Role{
 	"getPostmortem":      RoleReadOnly,
 	"listPostmortems":    RoleReadOnly,
 	"listDigests":        RoleReadOnly,
+
+	"listHosts":           RoleReadOnly,
+	"getHost":             RoleReadOnly,
+	"listClusterHosts":    RoleReadOnly,
+	"listClusters":        RoleReadOnly,
+	"getClusterInventory": RoleReadOnly,
+	"getClusterModel":     RoleReadOnly,
+	"getTopology":         RoleReadOnly,
 }
 
 // roleMiddleware is the strict middleware: the generated code hands it each operation's operationId, so

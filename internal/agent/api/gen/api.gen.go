@@ -16,6 +16,30 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
+// Defines values for InventoryNamespacesWorkloadsManagedByType.
+const (
+	Helm          InventoryNamespacesWorkloadsManagedByType = "helm"
+	Helmrelease   InventoryNamespacesWorkloadsManagedByType = "helmrelease"
+	Kustomization InventoryNamespacesWorkloadsManagedByType = "kustomization"
+	Unmanaged     InventoryNamespacesWorkloadsManagedByType = "unmanaged"
+)
+
+// Valid indicates whether the value is a known member of the InventoryNamespacesWorkloadsManagedByType enum.
+func (e InventoryNamespacesWorkloadsManagedByType) Valid() bool {
+	switch e {
+	case Helm:
+		return true
+	case Helmrelease:
+		return true
+	case Kustomization:
+		return true
+	case Unmanaged:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OverviewBucket.
 const (
 	Day  OverviewBucket = "day"
@@ -70,6 +94,51 @@ func (e Role) Valid() bool {
 	case Developer:
 		return true
 	case ReadOnly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Tone.
+const (
+	ToneCritical Tone = "critical"
+	ToneNone     Tone = ""
+	ToneOk       Tone = "ok"
+	ToneWarning  Tone = "warning"
+)
+
+// Valid indicates whether the value is a known member of the Tone enum.
+func (e Tone) Valid() bool {
+	switch e {
+	case ToneCritical:
+		return true
+	case ToneNone:
+		return true
+	case ToneOk:
+		return true
+	case ToneWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TopologyBackendsRoute.
+const (
+	Heavy    TopologyBackendsRoute = "heavy"
+	Light    TopologyBackendsRoute = "light"
+	Unrouted TopologyBackendsRoute = "unrouted"
+)
+
+// Valid indicates whether the value is a known member of the TopologyBackendsRoute enum.
+func (e TopologyBackendsRoute) Valid() bool {
+	switch e {
+	case Heavy:
+		return true
+	case Light:
+		return true
+	case Unrouted:
 		return true
 	default:
 		return false
@@ -139,6 +208,13 @@ func (e GetOverviewParamsRange) Valid() bool {
 	}
 }
 
+// BudgetPart defines model for BudgetPart.
+type BudgetPart struct {
+	Key   string `json:"key"`
+	Label string `json:"label"`
+	Mi    int    `json:"mi"`
+}
+
 // ChangeEntry defines model for ChangeEntry.
 type ChangeEntry struct {
 	// At as the collector wrote it
@@ -169,6 +245,48 @@ type ChildIncident struct {
 	Id         int64      `json:"id"`
 	ResolvedAt *time.Time `json:"resolved_at"`
 	Subjects   []string   `json:"subjects"`
+}
+
+// ClusterModel defines model for ClusterModel.
+type ClusterModel struct {
+	// ChangeAt Where each workload's image and replicas are set in Git, by node id
+	ChangeAt map[string]struct {
+		Image    *GitKey `json:"image"`
+		Replicas *GitKey `json:"replicas"`
+	} `json:"change_at"`
+	Edges []struct {
+		Certainty string `json:"certainty"`
+		Evidence  []struct {
+			Query    *string `json:"query"`
+			Ref      *string `json:"ref"`
+			Type     string  `json:"type"`
+			Via      *string `json:"via"`
+			Workload *string `json:"workload"`
+		} `json:"evidence"`
+		From string  `json:"from"`
+		Kind string  `json:"kind"`
+		Role *string `json:"role"`
+		To   string  `json:"to"`
+	} `json:"edges"`
+	External []struct {
+		Host     string `json:"host"`
+		Via      string `json:"via"`
+		Workload string `json:"workload"`
+	} `json:"external"`
+	Nodes []struct {
+		Host         *string `json:"host"`
+		Id           string  `json:"id"`
+		Kind         string  `json:"kind"`
+		Name         *string `json:"name"`
+		Namespace    string  `json:"namespace"`
+		WorkloadKind *string `json:"workload_kind"`
+	} `json:"nodes"`
+	Snapshot struct {
+		AppliedRevision *string   `json:"applied_revision"`
+		At              time.Time `json:"at"`
+		RepoRevision    *string   `json:"repo_revision"`
+	} `json:"snapshot"`
+	Unknowns []string `json:"unknowns"`
 }
 
 // Commit defines model for Commit.
@@ -223,6 +341,34 @@ type FieldDiff struct {
 	To    string `json:"to"`
 }
 
+// Fleet defines model for Fleet.
+type Fleet struct {
+	Actions     []HostAction `json:"actions"`
+	Clusters    []HostGroup  `json:"clusters"`
+	Standalone  []HostCard   `json:"standalone"`
+	Summary     FleetSummary `json:"summary"`
+	Unavailable []string     `json:"unavailable"`
+}
+
+// FleetSummary defines model for FleetSummary.
+type FleetSummary struct {
+	Clusters    int      `json:"clusters"`
+	Hosts       int      `json:"hosts"`
+	NeedLook    []string `json:"need_look"`
+	Reporting   int      `json:"reporting"`
+	Standalone  int      `json:"standalone"`
+	Unreachable []string `json:"unreachable"`
+}
+
+// GitKey defines model for GitKey.
+type GitKey struct {
+	Drift    bool   `json:"drift"`
+	GitValue string `json:"git_value"`
+	Key      string `json:"key"`
+	Line     int    `json:"line"`
+	Path     string `json:"path"`
+}
+
 // HarnessEvent defines model for HarnessEvent.
 type HarnessEvent struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -237,6 +383,144 @@ type HarnessEvent struct {
 	// Run "main" or "sub-1"
 	Run  string `json:"run"`
 	Size *int   `json:"size"`
+}
+
+// HostAction defines model for HostAction.
+type HostAction struct {
+	Action     string     `json:"action"`
+	CreatedAt  time.Time  `json:"created_at"`
+	ExitCode   *int       `json:"exit_code"`
+	FinishedAt *time.Time `json:"finished_at"`
+	Host       string     `json:"host"`
+	Id         int64      `json:"id"`
+	Status     string     `json:"status"`
+	Unit       string     `json:"unit"`
+}
+
+// HostAgent defines model for HostAgent.
+type HostAgent struct {
+	LastSeenSeconds int      `json:"last_seen_seconds"`
+	Units           []string `json:"units"`
+	Version         *string  `json:"version"`
+}
+
+// HostBudget A control plane's whole memory as one budget, bottom (pods) to top (available)
+type HostBudget struct {
+	AllocatableMi int          `json:"allocatable_mi"`
+	Parts         []BudgetPart `json:"parts"`
+	TotalMi       int          `json:"total_mi"`
+}
+
+// HostCard defines model for HostCard.
+type HostCard struct {
+	Agent        *HostAgent  `json:"agent"`
+	Budget       *HostBudget `json:"budget"`
+	Cluster      *string     `json:"cluster"`
+	ControlPlane bool        `json:"control_plane"`
+
+	// Flags What on this card deserves a look, worst first
+	Flags []HostFlag   `json:"flags"`
+	Holds []string     `json:"holds"`
+	Host  *HostMachine `json:"host"`
+
+	// Id The host's agent name when one reports
+	Id         string      `json:"id"`
+	K8s        *HostK8s    `json:"k8s"`
+	LastAction *HostAction `json:"last_action"`
+	Name       string      `json:"name"`
+	Pods       *HostPods   `json:"pods"`
+	Roles      []string    `json:"roles"`
+}
+
+// HostDisk defines model for HostDisk.
+type HostDisk struct {
+	AvailableGi float64 `json:"available_gi"`
+	Tone        Tone    `json:"tone"`
+	TotalGi     float64 `json:"total_gi"`
+	UsedPct     int     `json:"used_pct"`
+}
+
+// HostFlag defines model for HostFlag.
+type HostFlag struct {
+	Text string `json:"text"`
+	Tone Tone   `json:"tone"`
+}
+
+// HostGroup defines model for HostGroup.
+type HostGroup struct {
+	Cards   []HostCard   `json:"cards"`
+	Holders []HostHolder `json:"holders"`
+	Name    string       `json:"name"`
+
+	// Note Why the Kubernetes half is missing
+	Note      *string `json:"note"`
+	Reachable bool    `json:"reachable"`
+}
+
+// HostHistory defines model for HostHistory.
+type HostHistory struct {
+	Gaps []string `json:"gaps"`
+
+	// Lowest The lowest available memory per 6 h bucket over 7 days, oldest first; mi is null for a bucket with no report. Empty when the host has no history points at all
+	Lowest []LowestBucket `json:"lowest"`
+
+	// Moved Services and processes that moved by 10Mi or more in 24 h
+	Moved    []MovedRow `json:"moved"`
+	RootDisk *RootDisk  `json:"root_disk"`
+}
+
+// HostHolder A leader Lease and the node holding it
+type HostHolder struct {
+	Label string `json:"label"`
+	Node  string `json:"node"`
+}
+
+// HostK8s defines model for HostK8s.
+type HostK8s struct {
+	Cordoned bool     `json:"cordoned"`
+	Pressure []string `json:"pressure"`
+	Ready    *string  `json:"ready"`
+	Taints   []string `json:"taints"`
+}
+
+// HostMachine defines model for HostMachine.
+type HostMachine struct {
+	AgeSeconds  int           `json:"age_seconds"`
+	AllPodsMi   *int          `json:"all_pods_mi"`
+	AnonMi      int           `json:"anon_mi"`
+	AvailableMi int           `json:"available_mi"`
+	CacheMi     int           `json:"cache_mi"`
+	Disk        *HostDisk     `json:"disk"`
+	Load        []float64     `json:"load"`
+	Processes   []HostProcess `json:"processes"`
+	Services    []HostService `json:"services"`
+	Stale       bool          `json:"stale"`
+	Swap        string        `json:"swap"`
+	TotalMi     int           `json:"total_mi"`
+	UptimeHours *float64      `json:"uptime_hours"`
+}
+
+// HostPods The pods' working set against allocatable, the kubelet's pod-allocatable MemoryPressure signal
+type HostPods struct {
+	AllocatableMi int  `json:"allocatable_mi"`
+	Count         int  `json:"count"`
+	HeadroomMi    int  `json:"headroom_mi"`
+	Tone          Tone `json:"tone"`
+	WorkingSetMi  int  `json:"working_set_mi"`
+}
+
+// HostProcess defines model for HostProcess.
+type HostProcess struct {
+	Mi    int    `json:"mi"`
+	Name  string `json:"name"`
+	Pid   int    `json:"pid"`
+	Where string `json:"where"`
+}
+
+// HostService defines model for HostService.
+type HostService struct {
+	Mi   int    `json:"mi"`
+	Unit string `json:"unit"`
 }
 
 // IncidentDetail defines model for IncidentDetail.
@@ -286,16 +570,75 @@ type IncidentRow struct {
 	Severity   *string    `json:"severity"`
 }
 
+// Inventory defines model for Inventory.
+type Inventory struct {
+	Namespaces []struct {
+		Ingresses []struct {
+			Backends []struct {
+				Host    string `json:"host"`
+				Service string `json:"service"`
+			} `json:"backends"`
+			Hosts []string `json:"hosts"`
+			Name  string   `json:"name"`
+		} `json:"ingresses"`
+		Name     string `json:"name"`
+		Services []struct {
+			Name   string   `json:"name"`
+			Ports  []string `json:"ports"`
+			Serves []string `json:"serves"`
+			Type   string   `json:"type"`
+		} `json:"services"`
+		System    bool `json:"system"`
+		Workloads []struct {
+			Desired   *int     `json:"desired"`
+			Images    []string `json:"images"`
+			Kind      string   `json:"kind"`
+			ManagedBy struct {
+				Chart     *string                                   `json:"chart"`
+				Name      *string                                   `json:"name"`
+				Namespace *string                                   `json:"namespace"`
+				Path      *string                                   `json:"path"`
+				Type      InventoryNamespacesWorkloadsManagedByType `json:"type"`
+			} `json:"managed_by"`
+			Name     string  `json:"name"`
+			Ready    *int    `json:"ready"`
+			Schedule *string `json:"schedule"`
+		} `json:"workloads"`
+	} `json:"namespaces"`
+	Scanned struct {
+		Complete   bool `json:"complete"`
+		Namespaces int  `json:"namespaces"`
+	} `json:"scanned"`
+}
+
+// InventoryNamespacesWorkloadsManagedByType defines model for Inventory.Namespaces.Workloads.ManagedBy.Type.
+type InventoryNamespacesWorkloadsManagedByType string
+
 // LoginRequest defines model for LoginRequest.
 type LoginRequest struct {
 	Password string `json:"password"`
 	Username string `json:"username"`
 }
 
+// LowestBucket defines model for LowestBucket.
+type LowestBucket struct {
+	// At The end of the bucket
+	At time.Time `json:"at"`
+	Mi *int      `json:"mi"`
+}
+
 // Me defines model for Me.
 type Me struct {
 	CsrfToken string `json:"csrf_token"`
 	User      User   `json:"user"`
+}
+
+// MovedRow defines model for MovedRow.
+type MovedRow struct {
+	Change string `json:"change"`
+	End    string `json:"end"`
+	Name   string `json:"name"`
+	Start  string `json:"start"`
 }
 
 // OpenCount defines model for OpenCount.
@@ -411,6 +754,14 @@ type RemediationCheck struct {
 // Role defines model for Role.
 type Role string
 
+// RootDisk defines model for RootDisk.
+type RootDisk struct {
+	ChangePerDay *string  `json:"change_per_day"`
+	DaysToFull   *float64 `json:"days_to_full"`
+	Forecast     *string  `json:"forecast"`
+	UsedPercent  float64  `json:"used_percent"`
+}
+
 // SeriesPoint defines model for SeriesPoint.
 type SeriesPoint struct {
 	// At the bucket's start
@@ -459,6 +810,55 @@ type TokenTotals struct {
 	Output        int64       `json:"output"`
 }
 
+// Tone defines model for Tone.
+type Tone string
+
+// Topology defines model for Topology.
+type Topology struct {
+	ActiveClient *TopologyNode `json:"active_client"`
+	Backends     []struct {
+		Endpoint  string                `json:"endpoint"`
+		Kind      string                `json:"kind"`
+		Model     string                `json:"model"`
+		Name      string                `json:"name"`
+		Route     TopologyBackendsRoute `json:"route"`
+		ViaWorker bool                  `json:"via_worker"`
+	} `json:"backends"`
+	Capabilities []struct {
+		Name  string `json:"name"`
+		Tools []struct {
+			Name    string  `json:"name"`
+			Summary *string `json:"summary"`
+			Write   bool    `json:"write"`
+		} `json:"tools"`
+	} `json:"capabilities"`
+	Inbound       []TopologyNode `json:"inbound"`
+	Outbound      []TopologyNode `json:"outbound"`
+	Provider      string         `json:"provider"`
+	RegistryError *string        `json:"registry_error"`
+
+	// ToolsError The tool list could not be read; capabilities is then empty and this says why
+	ToolsError *string `json:"tools_error"`
+}
+
+// TopologyBackendsRoute defines model for Topology.Backends.Route.
+type TopologyBackendsRoute string
+
+// TopologyNode defines model for TopologyNode.
+type TopologyNode struct {
+	Children []struct {
+		Detail string  `json:"detail"`
+		Id     *string `json:"id"`
+		Label  string  `json:"label"`
+	} `json:"children"`
+	Configured bool    `json:"configured"`
+	Detail     string  `json:"detail"`
+	Icon       *string `json:"icon"`
+	Id         *string `json:"id"`
+	Label      string  `json:"label"`
+	Meta       string  `json:"meta"`
+}
+
 // UpdateUserRequest defines model for UpdateUserRequest.
 type UpdateUserRequest struct {
 	Disabled    *bool   `json:"disabled,omitempty"`
@@ -477,6 +877,12 @@ type User struct {
 	LastLoginAt *time.Time `json:"last_login_at"`
 	Role        Role       `json:"role"`
 	Username    string     `json:"username"`
+}
+
+// GetClusterModelParams defines parameters for GetClusterModel.
+type GetClusterModelParams struct {
+	// Ns One namespace
+	Ns *string `form:"ns,omitempty" json:"ns,omitempty"`
 }
 
 // ListIncidentsParams defines parameters for ListIncidents.
@@ -541,8 +947,26 @@ type ServerInterface interface {
 	// (POST /auth/password)
 	ChangeOwnPassword(w http.ResponseWriter, r *http.Request)
 
+	// (GET /clusters)
+	ListClusters(w http.ResponseWriter, r *http.Request)
+
+	// (GET /clusters/{name}/hosts)
+	ListClusterHosts(w http.ResponseWriter, r *http.Request, name string)
+
+	// (GET /clusters/{name}/inventory)
+	GetClusterInventory(w http.ResponseWriter, r *http.Request, name string)
+
+	// (GET /clusters/{name}/model)
+	GetClusterModel(w http.ResponseWriter, r *http.Request, name string, params GetClusterModelParams)
+
 	// (GET /digests)
 	ListDigests(w http.ResponseWriter, r *http.Request)
+
+	// (GET /hosts)
+	ListHosts(w http.ResponseWriter, r *http.Request)
+
+	// (GET /hosts/{id})
+	GetHost(w http.ResponseWriter, r *http.Request, id string)
 
 	// (GET /incidents)
 	ListIncidents(w http.ResponseWriter, r *http.Request, params ListIncidentsParams)
@@ -564,6 +988,9 @@ type ServerInterface interface {
 
 	// (GET /postmortems)
 	ListPostmortems(w http.ResponseWriter, r *http.Request)
+
+	// (GET /topology)
+	GetTopology(w http.ResponseWriter, r *http.Request)
 
 	// (GET /users)
 	ListUsers(w http.ResponseWriter, r *http.Request)
@@ -649,11 +1076,159 @@ func (siw *ServerInterfaceWrapper) ChangeOwnPassword(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// ListClusters operation middleware
+func (siw *ServerInterfaceWrapper) ListClusters(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClusters(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClusterHosts operation middleware
+func (siw *ServerInterfaceWrapper) ListClusterHosts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClusterHosts(w, r, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClusterInventory operation middleware
+func (siw *ServerInterfaceWrapper) GetClusterInventory(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClusterInventory(w, r, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClusterModel operation middleware
+func (siw *ServerInterfaceWrapper) GetClusterModel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetClusterModelParams
+
+	// ------------- Optional query parameter "ns" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ns", r.URL.Query(), &params.Ns, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "ns"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ns", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClusterModel(w, r, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListDigests operation middleware
 func (siw *ServerInterfaceWrapper) ListDigests(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListDigests(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListHosts operation middleware
+func (siw *ServerInterfaceWrapper) ListHosts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListHosts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetHost operation middleware
+func (siw *ServerInterfaceWrapper) GetHost(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetHost(w, r, id)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -939,6 +1514,20 @@ func (siw *ServerInterfaceWrapper) ListPostmortems(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// GetTopology operation middleware
+func (siw *ServerInterfaceWrapper) GetTopology(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTopology(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListUsers operation middleware
 func (siw *ServerInterfaceWrapper) ListUsers(w http.ResponseWriter, r *http.Request) {
 
@@ -1209,6 +1798,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/incidents/{id}/postmortem", wrapper.GetPostmortem)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/postmortems", wrapper.ListPostmortems)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/digests", wrapper.ListDigests)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/hosts", wrapper.ListHosts)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters/{name}/hosts", wrapper.ListClusterHosts)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/hosts/{id}", wrapper.GetHost)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/topology", wrapper.GetTopology)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters", wrapper.ListClusters)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters/{name}/inventory", wrapper.GetClusterInventory)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters/{name}/model", wrapper.GetClusterModel)
 
 	return m
 }
@@ -1415,6 +2011,357 @@ func (response ChangeOwnPassword422JSONResponse) VisitChangeOwnPasswordResponse(
 	return err
 }
 
+type ListClustersRequestObject struct {
+}
+
+type ListClustersResponseObject interface {
+	VisitListClustersResponse(w http.ResponseWriter) error
+}
+
+type ListClusters200JSONResponse struct {
+	Items []struct {
+		Local bool   `json:"local"`
+		Name  string `json:"name"`
+	} `json:"items"`
+}
+
+func (response ListClusters200JSONResponse) VisitListClustersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusters401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListClusters401JSONResponse) VisitListClustersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusters403JSONResponse Error
+
+func (response ListClusters403JSONResponse) VisitListClustersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusters501JSONResponse Error
+
+func (response ListClusters501JSONResponse) VisitListClustersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusterHostsRequestObject struct {
+	Name string `json:"name"`
+}
+
+type ListClusterHostsResponseObject interface {
+	VisitListClusterHostsResponse(w http.ResponseWriter) error
+}
+
+type ListClusterHosts200JSONResponse struct {
+	Actions     []HostAction `json:"actions"`
+	Group       HostGroup    `json:"group"`
+	Unavailable []string     `json:"unavailable"`
+}
+
+func (response ListClusterHosts200JSONResponse) VisitListClusterHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusterHosts401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListClusterHosts401JSONResponse) VisitListClusterHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusterHosts403JSONResponse Error
+
+func (response ListClusterHosts403JSONResponse) VisitListClusterHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusterHosts404JSONResponse Error
+
+func (response ListClusterHosts404JSONResponse) VisitListClusterHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListClusterHosts503JSONResponse Error
+
+func (response ListClusterHosts503JSONResponse) VisitListClusterHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterInventoryRequestObject struct {
+	Name string `json:"name"`
+}
+
+type GetClusterInventoryResponseObject interface {
+	VisitGetClusterInventoryResponse(w http.ResponseWriter) error
+}
+
+type GetClusterInventory200JSONResponse Inventory
+
+func (response GetClusterInventory200JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterInventory401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetClusterInventory401JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterInventory403JSONResponse Error
+
+func (response GetClusterInventory403JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterInventory404JSONResponse Error
+
+func (response GetClusterInventory404JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterInventory501JSONResponse Error
+
+func (response GetClusterInventory501JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterInventory503JSONResponse Error
+
+func (response GetClusterInventory503JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModelRequestObject struct {
+	Name   string `json:"name"`
+	Params GetClusterModelParams
+}
+
+type GetClusterModelResponseObject interface {
+	VisitGetClusterModelResponse(w http.ResponseWriter) error
+}
+
+type GetClusterModel200JSONResponse struct {
+	Model *ClusterModel `json:"model"`
+}
+
+func (response GetClusterModel200JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModel401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetClusterModel401JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModel403JSONResponse Error
+
+func (response GetClusterModel403JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModel404JSONResponse Error
+
+func (response GetClusterModel404JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModel422JSONResponse Error
+
+func (response GetClusterModel422JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModel501JSONResponse Error
+
+func (response GetClusterModel501JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetClusterModel503JSONResponse Error
+
+func (response GetClusterModel503JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListDigestsRequestObject struct {
 }
 
@@ -1469,6 +2416,152 @@ func (response ListDigests403JSONResponse) VisitListDigestsResponse(w http.Respo
 type ListDigests503JSONResponse Error
 
 func (response ListDigests503JSONResponse) VisitListDigestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHostsRequestObject struct {
+}
+
+type ListHostsResponseObject interface {
+	VisitListHostsResponse(w http.ResponseWriter) error
+}
+
+type ListHosts200JSONResponse Fleet
+
+func (response ListHosts200JSONResponse) VisitListHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHosts401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListHosts401JSONResponse) VisitListHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHosts403JSONResponse Error
+
+func (response ListHosts403JSONResponse) VisitListHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListHosts503JSONResponse Error
+
+func (response ListHosts503JSONResponse) VisitListHostsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHostRequestObject struct {
+	Id string `json:"id"`
+}
+
+type GetHostResponseObject interface {
+	VisitGetHostResponse(w http.ResponseWriter) error
+}
+
+type GetHost200JSONResponse struct {
+	Actions     []HostAction `json:"actions"`
+	History     *HostHistory `json:"history"`
+	Host        HostCard     `json:"host"`
+	Unavailable []string     `json:"unavailable"`
+}
+
+func (response GetHost200JSONResponse) VisitGetHostResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHost401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetHost401JSONResponse) VisitGetHostResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHost403JSONResponse Error
+
+func (response GetHost403JSONResponse) VisitGetHostResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHost404JSONResponse Error
+
+func (response GetHost404JSONResponse) VisitGetHostResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHost503JSONResponse Error
+
+func (response GetHost503JSONResponse) VisitGetHostResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
@@ -2000,6 +3093,83 @@ func (response ListPostmortems503JSONResponse) VisitListPostmortemsResponse(w ht
 	return err
 }
 
+type GetTopologyRequestObject struct {
+}
+
+type GetTopologyResponseObject interface {
+	VisitGetTopologyResponse(w http.ResponseWriter) error
+}
+
+type GetTopology200JSONResponse Topology
+
+func (response GetTopology200JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTopology401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetTopology401JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTopology403JSONResponse Error
+
+func (response GetTopology403JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTopology501JSONResponse Error
+
+func (response GetTopology501JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTopology503JSONResponse Error
+
+func (response GetTopology503JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListUsersRequestObject struct {
 }
 
@@ -2474,8 +3644,26 @@ type StrictServerInterface interface {
 	// (POST /auth/password)
 	ChangeOwnPassword(ctx context.Context, request ChangeOwnPasswordRequestObject) (ChangeOwnPasswordResponseObject, error)
 
+	// (GET /clusters)
+	ListClusters(ctx context.Context, request ListClustersRequestObject) (ListClustersResponseObject, error)
+
+	// (GET /clusters/{name}/hosts)
+	ListClusterHosts(ctx context.Context, request ListClusterHostsRequestObject) (ListClusterHostsResponseObject, error)
+
+	// (GET /clusters/{name}/inventory)
+	GetClusterInventory(ctx context.Context, request GetClusterInventoryRequestObject) (GetClusterInventoryResponseObject, error)
+
+	// (GET /clusters/{name}/model)
+	GetClusterModel(ctx context.Context, request GetClusterModelRequestObject) (GetClusterModelResponseObject, error)
+
 	// (GET /digests)
 	ListDigests(ctx context.Context, request ListDigestsRequestObject) (ListDigestsResponseObject, error)
+
+	// (GET /hosts)
+	ListHosts(ctx context.Context, request ListHostsRequestObject) (ListHostsResponseObject, error)
+
+	// (GET /hosts/{id})
+	GetHost(ctx context.Context, request GetHostRequestObject) (GetHostResponseObject, error)
 
 	// (GET /incidents)
 	ListIncidents(ctx context.Context, request ListIncidentsRequestObject) (ListIncidentsResponseObject, error)
@@ -2497,6 +3685,9 @@ type StrictServerInterface interface {
 
 	// (GET /postmortems)
 	ListPostmortems(ctx context.Context, request ListPostmortemsRequestObject) (ListPostmortemsResponseObject, error)
+
+	// (GET /topology)
+	GetTopology(ctx context.Context, request GetTopologyRequestObject) (GetTopologyResponseObject, error)
 
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -2669,6 +3860,109 @@ func (sh *strictHandler) ChangeOwnPassword(w http.ResponseWriter, r *http.Reques
 	}
 }
 
+// ListClusters operation middleware
+func (sh *strictHandler) ListClusters(w http.ResponseWriter, r *http.Request) {
+	var request ListClustersRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClusters(ctx, request.(ListClustersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClusters")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClustersResponseObject); ok {
+		if err := validResponse.VisitListClustersResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListClusterHosts operation middleware
+func (sh *strictHandler) ListClusterHosts(w http.ResponseWriter, r *http.Request, name string) {
+	var request ListClusterHostsRequestObject
+
+	request.Name = name
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListClusterHosts(ctx, request.(ListClusterHostsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListClusterHosts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListClusterHostsResponseObject); ok {
+		if err := validResponse.VisitListClusterHostsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClusterInventory operation middleware
+func (sh *strictHandler) GetClusterInventory(w http.ResponseWriter, r *http.Request, name string) {
+	var request GetClusterInventoryRequestObject
+
+	request.Name = name
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClusterInventory(ctx, request.(GetClusterInventoryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClusterInventory")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClusterInventoryResponseObject); ok {
+		if err := validResponse.VisitGetClusterInventoryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetClusterModel operation middleware
+func (sh *strictHandler) GetClusterModel(w http.ResponseWriter, r *http.Request, name string, params GetClusterModelParams) {
+	var request GetClusterModelRequestObject
+
+	request.Name = name
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetClusterModel(ctx, request.(GetClusterModelRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetClusterModel")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetClusterModelResponseObject); ok {
+		if err := validResponse.VisitGetClusterModelResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // ListDigests operation middleware
 func (sh *strictHandler) ListDigests(w http.ResponseWriter, r *http.Request) {
 	var request ListDigestsRequestObject
@@ -2686,6 +3980,56 @@ func (sh *strictHandler) ListDigests(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListDigestsResponseObject); ok {
 		if err := validResponse.VisitListDigestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListHosts operation middleware
+func (sh *strictHandler) ListHosts(w http.ResponseWriter, r *http.Request) {
+	var request ListHostsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListHosts(ctx, request.(ListHostsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListHosts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListHostsResponseObject); ok {
+		if err := validResponse.VisitListHostsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetHost operation middleware
+func (sh *strictHandler) GetHost(w http.ResponseWriter, r *http.Request, id string) {
+	var request GetHostRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetHost(ctx, request.(GetHostRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetHost")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetHostResponseObject); ok {
+		if err := validResponse.VisitGetHostResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -2864,6 +4208,30 @@ func (sh *strictHandler) ListPostmortems(w http.ResponseWriter, r *http.Request)
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListPostmortemsResponseObject); ok {
 		if err := validResponse.VisitListPostmortemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTopology operation middleware
+func (sh *strictHandler) GetTopology(w http.ResponseWriter, r *http.Request) {
+	var request GetTopologyRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTopology(ctx, request.(GetTopologyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTopology")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTopologyResponseObject); ok {
+		if err := validResponse.VisitGetTopologyResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

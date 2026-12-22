@@ -21,6 +21,7 @@ type fakeUsers struct {
 	byID      map[int64]*users.User
 	err       error
 	deadline  time.Time // of the last ByUsername call
+	listed    time.Time // of the last List call
 	createdBy *int64    // of the last Create
 	sess      *fakeSessions
 }
@@ -116,9 +117,10 @@ func (f *fakeUsers) Create(_ context.Context, nu users.NewUser) (users.User, err
 	return *u, nil
 }
 
-func (f *fakeUsers) List(context.Context) ([]users.User, error) {
+func (f *fakeUsers) List(ctx context.Context) ([]users.User, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.listed, _ = ctx.Deadline()
 	var out []users.User
 	for id := int64(1); id <= f.nextID; id++ {
 		if u, ok := f.byID[id]; ok {

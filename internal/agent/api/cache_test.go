@@ -26,7 +26,7 @@ func queued[K comparable, V any](t *testing.T, c *ttlCache[K, V], key K, n int32
 }
 
 func TestCacheSingleLoad(t *testing.T) {
-	c := newTTLCache[string, int](time.Minute, time.Now)
+	c := newTTLCache[string, int](time.Minute, time.Now, requestBudget)
 	var loads atomic.Int32
 	release := make(chan struct{})
 	load := func(context.Context) (int, error) { loads.Add(1); <-release; return 7, nil }
@@ -49,7 +49,7 @@ func TestCacheSingleLoad(t *testing.T) {
 }
 
 func TestCacheWaiterLeavesLoadGoesOn(t *testing.T) {
-	c := newTTLCache[string, int](time.Minute, time.Now)
+	c := newTTLCache[string, int](time.Minute, time.Now, requestBudget)
 	release, started := make(chan struct{}), make(chan struct{})
 	done := make(chan int)
 	go func() {
@@ -72,7 +72,7 @@ func TestCacheWaiterLeavesLoadGoesOn(t *testing.T) {
 }
 
 func TestCacheFailureIsNotKeptAndNextWaiterLoads(t *testing.T) {
-	c := newTTLCache[string, int](time.Minute, time.Now)
+	c := newTTLCache[string, int](time.Minute, time.Now, requestBudget)
 	started, release := make(chan struct{}), make(chan struct{})
 	failed := make(chan error)
 	go func() {
@@ -97,7 +97,7 @@ func TestCacheFailureIsNotKeptAndNextWaiterLoads(t *testing.T) {
 
 func TestCacheExpires(t *testing.T) {
 	now := time.Unix(100, 0)
-	c := newTTLCache[string, int](time.Minute, func() time.Time { return now })
+	c := newTTLCache[string, int](time.Minute, func() time.Time { return now }, requestBudget)
 	n := 0
 	load := func(context.Context) (int, error) { n++; return n, nil }
 	c.get(context.Background(), "k", load)
@@ -112,7 +112,7 @@ func TestCacheExpires(t *testing.T) {
 }
 
 func TestCachePanicDoesNotWedgeKey(t *testing.T) {
-	c := newTTLCache[string, int](time.Minute, time.Now)
+	c := newTTLCache[string, int](time.Minute, time.Now, requestBudget)
 	started, release := make(chan struct{}), make(chan struct{})
 	panicked := make(chan any)
 	go func() {
@@ -145,7 +145,7 @@ func TestCachePanicDoesNotWedgeKey(t *testing.T) {
 }
 
 func TestCacheLoadSurvivesFirstCallerLeaving(t *testing.T) {
-	c := newTTLCache[string, int](time.Minute, time.Now)
+	c := newTTLCache[string, int](time.Minute, time.Now, requestBudget)
 	var loads atomic.Int32
 	started, release := make(chan struct{}), make(chan struct{})
 	ctx, cancel := context.WithCancel(context.Background())
@@ -173,5 +173,26 @@ func TestCacheLoadSurvivesFirstCallerLeaving(t *testing.T) {
 	}
 	if v := <-first; v != 8 || loads.Load() != 1 {
 		t.Fatalf("first %d, %d loads", v, loads.Load())
+	}
+}
+
+// A load runs under the budget its cache was given, not the request's.
+func TestCacheLoadRunsUnderItsOwnBudget(t *testing.T) {
+	c := newTTLCache[string, int](time.Minute, time.Now, 40*time.Second)
+	var left time.Duration
+	_, _ = c.get(context.Background(), "k", func(ctx context.Context) (int, error) {
+		d, ok := ctx.Deadline()
+		if !ok {
+			t.Error("no deadline")
+		}
+		left = time.Until(d)
+		return 1, nil
+	})
+	if left < 39*time.Second || left > 40*time.Second {
+		t.Errorf("the load had %s", left)
+	}
+	short := newTTLCache[string, int](time.Minute, time.Now, 50*time.Millisecond)
+	if _, err := short.get(context.Background(), "k", func(ctx context.Context) (int, error) { <-ctx.Done(); return 0, ctx.Err() }); !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("a load past its budget: %v", err)
 	}
 }

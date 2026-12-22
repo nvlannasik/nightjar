@@ -22,14 +22,14 @@ const (
 
 // VMActionRow is one row of vm_actions as the dashboard lists it.
 type VMActionRow struct {
-	ID         int64
-	Host       string
-	Unit       string
-	Action     string
-	Status     string
-	CreatedAt  time.Time
-	FinishedAt *time.Time
-	ExitCode   *int
+	ID         int64      `json:"id"`
+	Host       string     `json:"host"`
+	Unit       string     `json:"unit"`
+	Action     string     `json:"action"`
+	Status     string     `json:"status"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	FinishedAt *time.Time `json:"finishedAt"`
+	ExitCode   *int       `json:"exitCode"`
 }
 
 // ReadParams are a journal read's bounds.

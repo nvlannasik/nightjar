@@ -1,6 +1,9 @@
 package api
 
-import "strings"
+import (
+	"strings"
+	"time"
+)
 
 // route is one method + path of the spec with its operationId. The whole-handler gate needs the operation
 // before the generated router runs, so it matches this table; TestRouteTableMatchesSpec pins it to openapi.yaml.
@@ -25,6 +28,29 @@ var routes = []route{
 	{"GET", "/incidents/{id}/postmortem", "getPostmortem"},
 	{"GET", "/postmortems", "listPostmortems"},
 	{"GET", "/digests", "listDigests"},
+	{"GET", "/hosts", "listHosts"},
+	{"GET", "/hosts/{id}", "getHost"},
+	{"GET", "/clusters", "listClusters"},
+	{"GET", "/clusters/{name}/hosts", "listClusterHosts"},
+	{"GET", "/clusters/{name}/inventory", "getClusterInventory"},
+	{"GET", "/clusters/{name}/model", "getClusterModel"},
+	{"GET", "/topology", "getTopology"},
+}
+
+// routeBudgets are the operations that may take longer than requestBudget: the hosts reads keep TS's 25 s
+// (12 s per cluster, one cluster at a time never blanks the rest) and the inventory its 10 s plus the hop.
+// A var so a test can shorten one.
+var routeBudgets = map[string]time.Duration{
+	"listHosts": hostsBudget, "listClusterHosts": hostsBudget, "getHost": hostsBudget,
+	"getClusterInventory": 11 * time.Second,
+}
+
+// budgetOf is the time one request of op may take, from the gate to the last byte.
+func budgetOf(op string) time.Duration {
+	if d, ok := routeBudgets[op]; ok {
+		return d
+	}
+	return requestBudget
 }
 
 func matchPath(pattern, path string) bool {
