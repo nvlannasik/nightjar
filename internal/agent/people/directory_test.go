@@ -3,6 +3,7 @@ package people
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -17,6 +18,10 @@ type fakeSlack struct {
 	fail  map[string]bool
 	hang  bool
 	calls map[string]int
+	gate  chan struct{} // when set, a lookup waits for it to close
+	delay time.Duration
+	cur   int
+	max   int
 }
 
 func (f *fakeSlack) UserInfo(ctx context.Context, id string) (slackx.User, error) {
@@ -26,7 +31,14 @@ func (f *fakeSlack) UserInfo(ctx context.Context, id string) (slackx.User, error
 	}
 	f.calls[id]++
 	hang, fail, u := f.hang, f.fail[id], f.users[id]
+	f.cur++
+	f.max = max(f.max, f.cur)
 	f.mu.Unlock()
+	defer func() { f.mu.Lock(); f.cur--; f.mu.Unlock() }()
+	if f.gate != nil {
+		<-f.gate
+	}
+	time.Sleep(f.delay)
 	if hang {
 		<-ctx.Done()
 		return slackx.User{}, ctx.Err()
@@ -100,7 +112,7 @@ func TestNamesCache(t *testing.T) {
 func TestNamesSlackThatNeverAnswers(t *testing.T) {
 	f := &fakeSlack{users: map[string]slackx.User{"U001": {Name: "a"}}, hang: true}
 	d := New(f)
-	d.timeout = 50 * time.Millisecond
+	d.timeout, d.lookupCap = 50*time.Millisecond, 100*time.Millisecond
 	start := time.Now()
 	got := d.Names(context.Background(), []string{"U001"})
 	if time.Since(start) > time.Second || len(got) != 0 {
@@ -111,5 +123,68 @@ func TestNamesSlackThatNeverAnswers(t *testing.T) {
 func TestNamesNoSlack(t *testing.T) {
 	if got := New(nil).Names(context.Background(), []string{"U001"}); got == nil || len(got) != 0 {
 		t.Error(got)
+	}
+}
+
+func TestNamesLateAnswerIsKept(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"U001": {Name: "a"}}, gate: make(chan struct{})}
+	d := New(f)
+	d.timeout = 50 * time.Millisecond
+	if got := d.Names(context.Background(), []string{"U001"}); len(got) != 0 {
+		t.Fatalf("first: %v", got)
+	}
+	close(f.gate) // Slack answers after the bound
+	d.timeout = time.Second
+	got := d.Names(context.Background(), []string{"U001"})
+	if got["U001"] != "a" || f.calls["U001"] != 1 {
+		t.Errorf("second: %v calls %v", got, f.calls)
+	}
+}
+
+func TestNamesCancelledCallerDoesNotMarkFailure(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"U001": {Name: "a"}}, gate: make(chan struct{})}
+	d := New(f)
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() { time.Sleep(30 * time.Millisecond); cancel() }()
+	if got := d.Names(ctx, []string{"U001"}); len(got) != 0 {
+		t.Fatalf("cancelled: %v", got)
+	}
+	close(f.gate)
+	got := d.Names(context.Background(), []string{"U001"})
+	if got["U001"] != "a" || f.calls["U001"] != 1 {
+		t.Errorf("after: %v calls %v", got, f.calls)
+	}
+}
+
+func TestNamesOneLookupPerIDAcrossCallers(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"U001": {Name: "a"}}, delay: 50 * time.Millisecond}
+	d := New(f)
+	var wg sync.WaitGroup
+	for range 10 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if d.Names(context.Background(), []string{"U001"})["U001"] != "a" {
+				t.Error("no name")
+			}
+		}()
+	}
+	wg.Wait()
+	if f.calls["U001"] != 1 {
+		t.Errorf("%d requests", f.calls["U001"])
+	}
+}
+
+func TestNamesAtMostFourLookupsOpen(t *testing.T) {
+	users := map[string]slackx.User{}
+	var ids []string
+	for i := range 20 {
+		id := "U" + strings.Repeat("0", 3) + string(rune('A'+i))
+		users[id] = slackx.User{Name: id}
+		ids = append(ids, id)
+	}
+	f := &fakeSlack{users: users, delay: 20 * time.Millisecond}
+	if got := New(f).Names(context.Background(), ids); len(got) != 20 || f.max > 4 || f.max < 2 {
+		t.Errorf("named %d, at most %d open at once", len(got), f.max)
 	}
 }

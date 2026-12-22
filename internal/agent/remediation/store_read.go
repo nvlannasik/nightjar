@@ -26,14 +26,17 @@ type CheckRecord struct {
 }
 
 // ForIncident is the incident's remediations, oldest first. The backup manifest (a deleted object's whole
-// content, a ConfigMap's data included) is cut out in SQL, so it never leaves the database.
+// content, a ConfigMap's data included) is cut out in SQL, so it never leaves the database. The same manifest is
+// the first thing in k8s_delete_orphan's stored result, so a result that names one is withheld whole, and
+// HasBackup holds when either column has it (a failed SaveBackup leaves it only in the result).
 func (s *Store) ForIncident(ctx context.Context, incidentID int64) ([]Record, error) {
 	out := []Record{}
 	if s.pool == nil {
 		return out, nil
 	}
 	rows, err := s.pool.Query(ctx,
-		`SELECT r.id, r.action, r.params - 'backupManifest', r.params ? 'backupManifest', r.status, r.approved_by, r.result,
+		`SELECT r.id, r.action, r.params - 'backupManifest', r.params ? 'backupManifest' OR position('backupManifest' in COALESCE(r.result, '')) > 0, r.status, r.approved_by,
+		        CASE WHEN position('backupManifest' in COALESCE(r.result, '')) > 0 THEN NULL ELSE r.result END,
 		        r.created_at, r.executed_at, c.status, c.verdict, c.detail, c.checked_at, c.due_at
 		   FROM remediations r LEFT JOIN remediation_checks c ON c.remediation_id = r.id
 		  WHERE r.incident_id = $1 ORDER BY r.created_at, r.id LIMIT 50`, incidentID)

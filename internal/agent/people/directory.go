@@ -12,7 +12,9 @@ import (
 )
 
 const (
-	lookupTimeout = 3 * time.Second // a missing scope or a slow Slack must not slow a page
+	lookupTimeout = 3 * time.Second  // how long a request waits for names: a slow Slack must not slow a page
+	lookupCap     = 10 * time.Second // how long one lookup may run, whoever is waiting for it
+	maxLookups    = 4                // open at once, however many pages ask
 	nameTTL       = time.Hour
 	failureTTL    = 5 * time.Minute
 )
@@ -21,11 +23,14 @@ var userID = regexp.MustCompile(`^[UW][A-Z0-9]{2,}$`)
 
 // Directory looks names up in Slack and remembers them.
 type Directory struct {
-	r       slackx.Reader
-	now     func() time.Time
-	timeout time.Duration
-	mu      sync.Mutex
-	known   map[string]entry
+	r         slackx.Reader
+	now       func() time.Time
+	timeout   time.Duration
+	lookupCap time.Duration
+	slots     chan struct{}
+	mu        sync.Mutex
+	known     map[string]entry
+	inflight  map[string]chan struct{} // closed when the id's lookup has stored its answer
 }
 
 type entry struct {
@@ -35,57 +40,77 @@ type entry struct {
 
 // New returns a Directory; r nil has no names to give.
 func New(r slackx.Reader) *Directory {
-	return &Directory{r: r, now: time.Now, timeout: lookupTimeout, known: map[string]entry{}}
+	return &Directory{r: r, now: time.Now, timeout: lookupTimeout, lookupCap: lookupCap, slots: make(chan struct{}, maxLookups),
+		known: map[string]entry{}, inflight: map[string]chan struct{}{}}
 }
 
 // Names maps each id it could name to the real name, else the display name, else the handle; an unnamed id is
-// absent, so the caller shows the id. Within the timeout it answers with what it has: a lookup still running
-// then is kept for the next call.
+// absent, so the caller shows the id. It stops waiting after the timeout or when ctx ends and answers with what
+// it has. A lookup does not stop with its caller: it runs on, one per id however many callers want it, and the
+// next call finds its answer.
 func (d *Directory) Names(ctx context.Context, ids []string) map[string]string {
 	out := map[string]string{}
 	if d.r == nil {
 		return out
 	}
-	want := map[string]bool{}
+	valid := map[string]bool{}
 	for _, id := range ids {
-		want[id] = userID.MatchString(id)
-	}
-	ctx, cancel := context.WithTimeout(ctx, d.timeout)
-	defer cancel()
-	var wg sync.WaitGroup
-	for id, ok := range want {
-		if ok && !d.fresh(id) {
-			wg.Add(1)
-			go func() { defer wg.Done(); d.lookup(ctx, id) }()
+		if userID.MatchString(id) {
+			valid[id] = true
 		}
 	}
-	done := make(chan struct{})
-	go func() { wg.Wait(); close(done) }()
-	select {
-	case <-done:
-	case <-ctx.Done():
+	var waits []<-chan struct{}
+	for id := range valid {
+		if ch := d.lookupOf(id); ch != nil {
+			waits = append(waits, ch)
+		}
+	}
+	wctx, cancel := context.WithTimeout(ctx, d.timeout)
+	defer cancel()
+wait:
+	for _, ch := range waits {
+		select {
+		case <-ch:
+		case <-wctx.Done():
+			break wait
+		}
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	for id, ok := range want {
-		if e, found := d.known[id]; ok && found && e.name != "" {
+	for id := range valid {
+		if e := d.known[id]; e.name != "" {
 			out[id] = e.name
 		}
 	}
 	return out
 }
 
-func (d *Directory) fresh(id string) bool {
+// lookupOf is nil for an id with a fresh answer, else the channel of the id's lookup, started if none runs.
+func (d *Directory) lookupOf(id string) <-chan struct{} {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	e, ok := d.known[id]
-	return ok && d.now().Before(e.until)
+	if e, ok := d.known[id]; ok && d.now().Before(e.until) {
+		return nil
+	}
+	if ch, ok := d.inflight[id]; ok {
+		return ch
+	}
+	ch := make(chan struct{})
+	d.inflight[id] = ch
+	go d.lookup(id, ch)
+	return ch
 }
 
-func (d *Directory) lookup(ctx context.Context, id string) {
+func (d *Directory) lookup(id string, done chan struct{}) {
+	d.slots <- struct{}{}
+	ctx, cancel := context.WithTimeout(context.Background(), d.lookupCap)
 	u, err := d.r.UserInfo(ctx, id)
+	cancel()
+	<-d.slots
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	defer close(done)
+	delete(d.inflight, id)
 	if err != nil { // keep a name already known; ask again in 5 min
 		d.known[id] = entry{name: d.known[id].name, until: d.now().Add(failureTTL)}
 		return
