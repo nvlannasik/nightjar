@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/users"
 )
 
@@ -19,6 +20,12 @@ type UserStore interface {
 	SetPassword(ctx context.Context, id int64, hash string) error
 	SetPasswordAndRevoke(ctx context.Context, id int64, hash, keepToken string) error
 	TouchLogin(ctx context.Context, id int64) error
+}
+
+// IncidentReader is the method set of *incidents.Store the dashboard reads (Task 2 extends it).
+type IncidentReader interface {
+	List(ctx context.Context, f incidents.Filter) (incidents.Page, error)
+	CountOpen(ctx context.Context) (n int, capped bool, err error)
 }
 
 // SessionStore is the method set of *users.Sessions.
@@ -39,7 +46,8 @@ type Throttle interface {
 }
 
 var (
-	_ UserStore    = (*users.Store)(nil)
-	_ SessionStore = (*users.Sessions)(nil)
-	_ Throttle     = (*users.Throttle)(nil)
+	_ UserStore      = (*users.Store)(nil)
+	_ IncidentReader = (*incidents.Store)(nil)
+	_ SessionStore   = (*users.Sessions)(nil)
+	_ Throttle       = (*users.Throttle)(nil)
 )

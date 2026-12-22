@@ -130,6 +130,118 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+  /overview:
+    get:
+      operationId: getOverview
+      parameters:
+        - {name: range, in: query, schema: {type: string, enum: ['24h', '7d', '30d'], default: 30d}}
+      responses:
+        '200': {description: The overview of one window, content: {application/json: {schema: {$ref: '#/components/schemas/Overview'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /incidents:
+    get:
+      operationId: listIncidents
+      parameters:
+        - {name: from, in: query, description: created_at >= from, schema: {type: string, format: date-time}}
+        - {name: to, in: query, description: created_at < to, schema: {type: string, format: date-time}}
+        - {name: alertname, in: query, schema: {type: string}}
+        - {name: namespace, in: query, schema: {type: string}}
+        - {name: severity, in: query, description: '"unknown" matches a NULL severity', schema: {type: string}}
+        - {name: state, in: query, schema: {type: string, enum: [open, resolved]}}
+        - {name: verdict, in: query, schema: {type: string, enum: [recovered, unchanged, worse, inconclusive]}}
+        - {name: cluster, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+      responses:
+        '200': {description: One page of incidents, newest first, content: {application/json: {schema: {$ref: '#/components/schemas/IncidentPage'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /incidents/open-count:
+    get:
+      operationId: countOpenIncidents
+      responses:
+        '200': {description: Unresolved incidents of any age, content: {application/json: {schema: {$ref: '#/components/schemas/OpenCount'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /incidents/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      operationId: getIncident
+      responses:
+        '200': {description: The incident, content: {application/json: {schema: {$ref: '#/components/schemas/IncidentDetail'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /incidents/{id}/harness:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      operationId: getIncidentHarness
+      description: The investigation's harness events. Needs the developer role.
+      responses:
+        '200':
+          description: Events in order, start and end events left out
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/HarnessEvent'}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /incidents/{id}/postmortem:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      operationId: getPostmortem
+      responses:
+        '200': {description: The latest draft, content: {application/json: {schema: {$ref: '#/components/schemas/Postmortem'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /postmortems:
+    get:
+      operationId: listPostmortems
+      responses:
+        '200':
+          description: Incidents with a draft, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/PostmortemSummary'}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /digests:
+    get:
+      operationId: listDigests
+      responses:
+        '200':
+          description: The daily digests, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Digest'}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
 components:
   responses:
     Error:
@@ -200,3 +312,264 @@ components:
         email: {type: string}
         role: {$ref: '#/components/schemas/Role'}
         disabled: {type: boolean}
+    OpenCount:
+      type: object
+      required: [count, capped]
+      properties:
+        count: {type: integer}
+        capped: {type: boolean}
+    IncidentRow:
+      type: object
+      required: [id, alertname, namespace, cluster, severity, root_cause, created_at, resolved_at]
+      properties:
+        id: {type: integer, format: int64}
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        cluster: {type: string, nullable: true}
+        severity: {type: string, nullable: true}
+        root_cause: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        resolved_at: {type: string, format: date-time, nullable: true}
+    IncidentPage:
+      type: object
+      required: [items, total, capped, has_more, clusters]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/IncidentRow'}}
+        total: {type: integer}
+        capped: {type: boolean}
+        has_more: {type: boolean}
+        clusters: {type: array, items: {type: string}, description: The registry's cluster names; empty when single-cluster}
+    Person:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string}
+        name: {type: string, nullable: true}
+    TokenLine:
+      type: object
+      required: [backend, model, calls, input, output, cache_read, cache_creation, cost_usd]
+      properties:
+        backend: {type: string}
+        model: {type: string}
+        calls: {type: integer}
+        input: {type: integer, format: int64}
+        output: {type: integer, format: int64}
+        cache_read: {type: integer, format: int64}
+        cache_creation: {type: integer, format: int64}
+        cost_usd: {type: number, format: double, nullable: true, description: null when the model is not priced}
+    SeriesPoint:
+      type: object
+      required: [at, count]
+      properties:
+        at: {type: string, format: date-time, description: the bucket's start, UTC}
+        count: {type: integer}
+    SeverityCount:
+      type: object
+      required: [severity, count]
+      properties:
+        severity: {type: string}
+        count: {type: integer}
+    RecurringAlert:
+      type: object
+      required: [alertname, namespace, count, last_seen]
+      properties:
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        count: {type: integer}
+        last_seen: {type: string, format: date-time}
+    TokenTotals:
+      type: object
+      required: [calls, input, output, cache_read, cache_creation, by_backend]
+      properties:
+        calls: {type: integer}
+        input: {type: integer, format: int64}
+        output: {type: integer, format: int64}
+        cache_read: {type: integer, format: int64}
+        cache_creation: {type: integer, format: int64}
+        by_backend: {type: array, items: {$ref: '#/components/schemas/TokenLine'}}
+    Overview:
+      type: object
+      required: [range, bucket, series, total, resolved, mttr_ms, severity, remediations, verdicts, feedback, recurring, tokens, previous]
+      properties:
+        range: {type: string, enum: ['24h', '7d', '30d']}
+        bucket: {type: string, enum: [hour, day]}
+        series: {type: array, items: {$ref: '#/components/schemas/SeriesPoint'}}
+        total: {type: integer}
+        resolved: {type: integer}
+        mttr_ms: {type: number, format: double, nullable: true, description: null when nothing resolved}
+        severity: {type: array, items: {$ref: '#/components/schemas/SeverityCount'}, description: 'NULL counted as "unknown", largest first'}
+        remediations:
+          type: object
+          required: [succeeded, failed]
+          properties:
+            succeeded: {type: integer}
+            failed: {type: integer}
+        verdicts:
+          type: object
+          required: [recovered, unchanged, worse, inconclusive, pending]
+          properties:
+            recovered: {type: integer}
+            unchanged: {type: integer}
+            worse: {type: integer}
+            inconclusive: {type: integer}
+            pending: {type: integer}
+        feedback:
+          type: object
+          required: [total, resolved]
+          properties:
+            total: {type: integer}
+            resolved: {type: integer}
+        recurring: {type: array, items: {$ref: '#/components/schemas/RecurringAlert'}}
+        tokens: {$ref: '#/components/schemas/TokenTotals'}
+        previous:
+          type: object
+          required: [total, open, mttr_ms, feedback_total]
+          properties:
+            total: {type: integer}
+            open: {type: integer}
+            mttr_ms: {type: number, format: double, nullable: true}
+            feedback_total: {type: integer}
+    SlackThread:
+      type: object
+      required: [channel, thread_ts]
+      properties:
+        channel: {type: string}
+        thread_ts: {type: string}
+    FieldDiff:
+      type: object
+      required: [field, from, to]
+      properties:
+        field: {type: string}
+        from: {type: string}
+        to: {type: string}
+    ChangeEntry:
+      type: object
+      required: [at, kind, workload, revision, diff]
+      properties:
+        at: {type: string, description: as the collector wrote it, not parsed}
+        kind: {type: string}
+        workload: {type: string}
+        revision: {type: string, nullable: true}
+        diff: {type: array, items: {$ref: '#/components/schemas/FieldDiff'}}
+    Commit:
+      type: object
+      required: [sha, at, author, message, url]
+      properties:
+        sha: {type: string}
+        at: {type: string}
+        author: {type: string}
+        message: {type: string}
+        url: {type: string}
+    Changes:
+      type: object
+      required: [changes, commits, unread]
+      properties:
+        changes: {type: array, items: {$ref: '#/components/schemas/ChangeEntry'}}
+        commits: {type: array, items: {$ref: '#/components/schemas/Commit'}}
+        unread: {type: array, items: {type: string}}
+    RemediationCheck:
+      type: object
+      required: [status, verdict, detail, checked_at, due_at]
+      properties:
+        status: {type: string}
+        verdict: {type: string, nullable: true}
+        detail: {type: string, nullable: true}
+        checked_at: {type: string, format: date-time, nullable: true}
+        due_at: {type: string, format: date-time, nullable: true}
+    Remediation:
+      type: object
+      required: [id, action, params, has_backup, status, approved_by, result, created_at, executed_at, check]
+      properties:
+        id: {type: integer, format: int64}
+        action: {type: string}
+        params: {type: object, additionalProperties: true, description: without backupManifest}
+        has_backup: {type: boolean}
+        status: {type: string}
+        approved_by: {nullable: true, allOf: [{$ref: '#/components/schemas/Person'}]}
+        result: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        executed_at: {type: string, format: date-time, nullable: true}
+        check: {nullable: true, allOf: [{$ref: '#/components/schemas/RemediationCheck'}]}
+    FeedbackEntry:
+      type: object
+      required: [from, confirmed_root_cause, action_taken, outcome, created_at]
+      properties:
+        from: {nullable: true, allOf: [{$ref: '#/components/schemas/Person'}]}
+        confirmed_root_cause: {type: string, nullable: true}
+        action_taken: {type: string, nullable: true}
+        outcome: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+    ChildIncident:
+      type: object
+      required: [id, alertname, subjects, created_at, resolved_at]
+      properties:
+        id: {type: integer, format: int64}
+        alertname: {type: string}
+        subjects: {type: array, items: {type: string}}
+        created_at: {type: string, format: date-time}
+        resolved_at: {type: string, format: date-time, nullable: true}
+    IncidentDetail:
+      type: object
+      required: [id, alertname, namespace, cluster, severity, confidence, created_at, resolved_at, rca, slack, parent_id, trace_url,
+                 has_postmortem, changes, remediations, feedback, children, usage]
+      properties:
+        id: {type: integer, format: int64}
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        cluster: {type: string, nullable: true}
+        severity: {type: string, nullable: true}
+        confidence: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        resolved_at: {type: string, format: date-time, nullable: true}
+        rca: {type: string, description: 'Slack mrkdwn as the model wrote it; "" when none'}
+        slack: {nullable: true, allOf: [{$ref: '#/components/schemas/SlackThread'}]}
+        parent_id: {type: integer, format: int64, nullable: true}
+        trace_url: {type: string, nullable: true}
+        has_postmortem: {type: boolean}
+        changes: {nullable: true, allOf: [{$ref: '#/components/schemas/Changes'}]}
+        remediations: {type: array, items: {$ref: '#/components/schemas/Remediation'}}
+        feedback: {type: array, items: {$ref: '#/components/schemas/FeedbackEntry'}}
+        children: {type: array, items: {$ref: '#/components/schemas/ChildIncident'}}
+        usage: {type: array, items: {$ref: '#/components/schemas/TokenLine'}}
+    HarnessEvent:
+      type: object
+      required: [id, run, kind, name, outcome, detail, size, first_line, ms, created_at]
+      properties:
+        id: {type: integer, format: int64}
+        run: {type: string, description: '"main" or "sub-1"'}
+        kind: {type: string}
+        name: {type: string, nullable: true}
+        outcome: {type: string, nullable: true}
+        detail: {type: string, nullable: true}
+        size: {type: integer, nullable: true}
+        first_line: {type: string, nullable: true}
+        ms: {type: number, format: double, nullable: true}
+        created_at: {type: string, format: date-time}
+    PostmortemSummary:
+      type: object
+      required: [incident_id, alertname, namespace, severity, created_at, requested_by, backend, revisions]
+      properties:
+        incident_id: {type: integer, format: int64}
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        severity: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        requested_by: {nullable: true, allOf: [{$ref: '#/components/schemas/Person'}]}
+        backend: {type: string, nullable: true}
+        revisions: {type: integer}
+    Postmortem:
+      type: object
+      required: [incident_id, created_at, requested_by, backend, markdown]
+      properties:
+        incident_id: {type: integer, format: int64}
+        created_at: {type: string, format: date-time}
+        requested_by: {nullable: true, allOf: [{$ref: '#/components/schemas/Person'}]}
+        backend: {type: string, nullable: true}
+        markdown: {type: string}
+    Digest:
+      type: object
+      required: [day, text, posted_at]
+      properties:
+        day: {type: string, description: YYYY-MM-DD}
+        text: {type: string, description: Slack mrkdwn}
+        posted_at: {type: string, format: date-time}

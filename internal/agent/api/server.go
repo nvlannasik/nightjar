@@ -17,8 +17,11 @@ type Deps struct {
 	Users    UserStore
 	Sessions SessionStore
 	Throttle Throttle
-	Now      func() time.Time
-	Log      *slog.Logger
+	// Incidents reads the dashboard's data; Clusters is the registry's names in strict mode, else nil.
+	Incidents IncidentReader
+	Clusters  []string
+	Now       func() time.Time
+	Log       *slog.Logger
 	// Verify and Hash default to passhash's; tests wrap them to count calls or answer ErrBusy.
 	Verify func(password, encoded string) (bool, error)
 	Hash   func(password string) (string, error)
@@ -29,9 +32,10 @@ type Server struct {
 	d Deps
 	// inflight holds the users.BackoffKey of each sign-in or password check between Wait and Fail/Succeed.
 	// In-process only, which is right while the agent runs a single replica.
-	inflight sync.Map
-	slots    chan struct{} // one per request in flight, maxInFlight in all
-	dummy    string        // a real hash no password matches, verified for unknown users so they cost the same time
+	inflight  sync.Map
+	slots     chan struct{} // one per request in flight, maxInFlight in all
+	openCache *ttlCache[struct{}, openCount]
+	dummy     string // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
 // New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
@@ -49,7 +53,7 @@ func New(d Deps) (*Server, error) {
 	if d.Hash == nil {
 		d.Hash = passhash.Hash
 	}
-	s := &Server{d: d, slots: make(chan struct{}, maxInFlight)}
+	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now)}
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)

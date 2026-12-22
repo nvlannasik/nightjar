@@ -37,6 +37,15 @@ var minRole = map[string]Role{
 	"updateUser":         RoleAdmin,
 	"setUserPassword":    RoleAdmin,
 	"revokeUserSessions": RoleAdmin,
+
+	"getOverview":        RoleReadOnly,
+	"listIncidents":      RoleReadOnly,
+	"countOpenIncidents": RoleReadOnly,
+	"getIncident":        RoleReadOnly,
+	"getIncidentHarness": RoleDeveloper, // tool arguments and results: more than a reader of the list needs
+	"getPostmortem":      RoleReadOnly,
+	"listPostmortems":    RoleReadOnly,
+	"listDigests":        RoleReadOnly,
 }
 
 // roleMiddleware is the strict middleware: the generated code hands it each operation's operationId, so

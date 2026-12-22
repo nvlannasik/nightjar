@@ -125,12 +125,15 @@ func (a *Agent) buildStores(ctx context.Context) error {
 // connection an investigation or /health needs.
 const apiMaxConns = 3
 
+const apiDBTimeout = 5 * time.Second
+
 // buildAccounts runs after the migrations (openPool): the API's own pool, the first admin from the
 // environment, the API, and the housekeeping hooks the poll tick calls. The prunes are the agent's work, so
 // they use its pool: a flood that fills the API's cannot stall the tick.
 func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 	dc := a.dbConfig()
 	dc.Max = apiMaxConns
+	dc.ConnectTimeout, dc.StatementTimeout = apiDBTimeout, apiDBTimeout // a hung Postgres must not hold requests for minutes
 	if a.apiPool, err = db.NewPool(ctx, dc); err != nil {
 		return fmt.Errorf("dashboard API pool: %w", err)
 	}
@@ -138,7 +141,12 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 	if _, err := users.Bootstrap(ctx, st, a.cfg.Auth.AdminUsername, a.cfg.Auth.AdminPassword); err != nil {
 		return fmt.Errorf("first admin: %w", err)
 	}
-	srv, err := api.New(api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now})
+	var names []string
+	if a.reg.Strict {
+		names = a.reg.Names
+	}
+	srv, err := api.New(api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now,
+		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names})
 	if err != nil {
 		return fmt.Errorf("dashboard API: %w", err)
 	}

@@ -17,6 +17,14 @@ var routes = []route{
 	{"PATCH", "/users/{id}", "updateUser"},
 	{"POST", "/users/{id}/password", "setUserPassword"},
 	{"DELETE", "/users/{id}/sessions", "revokeUserSessions"},
+	{"GET", "/overview", "getOverview"},
+	{"GET", "/incidents", "listIncidents"},
+	{"GET", "/incidents/open-count", "countOpenIncidents"}, // before {id}: resolve takes the first match
+	{"GET", "/incidents/{id}", "getIncident"},
+	{"GET", "/incidents/{id}/harness", "getIncidentHarness"},
+	{"GET", "/incidents/{id}/postmortem", "getPostmortem"},
+	{"GET", "/postmortems", "listPostmortems"},
+	{"GET", "/digests", "listDigests"},
 }
 
 func matchPath(pattern, path string) bool {

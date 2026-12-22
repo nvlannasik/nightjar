@@ -24,6 +24,7 @@ type rig struct {
 	users          *fakeUsers
 	sess           *fakeSessions
 	thr            *fakeThrottle
+	inc            *fakeIncidents
 	now            time.Time
 	logs           bytes.Buffer // the server's log, JSON lines
 	verify         int          // calls to the verifier
@@ -32,12 +33,12 @@ type rig struct {
 	entered, block chan struct{} // when set, the verifier announces itself and waits
 }
 
-func newRig(t *testing.T) *rig {
+func newRig(t *testing.T, opts ...func(*Deps)) *rig {
 	t.Helper()
-	r := &rig{t: t, users: newFakeUsers(), thr: newFakeThrottle(), now: time.Unix(1_800_000_000, 0)}
+	r := &rig{t: t, inc: &fakeIncidents{}, users: newFakeUsers(), thr: newFakeThrottle(), now: time.Unix(1_800_000_000, 0)}
 	r.sess = newFakeSessions(r.users)
-	srv, err := New(Deps{
-		Users: r.users, Sessions: r.sess, Throttle: r.thr, Now: func() time.Time { return r.now },
+	d := Deps{
+		Users: r.users, Sessions: r.sess, Throttle: r.thr, Incidents: r.inc, Now: func() time.Time { return r.now },
 		Log: slog.New(slog.NewJSONHandler(&r.logs, nil)),
 		Verify: func(p, e string) (bool, error) {
 			r.verify++
@@ -56,7 +57,11 @@ func newRig(t *testing.T) *rig {
 			}
 			return passhash.Hash(p)
 		},
-	})
+	}
+	for _, o := range opts {
+		o(&d)
+	}
+	srv, err := New(d)
 	if err != nil {
 		t.Fatal(err)
 	}

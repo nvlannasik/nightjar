@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/internal/agent/users"
 )
 
@@ -316,3 +317,28 @@ func (f *fakeThrottle) Succeed(_ context.Context, name, ip string) error {
 func (f *fakeThrottle) Prune(context.Context, time.Time) (int64, error) { return 0, nil }
 
 var errBoom = errors.New("boom")
+
+// fakeIncidents answers the dashboard's reads from fields the test sets.
+type fakeIncidents struct {
+	mu      sync.Mutex
+	page    incidents.Page
+	open    int
+	err     error
+	gotF    incidents.Filter
+	loads   int // CountOpen calls
+	loadErr error
+}
+
+func (f *fakeIncidents) List(_ context.Context, fl incidents.Filter) (incidents.Page, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.gotF = fl
+	return f.page, f.err
+}
+
+func (f *fakeIncidents) CountOpen(context.Context) (int, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.loads++
+	return f.open, false, f.loadErr
+}

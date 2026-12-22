@@ -8,12 +8,52 @@ package gen
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/oapi-codegen/runtime"
 )
+
+// Defines values for OverviewBucket.
+const (
+	Day  OverviewBucket = "day"
+	Hour OverviewBucket = "hour"
+)
+
+// Valid indicates whether the value is a known member of the OverviewBucket enum.
+func (e OverviewBucket) Valid() bool {
+	switch e {
+	case Day:
+		return true
+	case Hour:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverviewRange.
+const (
+	OverviewRangeN24h OverviewRange = "24h"
+	OverviewRangeN30d OverviewRange = "30d"
+	OverviewRangeN7d  OverviewRange = "7d"
+)
+
+// Valid indicates whether the value is a known member of the OverviewRange enum.
+func (e OverviewRange) Valid() bool {
+	switch e {
+	case OverviewRangeN24h:
+		return true
+	case OverviewRangeN30d:
+		return true
+	case OverviewRangeN7d:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for Role.
 const (
@@ -36,10 +76,108 @@ func (e Role) Valid() bool {
 	}
 }
 
+// Defines values for ListIncidentsParamsState.
+const (
+	Open     ListIncidentsParamsState = "open"
+	Resolved ListIncidentsParamsState = "resolved"
+)
+
+// Valid indicates whether the value is a known member of the ListIncidentsParamsState enum.
+func (e ListIncidentsParamsState) Valid() bool {
+	switch e {
+	case Open:
+		return true
+	case Resolved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListIncidentsParamsVerdict.
+const (
+	Inconclusive ListIncidentsParamsVerdict = "inconclusive"
+	Recovered    ListIncidentsParamsVerdict = "recovered"
+	Unchanged    ListIncidentsParamsVerdict = "unchanged"
+	Worse        ListIncidentsParamsVerdict = "worse"
+)
+
+// Valid indicates whether the value is a known member of the ListIncidentsParamsVerdict enum.
+func (e ListIncidentsParamsVerdict) Valid() bool {
+	switch e {
+	case Inconclusive:
+		return true
+	case Recovered:
+		return true
+	case Unchanged:
+		return true
+	case Worse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetOverviewParamsRange.
+const (
+	GetOverviewParamsRangeN24h GetOverviewParamsRange = "24h"
+	GetOverviewParamsRangeN30d GetOverviewParamsRange = "30d"
+	GetOverviewParamsRangeN7d  GetOverviewParamsRange = "7d"
+)
+
+// Valid indicates whether the value is a known member of the GetOverviewParamsRange enum.
+func (e GetOverviewParamsRange) Valid() bool {
+	switch e {
+	case GetOverviewParamsRangeN24h:
+		return true
+	case GetOverviewParamsRangeN30d:
+		return true
+	case GetOverviewParamsRangeN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// ChangeEntry defines model for ChangeEntry.
+type ChangeEntry struct {
+	// At as the collector wrote it
+	At       string      `json:"at"`
+	Diff     []FieldDiff `json:"diff"`
+	Kind     string      `json:"kind"`
+	Revision *string     `json:"revision"`
+	Workload string      `json:"workload"`
+}
+
 // ChangePasswordRequest defines model for ChangePasswordRequest.
 type ChangePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
 	NewPassword     string `json:"new_password"`
+}
+
+// Changes defines model for Changes.
+type Changes struct {
+	Changes []ChangeEntry `json:"changes"`
+	Commits []Commit      `json:"commits"`
+	Unread  []string      `json:"unread"`
+}
+
+// ChildIncident defines model for ChildIncident.
+type ChildIncident struct {
+	Alertname  string     `json:"alertname"`
+	CreatedAt  time.Time  `json:"created_at"`
+	Id         int64      `json:"id"`
+	ResolvedAt *time.Time `json:"resolved_at"`
+	Subjects   []string   `json:"subjects"`
+}
+
+// Commit defines model for Commit.
+type Commit struct {
+	At      string `json:"at"`
+	Author  string `json:"author"`
+	Message string `json:"message"`
+	Sha     string `json:"sha"`
+	Url     string `json:"url"`
 }
 
 // CreateUserRequest defines model for CreateUserRequest.
@@ -51,12 +189,101 @@ type CreateUserRequest struct {
 	Username    string  `json:"username"`
 }
 
+// Digest defines model for Digest.
+type Digest struct {
+	// Day YYYY-MM-DD
+	Day      string    `json:"day"`
+	PostedAt time.Time `json:"posted_at"`
+
+	// Text Slack mrkdwn
+	Text string `json:"text"`
+}
+
 // Error defines model for Error.
 type Error struct {
 	Error struct {
 		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"error"`
+}
+
+// FeedbackEntry defines model for FeedbackEntry.
+type FeedbackEntry struct {
+	ActionTaken        *string   `json:"action_taken"`
+	ConfirmedRootCause *string   `json:"confirmed_root_cause"`
+	CreatedAt          time.Time `json:"created_at"`
+	From               *Person   `json:"from"`
+	Outcome            *string   `json:"outcome"`
+}
+
+// FieldDiff defines model for FieldDiff.
+type FieldDiff struct {
+	Field string `json:"field"`
+	From  string `json:"from"`
+	To    string `json:"to"`
+}
+
+// HarnessEvent defines model for HarnessEvent.
+type HarnessEvent struct {
+	CreatedAt time.Time `json:"created_at"`
+	Detail    *string   `json:"detail"`
+	FirstLine *string   `json:"first_line"`
+	Id        int64     `json:"id"`
+	Kind      string    `json:"kind"`
+	Ms        *float64  `json:"ms"`
+	Name      *string   `json:"name"`
+	Outcome   *string   `json:"outcome"`
+
+	// Run "main" or "sub-1"
+	Run  string `json:"run"`
+	Size *int   `json:"size"`
+}
+
+// IncidentDetail defines model for IncidentDetail.
+type IncidentDetail struct {
+	Alertname     string          `json:"alertname"`
+	Changes       *Changes        `json:"changes"`
+	Children      []ChildIncident `json:"children"`
+	Cluster       *string         `json:"cluster"`
+	Confidence    *string         `json:"confidence"`
+	CreatedAt     time.Time       `json:"created_at"`
+	Feedback      []FeedbackEntry `json:"feedback"`
+	HasPostmortem bool            `json:"has_postmortem"`
+	Id            int64           `json:"id"`
+	Namespace     *string         `json:"namespace"`
+	ParentId      *int64          `json:"parent_id"`
+
+	// Rca Slack mrkdwn as the model wrote it; "" when none
+	Rca          string        `json:"rca"`
+	Remediations []Remediation `json:"remediations"`
+	ResolvedAt   *time.Time    `json:"resolved_at"`
+	Severity     *string       `json:"severity"`
+	Slack        *SlackThread  `json:"slack"`
+	TraceUrl     *string       `json:"trace_url"`
+	Usage        []TokenLine   `json:"usage"`
+}
+
+// IncidentPage defines model for IncidentPage.
+type IncidentPage struct {
+	Capped bool `json:"capped"`
+
+	// Clusters The registry's cluster names; empty when single-cluster
+	Clusters []string      `json:"clusters"`
+	HasMore  bool          `json:"has_more"`
+	Items    []IncidentRow `json:"items"`
+	Total    int           `json:"total"`
+}
+
+// IncidentRow defines model for IncidentRow.
+type IncidentRow struct {
+	Alertname  string     `json:"alertname"`
+	Cluster    *string    `json:"cluster"`
+	CreatedAt  time.Time  `json:"created_at"`
+	Id         int64      `json:"id"`
+	Namespace  *string    `json:"namespace"`
+	ResolvedAt *time.Time `json:"resolved_at"`
+	RootCause  *string    `json:"root_cause"`
+	Severity   *string    `json:"severity"`
 }
 
 // LoginRequest defines model for LoginRequest.
@@ -71,12 +298,165 @@ type Me struct {
 	User      User   `json:"user"`
 }
 
+// OpenCount defines model for OpenCount.
+type OpenCount struct {
+	Capped bool `json:"capped"`
+	Count  int  `json:"count"`
+}
+
+// Overview defines model for Overview.
+type Overview struct {
+	Bucket   OverviewBucket `json:"bucket"`
+	Feedback struct {
+		Resolved int `json:"resolved"`
+		Total    int `json:"total"`
+	} `json:"feedback"`
+
+	// MttrMs null when nothing resolved
+	MttrMs   *float64 `json:"mttr_ms"`
+	Previous struct {
+		FeedbackTotal int      `json:"feedback_total"`
+		MttrMs        *float64 `json:"mttr_ms"`
+		Open          int      `json:"open"`
+		Total         int      `json:"total"`
+	} `json:"previous"`
+	Range        OverviewRange    `json:"range"`
+	Recurring    []RecurringAlert `json:"recurring"`
+	Remediations struct {
+		Failed    int `json:"failed"`
+		Succeeded int `json:"succeeded"`
+	} `json:"remediations"`
+	Resolved int           `json:"resolved"`
+	Series   []SeriesPoint `json:"series"`
+
+	// Severity NULL counted as "unknown", largest first
+	Severity []SeverityCount `json:"severity"`
+	Tokens   TokenTotals     `json:"tokens"`
+	Total    int             `json:"total"`
+	Verdicts struct {
+		Inconclusive int `json:"inconclusive"`
+		Pending      int `json:"pending"`
+		Recovered    int `json:"recovered"`
+		Unchanged    int `json:"unchanged"`
+		Worse        int `json:"worse"`
+	} `json:"verdicts"`
+}
+
+// OverviewBucket defines model for Overview.Bucket.
+type OverviewBucket string
+
+// OverviewRange defines model for Overview.Range.
+type OverviewRange string
+
+// Person defines model for Person.
+type Person struct {
+	Id   string  `json:"id"`
+	Name *string `json:"name"`
+}
+
+// Postmortem defines model for Postmortem.
+type Postmortem struct {
+	Backend     *string   `json:"backend"`
+	CreatedAt   time.Time `json:"created_at"`
+	IncidentId  int64     `json:"incident_id"`
+	Markdown    string    `json:"markdown"`
+	RequestedBy *Person   `json:"requested_by"`
+}
+
+// PostmortemSummary defines model for PostmortemSummary.
+type PostmortemSummary struct {
+	Alertname   string    `json:"alertname"`
+	Backend     *string   `json:"backend"`
+	CreatedAt   time.Time `json:"created_at"`
+	IncidentId  int64     `json:"incident_id"`
+	Namespace   *string   `json:"namespace"`
+	RequestedBy *Person   `json:"requested_by"`
+	Revisions   int       `json:"revisions"`
+	Severity    *string   `json:"severity"`
+}
+
+// RecurringAlert defines model for RecurringAlert.
+type RecurringAlert struct {
+	Alertname string    `json:"alertname"`
+	Count     int       `json:"count"`
+	LastSeen  time.Time `json:"last_seen"`
+	Namespace *string   `json:"namespace"`
+}
+
+// Remediation defines model for Remediation.
+type Remediation struct {
+	Action     string            `json:"action"`
+	ApprovedBy *Person           `json:"approved_by"`
+	Check      *RemediationCheck `json:"check"`
+	CreatedAt  time.Time         `json:"created_at"`
+	ExecutedAt *time.Time        `json:"executed_at"`
+	HasBackup  bool              `json:"has_backup"`
+	Id         int64             `json:"id"`
+
+	// Params without backupManifest
+	Params map[string]any `json:"params"`
+	Result *string        `json:"result"`
+	Status string         `json:"status"`
+}
+
+// RemediationCheck defines model for RemediationCheck.
+type RemediationCheck struct {
+	CheckedAt *time.Time `json:"checked_at"`
+	Detail    *string    `json:"detail"`
+	DueAt     *time.Time `json:"due_at"`
+	Status    string     `json:"status"`
+	Verdict   *string    `json:"verdict"`
+}
+
 // Role defines model for Role.
 type Role string
+
+// SeriesPoint defines model for SeriesPoint.
+type SeriesPoint struct {
+	// At the bucket's start
+	At    time.Time `json:"at"`
+	Count int       `json:"count"`
+}
 
 // SetPasswordRequest defines model for SetPasswordRequest.
 type SetPasswordRequest struct {
 	Password string `json:"password"`
+}
+
+// SeverityCount defines model for SeverityCount.
+type SeverityCount struct {
+	Count    int    `json:"count"`
+	Severity string `json:"severity"`
+}
+
+// SlackThread defines model for SlackThread.
+type SlackThread struct {
+	Channel  string `json:"channel"`
+	ThreadTs string `json:"thread_ts"`
+}
+
+// TokenLine defines model for TokenLine.
+type TokenLine struct {
+	Backend       string `json:"backend"`
+	CacheCreation int64  `json:"cache_creation"`
+	CacheRead     int64  `json:"cache_read"`
+	Calls         int    `json:"calls"`
+
+	// CostUsd null when the model is not priced
+	CostUsd *float64 `json:"cost_usd"`
+	Input   int64    `json:"input"`
+	Model   string   `json:"model"`
+	Output  int64    `json:"output"`
+}
+
+// TokenTotals defines model for TokenTotals.
+type TokenTotals struct {
+	ByBackend     []TokenLine `json:"by_backend"`
+	CacheCreation int64       `json:"cache_creation"`
+	CacheRead     int64       `json:"cache_read"`
+	Calls         int         `json:"calls"`
+	Input         int64       `json:"input"`
+	Output        int64       `json:"output"`
 }
 
 // UpdateUserRequest defines model for UpdateUserRequest.
@@ -98,6 +478,38 @@ type User struct {
 	Role        Role       `json:"role"`
 	Username    string     `json:"username"`
 }
+
+// ListIncidentsParams defines parameters for ListIncidents.
+type ListIncidentsParams struct {
+	// From created_at >= from
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To created_at < to
+	To        *time.Time `form:"to,omitempty" json:"to,omitempty"`
+	Alertname *string    `form:"alertname,omitempty" json:"alertname,omitempty"`
+	Namespace *string    `form:"namespace,omitempty" json:"namespace,omitempty"`
+
+	// Severity "unknown" matches a NULL severity
+	Severity *string                     `form:"severity,omitempty" json:"severity,omitempty"`
+	State    *ListIncidentsParamsState   `form:"state,omitempty" json:"state,omitempty"`
+	Verdict  *ListIncidentsParamsVerdict `form:"verdict,omitempty" json:"verdict,omitempty"`
+	Cluster  *string                     `form:"cluster,omitempty" json:"cluster,omitempty"`
+	Page     *int                        `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// ListIncidentsParamsState defines parameters for ListIncidents.
+type ListIncidentsParamsState string
+
+// ListIncidentsParamsVerdict defines parameters for ListIncidents.
+type ListIncidentsParamsVerdict string
+
+// GetOverviewParams defines parameters for GetOverview.
+type GetOverviewParams struct {
+	Range *GetOverviewParamsRange `form:"range,omitempty" json:"range,omitempty"`
+}
+
+// GetOverviewParamsRange defines parameters for GetOverview.
+type GetOverviewParamsRange string
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
@@ -128,6 +540,30 @@ type ServerInterface interface {
 
 	// (POST /auth/password)
 	ChangeOwnPassword(w http.ResponseWriter, r *http.Request)
+
+	// (GET /digests)
+	ListDigests(w http.ResponseWriter, r *http.Request)
+
+	// (GET /incidents)
+	ListIncidents(w http.ResponseWriter, r *http.Request, params ListIncidentsParams)
+
+	// (GET /incidents/open-count)
+	CountOpenIncidents(w http.ResponseWriter, r *http.Request)
+
+	// (GET /incidents/{id})
+	GetIncident(w http.ResponseWriter, r *http.Request, id int64)
+
+	// (GET /incidents/{id}/harness)
+	GetIncidentHarness(w http.ResponseWriter, r *http.Request, id int64)
+
+	// (GET /incidents/{id}/postmortem)
+	GetPostmortem(w http.ResponseWriter, r *http.Request, id int64)
+
+	// (GET /overview)
+	GetOverview(w http.ResponseWriter, r *http.Request, params GetOverviewParams)
+
+	// (GET /postmortems)
+	ListPostmortems(w http.ResponseWriter, r *http.Request)
 
 	// (GET /users)
 	ListUsers(w http.ResponseWriter, r *http.Request)
@@ -204,6 +640,296 @@ func (siw *ServerInterfaceWrapper) ChangeOwnPassword(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ChangeOwnPassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDigests operation middleware
+func (siw *ServerInterfaceWrapper) ListDigests(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDigests(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIncidents operation middleware
+func (siw *ServerInterfaceWrapper) ListIncidents(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIncidentsParams
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", r.URL.Query(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "from"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "from", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "to", r.URL.Query(), &params.To, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "to"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "to", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "alertname" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "alertname", r.URL.Query(), &params.Alertname, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "alertname"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "alertname", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "namespace" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "namespace", r.URL.Query(), &params.Namespace, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "namespace"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "namespace", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "severity" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "severity", r.URL.Query(), &params.Severity, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "severity"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "severity", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "verdict" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "verdict", r.URL.Query(), &params.Verdict, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "verdict"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "verdict", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cluster" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cluster", r.URL.Query(), &params.Cluster, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cluster"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cluster", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "page"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIncidents(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CountOpenIncidents operation middleware
+func (siw *ServerInterfaceWrapper) CountOpenIncidents(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CountOpenIncidents(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIncident operation middleware
+func (siw *ServerInterfaceWrapper) GetIncident(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIncident(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIncidentHarness operation middleware
+func (siw *ServerInterfaceWrapper) GetIncidentHarness(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIncidentHarness(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPostmortem operation middleware
+func (siw *ServerInterfaceWrapper) GetPostmortem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPostmortem(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetOverview operation middleware
+func (siw *ServerInterfaceWrapper) GetOverview(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetOverviewParams
+
+	// ------------- Optional query parameter "range" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "range", r.URL.Query(), &params.Range, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "range"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "range", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetOverview(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListPostmortems operation middleware
+func (siw *ServerInterfaceWrapper) ListPostmortems(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListPostmortems(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -475,6 +1201,14 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/users/{id}", wrapper.UpdateUser)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/users/{id}/password", wrapper.SetUserPassword)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/users/{id}/sessions", wrapper.RevokeUserSessions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/overview", wrapper.GetOverview)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/incidents", wrapper.ListIncidents)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/incidents/open-count", wrapper.CountOpenIncidents)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/incidents/{id}", wrapper.GetIncident)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/incidents/{id}/harness", wrapper.GetIncidentHarness)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/incidents/{id}/postmortem", wrapper.GetPostmortem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/postmortems", wrapper.ListPostmortems)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/digests", wrapper.ListDigests)
 
 	return m
 }
@@ -677,6 +1411,591 @@ func (response ChangeOwnPassword422JSONResponse) VisitChangeOwnPasswordResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDigestsRequestObject struct {
+}
+
+type ListDigestsResponseObject interface {
+	VisitListDigestsResponse(w http.ResponseWriter) error
+}
+
+type ListDigests200JSONResponse struct {
+	Items []Digest `json:"items"`
+}
+
+func (response ListDigests200JSONResponse) VisitListDigestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDigests401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListDigests401JSONResponse) VisitListDigestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDigests403JSONResponse Error
+
+func (response ListDigests403JSONResponse) VisitListDigestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListDigests503JSONResponse Error
+
+func (response ListDigests503JSONResponse) VisitListDigestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIncidentsRequestObject struct {
+	Params ListIncidentsParams
+}
+
+type ListIncidentsResponseObject interface {
+	VisitListIncidentsResponse(w http.ResponseWriter) error
+}
+
+type ListIncidents200JSONResponse IncidentPage
+
+func (response ListIncidents200JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIncidents401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListIncidents401JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIncidents403JSONResponse Error
+
+func (response ListIncidents403JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIncidents422JSONResponse Error
+
+func (response ListIncidents422JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIncidents503JSONResponse Error
+
+func (response ListIncidents503JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountOpenIncidentsRequestObject struct {
+}
+
+type CountOpenIncidentsResponseObject interface {
+	VisitCountOpenIncidentsResponse(w http.ResponseWriter) error
+}
+
+type CountOpenIncidents200JSONResponse OpenCount
+
+func (response CountOpenIncidents200JSONResponse) VisitCountOpenIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountOpenIncidents401JSONResponse struct{ ErrorJSONResponse }
+
+func (response CountOpenIncidents401JSONResponse) VisitCountOpenIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountOpenIncidents403JSONResponse Error
+
+func (response CountOpenIncidents403JSONResponse) VisitCountOpenIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CountOpenIncidents503JSONResponse Error
+
+func (response CountOpenIncidents503JSONResponse) VisitCountOpenIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncidentRequestObject struct {
+	Id int64 `json:"id"`
+}
+
+type GetIncidentResponseObject interface {
+	VisitGetIncidentResponse(w http.ResponseWriter) error
+}
+
+type GetIncident200JSONResponse IncidentDetail
+
+func (response GetIncident200JSONResponse) VisitGetIncidentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncident401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetIncident401JSONResponse) VisitGetIncidentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncident403JSONResponse Error
+
+func (response GetIncident403JSONResponse) VisitGetIncidentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncident404JSONResponse Error
+
+func (response GetIncident404JSONResponse) VisitGetIncidentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncident503JSONResponse Error
+
+func (response GetIncident503JSONResponse) VisitGetIncidentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncidentHarnessRequestObject struct {
+	Id int64 `json:"id"`
+}
+
+type GetIncidentHarnessResponseObject interface {
+	VisitGetIncidentHarnessResponse(w http.ResponseWriter) error
+}
+
+type GetIncidentHarness200JSONResponse struct {
+	Items []HarnessEvent `json:"items"`
+}
+
+func (response GetIncidentHarness200JSONResponse) VisitGetIncidentHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncidentHarness401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetIncidentHarness401JSONResponse) VisitGetIncidentHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncidentHarness403JSONResponse Error
+
+func (response GetIncidentHarness403JSONResponse) VisitGetIncidentHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncidentHarness404JSONResponse Error
+
+func (response GetIncidentHarness404JSONResponse) VisitGetIncidentHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetIncidentHarness503JSONResponse Error
+
+func (response GetIncidentHarness503JSONResponse) VisitGetIncidentHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPostmortemRequestObject struct {
+	Id int64 `json:"id"`
+}
+
+type GetPostmortemResponseObject interface {
+	VisitGetPostmortemResponse(w http.ResponseWriter) error
+}
+
+type GetPostmortem200JSONResponse Postmortem
+
+func (response GetPostmortem200JSONResponse) VisitGetPostmortemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPostmortem401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetPostmortem401JSONResponse) VisitGetPostmortemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPostmortem403JSONResponse Error
+
+func (response GetPostmortem403JSONResponse) VisitGetPostmortemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPostmortem404JSONResponse Error
+
+func (response GetPostmortem404JSONResponse) VisitGetPostmortemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPostmortem503JSONResponse Error
+
+func (response GetPostmortem503JSONResponse) VisitGetPostmortemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOverviewRequestObject struct {
+	Params GetOverviewParams
+}
+
+type GetOverviewResponseObject interface {
+	VisitGetOverviewResponse(w http.ResponseWriter) error
+}
+
+type GetOverview200JSONResponse Overview
+
+func (response GetOverview200JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOverview401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetOverview401JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOverview403JSONResponse Error
+
+func (response GetOverview403JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOverview422JSONResponse Error
+
+func (response GetOverview422JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOverview503JSONResponse Error
+
+func (response GetOverview503JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPostmortemsRequestObject struct {
+}
+
+type ListPostmortemsResponseObject interface {
+	VisitListPostmortemsResponse(w http.ResponseWriter) error
+}
+
+type ListPostmortems200JSONResponse struct {
+	Items []PostmortemSummary `json:"items"`
+}
+
+func (response ListPostmortems200JSONResponse) VisitListPostmortemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPostmortems401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListPostmortems401JSONResponse) VisitListPostmortemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPostmortems403JSONResponse Error
+
+func (response ListPostmortems403JSONResponse) VisitListPostmortemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListPostmortems503JSONResponse Error
+
+func (response ListPostmortems503JSONResponse) VisitListPostmortemsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -1155,6 +2474,30 @@ type StrictServerInterface interface {
 	// (POST /auth/password)
 	ChangeOwnPassword(ctx context.Context, request ChangeOwnPasswordRequestObject) (ChangeOwnPasswordResponseObject, error)
 
+	// (GET /digests)
+	ListDigests(ctx context.Context, request ListDigestsRequestObject) (ListDigestsResponseObject, error)
+
+	// (GET /incidents)
+	ListIncidents(ctx context.Context, request ListIncidentsRequestObject) (ListIncidentsResponseObject, error)
+
+	// (GET /incidents/open-count)
+	CountOpenIncidents(ctx context.Context, request CountOpenIncidentsRequestObject) (CountOpenIncidentsResponseObject, error)
+
+	// (GET /incidents/{id})
+	GetIncident(ctx context.Context, request GetIncidentRequestObject) (GetIncidentResponseObject, error)
+
+	// (GET /incidents/{id}/harness)
+	GetIncidentHarness(ctx context.Context, request GetIncidentHarnessRequestObject) (GetIncidentHarnessResponseObject, error)
+
+	// (GET /incidents/{id}/postmortem)
+	GetPostmortem(ctx context.Context, request GetPostmortemRequestObject) (GetPostmortemResponseObject, error)
+
+	// (GET /overview)
+	GetOverview(ctx context.Context, request GetOverviewRequestObject) (GetOverviewResponseObject, error)
+
+	// (GET /postmortems)
+	ListPostmortems(ctx context.Context, request ListPostmortemsRequestObject) (ListPostmortemsResponseObject, error)
+
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
 
@@ -1319,6 +2662,208 @@ func (sh *strictHandler) ChangeOwnPassword(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ChangeOwnPasswordResponseObject); ok {
 		if err := validResponse.VisitChangeOwnPasswordResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListDigests operation middleware
+func (sh *strictHandler) ListDigests(w http.ResponseWriter, r *http.Request) {
+	var request ListDigestsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListDigests(ctx, request.(ListDigestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDigests")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListDigestsResponseObject); ok {
+		if err := validResponse.VisitListDigestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListIncidents operation middleware
+func (sh *strictHandler) ListIncidents(w http.ResponseWriter, r *http.Request, params ListIncidentsParams) {
+	var request ListIncidentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListIncidents(ctx, request.(ListIncidentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListIncidents")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListIncidentsResponseObject); ok {
+		if err := validResponse.VisitListIncidentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CountOpenIncidents operation middleware
+func (sh *strictHandler) CountOpenIncidents(w http.ResponseWriter, r *http.Request) {
+	var request CountOpenIncidentsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CountOpenIncidents(ctx, request.(CountOpenIncidentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CountOpenIncidents")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CountOpenIncidentsResponseObject); ok {
+		if err := validResponse.VisitCountOpenIncidentsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetIncident operation middleware
+func (sh *strictHandler) GetIncident(w http.ResponseWriter, r *http.Request, id int64) {
+	var request GetIncidentRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetIncident(ctx, request.(GetIncidentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetIncident")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetIncidentResponseObject); ok {
+		if err := validResponse.VisitGetIncidentResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetIncidentHarness operation middleware
+func (sh *strictHandler) GetIncidentHarness(w http.ResponseWriter, r *http.Request, id int64) {
+	var request GetIncidentHarnessRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetIncidentHarness(ctx, request.(GetIncidentHarnessRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetIncidentHarness")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetIncidentHarnessResponseObject); ok {
+		if err := validResponse.VisitGetIncidentHarnessResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPostmortem operation middleware
+func (sh *strictHandler) GetPostmortem(w http.ResponseWriter, r *http.Request, id int64) {
+	var request GetPostmortemRequestObject
+
+	request.Id = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPostmortem(ctx, request.(GetPostmortemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPostmortem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPostmortemResponseObject); ok {
+		if err := validResponse.VisitGetPostmortemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetOverview operation middleware
+func (sh *strictHandler) GetOverview(w http.ResponseWriter, r *http.Request, params GetOverviewParams) {
+	var request GetOverviewRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetOverview(ctx, request.(GetOverviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOverview")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetOverviewResponseObject); ok {
+		if err := validResponse.VisitGetOverviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListPostmortems operation middleware
+func (sh *strictHandler) ListPostmortems(w http.ResponseWriter, r *http.Request) {
+	var request ListPostmortemsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListPostmortems(ctx, request.(ListPostmortemsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPostmortems")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListPostmortemsResponseObject); ok {
+		if err := validResponse.VisitListPostmortemsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
