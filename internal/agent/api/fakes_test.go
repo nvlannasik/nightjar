@@ -249,10 +249,10 @@ func (panicThrottle) Wait(context.Context, string, string, time.Time) (time.Dura
 	panic("wait")
 }
 
-// fakeThrottle keeps the real rules: 1,2,4..60 s per username, 20 failures per 10 min per address.
+// fakeThrottle keeps the real rules: 1,2,4..60 s per address and username, 20 failures per 10 min per address.
 type fakeThrottle struct {
 	mu        sync.Mutex
-	userFails map[string]int
+	userFails map[string]int // by users.BackoffKey
 	userLast  map[string]time.Time
 	ipFails   map[string]int
 	ipStart   map[string]time.Time
@@ -271,8 +271,8 @@ func (f *fakeThrottle) Wait(_ context.Context, name, ip string, now time.Time) (
 		return 0, f.err
 	}
 	var wait time.Duration
-	if n := f.userFails[name]; n > 0 {
-		wait = min(time.Second<<(n-1), time.Minute) - now.Sub(f.userLast[name])
+	if n := f.userFails[users.BackoffKey(name, ip)]; n > 0 {
+		wait = min(time.Second<<(n-1), time.Minute) - now.Sub(f.userLast[users.BackoffKey(name, ip)])
 	}
 	if ip != "" && f.ipFails[ip] >= 20 {
 		wait = max(wait, 10*time.Minute-now.Sub(f.ipStart[ip]))
@@ -287,8 +287,8 @@ func (f *fakeThrottle) Fail(_ context.Context, name, ip string, now time.Time) e
 		return f.err
 	}
 	f.fails++
-	f.userFails[name]++
-	f.userLast[name] = now
+	f.userFails[users.BackoffKey(name, ip)]++
+	f.userLast[users.BackoffKey(name, ip)] = now
 	if ip != "" {
 		if f.ipFails[ip] == 0 {
 			f.ipStart[ip] = now
@@ -298,10 +298,10 @@ func (f *fakeThrottle) Fail(_ context.Context, name, ip string, now time.Time) e
 	return nil
 }
 
-func (f *fakeThrottle) Succeed(_ context.Context, name string) error {
+func (f *fakeThrottle) Succeed(_ context.Context, name, ip string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	delete(f.userFails, name)
+	delete(f.userFails, users.BackoffKey(name, ip))
 	return nil
 }
 

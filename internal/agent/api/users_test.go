@@ -194,7 +194,5 @@ func TestEnterReleasesOnPanic(t *testing.T) {
 		defer func() { _ = recover() }()
 		_, _ = s.enter(context.Background(), "ann", "")
 	}()
-	if _, held := s.inflight.Load("ann"); held {
-		t.Fatal("a panic left the in-flight slot held")
-	}
+	s.inflight.Range(func(k, _ any) bool { t.Fatalf("a panic left the in-flight slot %v held", k); return false })
 }

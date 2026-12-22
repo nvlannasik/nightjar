@@ -67,16 +67,18 @@ func (s *Server) unavailable(ctx context.Context, what string, err error) error 
 
 var errThrottledBriefly = &apiError{http.StatusTooManyRequests, "throttled", "another attempt for this user is running", 1}
 
-// enter starts a password attempt for name: one at a time per username, then the throttle's Wait. The
-// returned release must run on every exit path. A refused attempt (error) holds nothing and must never Fail.
+// enter starts a password attempt for name from ip: one at a time per address and username (the backoff's
+// own key), then the throttle's Wait. The returned release must run on every exit path. A refused attempt
+// (error) holds nothing and must never Fail.
 func (s *Server) enter(ctx context.Context, name, ip string) (release func(), err error) {
-	if _, busy := s.inflight.LoadOrStore(name, struct{}{}); busy {
+	key := users.BackoffKey(name, ip)
+	if _, busy := s.inflight.LoadOrStore(key, struct{}{}); busy {
 		return nil, errThrottledBriefly
 	}
 	// Any exit that returns no release (an error, or a panic in Wait) frees the slot.
 	defer func() {
 		if release == nil {
-			s.inflight.Delete(name)
+			s.inflight.Delete(key)
 		}
 	}()
 	wait, err := s.d.Throttle.Wait(ctx, name, ip, s.d.Now())
@@ -86,7 +88,7 @@ func (s *Server) enter(ctx context.Context, name, ip string) (release func(), er
 	if wait > 0 {
 		return nil, &apiError{http.StatusTooManyRequests, "throttled", "too many attempts; wait and try again", max(1, int((wait+time.Second-1)/time.Second))}
 	}
-	return func() { s.inflight.Delete(name) }, nil
+	return func() { s.inflight.Delete(key) }, nil
 }
 
 func (s *Server) fail(ctx context.Context, name, ip string) error {
@@ -123,7 +125,7 @@ func (s *Server) Login(ctx context.Context, req gen.LoginRequestObject) (gen.Log
 	if !ok || !found || u.Disabled {
 		return nil, s.fail(ctx, name, ip)
 	}
-	if err := s.d.Throttle.Succeed(ctx, name); err != nil {
+	if err := s.d.Throttle.Succeed(ctx, name, ip); err != nil {
 		return nil, s.unavailable(ctx, "throttle succeed", err)
 	}
 	s.afterSignIn(ctx, u, pw)
@@ -194,7 +196,7 @@ func (s *Server) ChangeOwnPassword(ctx context.Context, req gen.ChangeOwnPasswor
 	if !ok {
 		return nil, s.fail(ctx, u.Username, ip)
 	}
-	if err := s.d.Throttle.Succeed(ctx, u.Username); err != nil {
+	if err := s.d.Throttle.Succeed(ctx, u.Username, ip); err != nil {
 		return nil, s.unavailable(ctx, "throttle succeed", err)
 	}
 	n := req.Body.NewPassword

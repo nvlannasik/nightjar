@@ -27,8 +27,8 @@ type Deps struct {
 // Server serves /api/v1.
 type Server struct {
 	d Deps
-	// inflight holds usernames with a sign-in or password check between Wait and Fail/Succeed. In-process
-	// only, which is right while the agent runs a single replica.
+	// inflight holds the users.BackoffKey of each sign-in or password check between Wait and Fail/Succeed.
+	// In-process only, which is right while the agent runs a single replica.
 	inflight sync.Map
 	dummy    string // a real hash no password matches, verified for unknown users so they cost the same time
 }

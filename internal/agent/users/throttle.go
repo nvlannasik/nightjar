@@ -19,9 +19,10 @@ const (
 	maxKeyName = 64
 )
 
-// Throttle delays sign-in attempts; it never locks an account. Per username: consecutive failures
-// back off 1 s, 2 s, 4 s … up to 60 s, and forget themselves after 15 quiet minutes. Per address: a
-// fixed 10-minute window that blocks at 20 failed attempts (successful sign-ins are not counted).
+// Throttle delays sign-in attempts; it never locks an account. Per address and username together (so a
+// stranger who knows a username cannot keep its owner out): consecutive failures back off 1 s, 2 s, 4 s …
+// up to 60 s, and forget themselves after 15 quiet minutes. Per address: a fixed 10-minute window that
+// blocks at 20 failed attempts (successful sign-ins are not counted).
 type Throttle struct{ pool *pgxpool.Pool }
 
 // NewThrottle wraps pool.
@@ -41,7 +42,12 @@ func AddressKey(ip string) string {
 	return netip.PrefixFrom(a, 64).Masked().String()
 }
 
-func userKey(name string) string {
+// BackoffKey names the row of one username at one address, "u:<address>|<username>"; ip is an AddressKey
+// result, empty when the address is unknown (then the username alone decides). The address comes first and
+// never holds a "|", so the first "|" ends it whatever the username is.
+func BackoffKey(username, ip string) string { return "u:" + ip + "|" + cutName(username) }
+
+func cutName(name string) string {
 	if len(name) > maxKeyName {
 		i := maxKeyName
 		for i > 0 && !utf8.RuneStart(name[i]) { // never cut a rune: Postgres rejects invalid UTF-8
@@ -49,7 +55,7 @@ func userKey(name string) string {
 		}
 		name = name[:i]
 	}
-	return "u:" + name
+	return name
 }
 
 func backoff(n int) time.Duration {
@@ -71,7 +77,7 @@ func (t *Throttle) row(ctx context.Context, key string) (n int, last, start time
 // AddressKey result; empty skips the per-address check.
 func (t *Throttle) Wait(ctx context.Context, username, ip string, now time.Time) (time.Duration, error) {
 	var wait time.Duration
-	n, last, _, ok, err := t.row(ctx, userKey(username))
+	n, last, _, ok, err := t.row(ctx, BackoffKey(username, ip))
 	if err != nil {
 		return 0, err
 	}
@@ -90,7 +96,7 @@ func (t *Throttle) Wait(ctx context.Context, username, ip string, now time.Time)
 	return max(wait, 0), nil
 }
 
-// Fail records a failed attempt for the username and, when ip is not empty, the address.
+// Fail records a failed attempt for the address and username and, when ip is not empty, for the address.
 // It must never be called for an attempt that Wait refused: a refused attempt did not run, and
 // counting it would extend the block.
 func (t *Throttle) Fail(ctx context.Context, username, ip string, now time.Time) error {
@@ -104,7 +110,7 @@ func (t *Throttle) Fail(ctx context.Context, username, ip string, now time.Time)
      ON CONFLICT (key) DO UPDATE SET
        failures = CASE WHEN $2 - login_throttle.last_failure_at > $3 * interval '1 second' THEN 1 ELSE login_throttle.failures + 1 END,
        last_failure_at = $2`,
-		userKey(username), now, userDecay.Seconds()); err != nil {
+		BackoffKey(username, ip), now, userDecay.Seconds()); err != nil {
 		return err
 	}
 	if ip != "" {
@@ -121,9 +127,16 @@ func (t *Throttle) Fail(ctx context.Context, username, ip string, now time.Time)
 	return tx.Commit(ctx)
 }
 
-// Succeed clears the username's failures; the address's count stays.
-func (t *Throttle) Succeed(ctx context.Context, username string) error {
-	_, err := t.pool.Exec(ctx, `DELETE FROM login_throttle WHERE key = $1`, userKey(username))
+// Succeed clears this username's failures at this address only; the address's own count stays.
+func (t *Throttle) Succeed(ctx context.Context, username, ip string) error {
+	_, err := t.pool.Exec(ctx, `DELETE FROM login_throttle WHERE key = $1`, BackoffKey(username, ip))
+	return err
+}
+
+// ClearUser clears exactly this username's failures at every address (users reset-password). It compares
+// the text after the key's first "|", never a LIKE pattern: usernames may hold "_".
+func (t *Throttle) ClearUser(ctx context.Context, username string) error {
+	_, err := t.pool.Exec(ctx, `DELETE FROM login_throttle WHERE left(key, 2) = 'u:' AND substr(key, strpos(key, '|') + 1) = $1`, cutName(username))
 	return err
 }
 

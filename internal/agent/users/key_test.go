@@ -27,3 +27,17 @@ func TestBackoffCapsAt60s(t *testing.T) {
 		}
 	}
 }
+
+// The address part never holds a "|", so no username can pass for another address's row.
+func TestBackoffKey(t *testing.T) {
+	for _, c := range []struct{ name, ip, want string }{
+		{"alice", "203.0.113.7", "u:203.0.113.7|alice"},
+		{"alice", "2001:db8:1:2::/64", "u:2001:db8:1:2::/64|alice"},
+		{"alice", "", "u:|alice"},
+		{"203.0.113.7|alice", "", "u:|203.0.113.7|alice"},
+	} {
+		if got := BackoffKey(c.name, c.ip); got != c.want {
+			t.Errorf("BackoffKey(%q, %q) = %q, want %q", c.name, c.ip, got, c.want)
+		}
+	}
+}

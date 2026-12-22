@@ -197,13 +197,13 @@ func TestThrottleBackoffAndWindow(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if w, _ := th.Wait(ctx, "ann", "9.9.9.9", now); w != 4*time.Second {
+	if w, _ := th.Wait(ctx, "ann", "1.1.1.1", now); w != 4*time.Second {
 		t.Fatalf("after 3 failures: %v", w)
 	}
-	if w, _ := th.Wait(ctx, "ann", "9.9.9.9", now.Add(3*time.Second)); w != time.Second {
+	if w, _ := th.Wait(ctx, "ann", "1.1.1.1", now.Add(3*time.Second)); w != time.Second {
 		t.Fatalf("3s later: %v", w)
 	}
-	if w, _ := th.Wait(ctx, "ann", "9.9.9.9", now.Add(4*time.Second)); w != 0 {
+	if w, _ := th.Wait(ctx, "ann", "1.1.1.1", now.Add(4*time.Second)); w != 0 {
 		t.Fatalf("4s later: %v", w)
 	}
 	for i := 0; i < 21; i++ {
@@ -212,10 +212,10 @@ func TestThrottleBackoffAndWindow(t *testing.T) {
 	if w, _ := th.Wait(ctx, "someone-else", "2.2.2.2", now); w <= 0 {
 		t.Fatalf("ip window: %v", w)
 	}
-	if err := th.Succeed(ctx, "ann"); err != nil {
+	if err := th.Succeed(ctx, "ann", "1.1.1.1"); err != nil {
 		t.Fatal(err)
 	}
-	if w, _ := th.Wait(ctx, "ann", "9.9.9.9", now); w != 0 {
+	if w, _ := th.Wait(ctx, "ann", "1.1.1.1", now); w != 0 {
 		t.Fatalf("after Succeed: %v", w)
 	}
 	if w, _ := th.Wait(ctx, "ann", "2.2.2.2", now); w <= 0 {
@@ -341,7 +341,7 @@ func TestUserKeyKeepsValidUTF8(t *testing.T) {
 	th := NewThrottle(newDB(t))
 	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
 	for _, name := range []string{strings.Repeat("a", 63) + "é", strings.Repeat("a", 62) + "😀"} {
-		if k := userKey(name); !utf8.ValidString(k) {
+		if k := BackoffKey(name, "5.5.5.5"); !utf8.ValidString(k) {
 			t.Fatalf("invalid UTF-8 key for %q", name)
 		}
 		if err := th.Fail(ctx, name, "5.5.5.5", now); err != nil {
@@ -350,7 +350,7 @@ func TestUserKeyKeepsValidUTF8(t *testing.T) {
 		if _, err := th.Wait(ctx, name, "5.5.5.5", now); err != nil {
 			t.Fatalf("Wait: %v", err)
 		}
-		if err := th.Succeed(ctx, name); err != nil {
+		if err := th.Succeed(ctx, name, "5.5.5.5"); err != nil {
 			t.Fatalf("Succeed: %v", err)
 		}
 	}
@@ -365,8 +365,11 @@ func TestFailIsAtomic(t *testing.T) {
 	ctx := context.Background()
 	th := NewThrottle(newDB(t))
 	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
-	// a NUL byte makes Postgres reject the second (ip:) statement
-	if err := th.Fail(ctx, "ann", "1.1.1.1\x00", now); err == nil {
+	// Postgres accepts the first (u:) statement and refuses the second (ip:)
+	if _, err := th.pool.Exec(ctx, `ALTER TABLE login_throttle ADD CHECK (left(key, 3) <> 'ip:')`); err != nil {
+		t.Fatal(err)
+	}
+	if err := th.Fail(ctx, "ann", "1.1.1.1", now); err == nil {
 		t.Fatal("Fail should error")
 	}
 	var n int

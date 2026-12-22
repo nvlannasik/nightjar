@@ -30,11 +30,11 @@ type SessionStore interface {
 	Prune(ctx context.Context, now time.Time) (int64, error)
 }
 
-// Throttle is the method set of *users.Throttle.
+// Throttle is *users.Throttle without ClearUser, which only the users command needs.
 type Throttle interface {
 	Wait(ctx context.Context, username, ip string, now time.Time) (time.Duration, error)
 	Fail(ctx context.Context, username, ip string, now time.Time) error
-	Succeed(ctx context.Context, username string) error
+	Succeed(ctx context.Context, username, ip string) error
 	Prune(ctx context.Context, olderThan time.Time) (int64, error)
 }
 
