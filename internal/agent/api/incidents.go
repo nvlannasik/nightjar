@@ -57,14 +57,6 @@ func (h *handlers) GetOverview(context.Context, gen.GetOverviewRequestObject) (g
 	return nil, errNotImplemented
 }
 
-func (h *handlers) GetIncident(context.Context, gen.GetIncidentRequestObject) (gen.GetIncidentResponseObject, error) {
-	return nil, errNotImplemented
-}
-
-func (h *handlers) GetIncidentHarness(context.Context, gen.GetIncidentHarnessRequestObject) (gen.GetIncidentHarnessResponseObject, error) {
-	return nil, errNotImplemented
-}
-
 func (h *handlers) GetPostmortem(context.Context, gen.GetPostmortemRequestObject) (gen.GetPostmortemResponseObject, error) {
 	return nil, errNotImplemented
 }

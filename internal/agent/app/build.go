@@ -9,6 +9,7 @@ import (
 	"os"
 	"runtime/debug"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api"
@@ -24,6 +25,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/mcpsqs"
+	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
@@ -146,7 +148,10 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 		names = a.reg.Names
 	}
 	srv, err := api.New(api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now,
-		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names})
+		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names,
+		Remediations: remediation.NewStore(a.apiPool), Usage: usage.New(a.apiPool), Trace: trace.NewStore(a.apiPool),
+		Postmortems: postmortem.NewStore(a.apiPool), Names: people.New(a.ext.Slack),
+		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")})
 	if err != nil {
 		return fmt.Errorf("dashboard API: %w", err)
 	}

@@ -5,6 +5,11 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/people"
+	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
+	"github.com/nvlannasik/nightjar/internal/agent/remediation"
+	"github.com/nvlannasik/nightjar/internal/agent/trace"
+	"github.com/nvlannasik/nightjar/internal/agent/usage"
 	"github.com/nvlannasik/nightjar/internal/agent/users"
 )
 
@@ -22,10 +27,37 @@ type UserStore interface {
 	TouchLogin(ctx context.Context, id int64) error
 }
 
-// IncidentReader is the method set of *incidents.Store the dashboard reads (Task 2 extends it).
+// IncidentReader is the method set of *incidents.Store the dashboard reads.
 type IncidentReader interface {
 	List(ctx context.Context, f incidents.Filter) (incidents.Page, error)
 	CountOpen(ctx context.Context) (n int, capped bool, err error)
+	Detail(ctx context.Context, id int64) (*incidents.Detail, error)
+	Children(ctx context.Context, parentID int64) ([]incidents.Child, error)
+	FeedbackOf(ctx context.Context, incidentID int64) ([]incidents.FeedbackRow, error)
+}
+
+// RemediationReader, UsageReader, TraceReader, PostmortemReader and NameLookup are what one incident's page
+// reads from the stores that own the other tables.
+type RemediationReader interface {
+	ForIncident(ctx context.Context, incidentID int64) ([]remediation.Record, error)
+}
+
+type UsageReader interface {
+	ForIncident(ctx context.Context, incidentID int64, threadTs string) ([]usage.Line, error)
+}
+
+type TraceReader interface {
+	Timeline(ctx context.Context, threadTs string) ([]trace.Event, error)
+	OtelTraceID(ctx context.Context, threadTs string) (string, error)
+}
+
+type PostmortemReader interface {
+	HasDraft(ctx context.Context, incidentID int64) (bool, error)
+}
+
+// NameLookup answers a Slack id's name; an id it cannot name is absent.
+type NameLookup interface {
+	Names(ctx context.Context, ids []string) map[string]string
 }
 
 // SessionStore is the method set of *users.Sessions.
@@ -46,8 +78,13 @@ type Throttle interface {
 }
 
 var (
-	_ UserStore      = (*users.Store)(nil)
-	_ IncidentReader = (*incidents.Store)(nil)
-	_ SessionStore   = (*users.Sessions)(nil)
-	_ Throttle       = (*users.Throttle)(nil)
+	_ UserStore         = (*users.Store)(nil)
+	_ IncidentReader    = (*incidents.Store)(nil)
+	_ RemediationReader = (*remediation.Store)(nil)
+	_ UsageReader       = (*usage.Store)(nil)
+	_ TraceReader       = (*trace.Store)(nil)
+	_ PostmortemReader  = (*postmortem.Store)(nil)
+	_ NameLookup        = (*people.Directory)(nil)
+	_ SessionStore      = (*users.Sessions)(nil)
+	_ Throttle          = (*users.Throttle)(nil)
 )

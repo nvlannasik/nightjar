@@ -99,15 +99,11 @@ func (s *Store) Latest(ctx context.Context, incidentID int64) (*Draft, error) {
 
 // Exists is whether an incident has a draft; an unreadable table counts as none, as TS.
 func (s *Store) Exists(ctx context.Context, incidentID int64) bool {
-	if s.pool == nil {
-		return false
-	}
-	var one int
-	err := s.pool.QueryRow(ctx, `SELECT 1 FROM postmortems WHERE incident_id = $1 LIMIT 1`, incidentID).Scan(&one)
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+	has, err := s.HasDraft(ctx, incidentID)
+	if err != nil {
 		s.log(ctx).Error(fmt.Sprintf("[postmortem] exists failed for incident %d", incidentID), "err", err)
 	}
-	return err == nil
+	return has
 }
 
 // Facts gathers everything the draft is built from, best effort: the incident row's own read is the

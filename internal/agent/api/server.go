@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/pkg/passhash"
 )
 
@@ -20,8 +21,17 @@ type Deps struct {
 	// Incidents reads the dashboard's data; Clusters is the registry's names in strict mode, else nil.
 	Incidents IncidentReader
 	Clusters  []string
-	Now       func() time.Time
-	Log       *slog.Logger
+	// What one incident's page reads beside the incident itself. Prices is by backend name (llm.BackendPrices);
+	// TracingURL is the tracing UI's base, "" for none.
+	Remediations RemediationReader
+	Usage        UsageReader
+	Trace        TraceReader
+	Postmortems  PostmortemReader
+	Names        NameLookup
+	Prices       map[string]llm.Price
+	TracingURL   string
+	Now          func() time.Time
+	Log          *slog.Logger
 	// Verify and Hash default to passhash's; tests wrap them to count calls or answer ErrBusy.
 	Verify func(password, encoded string) (bool, error)
 	Hash   func(password string) (string, error)

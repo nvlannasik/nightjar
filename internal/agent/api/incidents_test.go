@@ -128,7 +128,7 @@ func TestStoreFailureIs503(t *testing.T) {
 
 func TestOtherOperationsAre501UntilBuilt(t *testing.T) {
 	r := newRig(t)
-	for _, p := range []string{"/overview", "/incidents/1", "/postmortems", "/digests", "/incidents/1/postmortem"} {
+	for _, p := range []string{"/overview", "/postmortems", "/digests", "/incidents/1/postmortem"} {
 		if c, b := r.get(p); c != 501 || !strings.Contains(b, `"not_implemented"`) {
 			t.Errorf("%s: %d %s", p, c, b)
 		}

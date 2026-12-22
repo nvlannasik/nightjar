@@ -327,6 +327,30 @@ type fakeIncidents struct {
 	gotF    incidents.Filter
 	loads   int // CountOpen calls
 	loadErr error
+
+	detail *incidents.Detail // nil: no such incident
+	kids   []incidents.Child
+	fb     []incidents.FeedbackRow
+	failAt string // the method that fails: Detail, Children or FeedbackOf
+}
+
+func (f *fakeIncidents) fails(m string) error {
+	if f.failAt == m {
+		return errBoom
+	}
+	return nil
+}
+
+func (f *fakeIncidents) Detail(context.Context, int64) (*incidents.Detail, error) {
+	return f.detail, f.fails("Detail")
+}
+
+func (f *fakeIncidents) Children(context.Context, int64) ([]incidents.Child, error) {
+	return f.kids, f.fails("Children")
+}
+
+func (f *fakeIncidents) FeedbackOf(context.Context, int64) ([]incidents.FeedbackRow, error) {
+	return f.fb, f.fails("FeedbackOf")
 }
 
 func (f *fakeIncidents) List(_ context.Context, fl incidents.Filter) (incidents.Page, error) {
