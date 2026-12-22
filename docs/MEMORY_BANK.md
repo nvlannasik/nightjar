@@ -2,6 +2,50 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-21/22 — phase 4a (API foundation and sign-in): the dashboard is live in dev
+
+Range: nightjar bca8278..a636b65; new repo `nightjar-dashboard` (e303241..02b8dae); chart `devops-ai-helm-charts` 9adc41b (v0.10.0); GitOps `cc7cbcb` then `d979abe`, 2026-12-22 22:31 WIB. Spec: `docs/superpowers/specs/2026-12-20-nightjar-phase-4-dashboard-design.md`.
+
+**What exists now:**
+- `api/openapi.yaml` is the contract. Go types and the strict server are generated into `internal/agent/api/gen`; the dashboard vendors the file and pins the commit in `api/SOURCE`. CI fails on stale code on either side.
+- `internal/agent/api`: the gate (session, CSRF, in-flight cap) wraps the WHOLE generated handler, so an anonymous request is a 401 before a body or path is parsed. `routes.go` and `roles.go` are closed tables that tests pin to the spec; an operation missing from the role table is refused.
+- `internal/agent/users`: accounts, sessions, throttle (migration 028). `/app users create-admin <name>` and `/app users reset-password <name>` work through `kubectl exec`.
+- `nightjar-dashboard`: Vite SPA behind nginx-unprivileged. Only `/api/v1/` is proxied.
+
+**Rules that cost something to find:**
+- **Never edit migration 028.** It is applied; the migrator compares file names only, so an edit is silently skipped.
+- **The backoff key is address + username** (`u:<address>|<username>`), never the username alone: a stranger who knows a username must not be able to keep its owner out. Per address: 20 failures per 10 minutes.
+- **The API has its own pgx pool (3), 16 requests in flight, 16 KiB bodies and a 10 s body read.** It shares the process with investigations; internet traffic must not starve them.
+- **Non-GET requests run on `WithoutCancel` + 10 s.** An aborted sign-in otherwise skips the failure count.
+- **CSRF compares the Origin's HOST with `Host`, scheme ignored.** TLS ends at Cloudflare and the rest of the path is http, so a scheme compare would refuse every write. nginx therefore forwards `$http_host` (port included). Sign-in gets the Origin check too, without the token.
+- **nginx refuses an encoded `.`, `/` or `\` in the path, and a proxied URI that does not start with `/api/v1/`.** It matches on the decoded path but forwards the raw one, which reached `/vm/` routes.
+- **The CSP has no `unsafe-inline`.** Radix's scroll lock injects a `<style>`, so the dialog is the native `<dialog>`.
+- **An Ingress moves between releases in two commits.** ingress-nginx's webhook refuses a second Ingress on one host and path.
+- argon2id is m=19456 KiB, t=2, p=1 behind a semaphore of 2: about 177 ms, or 460 ms under the pod's 500m CPU limit.
+
+**Live checks, 2026-12-22 (all passed):**
+- 028 applied once; both pods 0 restarts; agent 32 Mi, dashboard 6 Mi.
+- http redirects to https; HSTS, CSP and `no-store` present.
+- `/alert`, `/health`, `/metrics`: GET answers the SPA, POST 405; encoded traversal 400. `/vm/heartbeat` without a token is 401, publicly and on the LAN.
+- Wrong password 401, then 429 with `Retry-After`; another username from the same address still 401. Foreign Origin 403. 1 MiB body 413.
+- The throttle rows hold the real public client address.
+- The first admin was made with `create-admin`; sign-in and the Users page work through Cloudflare. A session survives an agent restart (19 s, `Unreachable` copy meanwhile).
+
+**Not checked live:** a write through Cloudflare, and a real `read_only` session (403 on `/users`). Both are covered by tests in CI.
+
+**Found on the way, not 4a's:**
+- The ClusterIssuer `letsencrypt-cluster-issuer` does not exist in the k3s cluster, so `ai-agent-tls` and eight other public certificates never issued since 2026-12-05. Cloudflare's TLS hides it; HTTPS straight to the LAN address warns.
+- Cloudflare injects its Web Analytics beacon into the page and the CSP blocks it. One console error; keep the CSP.
+
+**Carries:**
+- Make `SetPassword` conditional on the old hash BEFORE changing the argon2 parameters: the sign-in rehash could otherwise restore an old password. The same change closes a ~0.5 s race where a sign-in with the old password during a change still gets a session.
+- A wrong current password on an own-password change is not audited; no-op user updates write an audit line.
+- `CF-Connecting-IP` can be forged on the LAN path (accepted). Stronger: cloudflared pointing at the dashboard, plus `set_real_ip_from`.
+- The in-flight guard and the argon2 semaphore are per process: right for one replica.
+- SSE needs heartbeats (ingress 60 s, Cloudflare 100 s idle) when the chat arrives.
+- Chart: `Chart.lock` is stale (needs `helm dependency update`); the dashboard's default tag is `latest`; `expect_fail` cases do not check the message.
+- Owner's call: a confirmation before one-click role change, disable and sign-out-everywhere; GitHub Actions pinned by SHA.
+
 ## 2026-12-19/20 — agent sub-plan 3f (wiring and cutover): the Go agent runs in dev
 
 Range: nightjar 3899a7d..a2c89c5, chart `devops-ai-helm-charts` 4412ea2..ca9639e (release v0.9.0), GitOps branch `nightjar-agent-cutover` (local, not pushed at the time of writing).
