@@ -229,7 +229,8 @@ func TestSkillByNameAndTheNamesThatAreNotLookedUp(t *testing.T) {
 // alone; text after the fence mark does not open one.
 func TestSectionsUseTheOutlinesFenceRule(t *testing.T) {
 	text := "## One\n```not a fence opener\n## Two\n```go\n## inside\n```\n## Three\n## Four with \x60ticks\x60 and *stars*"
-	if got := strings.Join(sections(text), "|"); got != "One|Two|Three|Four with ticks and stars" {
+	// the info string is anything without a backtick, so the first line opens a fence and hides "Two"
+	if got := strings.Join(sections(text), "|"); got != "One|Three|Four with ticks and stars" {
 		t.Errorf("%q", got)
 	}
 }

@@ -253,14 +253,11 @@ func TestProfilesASlackThatAnswersTooLateIsATimeoutNotASilentAllClear(t *testing
 	f2 := &fakeSlack{users: map[string]slackx.User{"U002": {Name: "b"}}, delay: 300 * time.Millisecond, fail: map[string]bool{"U003": true}}
 	d2 := New(f2)
 	d2.timeout = 30 * time.Millisecond
-	if names := d2.Names(context.Background(), []string{"U002"}); len(names) != 0 {
+	if names := d2.Names(context.Background(), []string{"U002", "U003"}); len(names) != 0 {
 		t.Errorf("%v", names)
 	}
-	time.Sleep(400 * time.Millisecond)
+	time.Sleep(400 * time.Millisecond) // both lookups have landed: U002 as a profile, U003 as missing_scope
 	if got, code := d2.Profiles(context.Background(), []string{"U002", "U003"}); got["U002"].Name != "b" || code != "missing_scope" {
-		// U003's lookup has not finished yet when the wait is short; allow it to land
-		if code != "timeout" {
-			t.Errorf("%v %q", got, code)
-		}
+		t.Errorf("%v %q", got, code)
 	}
 }

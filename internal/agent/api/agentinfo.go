@@ -35,14 +35,14 @@ func (h *handlers) skills() *skills.Registry {
 func (h *handlers) prompt() string { return prompts.Static(h.d.Config.Subagents.Enabled) }
 
 var (
-	fenceOpen   = regexp.MustCompile("^```\\w*\\s*$")
+	fenceOpen   = regexp.MustCompile("^```[^`]*$")
 	fenceClose  = regexp.MustCompile("^```\\s*$")
 	headingTwo  = regexp.MustCompile(`^##\s+(.*)$`)
 	headingMark = strings.NewReplacer("`", "", "*", "")
 )
 
-// sections are the prompt's `##` headings by the dashboard's outline rule: a line of ``` and a language word
-// opens a fence, ``` alone closes it, and a heading inside one is a comment.
+// sections are the prompt's `##` headings by the dashboard's outline rule: a line that starts with ``` and holds
+// no further backtick opens a fence (the info string is anything else), ``` alone closes it, and a heading inside one is a comment.
 func sections(prompt string) []string {
 	out := []string{}
 	fenced := false
