@@ -40,6 +40,7 @@ type IncidentReader interface {
 	MemoryKeys(ctx context.Context, f incidents.KeyFilter) (incidents.KeyPage, error)
 	MemoryKey(ctx context.Context, alertname string, namespace *string) (incidents.KeyDetail, error)
 	ThreadIncidents(ctx context.Context, threads []string) (map[string]incidents.ThreadIncident, error)
+	ReplayCandidates(ctx context.Context, days int) ([]incidents.ReplayCandidate, error)
 }
 
 // RecallReader is the text the agent's own recall puts in front of the model for an alert's labels: the
@@ -68,6 +69,9 @@ type UsageReader interface {
 type TraceReader interface {
 	Timeline(ctx context.Context, threadTs string) ([]trace.Event, error)
 	OtelTraceID(ctx context.Context, threadTs string) (string, error)
+	Harness(ctx context.Context) (trace.Harness, error)
+	Gate(ctx context.Context, name string) (trace.GateDrill, error)
+	Export(ctx context.Context, threadTs string) ([]trace.Stored, error)
 }
 
 type PostmortemReader interface {

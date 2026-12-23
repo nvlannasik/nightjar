@@ -56,7 +56,12 @@ var routes = []route{
 var routeBudgets = map[string]time.Duration{
 	"listHosts": hostsBudget, "listClusterHosts": hostsBudget, "getHost": hostsBudget,
 	"getClusterInventory": 11 * time.Second,
+	"getTrace":            traceBudget,
 }
+
+// traceBudget is a trace export's: a 16 MB read, its decoding and its encoding, which 10 s does not promise on
+// the Pi. Writing the response to a slow client is not bounded by it (the server sets no write deadline).
+const traceBudget = 30 * time.Second
 
 // budgetOf is the time one request of op may take, from the gate to the last byte.
 func budgetOf(op string) time.Duration {

@@ -22,3 +22,14 @@ func ReadOnly(ctx context.Context, pool *pgxpool.Pool, b *pgx.Batch, read func(p
 	}
 	return br.Close()
 }
+
+// ReadTx runs fn in one REPEATABLE READ, READ ONLY transaction, for reads where a later statement depends on
+// what an earlier one found (a batch sends all its statements at once).
+func ReadTx(ctx context.Context, pool *pgxpool.Pool, fn func(pgx.Tx) error) error {
+	tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	return fn(tx)
+}

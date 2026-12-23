@@ -343,6 +343,14 @@ type fakeIncidents struct {
 	gotNs      *string
 	byThread   map[string]incidents.ThreadIncident
 	threadsAsk [][]string // each ThreadIncidents call's argument
+	fbAsk      []int64    // each FeedbackOf call's incident
+	cands      []incidents.ReplayCandidate
+	candDays   int
+}
+
+func (f *fakeIncidents) ReplayCandidates(_ context.Context, days int) ([]incidents.ReplayCandidate, error) {
+	f.candDays = days
+	return f.cands, f.fails("ReplayCandidates")
 }
 
 func (f *fakeIncidents) MemoryKeys(_ context.Context, fl incidents.KeyFilter) (incidents.KeyPage, error) {
@@ -376,7 +384,8 @@ func (f *fakeIncidents) Children(context.Context, int64) ([]incidents.Child, err
 	return f.kids, f.fails("Children")
 }
 
-func (f *fakeIncidents) FeedbackOf(context.Context, int64) ([]incidents.FeedbackRow, error) {
+func (f *fakeIncidents) FeedbackOf(_ context.Context, id int64) ([]incidents.FeedbackRow, error) {
+	f.fbAsk = append(f.fbAsk, id)
 	return f.fb, f.fails("FeedbackOf")
 }
 

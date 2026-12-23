@@ -47,6 +47,30 @@ type fakeTrace struct {
 	otel           string
 	errTL, errOtel error
 	otelAsked      bool
+
+	harness    trace.Harness
+	drill      trace.GateDrill
+	stored     []trace.Stored
+	errHarness error // Harness, Gate and Export all fail with it
+	harnessN   int   // Harness calls
+	gateAsked  []string
+	exportAsk  []string
+	exportErr  error
+}
+
+func (f *fakeTrace) Harness(context.Context) (trace.Harness, error) {
+	f.harnessN++
+	return f.harness, f.errHarness
+}
+
+func (f *fakeTrace) Gate(_ context.Context, name string) (trace.GateDrill, error) {
+	f.gateAsked = append(f.gateAsked, name)
+	return f.drill, f.errHarness
+}
+
+func (f *fakeTrace) Export(_ context.Context, ts string) ([]trace.Stored, error) {
+	f.exportAsk = append(f.exportAsk, ts)
+	return f.stored, f.exportErr
 }
 
 func (f *fakeTrace) Timeline(context.Context, string) ([]trace.Event, error) {

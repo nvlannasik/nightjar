@@ -17,6 +17,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
+	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/passhash"
 )
@@ -80,9 +81,11 @@ type Server struct {
 	// hostsCache holds the one model behind the three hosts operations (E1).
 	hostsCache *ttlCache[struct{}, hosts.Model]
 	toolsCache *ttlCache[struct{}, []wire.ToolDefinition]
-	benchRuns  func() []bench.Run               // the history, parsed once
-	invCache   *ttlCache[string, gen.Inventory] // by cluster
-	dummy      string                           // a real hash no password matches, verified for unknown users so they cost the same time
+	// harnessCache holds the one answer of the Harness page.
+	harnessCache *ttlCache[struct{}, trace.Harness]
+	benchRuns    func() []bench.Run               // the history, parsed once
+	invCache     *ttlCache[string, gen.Inventory] // by cluster
+	dummy        string                           // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
 // New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
@@ -101,10 +104,11 @@ func New(d Deps) (*Server, error) {
 		d.Hash = passhash.Hash
 	}
 	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now, requestBudget),
-		overCache:  newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now, requestBudget),
-		hostsCache: newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget),
-		toolsCache: newTTLCache[struct{}, []wire.ToolDefinition](clustersTTL, d.Now, requestBudget),
-		invCache:   newTTLCache[string, gen.Inventory](clustersTTL, d.Now, budgetOf("getClusterInventory"))}
+		overCache:    newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now, requestBudget),
+		hostsCache:   newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget),
+		toolsCache:   newTTLCache[struct{}, []wire.ToolDefinition](clustersTTL, d.Now, requestBudget),
+		harnessCache: newTTLCache[struct{}, trace.Harness](harnessTTL, d.Now, requestBudget),
+		invCache:     newTTLCache[string, gen.Inventory](clustersTTL, d.Now, budgetOf("getClusterInventory"))}
 	s.invCache.shareFailure = true
 	s.benchRuns = sync.OnceValue(func() []bench.Run { return bench.Parse(d.BenchHistory) })
 	var err error

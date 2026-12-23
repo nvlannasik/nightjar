@@ -1,0 +1,134 @@
+package api
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/trace"
+)
+
+const tsOne = "1700000000.000100"
+
+func stored(thread, kind, payload string) trace.Stored {
+	n := "tool-" + kind
+	return trace.Stored{ThreadTs: thread, Seq: 1, Kind: kind, Name: &n, Payload: map[string]json.RawMessage{"p": json.RawMessage(payload)},
+		CreatedAt: time.Date(2026, 12, 20, 8, 0, 0, 0, time.UTC)}
+}
+
+func traceRig(t *testing.T) (*rig, *fakeTrace) {
+	t.Helper()
+	ft := &fakeTrace{}
+	r := newRig(t, func(d *Deps) { d.Trace = ft })
+	return r, ft
+}
+
+func TestGetTraceIsTheStoredEventsWholeAndTheTopLevelIncidentsFeedback(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.stored = []trace.Stored{stored(tsOne, "start", `{"big":12345678901234567890,"z":1,"a":[1.0]}`), stored(tsOne+"/sub-1", "tool", `"x"`)}
+	r.inc.byThread = map[string]incidents.ThreadIncident{tsOne: {ID: 42, Alertname: "Crash"}}
+	r.inc.fb = []incidents.FeedbackRow{{ConfirmedRootCause: ptr("bad config"), ActionTaken: ptr("rolled back"), Outcome: ptr("resolved")}, {}}
+	code, body := r.getDev("/traces/" + tsOne)
+	if code != 200 {
+		t.Fatal(code, body)
+	}
+	if !strings.Contains(body, `"big":12345678901234567890`) || !strings.Contains(body, `"a":[1.0]`) {
+		t.Errorf("the payload is not re-formatted: %s", body)
+	}
+	tr := decode[gen.Trace](t, body)
+	if tr.ThreadTs != tsOne || len(tr.Events) != 2 || tr.Events[1].ThreadTs != tsOne+"/sub-1" || tr.Events[0].Kind != "start" || tr.Events[0].Name == nil || tr.Events[0].Seq != 1 {
+		t.Errorf("%+v", tr)
+	}
+	if len(tr.Feedback) != 2 || *tr.Feedback[0].ConfirmedRootCause != "bad config" || tr.Feedback[1].Outcome != nil {
+		t.Errorf("%+v", tr.Feedback)
+	}
+	if len(r.inc.fbAsk) != 1 || r.inc.fbAsk[0] != 42 {
+		t.Errorf("feedback is the incident's the thread is about: %v", r.inc.fbAsk)
+	}
+	if len(ft.exportAsk) != 1 || ft.exportAsk[0] != tsOne {
+		t.Error(ft.exportAsk)
+	}
+}
+
+func TestGetTraceAThreadWithoutAnIncidentHasNoFeedbackAndIsNotA404(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.stored = []trace.Stored{stored(tsOne, "start", `{}`)}
+	code, body := r.getDev("/traces/" + tsOne)
+	if code != 200 || !strings.Contains(body, `"feedback":[]`) || len(r.inc.fbAsk) != 0 {
+		t.Fatal(code, body, r.inc.fbAsk)
+	}
+}
+
+func TestGetTraceUnknownAndMalformedThreadsAreA404(t *testing.T) {
+	r, ft := traceRig(t)
+	if code, body := r.getDev("/traces/" + tsOne); code != 404 || !strings.Contains(body, "not_found") {
+		t.Error(code, body) // no events recorded
+	}
+	ft.exportAsk = nil
+	for _, bad := range []string{"abc", "1700000000", "1700000000.0001/sub-1", "..%2Fx", "1700000000.000100%00", "17000000000000.1"} {
+		if code, _ := r.getDev("/traces/" + bad); code != 404 {
+			t.Errorf("%s: %d", bad, code)
+		}
+	}
+	if len(ft.exportAsk) != 0 {
+		t.Errorf("a malformed thread reached the store: %v", ft.exportAsk)
+	}
+}
+
+func TestGetTraceTooLargeIs413AndAFailureIs503(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.exportErr = trace.ErrTooLarge
+	code, body := r.getDev("/traces/" + tsOne)
+	if code != 413 || !strings.Contains(body, "trace_too_large") {
+		t.Error(code, body)
+	}
+	ft.exportErr = errBoom
+	if code, body := r.getDev("/traces/" + tsOne); code != 503 || strings.Contains(body, "boom") {
+		t.Error(code, body)
+	}
+	ft.exportErr, ft.stored = nil, []trace.Stored{stored(tsOne, "start", `{}`)}
+	r.inc.failAt = "ThreadIncidents"
+	if code, _ := r.getDev("/traces/" + tsOne); code != 503 {
+		t.Error("a feedback that cannot be read is not an empty list:", code)
+	}
+	r.inc.failAt, r.inc.byThread = "FeedbackOf", map[string]incidents.ThreadIncident{tsOne: {ID: 1}}
+	if code, _ := r.getDev("/traces/" + tsOne); code != 503 {
+		t.Error(code)
+	}
+}
+
+func TestGetTraceLogsWhoExportedWhichThread(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.stored = []trace.Stored{stored(tsOne, "start", `{}`), stored(tsOne, "end", `{}`)}
+	tok, _ := r.signIn("dev", "developer") // the first user: id 1
+	if rec := r.do(req{method: "GET", path: "/api/v1/traces/" + tsOne, token: tok}); rec.Code != 200 {
+		t.Fatal(rec.Code, rec.Body.String())
+	}
+	var line struct {
+		Level, Msg string
+		ActorID    int64  `json:"actor_id"`
+		Thread     string `json:"thread_ts"`
+		Events     int    `json:"events"`
+	}
+	found := false
+	for _, ln := range strings.Split(strings.TrimSpace(r.logs.String()), "\n") {
+		if json.Unmarshal([]byte(ln), &line) == nil && strings.Contains(line.Msg, "trace exported") {
+			found = true
+			if line.Level != "INFO" || line.ActorID != 1 || line.Thread != tsOne || line.Events != 2 {
+				t.Errorf("%+v", line)
+			}
+		}
+	}
+	if !found {
+		t.Error("no log line:\n" + r.logs.String())
+	}
+}
+
+func TestGetTraceHasMoreTimeThanTenSeconds(t *testing.T) {
+	if got := budgetOf("getTrace"); got < 20*time.Second {
+		t.Errorf("a 16 MB read and its encoding get %s", got)
+	}
+}

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -185,13 +187,20 @@ func TestGetMemoryKeyStoreFailureIs503(t *testing.T) {
 	}
 }
 
-func TestTheOperationsOfLaterTasksAnswer501(t *testing.T) {
-	r := newRig(t)
-	for _, p := range []string{"/harness", "/harness/gates/x", "/traces/1.1", "/replay/candidates"} {
-		if code, body := r.getDev(p); code != 501 || !strings.Contains(body, `"not_implemented"`) {
-			t.Errorf("%s: %d %s", p, code, body)
+func TestNoOperationAnswers501AndTheAgentPagesNeedTheDeveloperRole(t *testing.T) {
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		if b, err := os.ReadFile(f); err != nil || strings.Contains(string(b), "StatusNotImplemented") {
+			t.Errorf("%s still has an operation that answers 501 (%v)", f, err)
 		}
 	}
+	r := newRig(t)
 	tok, _ := r.signIn("viewer", "read_only")
 	for _, p := range []string{"/memory/alerts", "/memory/alerts/key?name=a", "/memory/threads", "/memory/threads/1.1", "/harness"} {
 		if rec := r.do(req{method: "GET", path: "/api/v1" + p, token: tok}); rec.Code != 403 {
