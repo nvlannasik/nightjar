@@ -508,7 +508,7 @@ paths:
   /people:
     get:
       operationId: getPeople
-      description: Who may approve, who is mentioned and who is paged, with what each did. Needs the admin role.
+      description: Who may approve, who may mention the agent and who is paged, with what each did. Needs the admin role.
       responses:
         '200': {description: The people, content: {application/json: {schema: {$ref: '#/components/schemas/People'}}}}
         '401': {$ref: '#/components/responses/Error'}
@@ -1399,7 +1399,7 @@ components:
         skill_max_chars: {type: integer}
         backends: {type: array, items: {$ref: '#/components/schemas/BackendBudget'}}
         effective: {$ref: '#/components/schemas/EffectiveBudget'}
-        tools_error: {type: string, nullable: true}
+        tools_error: {type: string, nullable: true, description: why the tool list could not be read; the tool share is then unknown, so tools is 0 and every available is too high by it}
     GateRow:
       type: object
       required: [name, outcome, d7, d30]
@@ -1548,7 +1548,7 @@ components:
       type: object
       required: [open, count, via_on_call, setting]
       properties:
-        open: {type: boolean}
+        open: {type: boolean, description: 'approve and mention - anyone may; paged - nobody is paged'}
         count: {type: integer}
         via_on_call: {type: boolean}
         setting: {type: string, description: the environment variable that closes it}

@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -71,6 +72,13 @@ func DelegateToolDef(cfg config.Subagents) wire.ToolDefinition {
 // depth clause is the nesting policy (a delegate never delegates), stated independently of the budget.
 func OffersDelegation(depth, maxToolRounds int) bool {
 	return depth == 0 && maxToolRounds == NoToolBudget
+}
+
+// WithoutWrites is the tools a run may call on its own: SECURITY, [WRITE] tools never enter the agentic loop,
+// they are reachable only through the proposal dry-run and the human-approved execution path. The loop and the
+// dashboard's context page both read their tool list through it. A fresh slice; the input is untouched.
+func WithoutWrites(tools []wire.ToolDefinition) []wire.ToolDefinition {
+	return slices.DeleteFunc(slices.Clone(tools), func(t wire.ToolDefinition) bool { return strings.HasPrefix(t.Description, "[WRITE]") })
 }
 
 // WithDelegateTool adds the tool when delegation is on and this run is offered it; otherwise it returns

@@ -18,6 +18,24 @@ func ApproversOf(approvers, oncall []string) []string {
 	return oncall
 }
 
+// MayDecide is who may approve or reject a card (the buttons' check): anyone when the approver list is empty.
+func MayDecide(user string, approvers []string) bool {
+	return len(approvers) == 0 || slices.Contains(approvers, user)
+}
+
+// Paged is who is mentioned on a low-confidence RCA, the on-call list as it is (a duplicate is mentioned
+// twice, as it always was); nobody is paged when it is empty.
+func Paged(oncall []string) (who []string, nobody bool) { return oncall, len(oncall) == 0 }
+
+// distinct is the people in a list, each once.
+func distinct(list []string) int {
+	seen := map[string]bool{}
+	for _, u := range list {
+		seen[u] = true
+	}
+	return len(seen)
+}
+
 // Mentioners is who may mention the agent: allowed, on-call and approvers together once SLACK_ALLOWED_USERS is
 // set, so the people the agent pages are never locked out of answering it. restricted is false for an empty
 // allow list, which admits everyone.
@@ -56,9 +74,11 @@ type Policy struct{ Approve, Mention, Paged Rule }
 func PolicyOf(s config.Slack) Policy {
 	approvers := ApproversOf(s.ApproverUsers, s.OncallUsers)
 	who, restricted := Mentioners(s.AllowedUsers, s.OncallUsers, s.ApproverUsers)
+	_, nobody := Paged(s.OncallUsers)
 	return Policy{
-		Approve: Rule{Open: len(approvers) == 0, Count: len(approvers), ViaOnCall: len(s.ApproverUsers) == 0 && len(approvers) > 0, Setting: "SLACK_APPROVER_USERS"},
+		// "" is nobody's id, so MayDecide("") is true exactly when the list is empty and anyone may decide.
+		Approve: Rule{Open: MayDecide("", approvers), Count: distinct(approvers), ViaOnCall: len(s.ApproverUsers) == 0 && len(approvers) > 0, Setting: "SLACK_APPROVER_USERS"},
 		Mention: Rule{Open: !restricted, Count: len(who), Setting: "SLACK_ALLOWED_USERS"},
-		Paged:   Rule{Open: len(s.OncallUsers) == 0, Count: len(s.OncallUsers), Setting: "SLACK_ONCALL_USERS"},
+		Paged:   Rule{Open: nobody, Count: distinct(s.OncallUsers), Setting: "SLACK_ONCALL_USERS"},
 	}
 }

@@ -239,7 +239,9 @@ type AgentContext struct {
 	Effective     EffectiveBudget `json:"effective"`
 	SkillMaxChars int             `json:"skill_max_chars"`
 	Skills        []SkillSummary  `json:"skills"`
-	ToolsError    *string         `json:"tools_error"`
+
+	// ToolsError why the tool list could not be read; the tool share is then unknown
+	ToolsError *string `json:"tools_error"`
 }
 
 // BackendBudget defines model for BackendBudget.
@@ -1101,8 +1103,10 @@ type RootDisk struct {
 
 // Rule defines model for Rule.
 type Rule struct {
-	Count int  `json:"count"`
-	Open  bool `json:"open"`
+	Count int `json:"count"`
+
+	// Open approve and mention - anyone may; paged - nobody is paged
+	Open bool `json:"open"`
 
 	// Setting the environment variable that closes it
 	Setting   string `json:"setting"`

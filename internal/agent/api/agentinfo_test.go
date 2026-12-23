@@ -11,6 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/budget"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/prompts"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/subagent"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
@@ -57,8 +58,12 @@ func twoBackends() *llm.Registry {
 		{Name: "heavy", Kind: llm.KindClaude, Model: "opus"}}, Heavy: []string{"heavy"}, Light: []string{"light"}}
 }
 
-func TestContextEffectiveBudgetIsWhatTheLoopComputesAtBoot(t *testing.T) {
-	tools := []wire.ToolDefinition{{Name: "k8s_list_pods", Description: "List pods."}, {Name: "prom_query", Description: "Run a query."}}
+// What an investigation of the local cluster is offered: no [WRITE] tool, and the delegate when subagents are
+// on. In a strict registry the boot check lists tools with no cluster bound, so it has no k8s_ tool at all.
+func TestContextEffectiveBudgetIsWhatAnInvestigationHas(t *testing.T) {
+	tools := []wire.ToolDefinition{
+		{Name: "prom_query", Description: "Run a query."}, {Name: "k8s_list_pods", Description: "List pods."},
+		{Name: "k8s_restart", Description: "[WRITE] Restart a deployment, with a long description to weigh something."}}
 	cfg, routes := routerCfg(8000, true), twoBackends()
 	r := ctxRig(t, cfg, routes, &toolList{tools: tools})
 	code, body := r.getDev("/agent/context")
@@ -66,12 +71,23 @@ func TestContextEffectiveBudgetIsWhatTheLoopComputesAtBoot(t *testing.T) {
 		t.Fatal(code, body)
 	}
 	got := sameJSON[gen.AgentContext](t, body)
-	// What loop.New and Init do: ResolveBudget, then the window less the reserve less Overhead(prompt, tools).
 	prompt := prompts.Static(true)
 	b := budget.ResolveBudget(routes, "router", 8000)
-	want := b.ContextTokens - b.ReserveTokens - budget.Overhead(prompt, tools)
-	if got.Effective.Available != want || got.Effective.Backend != "light" {
-		t.Errorf("effective %+v, the loop computes %d", got.Effective, want)
+	// the run: the loop drops [WRITE] and offers the delegate to a lead
+	offered := []wire.ToolDefinition{tools[0], tools[1], subagent.DelegateToolDef(cfg.Subagents)}
+	run := b.Available(budget.Overhead(prompt, offered))
+	every := b.Available(budget.Overhead(prompt, tools))
+	boot := b.Available(budget.Overhead(prompt, tools[:1]))
+	if got.Effective.Available != run || got.Effective.Backend != "light" {
+		t.Errorf("effective %+v, an investigation has %d", got.Effective, run)
+	}
+	if run == every || run == boot || every == boot {
+		t.Errorf("the fixture cannot tell the figures apart: run %d, every tool %d, boot %d", run, every, boot)
+	}
+	for _, bb := range got.Backends {
+		if bb.Tools != budget.Overhead(prompt, offered)-budget.EstimateTokens(prompt) {
+			t.Errorf("%s counts %d tool tokens", bb.Name, bb.Tools)
+		}
 	}
 	if got.Core.Tokens != budget.EstimateTokens(prompt) || got.Core.Chars != jsstr.Len16(prompt) || got.Core.Lines != strings.Count(prompt, "\n")+1 {
 		t.Errorf("core %+v", got.Core)
@@ -173,7 +189,7 @@ func TestPromptIsTheStringThisProcessSendsAndItsSections(t *testing.T) {
 }
 
 func TestSectionsAreTheTwoHashHeadingsOutsideFences(t *testing.T) {
-	text := "# Title\n\n## Role\ntext\n```bash\n## not a heading\n# comment\n```\n### Deeper\n## Output  \n~~~\n## nor this\n~~~\n##Nospace\n## Last"
+	text := "# Title\n\n## Role\ntext\n```bash\n## not a heading\n# comment\n```\n### Deeper\n## Output  \n##Nospace\n## Last"
 	got := sections(text)
 	if strings.Join(got, "|") != "Role|Output|Last" {
 		t.Errorf("%q", got)
@@ -206,5 +222,14 @@ func TestSkillByNameAndTheNamesThatAreNotLookedUp(t *testing.T) {
 	}
 	if code, _ := r.getAs("read_only", "/agent/skills/wide"); code != 403 {
 		t.Errorf("%d", code)
+	}
+}
+
+// The dashboard's outline opens a fence on a line that is ``` and a language word only, and closes it on ```
+// alone; text after the fence mark does not open one.
+func TestSectionsUseTheOutlinesFenceRule(t *testing.T) {
+	text := "## One\n```not a fence opener\n## Two\n```go\n## inside\n```\n## Three\n## Four with \x60ticks\x60 and *stars*"
+	if got := strings.Join(sections(text), "|"); got != "One|Two|Three|Four with ticks and stars" {
+		t.Errorf("%q", got)
 	}
 }

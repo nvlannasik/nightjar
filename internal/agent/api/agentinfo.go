@@ -11,6 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/budget"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/prompts"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/subagent"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
@@ -33,17 +34,31 @@ func (h *handlers) skills() *skills.Registry {
 // prompt is the core system prompt this process sends: the one the investigation loop was built with.
 func (h *handlers) prompt() string { return prompts.Static(h.d.Config.Subagents.Enabled) }
 
-// sections are the prompt's `##` headings. A `#` inside a fenced block is a comment, not a heading.
+var (
+	fenceOpen   = regexp.MustCompile("^```\\w*\\s*$")
+	fenceClose  = regexp.MustCompile("^```\\s*$")
+	headingTwo  = regexp.MustCompile(`^##\s+(.*)$`)
+	headingMark = strings.NewReplacer("`", "", "*", "")
+)
+
+// sections are the prompt's `##` headings by the dashboard's outline rule: a line of ``` and a language word
+// opens a fence, ``` alone closes it, and a heading inside one is a comment.
 func sections(prompt string) []string {
 	out := []string{}
 	fenced := false
 	for _, line := range strings.Split(prompt, "\n") {
-		if t := strings.TrimSpace(line); strings.HasPrefix(t, "```") || strings.HasPrefix(t, "~~~") {
-			fenced = !fenced
+		if fenced {
+			fenced = !fenceClose.MatchString(line)
 			continue
 		}
-		if h, ok := strings.CutPrefix(line, "## "); ok && !fenced && strings.TrimSpace(h) != "" {
-			out = append(out, strings.TrimSpace(h))
+		if fenceOpen.MatchString(line) {
+			fenced = true
+			continue
+		}
+		if m := headingTwo.FindStringSubmatch(line); m != nil {
+			if t := strings.TrimSpace(headingMark.Replace(m[1])); t != "" {
+				out = append(out, t)
+			}
 		}
 	}
 	return out
@@ -101,7 +116,11 @@ func (h *handlers) GetAgentContext(ctx context.Context, _ gen.GetAgentContextReq
 	}
 	tools, err := h.toolList(ctx)
 	if err != nil {
-		out.ToolsError, tools = h.toolsError(ctx, err), nil
+		out.ToolsError = h.toolsError(ctx, err) // the tool share is unknown: counted as none, and said
+	} else {
+		// What an investigation of the local cluster is offered, not every tool the server lists: no [WRITE] tool,
+		// and the delegate when subagents are on (the loop reads the same two functions).
+		tools = subagent.WithDelegateTool(subagent.WithoutWrites(tools), h.d.Config.Subagents, 0, subagent.NoToolBudget)
 	}
 	overhead := budget.Overhead(prompt, tools)
 	maxOut := h.d.Config.LLM.MaxTokens
@@ -115,7 +134,7 @@ func (h *handlers) GetAgentContext(ctx context.Context, _ gen.GetAgentContextReq
 			Core: core, Tools: overhead - core, Available: b.Available(overhead)})
 	}
 	// The request is built before the router picks a backend, so it must fit the smallest window and leave the
-	// largest output: the loop's own budget, not the smallest row.
+	// largest output: the loop's own budget, with the tools a run has (boot checks the server's whole list).
 	eff := budget.ResolveBudget(h.d.Routes, h.d.Config.LLM.Provider, maxOut)
 	out.Effective = gen.EffectiveBudget{Backend: eff.Smallest, Available: eff.Available(overhead)}
 	return gen.GetAgentContext200JSONResponse(out), nil

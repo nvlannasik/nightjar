@@ -11,6 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
+	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
 type fakeProfiles struct {
@@ -40,8 +41,6 @@ func peopleRig(t *testing.T, s config.Slack, p *fakeProfiles, d fakeDecisions) *
 	t.Helper()
 	return newRig(t, func(deps *Deps) { deps.Config, deps.Profiles, deps.Decisions = config.Config{Slack: s}, p, d })
 }
-
-func str(s string) *string { return &s }
 
 func TestPeopleMembersListedFirstByNameThenDecidersOnNoList(t *testing.T) {
 	last := time.Date(2026, 12, 20, 9, 0, 0, 0, time.UTC)
@@ -86,7 +85,7 @@ func TestPeopleMembersListedFirstByNameThenDecidersOnNoList(t *testing.T) {
 	}
 }
 
-func TestPeopleThePolicyIsWhatTheSlackHandlersEnforce(t *testing.T) {
+func TestPeoplePolicyAndMemberFlagsFollowPolicyOf(t *testing.T) {
 	s := config.Slack{OncallUsers: []string{"U1", "U2"}, AllowedUsers: []string{"U9"}}
 	_, body := peopleRig(t, s, &fakeProfiles{}, fakeDecisions{}).getAs("admin", "/people")
 	got := sameJSON[gen.People](t, body)
@@ -147,5 +146,33 @@ func TestPeopleAFailedDecisionReadIs503AndNeverEmpty(t *testing.T) {
 	}
 	if code, _ := newRig(t).getAs("admin", "/people"); code != 503 {
 		t.Errorf("no decision source: %d", code)
+	}
+}
+
+// blockedSlack never answers inside the Directory's wait: the page must say so, not show two live accounts.
+type blockedSlack struct {
+	slackx.Reader
+	release chan struct{}
+}
+
+func (b blockedSlack) UserInfo(ctx context.Context, _ string) (slackx.User, error) {
+	select {
+	case <-b.release:
+	case <-ctx.Done():
+	}
+	return slackx.User{Name: "x", Deleted: true}, nil
+}
+
+func TestPeopleASlowSlackIsATimeoutNotAllClear(t *testing.T) {
+	b := blockedSlack{release: make(chan struct{})}
+	t.Cleanup(func() { close(b.release) })
+	r := newRig(t, func(d *Deps) {
+		d.Config = config.Config{Slack: config.Slack{OncallUsers: []string{"U001", "U002"}}}
+		d.Profiles, d.Decisions = people.New(b), fakeDecisions{}
+	})
+	code, body := r.getAs("admin", "/people")
+	got := sameJSON[gen.People](t, body)
+	if code != 200 || got.NamesError == nil || *got.NamesError != "timeout" || len(got.Members) != 2 {
+		t.Fatalf("%d %s", code, body)
 	}
 }

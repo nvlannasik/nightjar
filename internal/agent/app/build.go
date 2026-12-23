@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/nvlannasik/nightjar/bench"
 	"log/slog"
 	"net/http"
 	"os"
@@ -13,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nvlannasik/nightjar/bench"
 	"github.com/nvlannasik/nightjar/internal/agent/api"
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/config"

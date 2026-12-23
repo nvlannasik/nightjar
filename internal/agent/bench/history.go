@@ -3,7 +3,6 @@
 package bench
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"log/slog"
@@ -87,14 +86,12 @@ func nonEmpty(s *string) *string {
 func Parse(raw []byte) []Run {
 	var out []Run
 	skipped := 0
-	sc := bufio.NewScanner(bytes.NewReader(raw))
-	sc.Buffer(nil, 1<<24)
-	for sc.Scan() {
-		if len(bytes.TrimSpace(sc.Bytes())) == 0 {
+	for _, ln := range bytes.Split(raw, []byte("\n")) { // not a Scanner: one very long line must cost only itself
+		if len(bytes.TrimSpace(ln)) == 0 {
 			continue
 		}
 		var r rawRun
-		if err := json.Unmarshal(sc.Bytes(), &r); err != nil || r.At == nil {
+		if err := json.Unmarshal(ln, &r); err != nil || r.At == nil {
 			skipped++
 			continue
 		}

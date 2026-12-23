@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 	"runtime/debug"
-	"slices"
 	"strings"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/prompts"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/subagent"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
@@ -195,9 +195,8 @@ func (i *Investigator) run(ctx context.Context, threadID, msg string, o Investig
 	s := NewRunState(i.threads.SelectForThread(i.d.Skills, threadID, ModeTag(mode)+"\n"+trigger))
 	i.persistSkills(ctx, threadID, s.Skills)
 
-	// SECURITY: [WRITE] tools never enter the agentic loop. They are reachable only via the proposal
-	// dry-run and the human-approved execution path.
-	visible := slices.DeleteFunc(slices.Clone(all), func(t wire.ToolDefinition) bool { return strings.HasPrefix(t.Description, "[WRITE]") })
+	// SECURITY: [WRITE] tools never enter the agentic loop (subagent.WithoutWrites).
+	visible := subagent.WithoutWrites(all)
 	maxRounds := o.EffectiveMaxToolRounds()
 	if i.delegates != nil {
 		visible = i.delegates.Offer(visible, o.Depth, maxRounds)

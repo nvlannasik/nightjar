@@ -8,6 +8,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/guards"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
+	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/rcatext"
 	"github.com/nvlannasik/nightjar/internal/agent/replytext"
 	"github.com/nvlannasik/nightjar/internal/agent/slack/blocks"
@@ -103,11 +104,12 @@ func (w *Worker) WarnIfUngrounded(ctx context.Context, channel, thread, answer, 
 
 // NotifyIfLowConfidence pings the on-call users when the answer rates itself Low.
 func (w *Worker) NotifyIfLowConfidence(ctx context.Context, channel, thread, rca string) {
-	if guards.ParseConfidence(rca) != "low" || len(w.Oncall) == 0 {
+	paged, nobody := people.Paged(w.Oncall)
+	if guards.ParseConfidence(rca) != "low" || nobody {
 		return
 	}
-	mentions := make([]string, len(w.Oncall))
-	for i, u := range w.Oncall {
+	mentions := make([]string, len(paged))
+	for i, u := range paged {
 		mentions[i] = "<@" + u + ">"
 	}
 	text := "⚠️ " + strings.Join(mentions, " ") + " Agent confidence is *Low* — human review recommended."

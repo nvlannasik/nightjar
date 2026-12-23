@@ -218,3 +218,11 @@ func TestHintStillWorksWhenTheToolIsAbsent(t *testing.T) {
 		t.Error("hint strands the model")
 	}
 }
+
+func TestWithoutWritesDropsOnlyTheWriteTools(t *testing.T) {
+	in := []wire.ToolDefinition{{Name: "a", Description: "read"}, {Name: "b", Description: "[WRITE] change"}, {Name: "c", Description: "x [WRITE] inside"}}
+	got := WithoutWrites(in)
+	if len(got) != 2 || got[0].Name != "a" || got[1].Name != "c" || len(in) != 3 {
+		t.Errorf("%+v (input %d)", got, len(in))
+	}
+}

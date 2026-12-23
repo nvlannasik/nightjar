@@ -54,8 +54,9 @@ func ResolveBudget(reg *llm.Registry, singleKind string, fallbackMax int) Budget
 	return Budget{ContextTokens: WindowOf(smallest), ReserveTokens: out + BudgetSafetyMargin, Smallest: smallest.Name, Loudest: loudest.Name, LoudestOutput: out}
 }
 
-// Available is what is left of the window for conversation once the reserve and the overhead are paid: the
-// number Validate checks at boot and the dashboard reports.
+// Available is what is left of the window for conversation once the reserve and the overhead are paid. Validate
+// checks it at boot with the overhead of the tools the MCP server listed; every request is fitted to it with the
+// overhead of the tools that run is offered; the dashboard reports it for the tools a local investigation is offered.
 func (b Budget) Available(overheadTokens int) int {
 	return b.ContextTokens - b.ReserveTokens - overheadTokens
 }

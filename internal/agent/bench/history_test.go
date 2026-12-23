@@ -3,7 +3,6 @@ package bench
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"log/slog"
 	"strings"
 	"testing"
@@ -135,5 +134,12 @@ func TestTheEmbeddedHistoryParsesWithoutLoss(t *testing.T) {
 	if len(ByCase(rs)) == 0 || len(ByConfig(rs)) == 0 {
 		t.Error("no rankings")
 	}
-	_ = fmt.Sprint(rs[0])
+}
+
+func TestAVeryLongLineCostsItselfNotTheNewerRuns(t *testing.T) {
+	huge := `{"at":"2026-09-02T00:00:00.000Z","pad":"` + strings.Repeat("x", 17<<20) + `"}`
+	rs := parse(line(map[string]any{"at": "2026-09-01T00:00:00.000Z"}), huge, line(map[string]any{"at": "2026-09-03T00:00:00.000Z"}))
+	if got := ats(rs); len(got) != 3 || got[0] != "2026-09-03T00:00:00.000Z" {
+		t.Errorf("%v", got)
+	}
 }

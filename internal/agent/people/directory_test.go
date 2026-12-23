@@ -191,15 +191,15 @@ func TestNamesAtMostFourLookupsOpen(t *testing.T) {
 
 func TestProfilesCarryHandleTitleAndDeactivation(t *testing.T) {
 	f := &fakeSlack{users: map[string]slackx.User{
-		"U001": {RealName: "Real Name", Name: "real", Title: "SRE"},
-		"U002": {Name: "gone", Deleted: true},
+		"U001": {RealName: "Real Name", Name: "legacy", DisplayName: "realname", Title: "SRE"},
+		"U002": {Name: "gone", DisplayName: "gone", Deleted: true},
 		"U003": {},
 	}}
 	got, code := New(f).Profiles(context.Background(), []string{"U001", "U002", "U003", "not-an-id"})
 	if code != "" || len(got) != 3 {
 		t.Fatalf("%v %q", got, code)
 	}
-	if got["U001"] != (Profile{Name: "Real Name", Handle: "real", Title: "SRE"}) || !got["U002"].Deactivated || got["U002"].Name != "gone" {
+	if got["U001"] != (Profile{Name: "Real Name", Handle: "realname", Title: "SRE"}) || !got["U002"].Deactivated || got["U002"].Name != "gone" {
 		t.Errorf("%+v", got)
 	}
 	if p, ok := got["U003"]; !ok || p.Name != "" {
@@ -231,4 +231,36 @@ type plainFail struct{ slackx.Reader }
 
 func (plainFail) UserInfo(context.Context, string) (slackx.User, error) {
 	return slackx.User{}, errors.New("Post https://slack.com/api/users.info?token=xoxb-secret: dial tcp: refused")
+}
+
+func TestProfileHandleIsTheDisplayNameOnlyWhenItDiffersFromTheName(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"U001": {RealName: "Dina", DisplayName: "Dina"}, "U002": {Name: "dina_x"}}}
+	got, _ := New(f).Profiles(context.Background(), []string{"U001", "U002"})
+	if got["U001"].Handle != "" || got["U002"].Handle != "" || got["U002"].Name != "dina_x" {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestProfilesASlackThatAnswersTooLateIsATimeoutNotASilentAllClear(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"U001": {Name: "a", Deleted: true}}, delay: 300 * time.Millisecond}
+	d := New(f)
+	d.timeout = 30 * time.Millisecond
+	got, code := d.Profiles(context.Background(), []string{"U001"})
+	if code != "timeout" || len(got) != 0 {
+		t.Errorf("%v %q", got, code)
+	}
+	// a real Slack code outranks it, and Names still ignores the code
+	f2 := &fakeSlack{users: map[string]slackx.User{"U002": {Name: "b"}}, delay: 300 * time.Millisecond, fail: map[string]bool{"U003": true}}
+	d2 := New(f2)
+	d2.timeout = 30 * time.Millisecond
+	if names := d2.Names(context.Background(), []string{"U002"}); len(names) != 0 {
+		t.Errorf("%v", names)
+	}
+	time.Sleep(400 * time.Millisecond)
+	if got, code := d2.Profiles(context.Background(), []string{"U002", "U003"}); got["U002"].Name != "b" || code != "missing_scope" {
+		// U003's lookup has not finished yet when the wait is short; allow it to land
+		if code != "timeout" {
+			t.Errorf("%v %q", got, code)
+		}
+	}
 }

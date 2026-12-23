@@ -1,8 +1,11 @@
-// Package people turns Slack user ids into names for the dashboard. 4d's People page extends it.
+// Package people turns Slack user ids into names and profiles for the dashboard, and holds the access rules the
+// live Slack handlers enforce (who may decide a card, mention the agent, be paged), so the People page reads
+// the same functions.
 package people
 
 import (
 	"context"
+	"log/slog"
 	"regexp"
 	"slices"
 	"strings"
@@ -71,7 +74,7 @@ func (d *Directory) Names(ctx context.Context, ids []string) map[string]string {
 
 // Profiles is what Slack said about each id it could look up, under the same waits and cache as Names, and the
 // first Slack error code among the ids it could not ("unavailable" for a failure that carries none, never the
-// error's text, which may name a URL). An id Slack does not know (user_not_found) is no failure. No Slack, no
+// error's text, which may name a URL; "timeout" for an id whose lookup was still running when the wait ended). An id Slack does not know (user_not_found) is no failure. No Slack, no
 // profiles and no code.
 func (d *Directory) Profiles(ctx context.Context, ids []string) (map[string]Profile, string) {
 	out := map[string]Profile{}
@@ -101,17 +104,28 @@ wait:
 			break wait
 		}
 	}
+	return d.stored(valid)
+}
+
+// stored is what the directory holds for the ids after the wait, and the code to report: the first Slack error,
+// else "timeout" when an id has no answer yet.
+func (d *Directory) stored(valid []string) (map[string]Profile, string) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	code := ""
+	out := map[string]Profile{}
+	code, late := "", false
 	for _, id := range valid {
-		e := d.known[id]
+		e, answered := d.known[id]
+		late = late || !answered // its lookup is still running: say so rather than show an account as fine
 		if e.ok {
 			out[id] = e.p
 		}
 		if code == "" && e.code != "" && e.code != "user_not_found" {
 			code = e.code
 		}
+	}
+	if code == "" && late {
+		code = "timeout"
 	}
 	return out, code
 }
@@ -147,17 +161,22 @@ func (d *Directory) lookup(id string, done chan struct{}) {
 		if code == "" {
 			code = "unavailable"
 		}
+		slog.Warn("people: users.info failed", "code", code) // the code only: the error text may carry a URL
 		e := d.known[id]
 		e.code, e.until = code, d.now().Add(failureTTL)
 		d.known[id] = e
 		return
 	}
-	e := entry{ok: true, until: d.now().Add(nameTTL), p: Profile{Handle: strings.TrimSpace(u.Name), Title: strings.TrimSpace(u.Title), Deactivated: u.Deleted}}
+	e := entry{ok: true, until: d.now().Add(nameTTL), p: Profile{Title: strings.TrimSpace(u.Title), Deactivated: u.Deleted}}
 	for _, n := range []string{u.RealName, u.DisplayName, u.Name} {
 		if n = strings.TrimSpace(n); n != "" {
 			e.p.Name = n
 			break
 		}
+	}
+	// As the TS page: the display name is the handle, and only when it adds something to the name.
+	if dn := strings.TrimSpace(u.DisplayName); dn != e.p.Name {
+		e.p.Handle = dn
 	}
 	d.known[id] = e
 }

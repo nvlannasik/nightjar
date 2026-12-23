@@ -143,6 +143,17 @@ func TestTopologyAndModelThroughTheBuiltAgent(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+	// The agent pages are wired to the built agent's own skills, history, people and decisions: with any of
+	// them left out of the API's dependencies these answer 503 or empty.
+	if code, body := get("/agent/context"); code != 200 || !strings.Contains(body, `"rca-format"`) {
+		t.Errorf("context: %d %s", code, body)
+	}
+	if code, body := get("/bench/history"); code != 200 || strings.Contains(body, `"runs":[]`) {
+		t.Errorf("bench: %d %.200s", code, body)
+	}
+	if code, body := get("/people"); code != 200 || !strings.Contains(body, `"members":[]`) {
+		t.Errorf("people: %d %s", code, body)
+	}
 	if code, body := get("/clusters/local/inventory"); code != 200 || !strings.Contains(body, `"namespaces":[]`) {
 		t.Errorf("inventory: %d %s", code, body)
 	}

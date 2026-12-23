@@ -17,13 +17,6 @@ func rule(r people.Rule) gen.Rule {
 	return gen.Rule{Open: r.Open, Count: r.Count, ViaOnCall: r.ViaOnCall, Setting: r.Setting}
 }
 
-func orNil(s string) *string {
-	if s == "" {
-		return nil
-	}
-	return &s
-}
-
 // GetPeople answers who may approve, who may mention the agent and who is paged (the rules the Slack handlers
 // enforce, from the same functions), and each person's decisions of the last 30 days. Listed people come first,
 // by name; a decider on no list follows. A Slack failure leaves the ids, with the error code in names_error.
@@ -75,11 +68,11 @@ func (h *handlers) GetPeople(ctx context.Context, _ gen.GetPeopleRequestObject) 
 		return strings.Compare(strings.ToLower(name(a)), strings.ToLower(name(b)))
 	})
 	pol := people.PolicyOf(s)
-	out := gen.People{NamesError: orNil(code), Members: make([]gen.Member, 0, len(ids)),
+	out := gen.People{NamesError: nilIfEmpty(code), Members: make([]gen.Member, 0, len(ids)),
 		Policy: gen.PeoplePolicy{Approve: rule(pol.Approve), Mention: rule(pol.Mention), Paged: rule(pol.Paged)}}
 	for _, id := range ids {
 		p, d := profiles[id], byUser[id]
-		out.Members = append(out.Members, gen.Member{Id: id, Name: orNil(p.Name), Handle: orNil(p.Handle), Title: orNil(p.Title), Deactivated: p.Deactivated,
+		out.Members = append(out.Members, gen.Member{Id: id, Name: nilIfEmpty(p.Name), Handle: nilIfEmpty(p.Handle), Title: nilIfEmpty(p.Title), Deactivated: p.Deactivated,
 			OnCall: slices.Contains(s.OncallUsers, id), Approver: slices.Contains(approvers, id), Allowed: slices.Contains(s.AllowedUsers, id),
 			Listed: slices.Contains(listed, id), Approved: d.Approved, Rejected: d.Rejected, LastApproval: d.LastApproval})
 	}

@@ -7,7 +7,6 @@ package approval
 import (
 	"context"
 	"log/slog"
-	"slices"
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/intake"
@@ -195,5 +194,5 @@ func (f *Flow) gate(ctx context.Context, thread, outcome, detail string) {
 }
 
 func (f *Flow) mayDecide(user string) bool {
-	return len(f.Approvers) == 0 || slices.Contains(f.Approvers, user)
+	return people.MayDecide(user, f.Approvers)
 }

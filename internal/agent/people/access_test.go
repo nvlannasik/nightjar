@@ -72,3 +72,27 @@ func TestPolicyOfTheThreeRules(t *testing.T) {
 		t.Errorf("%+v", p)
 	}
 }
+
+func TestDecidersAndPagedAreOneRuleEach(t *testing.T) {
+	if !MayDecide("UX", nil) || MayDecide("UX", ids("U1")) || !MayDecide("U1", ids("U1")) || MayDecide("", ids("U1")) {
+		t.Error("an empty approver list means anyone; a list means its people")
+	}
+	if who, nobody := Paged(nil); !nobody || len(who) != 0 {
+		t.Errorf("%v %v", who, nobody)
+	}
+	// the list is returned as it is: a duplicate is mentioned twice today and must stay so
+	if who, nobody := Paged(ids("U1", "U1")); nobody || len(who) != 2 {
+		t.Errorf("%v %v", who, nobody)
+	}
+}
+
+func TestCountsArePeopleNotListEntries(t *testing.T) {
+	p := PolicyOf(config.Slack{OncallUsers: ids("U1", "U1", "U2"), ApproverUsers: ids("U3", "U3")})
+	if p.Approve.Count != 1 || p.Paged.Count != 2 || p.Mention.Count != 0 {
+		t.Errorf("%+v", p)
+	}
+	p = PolicyOf(config.Slack{OncallUsers: ids("U1", "U1")})
+	if p.Approve.Count != 1 || !p.Approve.ViaOnCall {
+		t.Errorf("%+v", p)
+	}
+}

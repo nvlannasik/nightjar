@@ -50,7 +50,7 @@ type AssembledRequest struct {
 // charged first) and puts the surviving skills in the first user message.
 func AssembleRequest(history []llm.Message, systemPrompt string, tools []llm.ToolDefinition, sel []*skills.Skill, b Budget) AssembledRequest {
 	overhead := Overhead(systemPrompt, tools)
-	fit := FitToBudget(history, sel, b.ContextTokens-b.ReserveTokens-overhead)
+	fit := FitToBudget(history, sel, b.Available(overhead))
 	msgs := InjectSkills(fit.History, fit.Skills)
 
 	est := overhead
