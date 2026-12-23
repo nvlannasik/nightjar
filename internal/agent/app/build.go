@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nvlannasik/nightjar/bench"
 	"log/slog"
 	"net/http"
 	"os"
@@ -150,12 +151,14 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 	if a.reg.Strict {
 		names = a.reg.Names
 	}
+	dir := people.New(a.ext.Slack)
 	d := api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now,
 		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names,
 		Remediations: remediation.NewStore(a.apiPool), Usage: usage.New(a.apiPool), Trace: trace.NewStore(a.apiPool),
-		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: people.New(a.ext.Slack),
+		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: dir,
 		Hosts: hostsSource{vm.NewStore(a.apiPool), a}, HostClusters: a.hostClusters(),
 		Conversations: convSource{a}, Recall: a.alertRecall(),
+		Profiles: dir, Decisions: remediation.NewStore(a.apiPool), Skills: func() *skills.Registry { return a.skills }, BenchHistory: bench.History,
 		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")}
 	a.topologyDeps(&d)
 	srv, err := api.New(d)

@@ -10,6 +10,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/digest"
 	"github.com/nvlannasik/nightjar/internal/agent/feedback"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
@@ -99,20 +100,7 @@ func (a *App) Wait() { a.bg.Wait() }
 // are admitted too, so the people the agent pages are never locked out of answering it. "" is a user
 // the event did not name.
 func (a *App) MayUseAgent(user string) bool {
-	if len(a.Allowed) == 0 {
-		return true
-	}
-	if user == "" {
-		return false
-	}
-	for _, list := range [][]string{a.Allowed, a.Oncall, a.Approvers} {
-		for _, u := range list {
-			if u == user {
-				return true
-			}
-		}
-	}
-	return false
+	return people.MayUse(user, a.Allowed, a.Oncall, a.Approvers)
 }
 
 // Reaction is the ✅ (SLACK_LEARN_REACTION) on a message in an incident thread: the same flow as

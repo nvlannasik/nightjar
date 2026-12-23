@@ -90,6 +90,16 @@ type NameLookup interface {
 	Names(ctx context.Context, ids []string) map[string]string
 }
 
+// ProfileLookup is what Slack says about ids (people.Directory): their profiles, and the first error code.
+type ProfileLookup interface {
+	Profiles(ctx context.Context, ids []string) (map[string]people.Profile, string)
+}
+
+// DecisionReader is the last 30 days of approve and reject clicks per person.
+type DecisionReader interface {
+	DecisionsByUser(ctx context.Context) ([]remediation.Decisions, error)
+}
+
 // SessionStore is the method set of *users.Sessions.
 type SessionStore interface {
 	Create(ctx context.Context, userID int64, ua, ip string, now time.Time) (token, csrf string, err error)
@@ -117,6 +127,8 @@ var (
 	_ OverviewReader     = (*overview.Store)(nil)
 	_ DigestReader       = (*digest.Store)(nil)
 	_ NameLookup         = (*people.Directory)(nil)
+	_ ProfileLookup      = (*people.Directory)(nil)
+	_ DecisionReader     = (*remediation.Store)(nil)
 	_ ConversationReader = (*memory.Conversation)(nil)
 	_ SessionStore       = (*users.Sessions)(nil)
 	_ Throttle           = (*users.Throttle)(nil)

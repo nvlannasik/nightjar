@@ -10,8 +10,10 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/bench"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/hosts"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/skills"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
@@ -36,6 +38,12 @@ type Deps struct {
 	Overview     OverviewReader
 	Digests      DigestReader
 	Names        NameLookup
+	// Profiles and Decisions are the People page's: Slack's profiles of ids, and the last 30 days of clicks.
+	Profiles  ProfileLookup
+	Decisions DecisionReader
+	// Skills is the loaded playbook registry, looked up when asked (it is built after the API); BenchHistory is bench.History, parsed on first use.
+	Skills       func() *skills.Registry
+	BenchHistory []byte
 	// Recall and Conversations are what the agent remembers: its recall text per alert key, and the window of
 	// each Slack thread (Valkey, or this process). Either nil reads as unreachable.
 	Recall        RecallReader
@@ -72,6 +80,7 @@ type Server struct {
 	// hostsCache holds the one model behind the three hosts operations (E1).
 	hostsCache *ttlCache[struct{}, hosts.Model]
 	toolsCache *ttlCache[struct{}, []wire.ToolDefinition]
+	benchRuns  func() []bench.Run               // the history, parsed once
 	invCache   *ttlCache[string, gen.Inventory] // by cluster
 	dummy      string                           // a real hash no password matches, verified for unknown users so they cost the same time
 }
@@ -97,6 +106,7 @@ func New(d Deps) (*Server, error) {
 		toolsCache: newTTLCache[struct{}, []wire.ToolDefinition](clustersTTL, d.Now, requestBudget),
 		invCache:   newTTLCache[string, gen.Inventory](clustersTTL, d.Now, budgetOf("getClusterInventory"))}
 	s.invCache.shareFailure = true
+	s.benchRuns = sync.OnceValue(func() []bench.Run { return bench.Parse(d.BenchHistory) })
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)

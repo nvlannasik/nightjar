@@ -12,6 +12,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/intake"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
+	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/gates"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/proposal"
@@ -71,12 +72,7 @@ var (
 
 // ApproversOf is SLACK_APPROVER_USERS, falling back to SLACK_ONCALL_USERS: the same list the buttons
 // enforce and the card mentions.
-func ApproversOf(approvers, oncall []string) []string {
-	if len(approvers) > 0 {
-		return approvers
-	}
-	return oncall
-}
+func ApproversOf(approvers, oncall []string) []string { return people.ApproversOf(approvers, oncall) }
 
 // Propose is maybeProposeRemediation after an alert's incident was stored. The context is the change
 // timeline, the recall block (cut to 1600 characters here, as TS's caller does) and the RCA.

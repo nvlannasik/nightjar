@@ -60,3 +60,39 @@ func (s *Store) ForIncident(ctx context.Context, incidentID int64) ([]Record, er
 	}
 	return out, rows.Err()
 }
+
+// Decisions is what one person did to remediation cards in the last 30 days. approved_by holds the decider for
+// a rejection too; an expired card has none and is not counted. Only an approval has a decision time.
+type Decisions struct {
+	User               string
+	Approved, Rejected int
+	LastApproval       *time.Time
+}
+
+// maxDeciders bounds the list; a deployment has a handful of people, and an old row may hold anything.
+const maxDeciders = 200
+
+// DecisionsByUser is the last 30 days of approve and reject clicks per decider, the most active first.
+func (s *Store) DecisionsByUser(ctx context.Context) ([]Decisions, error) {
+	out := []Decisions{}
+	if s.pool == nil {
+		return out, nil
+	}
+	rows, err := s.pool.Query(ctx,
+		`SELECT approved_by, count(*) FILTER (WHERE status <> 'rejected'), count(*) FILTER (WHERE status = 'rejected'), max(executed_at)
+		   FROM remediations
+		  WHERE approved_by IS NOT NULL AND created_at > now() - interval '30 days'
+		  GROUP BY approved_by ORDER BY count(*) DESC, approved_by LIMIT $1`, maxDeciders)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var d Decisions
+		if err := rows.Scan(&d.User, &d.Approved, &d.Rejected, &d.LastApproval); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}

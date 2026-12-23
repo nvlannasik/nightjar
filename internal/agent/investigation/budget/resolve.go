@@ -54,11 +54,17 @@ func ResolveBudget(reg *llm.Registry, singleKind string, fallbackMax int) Budget
 	return Budget{ContextTokens: WindowOf(smallest), ReserveTokens: out + BudgetSafetyMargin, Smallest: smallest.Name, Loudest: loudest.Name, LoudestOutput: out}
 }
 
+// Available is what is left of the window for conversation once the reserve and the overhead are paid: the
+// number Validate checks at boot and the dashboard reports.
+func (b Budget) Available(overheadTokens int) int {
+	return b.ContextTokens - b.ReserveTokens - overheadTokens
+}
+
 // Validate refuses a window that cannot hold the system prompt, the tool schemas and the reserve:
 // a misconfiguration should surface at deploy time, not during an incident. overheadTokens is
 // measured by the caller, who knows which tools the MCP server returned.
 func (b Budget) Validate(overheadTokens int) error {
-	if b.ContextTokens-b.ReserveTokens-overheadTokens > 0 {
+	if b.Available(overheadTokens) > 0 {
 		return nil
 	}
 	return fmt.Errorf(`LLM backend "%s" has a %d-token window, which leaves no room for conversation: `+

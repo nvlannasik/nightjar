@@ -36,13 +36,19 @@ func (h *handlers) GetTopology(ctx context.Context, _ gen.GetTopologyRequestObje
 	tools, err := h.toolList(ctx)
 	t := topology.Build(h.d.Config, h.d.Routes, h.d.RoutesErr, tools)
 	if err != nil {
-		h.d.Log.WarnContext(ctx, "api: read the tool list", "err", err)
-		msg := "the tool list could not be read: " + err.Error()
-		if errors.Is(err, safe.ErrTimeout) {
-			msg = "the tool list did not answer in time"
-		}
-		msg = redact.URLs(msg) // a transport error names the URL it called, which may carry a token
-		t.ToolsError = &msg
+		t.ToolsError = h.toolsError(ctx, err)
 	}
 	return gen.GetTopology200JSONResponse(t), nil
+}
+
+// toolsError is the sentence for a tool list that could not be read, with the URLs a transport error names
+// (they may carry a token) redacted.
+func (h *handlers) toolsError(ctx context.Context, err error) *string {
+	h.d.Log.WarnContext(ctx, "api: read the tool list", "err", err)
+	msg := "the tool list could not be read: " + err.Error()
+	if errors.Is(err, safe.ErrTimeout) {
+		msg = "the tool list did not answer in time"
+	}
+	msg = redact.URLs(msg)
+	return &msg
 }

@@ -113,3 +113,58 @@ func TestForIncidentWithholdsBackupInResult(t *testing.T) {
 		t.Error("an ordinary result is returned unchanged")
 	}
 }
+
+func TestDecisionsByUserCountsTheLast30DaysPerDecider(t *testing.T) {
+	pool := newDB(t)
+	ctx := context.Background()
+	var inc int64
+	if err := pool.QueryRow(ctx, `INSERT INTO incidents (alertname, rca) VALUES ('A', '') RETURNING id`).Scan(&inc); err != nil {
+		t.Fatal(err)
+	}
+	add := func(status, by, age string, executed bool) {
+		t.Helper()
+		var by2 *string
+		if by != "" {
+			by2 = &by
+		}
+		at := "NULL"
+		if executed {
+			at = "now() - interval '1 hour'"
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO remediations (incident_id, action, params, status, approved_by, created_at, executed_at)
+			VALUES ($1, 'k8s_scale', '{}', $2, $3, now() - $4::interval, `+at+`)`, inc, status, by2, age); err != nil {
+			t.Fatal(err)
+		}
+	}
+	add("succeeded", "UAAA1", "1 day", true)
+	add("failed", "UAAA1", "2 days", true)
+	add("rejected", "UAAA1", "3 days", false)
+	add("rejected", "UBBB2", "1 day", false)
+	add("succeeded", "UAAA1", "31 days", true) // too old
+	add("expired", "", "1 day", false)         // nobody decided
+	add("succeeded", "old-row: not a slack id", "1 day", true)
+	got, err := NewStore(pool).DecisionsByUser(ctx)
+	if err != nil || len(got) != 3 {
+		t.Fatal(got, err)
+	}
+	a := got[0]
+	if a.User != "UAAA1" || a.Approved != 2 || a.Rejected != 1 || a.LastApproval == nil {
+		t.Errorf("%+v", a)
+	}
+	var b Decisions
+	for _, d := range got {
+		if d.User == "UBBB2" {
+			b = d
+		}
+	}
+	if b.Approved != 0 || b.Rejected != 1 || b.LastApproval != nil {
+		t.Errorf("a rejection has no decision time: %+v", b)
+	}
+	foundOdd := false
+	for _, d := range got {
+		foundOdd = foundOdd || d.User == "old-row: not a slack id"
+	}
+	if !foundOdd {
+		t.Errorf("an old row's decider is kept as it is: %+v", got)
+	}
+}

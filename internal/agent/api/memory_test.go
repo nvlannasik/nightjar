@@ -185,21 +185,14 @@ func TestGetMemoryKeyStoreFailureIs503(t *testing.T) {
 	}
 }
 
-func TestTheNineOperationsOfLaterTasksAnswer501AndPeopleIsAdminOnly(t *testing.T) {
+func TestTheOperationsOfLaterTasksAnswer501(t *testing.T) {
 	r := newRig(t)
-	for _, p := range []string{"/agent/context", "/agent/prompt", "/agent/skills/x", "/harness", "/harness/gates/x", "/traces/1.1", "/replay/candidates", "/bench/history"} {
+	for _, p := range []string{"/harness", "/harness/gates/x", "/traces/1.1", "/replay/candidates"} {
 		if code, body := r.getDev(p); code != 501 || !strings.Contains(body, `"not_implemented"`) {
 			t.Errorf("%s: %d %s", p, code, body)
 		}
 	}
-	if code, _ := r.getDev("/people"); code != 403 {
-		t.Errorf("people for a developer: %d", code)
-	}
-	tok, _ := r.signIn("boss", "admin")
-	if rec := r.do(req{method: "GET", path: "/api/v1/people", token: tok}); rec.Code != 501 {
-		t.Errorf("people for an admin: %d", rec.Code)
-	}
-	tok, _ = r.signIn("viewer", "read_only")
+	tok, _ := r.signIn("viewer", "read_only")
 	for _, p := range []string{"/memory/alerts", "/memory/alerts/key?name=a", "/memory/threads", "/memory/threads/1.1", "/harness"} {
 		if rec := r.do(req{method: "GET", path: "/api/v1" + p, token: tok}); rec.Code != 403 {
 			t.Errorf("%s as read_only: %d", p, rec.Code)

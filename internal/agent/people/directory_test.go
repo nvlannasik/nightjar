@@ -44,7 +44,7 @@ func (f *fakeSlack) UserInfo(ctx context.Context, id string) (slackx.User, error
 		return slackx.User{}, ctx.Err()
 	}
 	if fail {
-		return slackx.User{}, errors.New("missing_scope")
+		return slackx.User{}, &slackx.Error{Code: "missing_scope"}
 	}
 	return u, nil
 }
@@ -187,4 +187,48 @@ func TestNamesAtMostFourLookupsOpen(t *testing.T) {
 	if got := New(f).Names(context.Background(), ids); len(got) != 20 || f.max > 4 || f.max < 2 {
 		t.Errorf("named %d, at most %d open at once", len(got), f.max)
 	}
+}
+
+func TestProfilesCarryHandleTitleAndDeactivation(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{
+		"U001": {RealName: "Real Name", Name: "real", Title: "SRE"},
+		"U002": {Name: "gone", Deleted: true},
+		"U003": {},
+	}}
+	got, code := New(f).Profiles(context.Background(), []string{"U001", "U002", "U003", "not-an-id"})
+	if code != "" || len(got) != 3 {
+		t.Fatalf("%v %q", got, code)
+	}
+	if got["U001"] != (Profile{Name: "Real Name", Handle: "real", Title: "SRE"}) || !got["U002"].Deactivated || got["U002"].Name != "gone" {
+		t.Errorf("%+v", got)
+	}
+	if p, ok := got["U003"]; !ok || p.Name != "" {
+		t.Errorf("an answered id with no name still has a profile: %+v", got)
+	}
+}
+
+func TestProfilesSaySlacksErrorCodeAndNothingElse(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"U001": {Name: "a"}}, fail: map[string]bool{"U002": true}}
+	got, code := New(f).Profiles(context.Background(), []string{"U001", "U002"})
+	if code != "missing_scope" {
+		t.Errorf("code %q", code)
+	}
+	if _, ok := got["U002"]; ok || got["U001"].Name != "a" {
+		t.Errorf("a failed id has no profile: %+v", got)
+	}
+	// an error that is not Slack's own is no code, and its text (it may name a URL) is never passed on
+	f.fail = nil
+	d := New(&plainFail{})
+	if _, code := d.Profiles(context.Background(), []string{"U001"}); code != "unavailable" {
+		t.Errorf("code %q", code)
+	}
+	if _, code := New(nil).Profiles(context.Background(), []string{"U001"}); code != "" {
+		t.Errorf("no Slack is not an error: %q", code)
+	}
+}
+
+type plainFail struct{ slackx.Reader }
+
+func (plainFail) UserInfo(context.Context, string) (slackx.User, error) {
+	return slackx.User{}, errors.New("Post https://slack.com/api/users.info?token=xoxb-secret: dial tcp: refused")
 }
