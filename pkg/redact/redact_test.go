@@ -107,6 +107,7 @@ func TestSecretValueTable(t *testing.T) {
 		{"TOKEN_ALGORITHM", "RS256", false},
 		{"PUBLIC_KEY", "ssh-rsa AAA", false}, {"PRIMARY_KEY", "id", false}, {"PARTITION_KEY", "p", false}, {"SORT_KEY", "s", false},
 		{"ROUTING_KEY", "r", false}, {"CACHE_KEY", "c", false},
+		{"SSL_KEY", "/etc/ssl/key.pem", false}, {"key", "/etc/tls/tls.key", false}, {"DB_PASSWORD", "/etc/x", true}, {"API_KEY_2", "/abc+def==", true},
 		{"enable-token-auth", "true", false}, {"PORT", "80", false}, {"CLUSTER_NAME", "dev", false},
 	} {
 		if got := SecretValue(c.name, c.value); got != c.hidden {
@@ -131,14 +132,28 @@ func TestEnvValues(t *testing.T) {
 
 func TestArgsFlags(t *testing.T) {
 	for in, want := range map[string]string{
-		`["--enable-token-auth","--port=80"]`:                         `["--enable-token-auth","--port=80"]`,
-		`["--enable-token-auth=true"]`:                                `["--enable-token-auth=true"]`,
-		`["--requirepass","fakepw"]`:                                  `["--requirepass","(hidden)"]`,
-		`["--requirepass=fakepw"]`:                                    `["--requirepass=(hidden)"]`,
-		`["--password","--port=80"]`:                                  `["--password","--port=80"]`, // the next argument is a flag, not a value
-		`["--api-key","fakekey","--port=80"]`:                         `["--api-key","(hidden)","--port=80"]`,
-		`["--token-ttl","15m"]`:                                       `["--token-ttl","15m"]`,
-		`["--api-keys=fake1,fake2"]`:                                  `["--api-keys=(hidden)"]`,
+		`["--enable-token-auth","--port=80"]`: `["--enable-token-auth","--port=80"]`,
+		`["--enable-token-auth=true"]`:        `["--enable-token-auth=true"]`,
+		`["--requirepass","fakepw"]`:          `["--requirepass","(hidden)"]`,
+		`["--requirepass=fakepw"]`:            `["--requirepass=(hidden)"]`,
+		`["--password","--port=80"]`:          `["--password","--port=80"]`, // the next argument is a flag, not a value
+		`["--api-key","fakekey","--port=80"]`: `["--api-key","(hidden)","--port=80"]`,
+		`["--token-ttl","15m"]`:               `["--token-ttl","15m"]`,
+		`["--api-keys=fake1,fake2"]`:          `["--api-keys=(hidden)"]`,
+		// the value of a bare flag still goes through Secrets, and a NAME=value after --env/-e/--set is judged by NAME
+		`["--db-url","postgres://u:pw@h/db"]`:        `["--db-url","postgres://u:[REDACTED]@h/db"]`,
+		`["--conn","password=abc"]`:                  `["--conn","password=[REDACTED]"]`,
+		`["--env","DB_PASSWORD=hunter2"]`:            `["--env","DB_PASSWORD=(hidden)"]`,
+		`["-e","DB_PASSWORD_OLD=x"]`:                 `["-e","DB_PASSWORD_OLD=(hidden)"]`,
+		`["--set","api_key=abc"]`:                    `["--set","api_key=(hidden)"]`,
+		`["-e","MAX_TOKENS=4096","--env","PORT=80"]`: `["-e","MAX_TOKENS=4096","--env","PORT=80"]`,
+		`["--env","CACHE_URL=redis://:fakepw@h"]`:    `["--env","CACHE_URL=redis://:[REDACTED]@h"]`,
+		// a value that belongs to a secret flag is hidden whole, white space or not
+		`["--password","my pass word"]`:                               `["--password","(hidden)"]`,
+		`["--token","abc def"]`:                                       `["--token","(hidden)"]`,
+		`["--password=my secret"]`:                                    `["--password=(hidden)"]`,
+		`["--key","/etc/tls/tls.key"]`:                                `["--key","/etc/tls/tls.key"]`,
+		`["--ref","$(DB_PASSWORD)"]`:                                  `["--ref","$(DB_PASSWORD)"]`,
 		`["sh","-c","redis-server --requirepass fakepw --port 6379"]`: `["sh","-c","redis-server --requirepass (hidden) --port 6379"]`,
 		`["sh","-c","app --db-password=fakepw --enable-token-auth --max-tokens 4096"]`: `["sh","-c","app --db-password=(hidden) --enable-token-auth --max-tokens 4096"]`,
 	} {

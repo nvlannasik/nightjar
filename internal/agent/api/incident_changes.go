@@ -56,12 +56,14 @@ func paramsOf(p map[string]any) map[string]any {
 		out[k] = v
 	}
 	if e, ok := p["applyExpect"].(map[string]any); ok {
-		out["applyExpect"] = map[string]any{"fields": fieldValues(e["fields"], "value")}
+		c := make(map[string]any, len(e))
 		for k, v := range e {
-			if k != "fields" {
-				out["applyExpect"].(map[string]any)[k] = v
-			}
+			c[k] = v
 		}
+		if f, ok := e["fields"]; ok {
+			c["fields"] = fieldValues(f, "value")
+		}
+		out["applyExpect"] = c
 	}
 	if c, ok := p["changes"]; ok {
 		out["changes"] = fieldValues(c, "from", "to")

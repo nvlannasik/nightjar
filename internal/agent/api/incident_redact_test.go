@@ -78,3 +78,10 @@ func TestRemediationParamsHideStoredSecrets(t *testing.T) {
 		t.Error("the stored map was changed")
 	}
 }
+
+func TestParamsOfLeavesAnExpectWithoutFieldsAlone(t *testing.T) {
+	got := paramsOf(map[string]any{"applyExpect": map[string]any{"note": "x"}})
+	if e := got["applyExpect"].(map[string]any); len(e) != 1 || e["note"] != "x" {
+		t.Errorf("%v", got)
+	}
+}

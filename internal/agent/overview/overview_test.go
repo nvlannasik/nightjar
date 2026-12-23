@@ -264,3 +264,22 @@ func TestLoadPreviousMTTRFromAlertStart(t *testing.T) {
 		t.Errorf("previous %+v", o.Previous)
 	}
 }
+
+// A resolved time before the alert's start (clock skew, a corrected row) is no duration: the row is left out of the
+// mean, like one with no start, in both windows.
+func TestLoadMTTRLeavesOutAResolveBeforeTheStart(t *testing.T) {
+	s, pool := newStore(t)
+	day := 24 * time.Hour
+	for _, ago := range []time.Duration{5 * time.Hour, 8 * day} {
+		inc(t, pool, "ok", nil, nil, ago, time.Hour)
+		inc(t, pool, "skew", nil, nil, ago, time.Hour)
+	}
+	exec(t, pool, `UPDATE incidents SET alert_started_at = resolved_at + interval '3 hours' WHERE alertname = 'skew'`)
+	o, err := s.Load(context.Background(), R7d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.MTTRMs == nil || *o.MTTRMs != float64(time.Hour.Milliseconds()) || o.Previous.MTTRMs == nil || *o.Previous.MTTRMs != float64(time.Hour.Milliseconds()) {
+		t.Errorf("current %v previous %v", o.MTTRMs, o.Previous.MTTRMs)
+	}
+}

@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"encoding/json"
 	"regexp"
+	"strings"
 	"unicode/utf16"
 
 	"github.com/nvlannasik/nightjar/pkg/redact"
@@ -19,9 +20,7 @@ const mask = "[REDACTED]"
 // API shares. Not secretName, secretKeyRef or tokenTTL: those name or describe a secret rather than hold one. An env
 // var's value is judged by its name AND the value (redact.SecretValue): DB_PASSWORD_OLD is hidden, MAX_TOKENS=4096 not.
 var (
-	// the element after a bare `--token` in a container's args
-	secretFlag = regexp.MustCompile(`(?i)^--?[A-Za-z-]*?(password|passwd|secret|token|api-key|access-key)$`)
-	allDigits  = regexp.MustCompile(`^\d+$`)
+	allDigits = regexp.MustCompile(`^\d+$`)
 )
 
 type pattern struct {
@@ -40,7 +39,7 @@ var patterns = []pattern{
 	{regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b`), always},
 	{regexp.MustCompile(`(?i)\b([a-z][a-z0-9+.-]*://[^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}/:@]+):([^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}/@]+)@`), func(g []string) (string, bool) { return g[1] + ":" + mask + "@", true }},
 	{
-		regexp.MustCompile(`(?i)(--(?:password|passwd|secret|client-secret|token|access-token|api-key|access-key)\b)([\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*=[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*|[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+)([^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"'&,;}\]]+)`),
+		regexp.MustCompile(`(?i)(--(?:password|passwd|requirepass|secret|client-secret|token|access-token|api-key|access-key)\b)([\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*=[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]*|[\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+)([^\s\v\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}"'&,;}\]]+)`),
 		func(g []string) (string, bool) {
 			if jsLen(g[3]) < 6 || g[3][0] == '-' || g[3][0] == '[' {
 				return "", false
@@ -106,8 +105,10 @@ func (r *redactor) walk(v any) any {
 	case []any:
 		out := make([]any, len(x))
 		for i, e := range x {
-			if prev, ok := prevString(x, i); ok && secretFlag.MatchString(prev) {
+			if prev, ok := prevString(x, i); ok && flagTakes(prev, e) {
 				out[i] = r.maskValue(e)
+			} else if m, ok := r.flagEq(e); ok {
+				out[i] = m
 			} else {
 				out[i] = r.walk(e)
 			}
@@ -149,6 +150,30 @@ func (r *redactor) walkTyped(v any) any {
 		return mask
 	}
 	return r.walk(tree)
+}
+
+// flagTakes: prev is a bare flag (--requirepass) and the element after it is a value redact.SecretValue says is a
+// secret: a container's args, not any array (a log line is no argument list).
+func flagTakes(prev string, v any) bool {
+	val, ok := v.(string)
+	if !ok || !strings.HasPrefix(prev, "-") || strings.Contains(prev, "=") || strings.HasPrefix(val, "-") {
+		return false
+	}
+	return redact.SecretValue(strings.TrimLeft(prev, "-"), val)
+}
+
+// flagEq is `--flag=value` whose value redact.SecretValue says is a secret.
+func (r *redactor) flagEq(e any) (any, bool) {
+	s, ok := e.(string)
+	if !ok || !strings.HasPrefix(s, "-") {
+		return nil, false
+	}
+	name, val, eq := strings.Cut(s, "=")
+	if !eq || !redact.SecretValue(strings.TrimLeft(name, "-"), val) || jsLen(val) < 6 || allDigits.MatchString(val) {
+		return nil, false
+	}
+	r.hits++
+	return name + "=" + mask, true
 }
 
 func prevString(a []any, i int) (string, bool) {

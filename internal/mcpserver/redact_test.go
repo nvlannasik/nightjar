@@ -170,3 +170,28 @@ func TestEnvEntriesAreJudgedByNameAndValue(t *testing.T) {
 		t.Errorf("%s", b)
 	}
 }
+
+// A flag in an array: its value is judged by redact.SecretValue, bare (the next element) or as --flag=value; an array
+// that is no argument list (a log line, a list of names) is left alone.
+func TestFlagsInArraysAreJudgedByRedactSecretValue(t *testing.T) {
+	for in, want := range map[string]string{
+		`["--requirepass","abcdefgh"]`:                   `["--requirepass","[REDACTED]"]`,
+		`["--webhook-url","https://hooks.example/x"]`:    `["--webhook-url","[REDACTED]"]`,
+		`["--webhook-url=https://hooks.example/x"]`:      `["--webhook-url=[REDACTED]"]`,
+		`["--api-keys=fake-one,fake-two"]`:               `["--api-keys=[REDACTED]"]`,
+		`["--max-tokens","4096","--port","6379"]`:        `["--max-tokens","4096","--port","6379"]`,
+		`["--token-file","/var/run/token"]`:              `["--token-file","/var/run/token"]`,
+		`["--password","--port=6379"]`:                   `["--password","--port=6379"]`,
+		`["connection refused","token expired"]`:         `["connection refused","token expired"]`,
+		`["redis-server --requirepass abcdefgh --port"]`: `["redis-server --requirepass [REDACTED] --port"]`,
+	} {
+		var v any
+		if err := json.Unmarshal([]byte(in), &v); err != nil {
+			t.Fatal(err)
+		}
+		out, _ := Redact(v)
+		if b, _ := json.Marshal(out); string(b) != want {
+			t.Errorf("%s\n got %s\nwant %s", in, b, want)
+		}
+	}
+}

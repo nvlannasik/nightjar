@@ -56,8 +56,8 @@ var (
 	mentionsSecret = regexp.MustCompile(`password|passwd|secret|token|api[_-]?key|access[_-]?key|credential|private[_-]?key|passphrase|dsn|webhook|(?:^|[_-])(?:keys?|pw|creds)$`)
 	// pointsAtSomething is a name that holds where a secret is, not the secret (a bare _KEY too: PUBLIC_KEY).
 	pointsAtSomething = regexp.MustCompile(`[_-](?:name|file|path|dir|url|uri|endpoint|host|issuer|audience|header|type|algorithm)$|(?:public|primary|partition|sort|routing|cache)[_-]?key$`)
-	// plainValue is a number, a boolean or a duration: MAX_TOKENS=4096, TOKEN_TTL=15m.
-	plainValue = regexp.MustCompile(`^(?:-?\d+(?:\.\d+)?|true|false|(?:\d+(?:\.\d+)?(?:ns|us|µs|ms|s|m|h))+)$`)
+	// plainValue is a number, a boolean, a duration or an absolute path (a pointer): MAX_TOKENS=4096, TOKEN_TTL=15m, SSL_KEY=/etc/ssl/key.pem.
+	plainValue = regexp.MustCompile(`^(?:-?\d+(?:\.\d+)?|true|false|(?:\d+(?:\.\d+)?(?:ns|us|µs|ms|s|m|h))+|(?:/[\w.-]+)+/?)$`)
 	// reference is a value that only names another variable, $(VAR): nothing to hide.
 	reference = regexp.MustCompile(`^\$\([A-Za-z_][A-Za-z0-9_]*\)$`)
 )

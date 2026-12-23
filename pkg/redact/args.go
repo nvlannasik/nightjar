@@ -29,27 +29,21 @@ func Args(s string) string {
 	if json.Unmarshal([]byte(s), &list) != nil {
 		return Secrets(s)
 	}
-	changed, flag := false, "" // flag: the name of a bare secret-like flag whose value may be the next argument
+	changed, flag := false, "" // flag: a bare flag whose value may be the next argument
 	for i, a := range list {
 		v, isFlag := a, strings.HasPrefix(a, "-")
 		name, val, eq := strings.Cut(strings.TrimLeft(a, "-"), "=")
 		switch {
-		case strings.ContainsAny(a, " \t\n"): // a command line in one argument
-			v, flag = hideInLine(Secrets(a)), "" // Secrets first: it would overwrite a hidden value
-		case flag != "" && !isFlag:
-			if SecretValue(flag, a) {
-				v = Hidden
-			}
-			flag = ""
-		case isFlag && eq && SecretValue(name, val):
-			v, flag = a[:strings.Index(a, "=")+1]+Hidden, ""
+		case flag != "" && !isFlag: // the value of a bare flag, whatever it holds
+			v, flag = flagValue(flag, a), ""
+		case isFlag && eq:
+			v, flag = a[:strings.Index(a, "=")+1]+flagValue(name, val), ""
 		case isFlag:
-			v, flag = Secrets(a), ""
-			if !eq {
-				flag = name
-			}
+			v, flag = Secrets(a), name
+		case strings.ContainsAny(a, " \t\n"): // a command line in one argument
+			v = hideInLine(Secrets(a))
 		default:
-			v, flag = Secrets(a), ""
+			v = Secrets(a)
 		}
 		if v != a {
 			list[i], changed = v, true
@@ -60,6 +54,25 @@ func Args(s string) string {
 	}
 	b, _ := response.Marshal(list)
 	return string(b)
+}
+
+// envFlags take a NAME=value, which is judged as an environment variable of that name.
+var envFlags = map[string]bool{"e": true, "env": true, "set": true, "set-string": true, "build-arg": true}
+
+// flagValue is the value of a flag as it may be shown: hidden whole when SecretValue says so (white space or not), a
+// NAME=value after --env/-e/--set by NAME, and otherwise through Secrets (a URL's password, password=x), and read as
+// a command line when it holds white space.
+func flagValue(flag, v string) string {
+	if k, rest, ok := strings.Cut(v, "="); ok && envFlags[flag] && k != "" {
+		return k + "=" + Env(k, rest)
+	}
+	switch {
+	case SecretValue(flag, v):
+		return Hidden
+	case strings.ContainsAny(v, " \t\n"):
+		return hideInLine(Secrets(v))
+	}
+	return Secrets(v)
 }
 
 // lineFlag is a flag and its value inside one string: --flag value, --flag=value, a quoted value included.
