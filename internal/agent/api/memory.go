@@ -82,6 +82,7 @@ func (h *handlers) GetMemoryKey(ctx context.Context, req gen.GetMemoryKeyRequest
 // carries (no namespace label at all for the NULL key). Nil says it could not be read, and the log says why.
 func (h *handlers) recall(ctx context.Context, name string, ns *string) *gen.MemoryRecall {
 	if h.d.Recall == nil {
+		h.d.Log.WarnContext(ctx, "api: read recall", "err", "no recall reader")
 		return nil
 	}
 	labels := map[string]string{"alertname": name}

@@ -273,3 +273,52 @@ func TestInProcessIsWhetherThereIsNoCache(t *testing.T) {
 		t.Error("a Valkey-backed conversation is not")
 	}
 }
+
+// Past the limit the newest threads are the ones kept, whatever order the store lists its keys in.
+func TestListKeepsTheNewestHundredInOrder(t *testing.T) {
+	redis, _ := redisMemory(t)
+	for name, m := range map[string]*Conversation{"valkey": redis, "in-process": New(nil)} {
+		for i := range 120 {
+			mustAppend(t, m, strconv.Itoa(1800000000+(i*7919)%120)+".000100", text("a"))
+		}
+		got, err := m.List(ctx, 0)
+		if err != nil || len(got) != 100 {
+			t.Fatalf("%s: %d threads, %v", name, len(got), err)
+		}
+		for i, s := range got {
+			if want := strconv.Itoa(1800000119-i) + ".000100"; s.ThreadID != want {
+				t.Fatalf("%s: at %d got %s, want %s", name, i, s.ThreadID, want)
+			}
+		}
+	}
+}
+
+func TestListCountsMessagesAndSkipsACorruptWindow(t *testing.T) {
+	m, mr := redisMemory(t)
+	mustAppend(t, m, "1.1", text("a"))
+	mustAppend(t, m, "1.1", llm.Message{Role: "assistant", Content: llm.Content{Blocks: []llm.ContentBlock{{Type: "text", Text: "b"}}}})
+	if err := mr.Set("conv:2.2", "{not json"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := m.List(ctx, 0)
+	if err != nil || len(got) != 1 || got[0].ThreadID != "1.1" || got[0].Messages != 2 || got[0].TTLSeconds == nil {
+		t.Errorf("%+v %v", got, err)
+	}
+}
+
+func TestCarriesToolResultIsAnyToolResultInAUserTurn(t *testing.T) {
+	res := llm.ContentBlock{Type: "tool_result", ToolUseID: "c", Content: "x"}
+	stamp := llm.ContentBlock{Type: "text", Text: "[EVIDENCE READ AT 2026-12-23T00:00:00Z]"}
+	for name, c := range map[string]struct {
+		m    llm.Message
+		want bool
+	}{
+		"results then stamp": {llm.Message{Role: "user", Content: llm.Content{Blocks: []llm.ContentBlock{res, stamp}}}, true},
+		"text only":          {llm.Message{Role: "user", Content: llm.Content{Blocks: []llm.ContentBlock{stamp}}}, false},
+		"assistant":          {llm.Message{Role: "assistant", Content: llm.Content{Blocks: []llm.ContentBlock{res}}}, false},
+	} {
+		if CarriesToolResult(c.m) != c.want {
+			t.Errorf("%s", name)
+		}
+	}
+}

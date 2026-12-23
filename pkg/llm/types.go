@@ -88,6 +88,10 @@ func (c *Content) UnmarshalJSON(b []byte) error {
 	return json.Unmarshal(b, &c.Text)
 }
 
+// SystemNotePrefix starts an assistant message the code around the model wrote (a remediation's outcome), not
+// the model. The agent writes it and the dashboard recognises it by it.
+const SystemNotePrefix = "[system note] "
+
 // Message is one turn; Role is "user" or "assistant".
 type Message struct {
 	Role    string  `json:"role"`

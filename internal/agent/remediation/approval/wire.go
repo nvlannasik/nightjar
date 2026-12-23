@@ -30,7 +30,7 @@ type Appender interface {
 // a turn on the same thread serialise through the thread queue; the Append itself is not atomic.
 func NoteIn(m Appender) func(ctx context.Context, thread, note string) {
 	return func(ctx context.Context, thread, note string) {
-		if err := m.Append(ctx, thread, wire.Message{Role: "assistant", Content: wire.Content{Text: "[system note] " + note}}); err != nil {
+		if err := m.Append(ctx, thread, wire.Message{Role: "assistant", Content: wire.Content{Text: wire.SystemNotePrefix + note}}); err != nil {
 			slog.WarnContext(ctx, "[remediation] could not note an event in the thread", "thread", thread, "err", err)
 		}
 	}

@@ -14,7 +14,10 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/prompts"
+	"github.com/nvlannasik/nightjar/internal/agent/remediation/approval"
 	"github.com/nvlannasik/nightjar/pkg/cache"
 	"github.com/nvlannasik/nightjar/pkg/llm"
 )
@@ -210,25 +213,23 @@ func TestAValkeyThatHangsIsGivenUpOnInsideTheRequest(t *testing.T) {
 	}
 }
 
-// The worst case of the listing, measured: 100 threads, each inspected one by one (a read of the window, its TTL,
-// the RCA flag and the skills), at 2 ms a command.
-func TestListThreadsOfAHundredFitsTheValkeyBudgetWithoutAPipeline(t *testing.T) {
+// The listing's cost in round trips is fixed: a SCAN, then per thread a read of its window, its TTL, the RCA flag
+// and the skills. That is what this pins, not a wall clock. The time is in the bytes: Valkey returns each whole
+// window and the pod decodes it on half a CPU. Measured there by the reviewer: 100 threads of 52 KB took 1.0 s,
+// 100 of 458 KB did not fit in the 3 s. The busiest day so far had 10 threads, so no pipeline.
+func TestListThreadsCostsFourCommandsAThread(t *testing.T) {
 	v, m := newValkey(t)
 	for i := range 100 {
 		appendAll(t, m, fmt.Sprintf("%d.000100", 1800000000+i), user("alert"))
 	}
-	v.delay = 2 * time.Millisecond
 	v.cmds.Store(0)
 	r := newRig(t, withConversations(m))
-	start := time.Now()
 	code, body := r.getDev("/memory/threads")
-	took := time.Since(start)
-	t.Logf("100 threads: %d commands, %v", v.cmds.Load(), took)
 	if code != 200 || len(decode[gen.ListThreads200JSONResponse](t, body).Items) != 100 {
 		t.Fatal(code)
 	}
-	if took > valkeyWait {
-		t.Errorf("%v is over the %v Valkey budget: it needs a pipeline", took, valkeyWait)
+	if n := v.cmds.Load(); n != 401 {
+		t.Errorf("%d commands for 100 threads, want 1 SCAN + 4 each", n)
 	}
 }
 
@@ -251,14 +252,14 @@ func TestThreadsWithoutAConversationStoreIs503(t *testing.T) {
 
 const ts1 = "1800000100.000100"
 
-func TestGetThreadRolesAsTSWho(t *testing.T) {
+func TestGetThreadRoles(t *testing.T) {
 	m := memory.New(nil)
 	appendAll(t, m, ts1,
 		user("the alert"),
 		blocks("assistant", llm.ContentBlock{Type: "text", Text: "checking"}, llm.ContentBlock{Type: "tool_use", ID: "c1", Name: "k8s_get_pods", Input: map[string]any{"ns": "apps"}}),
 		blocks("user", llm.ContentBlock{Type: "tool_result", ToolUseID: "c1", Content: "pod-a Running"}),
 		blocks("user", llm.ContentBlock{Type: "text", Text: "thanks"}),
-		blocks("user", llm.ContentBlock{Type: "tool_result", ToolUseID: "c1", Content: "x"}, llm.ContentBlock{Type: "text", Text: "and"}), // not only results: the person
+		blocks("user", llm.ContentBlock{Type: "tool_result", ToolUseID: "c1", Content: "x"}, llm.ContentBlock{Type: "text", Text: "and"}), // the loop adds a stamp to the round
 		blocks("assistant", llm.ContentBlock{Type: "thinking", Thinking: "secret chain"}, llm.ContentBlock{Type: "text", Text: "done"}),
 		blocks("user"), // no blocks at all: not a tool talking
 	)
@@ -273,7 +274,7 @@ func TestGetThreadRolesAsTSWho(t *testing.T) {
 	for _, msg := range th.Messages {
 		roles = append(roles, string(msg.Role))
 	}
-	if strings.Join(roles, ",") != "user,agent,tool,user,user,agent,user" {
+	if strings.Join(roles, ",") != "user,agent,tool,user,tool,agent,user" {
 		t.Errorf("roles: %v", roles)
 	}
 	if !th.Held || th.Incident == nil || th.Incident.Id != 7 || th.ThreadTs != ts1 {
@@ -399,5 +400,88 @@ func TestGetThreadFailures(t *testing.T) {
 	r.inc.failAt = "ThreadIncidents"
 	if code, _ := r.getDev("/memory/threads/" + ts1); code != 503 {
 		t.Errorf("postgres: %d", code)
+	}
+}
+
+// The shape the loop stores for a round that ran a tool: the results, then the evidence stamp, and after the
+// budget a notice. Such a turn is the tool's, and its text stays visible.
+func TestGetThreadATurnOfResultsAndStampIsTheTools(t *testing.T) {
+	m := memory.New(nil)
+	appendAll(t, m, ts1, user("go"),
+		blocks("assistant", llm.ContentBlock{Type: "tool_use", ID: "c1", Name: "k8s_get_pods", Input: map[string]any{}}),
+		blocks("user",
+			llm.ContentBlock{Type: "tool_result", ToolUseID: "c1", Content: "pod-a Running"},
+			llm.ContentBlock{Type: "text", Text: loop.EvidenceStamp(time.Unix(1800000000, 0))},
+			llm.ContentBlock{Type: "text", Text: loop.ToolBudgetNotice}))
+	r := newRig(t, withConversations(m))
+	_, body := r.getDev("/memory/threads/" + ts1)
+	th := decode[gen.Thread](t, body)
+	tool := th.Messages[2]
+	if tool.Role != gen.ThreadMessageRoleTool || len(tool.Results) != 1 || len(tool.Texts) != 2 || !strings.HasPrefix(tool.Texts[0], "[EVIDENCE READ AT") {
+		t.Errorf("%+v", tool)
+	}
+}
+
+func TestGetThreadAGateNoticeIsTheHarnessAndAPersonsTurnIsNot(t *testing.T) {
+	m := memory.New(nil)
+	appendAll(t, m, ts1,
+		user(prompts.TimeContext(time.Unix(1800000000, 0))+"\n\n"+prompts.MentionMarker("why?", nil)),
+		blocks("assistant", llm.ContentBlock{Type: "text", Text: "answer"}),
+		user(loop.NoEvidenceNotice),
+		user("[FOLLOW-UP — conversation mode]\nthanks"))
+	r := newRig(t, withConversations(m))
+	_, body := r.getDev("/memory/threads/" + ts1)
+	var roles []string
+	for _, msg := range decode[gen.Thread](t, body).Messages {
+		roles = append(roles, string(msg.Role))
+	}
+	if strings.Join(roles, ",") != "user,agent,harness,user" {
+		t.Errorf("%v", roles)
+	}
+}
+
+// The notes come through the real approval.NoteIn, with the text the execution path writes
+// (remediation.Execute: label, then the raw result in backticks, cut to 400 characters).
+func TestGetThreadASystemNoteIsTheHarnessAndItsQuotedResultIsAResult(t *testing.T) {
+	m := memory.New(nil)
+	note := approval.NoteIn(m)
+	secretData := "SECRET-VALUE-OF-THE-DELETED-OBJECT"
+	manifest := `{"deleted":true,"backupManifest":{"kind":"ConfigMap","data":{"token":"` + secretData + `"}}}`
+	note(context.Background(), ts1, "✅ *Remediation executed* — delete orphan cm/x (approved by <@U1>)\n`"+manifest+"`")
+	note(context.Background(), ts1, "✅ *Remediation executed* — restart web (approved by <@U1>)\n`line one of the output\nLINE-TWO-OF-THE-OUTPUT\nline three`")
+	note(context.Background(), ts1, "❌ *Remediation failed* — scale web:\n`Error: Get \"https://deploy:tok3n-abc@git.example.test/repo\": dial tcp: refused`")
+	note(context.Background(), ts1, "An approval card was posted for https://user:pw-secret@host.example.test/x")
+	r := newRig(t, withConversations(m))
+	code, body := r.getDev("/memory/threads/" + ts1)
+	if code != 200 {
+		t.Fatal(code, body)
+	}
+	for _, leak := range []string{secretData, "backupManifest", "LINE-TWO", "line three", "tok3n-abc", "pw-secret"} {
+		if strings.Contains(body, leak) {
+			t.Errorf("%q left the agent: %s", leak, body)
+		}
+	}
+	msgs := decode[gen.Thread](t, body).Messages
+	for i, msg := range msgs {
+		if msg.Role != gen.ThreadMessageRoleHarness {
+			t.Errorf("note %d is %s", i, msg.Role)
+		}
+	}
+	del := msgs[0]
+	if len(del.Texts) != 1 || !strings.HasPrefix(del.Texts[0], "[system note] ✅ *Remediation executed* — delete orphan") || strings.Contains(del.Texts[0], "`") ||
+		len(del.Results) != 1 || del.Results[0].FirstLine != "" || del.Results[0].Size != len(manifest) {
+		t.Errorf("manifest note: %+v (size want %d)", del, len(manifest))
+	}
+	multi := msgs[1].Results
+	if len(multi) != 1 || multi[0].FirstLine != "line one of the output" || multi[0].Size != len("line one of the output\nLINE-TWO-OF-THE-OUTPUT\nline three") {
+		t.Errorf("multi-line: %+v", multi)
+	}
+	failed := msgs[2].Results
+	if len(failed) != 1 || !strings.Contains(failed[0].FirstLine, "git.example.test") || !strings.Contains(failed[0].FirstLine, "refused") {
+		t.Errorf("a failure still says what failed: %+v", failed)
+	}
+	plain := msgs[3]
+	if len(plain.Results) != 0 || len(plain.Texts) != 1 || !strings.Contains(plain.Texts[0], "An approval card was posted for https://") || !strings.Contains(plain.Texts[0], "host.example.test/x") {
+		t.Errorf("a note with no quoted part stays whole: %+v", plain)
 	}
 }

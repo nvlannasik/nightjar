@@ -8,7 +8,7 @@ import (
 	"github.com/nvlannasik/nightjar/pkg/llm"
 )
 
-// The API is built before the conversation store may be; a read made later finds the store the agent has by then.
+// A read finds the store the agent has when it is made, not the one it had when the API was built.
 func TestConvSourceLooksTheStoreUpWhenAsked(t *testing.T) {
 	ctx := context.Background()
 	a := &Agent{}

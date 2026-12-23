@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"regexp"
 	"time"
@@ -20,12 +21,14 @@ const maxThreads = 100
 // threadTS is a Slack message timestamp as TS routed it; anything else is a 404 before a read.
 var threadTS = regexp.MustCompile(`^\d{1,12}\.\d{1,9}$`)
 
+var errNoConversationStore = errors.New("no conversation store")
+
 var errNoThread = &apiError{http.StatusNotFound, "not_found", "no such thread", 0}
 
 // conversations is the agent's conversation store, or the 503 that says it is not there.
 func (h *handlers) conversations(ctx context.Context) (ConversationReader, error) {
 	if h.d.Conversations == nil {
-		return nil, h.unavailable(ctx, "read conversations", context.Canceled)
+		return nil, h.unavailable(ctx, "read conversations", errNoConversationStore)
 	}
 	return h.d.Conversations, nil
 }

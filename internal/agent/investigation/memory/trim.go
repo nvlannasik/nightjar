@@ -2,9 +2,9 @@ package memory
 
 import "github.com/nvlannasik/nightjar/pkg/llm"
 
-// carriesToolResult: a user message holding tool_result blocks is valid only while the assistant
+// CarriesToolResult: a user message holding tool_result blocks is valid only while the assistant
 // message with the matching tool_use is still earlier in the array.
-func carriesToolResult(m llm.Message) bool {
+func CarriesToolResult(m llm.Message) bool {
 	if m.Role != "user" {
 		return false
 	}
@@ -25,7 +25,7 @@ func TrimToWindow(msgs []llm.Message, limit int) []llm.Message {
 		return msgs
 	}
 	start := min(max(len(msgs)-(limit-1), 1), len(msgs))
-	for start < len(msgs) && carriesToolResult(msgs[start]) {
+	for start < len(msgs) && CarriesToolResult(msgs[start]) {
 		start++
 	}
 	return append([]llm.Message{msgs[0]}, msgs[start:]...)

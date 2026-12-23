@@ -9,7 +9,7 @@ import (
 )
 
 // convSource is the conversation store the dashboard reads: the agent's own, looked up when a read is made,
-// so the API does not depend on the order the agent is built in.
+// so the API does not depend on when the agent builds it.
 type convSource struct{ a *Agent }
 
 var _ api.ConversationReader = convSource{}

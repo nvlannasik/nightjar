@@ -102,15 +102,18 @@ func (e Role) Valid() bool {
 
 // Defines values for ThreadMessageRole.
 const (
-	ThreadMessageRoleAgent ThreadMessageRole = "agent"
-	ThreadMessageRoleTool  ThreadMessageRole = "tool"
-	ThreadMessageRoleUser  ThreadMessageRole = "user"
+	ThreadMessageRoleAgent   ThreadMessageRole = "agent"
+	ThreadMessageRoleHarness ThreadMessageRole = "harness"
+	ThreadMessageRoleTool    ThreadMessageRole = "tool"
+	ThreadMessageRoleUser    ThreadMessageRole = "user"
 )
 
 // Valid indicates whether the value is a known member of the ThreadMessageRole enum.
 func (e ThreadMessageRole) Valid() bool {
 	switch e {
 	case ThreadMessageRoleAgent:
+		return true
+	case ThreadMessageRoleHarness:
 		return true
 	case ThreadMessageRoleTool:
 		return true
@@ -893,6 +896,7 @@ type MemoryKeyDetail struct {
 
 // MemoryRecall defines model for MemoryRecall.
 type MemoryRecall struct {
+	// Incidents for a key without a namespace the agent's own recall reads incidents of any namespace, so this text can hold a cause that is not among the key's own rows
 	Incidents    string `json:"incidents"`
 	Remediations string `json:"remediations"`
 }
@@ -1180,13 +1184,15 @@ type ThreadMessage struct {
 	Calls []ThreadCall `json:"calls"`
 
 	// Other the types of the blocks that are none of these
-	Other   []string          `json:"other"`
-	Results []ThreadResult    `json:"results"`
-	Role    ThreadMessageRole `json:"role"`
-	Texts   []string          `json:"texts"`
+	Other   []string       `json:"other"`
+	Results []ThreadResult `json:"results"`
+
+	// Role who wrote it: the person, the model, a tool result (any user turn that carries one), or the harness, the code around the model (a gate's notice to the model, or the note that follows an approved remediation)
+	Role  ThreadMessageRole `json:"role"`
+	Texts []string          `json:"texts"`
 }
 
-// ThreadMessageRole defines model for ThreadMessage.Role.
+// ThreadMessageRole who wrote it: the person, the model, a tool result (any user turn that carries one), or the harness, the code around the model (a gate's notice to the model, or the note that follows an approved remediation)
 type ThreadMessageRole string
 
 // ThreadResult defines model for ThreadResult.

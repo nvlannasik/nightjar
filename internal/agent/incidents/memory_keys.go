@@ -29,7 +29,7 @@ type KeyRow struct {
 	LastSeen                                      time.Time
 }
 
-// KeyPage is one page of keys. Total is the true count of keys, also for a page past the end.
+// KeyPage is one page of keys. Total counts the keys, also for a page past the end, and stops at CountCap.
 type KeyPage struct {
 	Rows    []KeyRow
 	Total   int
@@ -71,20 +71,9 @@ func (s *Store) MemoryKeys(ctx context.Context, f KeyFilter) (KeyPage, error) {
 	   LIMIT $3 OFFSET $4`, f.Alertname, f.Namespace, PageSize+1, offset)
 	b.Queue(`SELECT count(*)::int FROM (SELECT 1 FROM (`+keysCTE+`) k LIMIT $3) c`, f.Alertname, f.Namespace, CountCap)
 	err := db.ReadOnly(ctx, s.pool, b, func(br pgx.BatchResults) error {
-		rows, err := br.Query()
-		if err != nil {
-			return err
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var r KeyRow
-			if err := rows.Scan(&r.Alertname, &r.Namespace, &r.RCAs, &r.LastSeen, &r.Learned, &r.Remediations, &r.Recovered, &r.Worse); err != nil {
-				return err
-			}
-			out.Rows = append(out.Rows, r)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
+		if err := scanAll(br, &out.Rows, func(r *KeyRow) []any {
+			return []any{&r.Alertname, &r.Namespace, &r.RCAs, &r.LastSeen, &r.Learned, &r.Remediations, &r.Recovered, &r.Worse}
+		}); err != nil {
 			return err
 		}
 		return br.QueryRow().Scan(&out.Total)

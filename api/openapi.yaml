@@ -1255,7 +1255,7 @@ components:
       type: object
       required: [incidents, remediations]
       properties:
-        incidents: {type: string}
+        incidents: {type: string, description: 'for a key without a namespace the agent''s own recall reads incidents of any namespace, so this text can hold a cause that is not among the key''s own rows'}
         remediations: {type: string}
     LearnedRow:
       type: object
@@ -1329,7 +1329,7 @@ components:
       type: object
       required: [role, texts, calls, results, other]
       properties:
-        role: {type: string, enum: [user, agent, tool]}
+        role: {type: string, enum: [user, agent, tool, harness], description: 'who wrote it: the person, the model, a tool result (any user turn that carries one), or the harness, the code around the model (a gate''s notice to the model, or the note that follows an approved remediation)'}
         texts: {type: array, items: {type: string}}
         calls: {type: array, items: {$ref: '#/components/schemas/ThreadCall'}}
         results: {type: array, items: {$ref: '#/components/schemas/ThreadResult'}}

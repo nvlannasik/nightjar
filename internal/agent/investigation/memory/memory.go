@@ -245,16 +245,15 @@ func (m *Conversation) Clear(ctx context.Context, thread string) error {
 	return err
 }
 
-// threadIDs lists threads holding a conversation: SCAN (never KEYS) in Valkey, the map in-process.
-func (m *Conversation) threadIDs(ctx context.Context, limit int) ([]string, error) {
+// threadIDs lists every thread holding a conversation: SCAN (never KEYS) in Valkey, the map in-process.
+// Every one, not the first few: the caller must sort before it cuts, or the newest can be the ones left out.
+func (m *Conversation) threadIDs(ctx context.Context) ([]string, error) {
 	ids := []string{}
 	if m.c == nil {
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		for id := range m.store {
-			if len(ids) < limit {
-				ids = append(ids, id)
-			}
+			ids = append(ids, id)
 		}
 		return ids, nil
 	}
@@ -266,38 +265,85 @@ func (m *Conversation) threadIDs(ctx context.Context, limit int) ([]string, erro
 			return nil, err
 		}
 		for _, k := range keys {
-			if len(ids) < limit {
-				ids = append(ids, strings.TrimPrefix(k, prefix))
-			}
+			ids = append(ids, strings.TrimPrefix(k, prefix))
 		}
-		if cur = next; cur == 0 || len(ids) >= limit {
+		if cur = next; cur == 0 {
 			return ids, nil
 		}
 	}
 }
 
-// List returns every thread that still holds a conversation, newest first (a thread id is a
-// Slack ts). limit <= 0 means the default of 100.
+// List returns the newest `limit` threads that still hold a conversation, newest first (a thread id is a
+// Slack ts). limit <= 0 means the default of 100. The ids are sorted and cut before any thread is read.
 func (m *Conversation) List(ctx context.Context, limit int) ([]ThreadSummary, error) {
 	if limit <= 0 {
 		limit = listLimit
 	}
-	ids, err := m.threadIDs(ctx, limit)
+	ids, err := m.threadIDs(ctx)
 	if err != nil {
 		return nil, err
 	}
+	sort.SliceStable(ids, func(i, j int) bool { return tsNum(ids[i]) > tsNum(ids[j]) })
 	out := []ThreadSummary{}
 	for _, id := range ids {
-		t, err := m.Inspect(ctx, id)
+		if len(out) == limit {
+			break
+		}
+		n, err := m.countMessages(ctx, id)
 		if err != nil {
 			return nil, err
 		}
-		if t != nil {
-			out = append(out, ThreadSummary{id, len(t.Messages), t.TTLSeconds, t.RcaSent, t.Skills})
+		if n == 0 {
+			continue
+		}
+		ttl, rca, skills, err := m.flags(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, ThreadSummary{id, n, ttl, rca, skills})
+	}
+	return out, nil
+}
+
+// countMessages is len(Get) without decoding the blocks: a stored window can be hundreds of kilobytes.
+// A corrupt entry reads as none, as Get does.
+func (m *Conversation) countMessages(ctx context.Context, thread string) (int, error) {
+	if m.c == nil {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return len(m.store[thread]), nil
+	}
+	raw, ok, err := m.c.Get(ctx, key(keyConv, thread))
+	if err != nil || !ok {
+		return 0, err
+	}
+	var items []struct {
+		Role    string          `json:"role"`
+		Content json.RawMessage `json:"content"`
+	}
+	if err := json.Unmarshal([]byte(raw), &items); err != nil {
+		slog.Error("corrupt conversation cache, starting fresh", "thread", thread, "bytes", len(raw), "err", err)
+		return 0, nil
+	}
+	return len(items), nil
+}
+
+// flags is what a thread holds beside its window: how long Valkey keeps it, the RCA flag and the skills.
+func (m *Conversation) flags(ctx context.Context, thread string) (ttl *int64, rca bool, skills []string, err error) {
+	if m.c != nil {
+		n, err := m.c.TTL(ctx, key(keyConv, thread))
+		if err != nil {
+			return nil, false, nil, err
+		}
+		if n >= 0 {
+			ttl = &n
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return tsNum(out[i].ThreadID) > tsNum(out[j].ThreadID) })
-	return out, nil
+	if rca, err = m.HasRca(ctx, thread); err != nil {
+		return nil, false, nil, err
+	}
+	skills, err = m.GetSkills(ctx, thread)
+	return ttl, rca, skills, err
 }
 
 func tsNum(s string) float64 {
@@ -312,18 +358,8 @@ func (m *Conversation) Inspect(ctx context.Context, thread string) (*ThreadMemor
 		return nil, err
 	}
 	t := &ThreadMemory{ThreadID: thread, Messages: msgs}
-	if m.c != nil {
-		n, err := m.c.TTL(ctx, key(keyConv, thread))
-		if err != nil {
-			return nil, err
-		}
-		if n >= 0 {
-			t.TTLSeconds = &n
-		}
-	}
-	if t.RcaSent, err = m.HasRca(ctx, thread); err != nil {
+	if t.TTLSeconds, t.RcaSent, t.Skills, err = m.flags(ctx, thread); err != nil {
 		return nil, err
 	}
-	t.Skills, err = m.GetSkills(ctx, thread)
-	return t, err
+	return t, nil
 }

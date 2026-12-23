@@ -1,5 +1,7 @@
 package loop
 
+import "strings"
+
 // Every text the loop injects, verbatim from the TS agent (agent/loop/control.ts, log-gap.ts). They
 // are prompt content: the model reads them, and a reworded one is a replay divergence. The test
 // pins each against the TS value.
@@ -81,3 +83,22 @@ const LogGapNotice = "[EVIDENCE GAP — the playbook for this alert reads the co
 
 // EvidenceStampPrefix opens the stamp appended to a tool round's results.
 const EvidenceStampPrefix = "[EVIDENCE READ AT]"
+
+// noticeHeads are the first words of the notices the gates append as user messages. The page about a thread
+// shows such a message as the harness's, not the person's, so a new gate notice needs its head here; the test
+// in isnotice_test.go lists every call site.
+var noticeHeads = []string{
+	"[EVIDENCE GAP", "[THIS IS AN ALERT, NOT A QUESTION", "[FABRICATED EVIDENCE",
+	"[INCOMPLETE RCA", "[UNGROUNDED NAMES", "[UNSAFE ADVICE",
+}
+
+// IsNotice reports whether text, a user message stored in a thread, is a notice a gate wrote. A person's turn
+// starts with the time context, so it never starts with one of these.
+func IsNotice(text string) bool {
+	for _, h := range noticeHeads {
+		if strings.HasPrefix(text, h) {
+			return true
+		}
+	}
+	return false
+}

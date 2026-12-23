@@ -47,8 +47,8 @@ type IncidentReader interface {
 // be read is its error, never an empty text.
 type RecallReader func(ctx context.Context, labels map[string]string) (incidents, remediations string, err error)
 
-// ConversationReader is the method set of *memory.Conversation the dashboard reads. The agent's own store is
-// built after the API: the app hands a reader that looks it up when asked.
+// ConversationReader is the method set of *memory.Conversation the dashboard reads. The app hands a reader that
+// looks the agent's own store up when asked, so the API does not depend on when that store is built.
 type ConversationReader interface {
 	List(ctx context.Context, limit int) ([]memory.ThreadSummary, error)
 	Inspect(ctx context.Context, thread string) (*memory.ThreadMemory, error)
