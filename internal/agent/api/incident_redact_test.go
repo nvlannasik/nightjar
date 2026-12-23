@@ -60,3 +60,21 @@ func TestAMalformedQueryValueIs400(t *testing.T) {
 		}
 	}
 }
+
+// A revert card stored before the rule can hold a secret's old value in applyExpect (and a change's sides); none of
+// it leaves the API whole, and the stored params are not touched.
+func TestRemediationParamsHideStoredSecrets(t *testing.T) {
+	fx := newIncRig(t)
+	params := map[string]any{"summary": "s", "applyExpect": map[string]any{"fields": []any{
+		map[string]any{"field": "api.env.DB_PASSWORD", "value": "hunter2"},
+		map[string]any{"field": "api.image", "value": "a:1"}}},
+		"changes": []any{map[string]any{"field": "api.env.DB_PASSWORD", "from": "hunter2", "to": "hunter3"}}}
+	fx.rem.recs = []remediation.Record{{ID: 1, Action: "k8s_revert", Status: "pending", Params: params}}
+	b, _ := json.Marshal(fx.detail(t).Remediations[0].Params)
+	if strings.Contains(string(b), "hunter") || !strings.Contains(string(b), `"value":"a:1"`) || !strings.Contains(string(b), "(hidden)") {
+		t.Errorf("%s", b)
+	}
+	if params["applyExpect"].(map[string]any)["fields"].([]any)[0].(map[string]any)["value"] != "hunter2" {
+		t.Error("the stored map was changed")
+	}
+}

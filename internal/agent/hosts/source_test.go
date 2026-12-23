@@ -328,3 +328,20 @@ func TestLoadASourceThatPanicsIsThatReadsFailureNotTheProcess(t *testing.T) {
 		t.Errorf("%v", in.Unavailable)
 	}
 }
+
+// HostsUnread tells "the host rows could not be read" from "there are none", which the cards word differently.
+func TestHostsUnreadIsSetOnlyWhenTheHostRowsFailed(t *testing.T) {
+	for name, tc := range map[string]struct {
+		err  error
+		want bool
+	}{"read": {nil, false}, "failed": {errors.New("db down"), true}} {
+		src := &fakeSource{hostsErr: tc.err, tool: healthy}
+		if got := Load(t.Context(), src, Clusters{}, time.Second).HostsUnread; got != tc.want {
+			t.Errorf("%s: HostsUnread = %v", name, got)
+		}
+	}
+	src := &fakeSource{actionsErr: errors.New("db down"), tool: healthy}
+	if Load(t.Context(), src, Clusters{}, time.Second).HostsUnread {
+		t.Error("a failed actions read says nothing about the host rows")
+	}
+}

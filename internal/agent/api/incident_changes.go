@@ -43,3 +43,56 @@ func (h *handlers) changes(ctx context.Context, id int64, raw json.RawMessage) *
 	}
 	return &out
 }
+
+// paramsOf is a card's stored params as they may leave: the field values of a revert's applyExpect and of its
+// changes pass through redact.Field, because a card stored before the rule can hold a secret's old value in clear.
+// The stored map is not touched.
+func paramsOf(p map[string]any) map[string]any {
+	if p == nil {
+		return map[string]any{}
+	}
+	out := make(map[string]any, len(p))
+	for k, v := range p {
+		out[k] = v
+	}
+	if e, ok := p["applyExpect"].(map[string]any); ok {
+		out["applyExpect"] = map[string]any{"fields": fieldValues(e["fields"], "value")}
+		for k, v := range e {
+			if k != "fields" {
+				out["applyExpect"].(map[string]any)[k] = v
+			}
+		}
+	}
+	if c, ok := p["changes"]; ok {
+		out["changes"] = fieldValues(c, "from", "to")
+	}
+	return out
+}
+
+// fieldValues copies a list of {field, <keys>…} objects with each string under keys passed through redact.Field.
+func fieldValues(list any, keys ...string) any {
+	l, ok := list.([]any)
+	if !ok {
+		return list
+	}
+	out := make([]any, len(l))
+	for i, e := range l {
+		m, ok := e.(map[string]any)
+		if !ok {
+			out[i] = e
+			continue
+		}
+		c := make(map[string]any, len(m))
+		for k, v := range m {
+			c[k] = v
+		}
+		field, _ := m["field"].(string)
+		for _, k := range keys {
+			if s, ok := m[k].(string); ok {
+				c[k] = redact.Field(field, s)
+			}
+		}
+		out[i] = c
+	}
+	return out
+}

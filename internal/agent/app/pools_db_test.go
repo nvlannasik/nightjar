@@ -107,3 +107,19 @@ func TestBothPoolsAreClosed(t *testing.T) {
 		}
 	})
 }
+
+// The API's pool is lazy and the first admin is created on the AGENT's pool: after a boot with an admin to create,
+// the API's pool has not opened a single connection (a slow Postgres must not keep the agent from starting).
+func TestTheAPIPoolIsLazyAndTheFirstAdminUsesTheAgentsPool(t *testing.T) {
+	fresh := dbtest.NewDB(t)
+	e := dbEnv(fresh)
+	e["NIGHTJAR_ADMIN_USERNAME"], e["NIGHTJAR_ADMIN_PASSWORD"] = "first-admin", "an-obvious-fake-password-1"
+	a := build(t, env(t, fakeMCP(t).URL, e), external(&slackx.Fake{}))
+	var n int
+	if err := fresh.QueryRow(context.Background(), `SELECT count(*) FROM users WHERE username = 'first-admin'`).Scan(&n); err != nil || n != 1 {
+		t.Fatalf("the first admin: %d %v", n, err)
+	}
+	if c := a.apiPool.Stat().TotalConns(); c != 0 {
+		t.Errorf("the API pool holds %d connections after the boot", c)
+	}
+}

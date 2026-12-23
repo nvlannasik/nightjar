@@ -15,6 +15,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/nvlannasik/nightjar/pkg/llm"
 )
@@ -66,13 +68,26 @@ func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
 	return b.next.RoundTrip(r)
 }
 
+// unsampledParent sends the traceparent of a call whose parent is valid and NOT sampled (a page read), so the
+// server records no root trace of its own. Any other call goes out exactly as before.
+type unsampledParent struct{ next http.RoundTripper }
+
+func (u unsampledParent) RoundTrip(r *http.Request) (*http.Response, error) {
+	if sc := trace.SpanContextFromContext(r.Context()); sc.IsValid() && !sc.IsSampled() {
+		r = r.Clone(r.Context())
+		propagation.TraceContext{}.Inject(r.Context(), propagation.HeaderCarrier(r.Header))
+	}
+	return u.next.RoundTrip(r)
+}
+
 // NewHTTP builds a client for a streamable-HTTP MCP endpoint; the bearer header is sent only
 // when token is non-empty.
 func NewHTTP(url, token string, o HTTPOptions) *HTTPClient {
-	hc := &http.Client{}
+	var rt http.RoundTripper = unsampledParent{http.DefaultTransport}
 	if token != "" {
-		hc.Transport = bearer{token: token, next: http.DefaultTransport}
+		rt = bearer{token: token, next: rt}
 	}
+	hc := &http.Client{Transport: rt}
 	return newClient(url, func() mcp.Transport {
 		return &mcp.StreamableClientTransport{Endpoint: url, HTTPClient: hc}
 	}, o)

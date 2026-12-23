@@ -65,3 +65,52 @@ func TestURLsMatchesTheSchemeInAnyCase(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+// What counts as a secret by its name: it matches the END of a name (SecretName's own comment says why), so a name
+// that merely contains a word (MAX_TOKENS, TOKEN_TTL) stays readable: the timeline is evidence for a root cause.
+func TestSecretNameTable(t *testing.T) {
+	hidden := []string{"DB_PASSWORD", "clientSecret", "API_TOKEN", "REDIS_PASS", "PGPASS", "ADMIN_PWD", "SIGNING_KEY", "ENCRYPTION_KEY",
+		"PRIVATE_KEY", "API_KEY", "ACCESS_KEY", "SECRET_KEY", "MASTER_KEY", "LICENSE_KEY", "SENTRY_DSN", "SLACK_WEBHOOK_URL",
+		"basic-auth", "--requirepass", "requirepass", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "STRIPE_SECRET", "DB_CREDENTIALS"}
+	readable := []string{"MAX_TOKENS", "AUTH_TOKENS", "TOKEN_TTL", "SESSION_TTL_SECONDS", "REQUEST_TIMEOUT_SECONDS", "TOKEN_EXPIRY_MINUTES",
+		"CLUSTER_NAME", "PASSWORD_FILE", "TLS_KEY_PATH", "DB_URL", "FEATURE_ENABLED", "PASSWORD_LENGTH", "enable-token-auth", "PORT",
+		"PRIMARY_KEY", "SECRET_NAME", "TOKEN_FILE"}
+	for _, n := range hidden {
+		if !SecretName(n) {
+			t.Errorf("%s must be hidden", n)
+		}
+	}
+	for _, n := range readable {
+		if SecretName(n) {
+			t.Errorf("%s must stay readable", n)
+		}
+	}
+}
+
+func TestEnvValues(t *testing.T) {
+	for _, c := range []struct{ name, in, want string }{
+		{"DB_PASSWORD", "hunter2", Hidden},
+		{"DB_PASSWORD", "$(OTHER_VAR)", "$(OTHER_VAR)"}, // a reference is a name, not a value
+		{"CACHE_URL", "redis://:fakepw@host:6379", "redis://:[REDACTED]@host:6379"},
+		{"CACHE_URL", "redis://host:6379", "redis://host:6379"},
+		{"MAX_TOKENS", "4096", "4096"},
+	} {
+		if got := Env(c.name, c.in); got != c.want {
+			t.Errorf("Env(%s, %q) = %q, want %q", c.name, c.in, got, c.want)
+		}
+	}
+}
+
+func TestArgsFlags(t *testing.T) {
+	for in, want := range map[string]string{
+		`["--enable-token-auth","--port=80"]`: `["--enable-token-auth","--port=80"]`,
+		`["--requirepass","fakepw"]`:          `["--requirepass","(hidden)"]`,
+		`["--requirepass=fakepw"]`:            `["--requirepass=(hidden)"]`,
+		`["--password","--port=80"]`:          `["--password","--port=80"]`, // the next argument is a flag, not a value
+		`["--api-key","fakekey","--port=80"]`: `["--api-key","(hidden)","--port=80"]`,
+	} {
+		if got := Args(in); got != want {
+			t.Errorf("Args(%s)\n got %s\nwant %s", in, got, want)
+		}
+	}
+}

@@ -154,6 +154,7 @@ func TestLoadVerdicts(t *testing.T) {
 	exec(t, pool, `INSERT INTO remediation_checks (remediation_id, channel, thread_ts, target, due_at, status, created_at)
 	               VALUES (7,'c','t','{}',$1,'expired',$1)`, noon.Add(-time.Hour))
 	exec(t, pool, `UPDATE remediation_checks SET status = 'awaiting' WHERE remediation_id = 4`)
+	exec(t, pool, `UPDATE remediation_checks SET status = 'running' WHERE remediation_id = 5`) // being read right now, under a lease
 	o, err := s.Load(context.Background(), R7d)
 	if err != nil {
 		t.Fatal(err)

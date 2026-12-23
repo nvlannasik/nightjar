@@ -2,6 +2,7 @@ package redact
 
 import (
 	"encoding/json"
+	"regexp"
 	"strings"
 
 	"github.com/nvlannasik/nightjar/pkg/response"
@@ -11,10 +12,13 @@ import (
 // secret is still listed as a change.
 const Hidden = "(hidden)"
 
+// reference is a value that only names another variable, $(VAR): nothing to hide.
+var reference = regexp.MustCompile(`^\$\([A-Za-z_][A-Za-z0-9_]*\)$`)
+
 // Env is a literal env value as it may be shown: hidden under a secret-like name, else through Secrets. A
 // reference (secret:<name>/<key>) is a name, not a value: do not pass one.
 func Env(name, value string) string {
-	if SecretName(name) {
+	if SecretName(name) && !reference.MatchString(value) {
 		return Hidden
 	}
 	return Secrets(value)
@@ -31,15 +35,18 @@ func Args(s string) string {
 	changed, hideNext := false, false
 	for i, a := range list {
 		v := a
+		isFlag := strings.HasPrefix(a, "-")
 		switch name, _, eq := strings.Cut(strings.TrimLeft(a, "-"), "="); {
-		case hideNext:
+		case hideNext && !isFlag: // a next argument that is itself a flag is no value
 			v, hideNext = Hidden, false
-		case strings.HasPrefix(a, "-") && SecretName(name):
+		case isFlag && SecretName(name):
 			if eq {
 				v = a[:strings.Index(a, "=")+1] + Hidden
 			} else {
 				hideNext = true
 			}
+		case isFlag:
+			hideNext, v = false, Secrets(a)
 		default:
 			v = Secrets(a)
 		}

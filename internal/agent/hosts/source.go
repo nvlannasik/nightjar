@@ -175,7 +175,7 @@ type reading struct {
 	notFound bool
 }
 
-var notFoundText = regexp.MustCompile(`(?i)^Error:.*not found`)
+var notFoundText = regexp.MustCompile(`(?i)^Error:.*\bleases\.coordination\.k8s\.io "[^"]+" not found\s*$`) // the API's NotFound about the lease itself
 
 // toolJSON is one MCP read decoded; a failure or text that is not JSON becomes a problem line.
 func toolJSON(ctx context.Context, s Source, cluster, what, tool string, args map[string]any) reading {

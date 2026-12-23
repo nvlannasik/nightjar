@@ -2,7 +2,10 @@ package api
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -181,5 +184,62 @@ func TestATooLargeTraceIsLoggedAndTheFeedbackIsReadBeforeThePayloads(t *testing.
 	ft.exportAsk = nil
 	if code, _ := r.getDev("/traces/" + tsOne); code != 503 || len(ft.exportAsk) != 0 {
 		t.Errorf("a failed feedback read must not cost the payloads: %d %v", code, ft.exportAsk)
+	}
+}
+
+// deadlineWriter records the write deadline the response asked for.
+type deadlineWriter struct {
+	*httptest.ResponseRecorder
+	deadline time.Time
+}
+
+func (d *deadlineWriter) SetWriteDeadline(t time.Time) error { d.deadline = t; return nil }
+
+// A stalled download would hold the only export slot for as long as its connection lives: the response gets a write
+// deadline of 60 s, and the slot comes back even when the write fails.
+func TestAnExportResponseHasAWriteDeadlineAndGivesTheSlotBack(t *testing.T) {
+	w := &deadlineWriter{ResponseRecorder: httptest.NewRecorder()}
+	released := false
+	before := time.Now()
+	if err := (heldExport{release: func() { released = true }}).VisitGetTraceResponse(w); err != nil {
+		t.Fatal(err)
+	}
+	if d := w.deadline.Sub(before); d < 59*time.Second || d > 61*time.Second || !released {
+		t.Errorf("deadline in %v, released %v", d, released)
+	}
+}
+
+// blockingWriter stalls its first Write until released: a download whose client is not reading.
+type blockingWriter struct {
+	*httptest.ResponseRecorder
+	in      chan struct{}
+	release chan struct{}
+	once    sync.Once
+}
+
+func (b *blockingWriter) Write(p []byte) (int, error) {
+	b.once.Do(func() { close(b.in); <-b.release })
+	return b.ResponseRecorder.Write(p)
+}
+
+// The export slot is held until the body is written, not until the handler returns: the body is encoded after.
+func TestTheExportSlotIsHeldWhileTheBodyIsBeingWritten(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.stored = []trace.Stored{stored(tsOne, "start", `{}`)}
+	tok, _ := r.signIn("dev-one", "developer")
+	w := &blockingWriter{ResponseRecorder: httptest.NewRecorder(), in: make(chan struct{}), release: make(chan struct{})}
+	hr := httptest.NewRequest("GET", "/api/v1/traces/"+tsOne, nil)
+	hr.AddCookie(&http.Cookie{Name: cookieName, Value: tok})
+	done := make(chan struct{})
+	go func() { defer close(done); r.h.ServeHTTP(w, hr) }()
+	<-w.in // the handler has returned its response and the body is being written
+	tok2, _ := r.signIn("dev-two", "developer")
+	if rec := r.do(req{method: "GET", path: "/api/v1/traces/" + tsOne, token: tok2}); rec.Code != 503 {
+		t.Errorf("a second export while the first body is still being written: %d", rec.Code)
+	}
+	close(w.release)
+	<-done
+	if code, body := r.getDev("/traces/" + tsOne); code != 200 {
+		t.Errorf("after the body: %d %s", code, body)
 	}
 }

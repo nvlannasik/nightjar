@@ -237,7 +237,7 @@ type AgentContext struct {
 	SkillMaxChars int             `json:"skill_max_chars"`
 	Skills        []SkillSummary  `json:"skills"`
 
-	// ToolsError why the tool list could not be read; the tool share is then unknown
+	// ToolsError why the tool list could not be read; the tool share is then unknown, so tools is 0 and every available is too high by it
 	ToolsError *string `json:"tools_error"`
 }
 
@@ -336,7 +336,7 @@ type CapabilityTool struct {
 
 // ChangeEntry defines model for ChangeEntry.
 type ChangeEntry struct {
-	// At as the collector wrote it
+	// At as the collector wrote it, not parsed
 	At       string      `json:"at"`
 	Diff     []FieldDiff `json:"diff"`
 	Kind     string      `json:"kind"`
@@ -361,7 +361,7 @@ type Changes struct {
 type ChildIncident struct {
 	Alertname string `json:"alertname"`
 
-	// CreatedAt When the agent stored the incident
+	// CreatedAt When the agent stored the incident, with its RCA
 	CreatedAt time.Time `json:"created_at"`
 
 	// FiredAt When Alertmanager says the alert started; null when that is not recorded
@@ -600,7 +600,7 @@ type HostCard struct {
 	Holds []string     `json:"holds"`
 	Host  *HostMachine `json:"host"`
 
-	// Id The host's agent name when one reports
+	// Id The host's agent name when one reports, else the Kubernetes node name
 	Id         string      `json:"id"`
 	K8s        *HostK8s    `json:"k8s"`
 	LastAction *HostAction `json:"last_action"`
@@ -629,7 +629,7 @@ type HostGroup struct {
 	Holders []HostHolder `json:"holders"`
 	Name    string       `json:"name"`
 
-	// Note Why the Kubernetes half is missing
+	// Note Why the Kubernetes half is missing, when it is
 	Note      *string `json:"note"`
 	Reachable bool    `json:"reachable"`
 }
@@ -708,7 +708,7 @@ type IncidentDetail struct {
 	Cluster    *string         `json:"cluster"`
 	Confidence *string         `json:"confidence"`
 
-	// CreatedAt When the agent stored the incident
+	// CreatedAt When the agent stored the incident, with its RCA
 	CreatedAt time.Time       `json:"created_at"`
 	Feedback  []FeedbackEntry `json:"feedback"`
 
@@ -745,7 +745,7 @@ type IncidentRow struct {
 	Alertname string  `json:"alertname"`
 	Cluster   *string `json:"cluster"`
 
-	// CreatedAt When the agent stored the incident
+	// CreatedAt When the agent stored the incident, with its RCA
 	CreatedAt time.Time `json:"created_at"`
 
 	// FiredAt When Alertmanager says the alert started; null when that is not recorded
@@ -975,7 +975,7 @@ type Overview struct {
 	Previous struct {
 		FeedbackTotal int `json:"feedback_total"`
 
-		// MttrMs The previous window's
+		// MttrMs The previous window's, measured the same way
 		MttrMs *float64 `json:"mttr_ms"`
 		Open   int      `json:"open"`
 		Total  int      `json:"total"`
@@ -1129,7 +1129,7 @@ type Rule struct {
 
 // SeriesPoint defines model for SeriesPoint.
 type SeriesPoint struct {
-	// At the bucket's START
+	// At the bucket's START, UTC (a history bucket's at is its END)
 	At    time.Time `json:"at"`
 	Count int       `json:"count"`
 }
@@ -1184,7 +1184,7 @@ type Thread struct {
 
 // ThreadCall defines model for ThreadCall.
 type ThreadCall struct {
-	// Input the arguments as JSON text
+	// Input the arguments as JSON text, cut to 300 characters
 	Input string `json:"input"`
 	Name  string `json:"name"`
 }
@@ -4355,7 +4355,7 @@ type ListThreadsResponseObject interface {
 }
 
 type ListThreads200JSONResponse struct {
-	// InMemory the conversations live in this process
+	// InMemory the conversations live in this process, not in Valkey
 	InMemory bool            `json:"in_memory"`
 	Items    []ThreadSummary `json:"items"`
 }

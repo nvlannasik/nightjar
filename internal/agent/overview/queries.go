@@ -51,7 +51,7 @@ const (
 	// A check belongs to the window its own created_at falls in, like the counts beside it.
 	qVerdicts = `SELECT count(*) FILTER (WHERE verdict = 'recovered')::int, count(*) FILTER (WHERE verdict = 'unchanged')::int,
 	       count(*) FILTER (WHERE verdict = 'worse')::int, count(*) FILTER (WHERE verdict = 'inconclusive')::int,
-	       count(*) FILTER (WHERE verdict IS NULL AND status IN ('pending', 'awaiting'))::int
+	       count(*) FILTER (WHERE verdict IS NULL AND status IN ('pending', 'running', 'awaiting'))::int
 	  FROM remediation_checks WHERE created_at >= $2::timestamptz - make_interval(hours => $1)`
 
 	qFeedback = `SELECT count(*)::int, count(*) FILTER (WHERE outcome = 'resolved')::int

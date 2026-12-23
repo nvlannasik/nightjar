@@ -388,7 +388,7 @@ paths:
                 required: [items, in_memory]
                 properties:
                   items: {type: array, items: {$ref: '#/components/schemas/ThreadSummary'}}
-                  in_memory: {type: boolean, description: the conversations live in this process, not in Valkey}
+                  in_memory: {type: boolean, description: "the conversations live in this process, not in Valkey"}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
@@ -605,7 +605,7 @@ components:
         cluster: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         root_cause: {type: string, nullable: true}
-        created_at: {type: string, format: date-time, description: When the agent stored the incident, with its RCA}
+        created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
     IncidentPage:
@@ -639,7 +639,7 @@ components:
       type: object
       required: [at, count]
       properties:
-        at: {type: string, format: date-time, description: the bucket's START, UTC (a history bucket's at is its END)}
+        at: {type: string, format: date-time, description: "the bucket's START, UTC (a history bucket's at is its END)"}
         count: {type: integer}
     SeverityCount:
       type: object
@@ -705,7 +705,7 @@ components:
           properties:
             total: {type: integer}
             open: {type: integer}
-            mttr_ms: {type: number, format: double, nullable: true, description: The previous window's, measured the same way}
+            mttr_ms: {type: number, format: double, nullable: true, description: "The previous window's, measured the same way"}
             feedback_total: {type: integer}
     SlackThread:
       type: object
@@ -724,7 +724,7 @@ components:
       type: object
       required: [at, kind, workload, revision, diff]
       properties:
-        at: {type: string, description: as the collector wrote it, not parsed}
+        at: {type: string, description: "as the collector wrote it, not parsed"}
         kind: {type: string}
         workload: {type: string}
         revision: {type: string, nullable: true}
@@ -784,7 +784,7 @@ components:
         id: {type: integer, format: int64}
         alertname: {type: string}
         subjects: {type: array, items: {type: string}}
-        created_at: {type: string, format: date-time, description: When the agent stored the incident, with its RCA}
+        created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
     IncidentDetail:
@@ -798,7 +798,7 @@ components:
         cluster: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         confidence: {type: string, nullable: true}
-        created_at: {type: string, format: date-time, description: When the agent stored the incident, with its RCA}
+        created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
         rca: {type: string, description: 'Slack mrkdwn as the model wrote it; "" when none'}
@@ -882,7 +882,7 @@ components:
       properties:
         name: {type: string}
         reachable: {type: boolean}
-        note: {type: string, nullable: true, description: Why the Kubernetes half is missing, when it is}
+        note: {type: string, nullable: true, description: "Why the Kubernetes half is missing, when it is"}
         holders: {type: array, items: {$ref: '#/components/schemas/HostHolder'}}
         cards: {type: array, items: {$ref: '#/components/schemas/HostCard'}}
     HostHolder:
@@ -896,7 +896,7 @@ components:
       type: object
       required: [id, name, cluster, roles, control_plane, holds, k8s, pods, agent, host, budget, last_action, flags]
       properties:
-        id: {type: string, description: The host's agent name when one reports, else the Kubernetes node name}
+        id: {type: string, description: "The host's agent name when one reports, else the Kubernetes node name"}
         name: {type: string}
         cluster: {type: string, nullable: true}
         roles: {type: array, items: {type: string}}
@@ -1326,7 +1326,7 @@ components:
       required: [name, input]
       properties:
         name: {type: string}
-        input: {type: string, description: the arguments as JSON text, cut to 300 characters}
+        input: {type: string, description: "the arguments as JSON text, cut to 300 characters"}
     ThreadResult:
       type: object
       required: [size, first_line]
@@ -1407,7 +1407,7 @@ components:
         skill_max_chars: {type: integer}
         backends: {type: array, items: {$ref: '#/components/schemas/BackendBudget'}}
         effective: {$ref: '#/components/schemas/EffectiveBudget'}
-        tools_error: {type: string, nullable: true, description: why the tool list could not be read; the tool share is then unknown, so tools is 0 and every available is too high by it}
+        tools_error: {type: string, nullable: true, description: "why the tool list could not be read; the tool share is then unknown, so tools is 0 and every available is too high by it"}
     GateRow:
       type: object
       required: [name, outcome, d7, d30]

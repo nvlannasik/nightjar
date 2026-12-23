@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
@@ -67,6 +68,8 @@ func (h *handlers) GetTrace(ctx context.Context, req gen.GetTraceRequestObject) 
 	return heldExport{out, func() { <-h.exports }}, nil
 }
 
+const exportWriteTimeout = 60 * time.Second
+
 // heldExport is the export's response, which gives its slot back once it has been written (or failed to be).
 type heldExport struct {
 	gen.GetTrace200JSONResponse
@@ -75,6 +78,9 @@ type heldExport struct {
 
 func (r heldExport) VisitGetTraceResponse(w http.ResponseWriter) error {
 	defer r.release()
+	// a stalled download must not keep the only slot for as long as its connection lives; a writer with no
+	// deadline support (ErrNotSupported) is left as it is
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(exportWriteTimeout))
 	return r.GetTrace200JSONResponse.VisitGetTraceResponse(w)
 }
 

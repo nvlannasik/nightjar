@@ -62,3 +62,19 @@ func TestNoNodeSaysNoAgentReportsWhenTheHostRowsWereNotRead(t *testing.T) {
 		t.Error("rows not read: the unread list says it, the node is not flagged")
 	}
 }
+
+// A 403 whose text happens to end in "not found" (the RBAC role it names) is a Lease the agent could not read, not a
+// Lease that does not exist.
+func TestAForbiddenLeaseReadIsUnavailableEvenIfItsTextEndsInNotFound(t *testing.T) {
+	src := &fakeSource{tool: func(ctx context.Context, cluster, name string, args map[string]any) (string, error) {
+		if name == "k8s_get_resource" && args["name"] != "kube-scheduler" {
+			return `Error: Failed to get Lease: leases.coordination.k8s.io "` + args["name"].(string) +
+				`" is forbidden: User "agent" cannot get resource "leases": RBAC: clusterrole "lease-reader" not found`, nil
+		}
+		return healthy(ctx, cluster, name, args)
+	}}
+	r := read(t, Load(t.Context(), src, Clusters{Names: []string{"dev"}, Local: "dev"}, time.Second), "dev")
+	if len(r.Unavailable) == 0 {
+		t.Errorf("a forbidden read reads as a Lease nobody holds: %v", r.Leases)
+	}
+}

@@ -156,11 +156,8 @@ func person(id *string, names map[string]string) *gen.Person {
 }
 
 func remediationOf(r remediation.Record, names map[string]string) gen.Remediation {
-	out := gen.Remediation{Id: r.ID, Action: r.Action, Params: r.Params, HasBackup: r.HasBackup, Status: r.Status,
+	out := gen.Remediation{Id: r.ID, Action: r.Action, Params: paramsOf(r.Params), HasBackup: r.HasBackup, Status: r.Status,
 		ApprovedBy: person(r.ApprovedBy, names), Result: redactPtr(r.Result), CreatedAt: r.CreatedAt, ExecutedAt: r.ExecutedAt}
-	if out.Params == nil {
-		out.Params = map[string]any{}
-	}
 	if c := r.Check; c != nil {
 		out.Check = &gen.RemediationCheck{Status: c.Status, Verdict: c.Verdict, Detail: c.Detail, CheckedAt: c.CheckedAt, DueAt: c.DueAt}
 	}

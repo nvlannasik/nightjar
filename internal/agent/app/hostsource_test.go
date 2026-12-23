@@ -4,11 +4,14 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/hosts"
+	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
+	wirellm "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 )
 
@@ -66,5 +69,36 @@ func TestAPageReadOfTheClusterCarriesAnUnsampledParent(t *testing.T) {
 	a := &Agent{tools: sampledTools{}}
 	if got, _ := (hostsSource{a: a}).Tool(t.Context(), hosts.LocalName, "k8s_list_nodes", nil); got != "valid=true sampled=false" {
 		t.Errorf("%q", got)
+	}
+}
+
+type sampleListing struct{ mcpclient.Tools }
+
+func (sampleListing) ListTools(ctx context.Context) ([]wirellm.ToolDefinition, error) {
+	sc := trace.SpanContextFromContext(ctx)
+	return []wirellm.ToolDefinition{{Name: fmt.Sprintf("valid=%v sampled=%v", sc.IsValid(), sc.IsSampled())}}, nil
+}
+
+// The two page reads of build.go (the local tool list and the cluster model's peek) carry an unsampled parent too:
+// without it each is a root trace of its own in the MCP server.
+func TestTheTopologyPageReadsCarryAnUnsampledParent(t *testing.T) {
+	a := &Agent{tools: sampleListing{}}
+	tools, err := a.listLocalTools(t.Context())
+	if err != nil || len(tools) != 1 || tools[0].Name != "valid=true sampled=false" {
+		t.Errorf("tool list: %+v %v", tools, err)
+	}
+	seen := make(chan trace.SpanContext, 1)
+	a.models = onboarding.NewClusterModelCache(func(ctx context.Context, _, _ string) *onboarding.ClusterModel {
+		seen <- trace.SpanContextFromContext(ctx)
+		return nil
+	}, 0, nil)
+	a.peekModel(t.Context(), "dev", "")
+	select {
+	case sc := <-seen:
+		if !sc.IsValid() || sc.IsSampled() {
+			t.Errorf("model build: valid=%v sampled=%v", sc.IsValid(), sc.IsSampled())
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the model build never ran")
 	}
 }

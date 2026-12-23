@@ -189,8 +189,7 @@ func lookup(m map[string]string, k string) *string {
 	return nil
 }
 
-// envMap returns each variable's value as compared (raw) and as shown: a literal under a secret-like name is
-// hidden and any other literal passes through Secrets, a reference is a name and stays.
+// maskArgs is a container's command or args as they may be shown (see redact.Args).
 func maskArgs(s *string) *string {
 	if s == nil {
 		return nil
@@ -199,6 +198,8 @@ func maskArgs(s *string) *string {
 	return &out
 }
 
+// envMap returns each variable's value as compared (raw) and as shown: a literal under a secret-like name is
+// hidden and any other literal passes through Secrets, a reference is a name and stays.
 func envMap(c tmplContainer) (keys []string, raw, shown map[string]string) {
 	raw, shown = map[string]string{}, map[string]string{}
 	for _, e := range c.env {
