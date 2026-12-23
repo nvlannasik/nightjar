@@ -156,3 +156,17 @@ func TestMayHoldSecretNeverSkipsWhatRedactionChanges(t *testing.T) {
 		}
 	}
 }
+
+// An env entry is judged by its name and its value: a name that only mentions a secret word is hidden, unless the
+// value is a plain number or the name points at a file.
+func TestEnvEntriesAreJudgedByNameAndValue(t *testing.T) {
+	out, _ := Redact([]any{
+		map[string]any{"name": "DB_PASSWORD_OLD", "value": "hunter2hunter2"},
+		map[string]any{"name": "MAX_TOKENS", "value": "4096"},
+		map[string]any{"name": "PASSWORD_FILE", "value": "/run/secrets/pw-file"},
+	})
+	b, _ := json.Marshal(out)
+	if want := `[{"name":"DB_PASSWORD_OLD","value":"[REDACTED]"},{"name":"MAX_TOKENS","value":"4096"},{"name":"PASSWORD_FILE","value":"/run/secrets/pw-file"}]`; string(b) != want {
+		t.Errorf("%s", b)
+	}
+}

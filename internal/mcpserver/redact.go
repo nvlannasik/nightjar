@@ -15,9 +15,9 @@ import (
 // Pattern matching is evadable by construction: defence in depth, not a guarantee.
 const mask = "[REDACTED]"
 
-// A key or env var name that ENDS in a secret word (DB_PASSWORD, clientSecret) is redact.SecretName, the one
-// rule the agent's API shares. Not secretName, secretKeyRef or tokenTTL: those name or describe a secret rather
-// than hold one.
+// A JSON key that ENDS in a secret word (DB_PASSWORD, clientSecret) is redact.SecretName, the one rule the agent's
+// API shares. Not secretName, secretKeyRef or tokenTTL: those name or describe a secret rather than hold one. An env
+// var's value is judged by its name AND the value (redact.SecretValue): DB_PASSWORD_OLD is hidden, MAX_TOKENS=4096 not.
 var (
 	// the element after a bare `--token` in a container's args
 	secretFlag = regexp.MustCompile(`(?i)^--?[A-Za-z-]*?(password|passwd|secret|token|api-key|access-key)$`)
@@ -163,7 +163,8 @@ func prevString(a []any, i int) (string, bool) {
 func envSecret(name any, o map[string]any) bool {
 	s, ok := name.(string)
 	_, hasValue := o["value"]
-	return ok && hasValue && redact.SecretName(s)
+	v, _ := o["value"].(string)
+	return ok && hasValue && redact.SecretValue(s, v)
 }
 
 func (r *redactor) field(k string, v any, secretEnv bool) any {

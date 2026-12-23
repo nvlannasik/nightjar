@@ -12,13 +12,10 @@ import (
 // secret is still listed as a change.
 const Hidden = "(hidden)"
 
-// reference is a value that only names another variable, $(VAR): nothing to hide.
-var reference = regexp.MustCompile(`^\$\([A-Za-z_][A-Za-z0-9_]*\)$`)
-
 // Env is a literal env value as it may be shown: hidden under a secret-like name, else through Secrets. A
 // reference (secret:<name>/<key>) is a name, not a value: do not pass one.
 func Env(name, value string) string {
-	if SecretName(name) && !reference.MatchString(value) {
+	if SecretValue(name, value) {
 		return Hidden
 	}
 	return Secrets(value)
@@ -32,23 +29,27 @@ func Args(s string) string {
 	if json.Unmarshal([]byte(s), &list) != nil {
 		return Secrets(s)
 	}
-	changed, hideNext := false, false
+	changed, flag := false, "" // flag: the name of a bare secret-like flag whose value may be the next argument
 	for i, a := range list {
-		v := a
-		isFlag := strings.HasPrefix(a, "-")
-		switch name, _, eq := strings.Cut(strings.TrimLeft(a, "-"), "="); {
-		case hideNext && !isFlag: // a next argument that is itself a flag is no value
-			v, hideNext = Hidden, false
-		case isFlag && SecretName(name):
-			if eq {
-				v = a[:strings.Index(a, "=")+1] + Hidden
-			} else {
-				hideNext = true
+		v, isFlag := a, strings.HasPrefix(a, "-")
+		name, val, eq := strings.Cut(strings.TrimLeft(a, "-"), "=")
+		switch {
+		case strings.ContainsAny(a, " \t\n"): // a command line in one argument
+			v, flag = hideInLine(Secrets(a)), "" // Secrets first: it would overwrite a hidden value
+		case flag != "" && !isFlag:
+			if SecretValue(flag, a) {
+				v = Hidden
 			}
+			flag = ""
+		case isFlag && eq && SecretValue(name, val):
+			v, flag = a[:strings.Index(a, "=")+1]+Hidden, ""
 		case isFlag:
-			hideNext, v = false, Secrets(a)
+			v, flag = Secrets(a), ""
+			if !eq {
+				flag = name
+			}
 		default:
-			v = Secrets(a)
+			v, flag = Secrets(a), ""
 		}
 		if v != a {
 			list[i], changed = v, true
@@ -59,6 +60,21 @@ func Args(s string) string {
 	}
 	b, _ := response.Marshal(list)
 	return string(b)
+}
+
+// lineFlag is a flag and its value inside one string: --flag value, --flag=value, a quoted value included.
+var lineFlag = regexp.MustCompile(`(^|\s)(--?[A-Za-z][\w-]*)(=|[ \t]+)("[^"]*"|'[^']*'|[^\s"']+)`)
+
+// hideInLine hides the value of every flag of a command line that SecretValue says holds a secret; a value that is
+// itself a flag is no value.
+func hideInLine(line string) string {
+	return lineFlag.ReplaceAllStringFunc(line, func(m string) string {
+		g := lineFlag.FindStringSubmatch(m)
+		if strings.HasPrefix(g[4], "-") || !SecretValue(strings.TrimLeft(g[2], "-"), strings.Trim(g[4], `"'`)) {
+			return m
+		}
+		return g[1] + g[2] + g[3] + Hidden
+	})
 }
 
 // Field is the value of one stored diff field ("<container>.env.<NAME>", "<container>.args", "<container>.command")
