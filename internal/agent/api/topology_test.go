@@ -123,7 +123,7 @@ func TestTheToolListIsKeptForAMinute(t *testing.T) {
 	}
 }
 
-// Listing tools goes over the network for a cluster router: bound well inside the request's 10 s.
+// A tool client that does make a round trip must not hold the page: the read is bounded well inside the request's 10 s.
 func TestAToolListThatHangsDoesNotHoldTheTopology(t *testing.T) {
 	old := toolsWait
 	toolsWait = 50 * time.Millisecond

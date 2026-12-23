@@ -5,24 +5,19 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 )
 
-// Tool is one MCP tool. Write is the agent's own predicate for "this can change the cluster" (its write path
-// is gated on a description starting [WRITE]), read back so the page cannot disagree with it.
-type Tool struct {
-	Name    string  `json:"name"`
-	Write   bool    `json:"write"`
-	Summary *string `json:"summary"`
-}
-
 // Capability is a family of tools the MCP server told us it exposes. Not a connection: the agent does not
-// know the server's own Prometheus URL, only the tool list it received.
-type Capability struct {
-	Name  string `json:"name"`
-	Tools []Tool `json:"tools"`
-}
+// know the server's own Prometheus URL, only the tool list it received. A Tool's Write is the agent's own
+// predicate for "this can change the cluster" (its write path is gated on a description starting [WRITE]),
+// read back so the page cannot disagree with it.
+type (
+	Capability = gen.Capability
+	Tool       = gen.CapabilityTool
+)
 
 const (
 	writePrefix = "[WRITE]"

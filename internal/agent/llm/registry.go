@@ -49,6 +49,23 @@ func RouterRegistry(provider string, getenv func(string) string) (*Registry, err
 	return &r, nil
 }
 
+// UsesWorker reports whether anything sends work to the llm-worker: a private-llm backend (the single
+// provider or one in the router) or GitOps in worker mode. The agent builds its SQS dispatcher on this, and the
+// topology page shows the worker as configured on it: one predicate, so the page cannot disagree.
+func UsesWorker(cfg config.Config, routes *Registry) bool {
+	if cfg.LLM.Provider == KindPrivate || (cfg.Gitops.Enabled && cfg.Gitops.Mode != "in-process") {
+		return true
+	}
+	if routes != nil {
+		for _, b := range routes.Backends {
+			if b.Kind == KindPrivate {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func splitNames(v string) []string {
 	var out []string
 	for _, s := range strings.Split(v, ",") {

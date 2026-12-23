@@ -52,11 +52,11 @@ func modelRig(t *testing.T, m *modelFake, opts ...func(*Deps)) *rig {
 func TestModelIsTheContractsShape(t *testing.T) {
 	m := &modelFake{model: sampleModel()}
 	fx := modelRig(t, m)
-	code, body := fx.get("/clusters/stg/model?ns=shop")
+	code, body := fx.get("/clusters/stg/model")
 	if code != 200 {
 		t.Fatal(code, body)
 	}
-	if len(m.asked) != 1 || m.asked[0] != [2]string{"stg", "shop"} {
+	if len(m.asked) != 1 || m.asked[0] != [2]string{"stg", ""} {
 		t.Errorf("asked %v", m.asked)
 	}
 	out := sameJSON[struct {
@@ -93,14 +93,14 @@ func TestAnEmptyModelHasEmptyListsNotNull(t *testing.T) {
 func TestModelIsNullWhileItIsBeingBuilt(t *testing.T) {
 	m := &modelFake{}
 	fx := modelRig(t, m)
-	if code, body := fx.get("/clusters/dev/model"); code != 200 || body != `{"model":null}` {
+	if code, body := fx.get("/clusters/dev/model"); code != 200 || strings.TrimSpace(body) != `{"model":null}` {
 		t.Fatal(code, body)
 	}
 	if m.asked[0] != [2]string{"dev", ""} {
 		t.Errorf("asked %v", m.asked)
 	}
 	nobody := newClustersRig(t, okFake())
-	if code, body := nobody.get("/clusters/dev/model"); code != 200 || body != `{"model":null}` {
+	if code, body := nobody.get("/clusters/dev/model"); code != 200 || strings.TrimSpace(body) != `{"model":null}` {
 		t.Errorf("no cache yet: %d %s", code, body)
 	}
 }
@@ -109,24 +109,24 @@ func TestModelIsNullWhileItIsBeingBuilt(t *testing.T) {
 func TestAnAgentWithoutARegistryReadsTheModelUnderTheEmptyName(t *testing.T) {
 	m := &modelFake{}
 	fx := newRig(t, func(d *Deps) { d.Hosts, d.Model = okFake(), m.peek })
-	fx.get("/clusters/local/model?ns=shop")
-	if len(m.asked) != 1 || m.asked[0] != [2]string{"", "shop"} {
+	fx.get("/clusters/local/model")
+	if len(m.asked) != 1 || m.asked[0] != [2]string{"", ""} {
 		t.Errorf("asked %v", m.asked)
 	}
 }
 
-func TestAMalformedNamespaceIs422BeforeTheCache(t *testing.T) {
+// The model is the whole cluster's: a namespace in the query starts no build of its own, however many are invented.
+func TestAQueryNamespaceIsIgnored(t *testing.T) {
 	m := &modelFake{}
 	fx := modelRig(t, m)
-	for _, q := range []string{"ns=Shop", "ns=a_b", "ns=-a", "ns=" + strings.Repeat("a", 64), "ns=a%20b", "ns=a%00"} {
-		if code, body := fx.get("/clusters/dev/model?" + q); code != 422 || !strings.Contains(body, "invalid_namespace") {
+	for _, q := range []string{"?ns=shop", "?ns=invented-1", "?ns=Not%20A%20Name"} {
+		if code, body := fx.get("/clusters/dev/model" + q); code != 200 || strings.TrimSpace(body) != `{"model":null}` {
 			t.Errorf("%s: %d %s", q, code, body)
 		}
 	}
-	if len(m.asked) != 0 {
-		t.Errorf("asked %v", m.asked)
-	}
-	if code, _ := fx.get("/clusters/dev/model?ns="); code != 200 {
-		t.Errorf("a blank ns is all of them: %d", code)
+	for _, a := range m.asked {
+		if a != [2]string{"dev", ""} {
+			t.Errorf("asked %v", m.asked)
+		}
 	}
 }

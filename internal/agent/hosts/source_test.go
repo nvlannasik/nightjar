@@ -1,9 +1,11 @@
 package hosts
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"runtime"
 	"slices"
 	"strings"
@@ -275,4 +277,37 @@ type blockedHosts struct {
 func (b *blockedHosts) Hosts(context.Context) ([]vm.VMHostRow, error) {
 	<-b.stuck
 	return nil, nil
+}
+
+// A transport error names the URL it called, and a URL may carry a token in its query or as its user name
+// (Go's url.Error hides only a password). Redacted before the cut to length, so a cut cannot leave a part.
+func TestLoadRedactsTheURLsInAFailedRead(t *testing.T) {
+	var logs bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	defer slog.SetDefault(old)
+	src := &fakeSource{tool: func(ctx context.Context, cluster, name string, args map[string]any) (string, error) {
+		switch {
+		case name == "k8s_node_pods" && args["name"] == "node-a":
+			return "", errors.New(`Post "http://127.0.0.1:41099/mcp?token=QUERYSECRET": EOF`)
+		case name == "k8s_node_pods" && args["name"] == "node-b":
+			return "", errors.New(strings.Repeat("x", 120) + ` Post "http://USERTOKEN1234567@h.test/mcp": EOF`) // the cut falls inside the user info
+		case name == "k8s_node_pods":
+			return "<a href=http://h.test/?k=PAGESECRET>bad gateway</a>", nil
+		}
+		return healthy(ctx, cluster, name, args)
+	}}
+	r := read(t, Load(t.Context(), src, Clusters{Names: []string{"dev"}, Local: "dev"}, time.Second), "dev")
+	all := strings.Join(r.Unavailable, "\n")
+	for _, secret := range []string{"QUERYSECRET", "USERTOKEN", "PAGESECRET"} {
+		if strings.Contains(all, secret) {
+			t.Errorf("%s reached %q", secret, all)
+		}
+	}
+	if len(r.Unavailable) != 3 || !strings.Contains(all, "http://127.0.0.1:41099/mcp") {
+		t.Errorf("unavailable: %q", r.Unavailable)
+	}
+	if !strings.Contains(logs.String(), "QUERYSECRET") || strings.Count(logs.String(), `"level":"WARN"`) < 2 {
+		t.Errorf("the raw error belongs in the log, once per failed read: %s", logs.String())
+	}
 }

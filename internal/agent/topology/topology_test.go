@@ -113,7 +113,7 @@ func TestStdioShowsTheTransportNeverTheCommandLine(t *testing.T) {
 	c.MCP = config.MCP{Transport: "stdio", StdioCommand: "run-mcp.js", StdioArgs: []string{"--api-key", "SENTINEL-arg"}}
 	top := Build(c, nil, nil, nil)
 	n := node(t, top.Outbound, "mcp")
-	if n.Detail != "stdio" || n.Meta != "stdio" || n.ID == nil || *n.ID != "devops-mcp-server" {
+	if n.Detail != "stdio" || n.Meta != "stdio" || n.Id == nil || *n.Id != "devops-mcp-server" {
 		t.Fatalf("%+v", n)
 	}
 	js, _ := json.Marshal(top)
@@ -147,7 +147,7 @@ func TestActiveClientOfTheSingleBackendProviders(t *testing.T) {
 func TestTheWorkerIsConfiguredOnlyWhenSomethingUsesIt(t *testing.T) {
 	c := wired()
 	c.Gitops.Mode = "in-process"
-	if n := node(t, Build(c, routerOf(), nil, nil).Outbound, "llm-worker"); !n.Configured || *n.ID != "llm-worker" {
+	if n := node(t, Build(c, routerOf(), nil, nil).Outbound, "llm-worker"); !n.Configured || *n.Id != "llm-worker" {
 		t.Errorf("a private-llm backend uses it: %+v", n)
 	}
 	only := &llm.Registry{Backends: []llm.Spec{{Name: "s", Kind: llm.KindClaude, Model: "m", APIKey: "k"}}, Heavy: []string{"s"}}
@@ -166,11 +166,11 @@ func TestTheResponseQueueIsOneSharedNode(t *testing.T) {
 	for _, label := range []string{"llm-worker", "gitops"} {
 		var shared *Store
 		for _, ch := range node(t, top.Outbound, label).Children {
-			if ch.ID != nil {
+			if ch.Id != nil {
 				shared = &ch
 			}
 		}
-		if shared == nil || *shared.ID != "sqs-response" || shared.Label != "llm-resp.fifo" {
+		if shared == nil || *shared.Id != "sqs-response" || shared.Label != "llm-resp.fifo" {
 			t.Errorf("%s: shared child %+v", label, shared)
 		}
 	}
@@ -187,6 +187,13 @@ func TestGitopsInProcessHasNoQueue(t *testing.T) {
 	c.Gitops.Enabled = false
 	if n := node(t, Build(c, nil, nil, nil).Outbound, "gitops"); n.Detail != "not configured" || n.Configured {
 		t.Fatalf("off: %+v", n)
+	}
+	// no GitOps path reads the response queue, so it is not said to be shared with one
+	c.Gitops.Enabled = true
+	for _, ch := range node(t, Build(c, nil, nil, nil).Outbound, "llm-worker").Children {
+		if ch.Id != nil && strings.Contains(ch.Detail, "GitOps") {
+			t.Errorf("in-process: %q", ch.Detail)
+		}
 	}
 	n = node(t, Build(wired(), nil, nil, nil).Outbound, "gitops")
 	if n.Label != "GitOps remediation (SQS)" || n.Detail != "git-req.fifo" || len(n.Children) != 2 || n.Meta != "timeout 120s" {

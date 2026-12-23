@@ -10,43 +10,20 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
 )
 
-// Node is one dependency. Detail is already redacted, and Meta carries secret presence and flags, never a value.
-type Node struct {
-	ID         *string `json:"id"` // set where the map anchors an edge to this node
-	Label      string  `json:"label"`
-	Detail     string  `json:"detail"`
-	Meta       string  `json:"meta"`
-	Configured bool    `json:"configured"`
-	Icon       *string `json:"icon"`
-	Children   []Store `json:"children"`
-}
-
-// BackendNode is one backend of the LLM router.
-type BackendNode struct {
-	Name      string `json:"name"`
-	Kind      string `json:"kind"`
-	Model     string `json:"model"`
-	Endpoint  string `json:"endpoint"`
-	Route     string `json:"route"` // heavy | light | unrouted
-	ViaWorker bool   `json:"via_worker"`
-}
-
-// Topology is the page's data. ToolsError is the caller's: Build is handed a tool list, not a way to read one.
-type Topology struct {
-	Inbound       []Node        `json:"inbound"`
-	Outbound      []Node        `json:"outbound"`
-	Provider      string        `json:"provider"`
-	RegistryError *string       `json:"registry_error"`
-	ToolsError    *string       `json:"tools_error"`
-	ActiveClient  *Node         `json:"active_client"` // only for a provider that is not the router
-	Backends      []BackendNode `json:"backends"`
-	Capabilities  []Capability  `json:"capabilities"`
-}
+// The page's data is the contract's own types: what Build returns is what the API writes. Detail is already
+// redacted, and Meta carries secret presence and flags, never a value. ID is set where the map anchors an edge
+// to a node; ToolsError is the caller's, as Build is handed a tool list and not a way to read one.
+type (
+	Topology    = gen.Topology
+	Node        = gen.TopologyNode
+	BackendNode = gen.TopologyBackend
+)
 
 const (
 	sqsResponseID = "sqs-response"
@@ -105,22 +82,6 @@ func inbound(cfg config.Config) []Node {
 	}
 }
 
-// usesWorker: a private-llm backend (single or in the router) or GitOps in worker mode sends work to the
-// llm-worker. The same test the agent's wiring makes before it builds the SQS dispatcher.
-func usesWorker(cfg config.Config, routes *llm.Registry) bool {
-	if cfg.LLM.Provider == llm.KindPrivate || (cfg.Gitops.Enabled && cfg.Gitops.Mode != "in-process") {
-		return true
-	}
-	if routes != nil {
-		for _, b := range routes.Backends {
-			if b.Kind == llm.KindPrivate {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 func outbound(cfg config.Config, routes *llm.Registry) []Node {
 	db, mem, q := cfg.Incidents.DB, cfg.Memory, cfg.LLM.SQS
 	pg, redis := notConfigured, "in-memory (no Redis)"
@@ -135,10 +96,10 @@ func outbound(cfg config.Config, routes *llm.Registry) []Node {
 	return []Node{
 		{Label: "Postgres (incident memory)", Detail: pg, Meta: "ssl " + db.SSLMode, Configured: cfg.Incidents.Enabled, Icon: ptr("db"), Children: PostgresTables()},
 		{Label: "Redis (conversation memory)", Detail: redis, Meta: "tls " + onOff(mem.RedisTLS), Configured: mem.Backend == "redis", Icon: ptr("cache"), Children: RedisKeys()},
-		{ID: ptr(workerID), Label: "llm-worker (SQS)", Detail: q.RequestQueue + " -> " + q.ResponseQueue, Meta: "region " + q.Region + ", timeout " + secs(q.Timeout) + "s",
-			Configured: usesWorker(cfg, routes), Icon: ptr("queue"), Children: []Store{
+		{Id: ptr(workerID), Label: "llm-worker (SQS)", Detail: q.RequestQueue + " -> " + q.ResponseQueue, Meta: "region " + q.Region + ", timeout " + secs(q.Timeout) + "s",
+			Configured: llm.UsesWorker(cfg, routes), Icon: ptr("queue"), Children: []Store{
 				{Label: q.RequestQueue, Detail: "requests out — messages, tools, system prompt"},
-				{ID: ptr(sqsResponseID), Label: q.ResponseQueue, Detail: "responses in — shared with the GitOps path, routed by requestId"},
+				{Id: ptr(sqsResponseID), Label: q.ResponseQueue, Detail: responseDetail(cfg)},
 			}},
 		gitops(cfg),
 		// Last on purpose: its tool families hang off it in a cluster of their own, and only the bottom node of
@@ -163,7 +124,7 @@ func gitops(cfg config.Config) Node {
 	// A SECOND request queue and the SAME response queue.
 	return Node{Label: "GitOps remediation (SQS)", Detail: detail, Meta: "timeout " + secs(g.Timeout) + "s", Configured: g.Enabled, Icon: ptr("queue"), Children: []Store{
 		{Label: g.RequestQueue, Detail: "PR requests out — dry_run, open_pr"},
-		{ID: ptr(sqsResponseID), Label: cfg.LLM.SQS.ResponseQueue, Detail: "responses in — the same queue the LLM path uses"},
+		{Id: ptr(sqsResponseID), Label: cfg.LLM.SQS.ResponseQueue, Detail: "responses in — the same queue the LLM path uses"},
 	}}
 }
 
@@ -171,7 +132,7 @@ func gitops(cfg config.Config) Node {
 // they are operator-composed with no redaction available, and a credential passed as an argument is ordinary.
 func mcp(cfg config.Config) Node {
 	m := cfg.MCP
-	n := Node{ID: ptr(mcpID), Label: "devops-mcp-server", Detail: "stdio", Meta: "stdio", Configured: true, Icon: ptr("plug"), Children: []Store{}}
+	n := Node{Id: ptr(mcpID), Label: "devops-mcp-server", Detail: "stdio", Meta: "stdio", Configured: true, Icon: ptr("plug"), Children: []Store{}}
 	if m.Transport == "http" {
 		n.Detail, n.Meta = Redact(m.HTTPURL), "http, auth token "+present(m.AuthToken)
 	}
@@ -208,4 +169,13 @@ func backend(b llm.Spec, r *llm.Registry) BackendNode {
 		n.Route = "light"
 	}
 	return n
+}
+
+// responseDetail says the response queue is shared only when the GitOps path really reads it: in-process
+// GitOps has no queue.
+func responseDetail(cfg config.Config) string {
+	if cfg.Gitops.Enabled && cfg.Gitops.Mode != "in-process" {
+		return "responses in — shared with the GitOps path, routed by requestId"
+	}
+	return "responses in, routed by requestId"
 }

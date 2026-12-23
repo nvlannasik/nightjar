@@ -16,16 +16,16 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
-// Defines values for InventoryNamespacesWorkloadsManagedByType.
+// Defines values for ManagedByType.
 const (
-	Helm          InventoryNamespacesWorkloadsManagedByType = "helm"
-	Helmrelease   InventoryNamespacesWorkloadsManagedByType = "helmrelease"
-	Kustomization InventoryNamespacesWorkloadsManagedByType = "kustomization"
-	Unmanaged     InventoryNamespacesWorkloadsManagedByType = "unmanaged"
+	Helm          ManagedByType = "helm"
+	Helmrelease   ManagedByType = "helmrelease"
+	Kustomization ManagedByType = "kustomization"
+	Unmanaged     ManagedByType = "unmanaged"
 )
 
-// Valid indicates whether the value is a known member of the InventoryNamespacesWorkloadsManagedByType enum.
-func (e InventoryNamespacesWorkloadsManagedByType) Valid() bool {
+// Valid indicates whether the value is a known member of the ManagedByType enum.
+func (e ManagedByType) Valid() bool {
 	switch e {
 	case Helm:
 		return true
@@ -124,15 +124,15 @@ func (e Tone) Valid() bool {
 	}
 }
 
-// Defines values for TopologyBackendsRoute.
+// Defines values for TopologyBackendRoute.
 const (
-	Heavy    TopologyBackendsRoute = "heavy"
-	Light    TopologyBackendsRoute = "light"
-	Unrouted TopologyBackendsRoute = "unrouted"
+	Heavy    TopologyBackendRoute = "heavy"
+	Light    TopologyBackendRoute = "light"
+	Unrouted TopologyBackendRoute = "unrouted"
 )
 
-// Valid indicates whether the value is a known member of the TopologyBackendsRoute enum.
-func (e TopologyBackendsRoute) Valid() bool {
+// Valid indicates whether the value is a known member of the TopologyBackendRoute enum.
+func (e TopologyBackendRoute) Valid() bool {
 	switch e {
 	case Heavy:
 		return true
@@ -215,6 +215,19 @@ type BudgetPart struct {
 	Mi    int    `json:"mi"`
 }
 
+// Capability defines model for Capability.
+type Capability struct {
+	Name  string           `json:"name"`
+	Tools []CapabilityTool `json:"tools"`
+}
+
+// CapabilityTool defines model for CapabilityTool.
+type CapabilityTool struct {
+	Name    string  `json:"name"`
+	Summary *string `json:"summary"`
+	Write   bool    `json:"write"`
+}
+
 // ChangeEntry defines model for ChangeEntry.
 type ChangeEntry struct {
 	// At as the collector wrote it
@@ -247,46 +260,31 @@ type ChildIncident struct {
 	Subjects   []string   `json:"subjects"`
 }
 
+// ClusterList defines model for ClusterList.
+type ClusterList struct {
+	Items []ClusterRef `json:"items"`
+}
+
 // ClusterModel defines model for ClusterModel.
 type ClusterModel struct {
 	// ChangeAt Where each workload's image and replicas are set in Git, by node id
-	ChangeAt map[string]struct {
-		Image    *GitKey `json:"image"`
-		Replicas *GitKey `json:"replicas"`
-	} `json:"change_at"`
-	Edges []struct {
-		Certainty string `json:"certainty"`
-		Evidence  []struct {
-			Query    *string `json:"query"`
-			Ref      *string `json:"ref"`
-			Type     string  `json:"type"`
-			Via      *string `json:"via"`
-			Workload *string `json:"workload"`
-		} `json:"evidence"`
-		From string  `json:"from"`
-		Kind string  `json:"kind"`
-		Role *string `json:"role"`
-		To   string  `json:"to"`
-	} `json:"edges"`
-	External []struct {
-		Host     string `json:"host"`
-		Via      string `json:"via"`
-		Workload string `json:"workload"`
-	} `json:"external"`
-	Nodes []struct {
-		Host         *string `json:"host"`
-		Id           string  `json:"id"`
-		Kind         string  `json:"kind"`
-		Name         *string `json:"name"`
-		Namespace    string  `json:"namespace"`
-		WorkloadKind *string `json:"workload_kind"`
-	} `json:"nodes"`
-	Snapshot struct {
-		AppliedRevision *string   `json:"applied_revision"`
-		At              time.Time `json:"at"`
-		RepoRevision    *string   `json:"repo_revision"`
-	} `json:"snapshot"`
-	Unknowns []string `json:"unknowns"`
+	ChangeAt map[string]ModelChange `json:"change_at"`
+	Edges    []ModelEdge            `json:"edges"`
+	External []ExternalHost         `json:"external"`
+	Nodes    []ModelNode            `json:"nodes"`
+	Snapshot ModelSnapshot          `json:"snapshot"`
+	Unknowns []string               `json:"unknowns"`
+}
+
+// ClusterModelAnswer defines model for ClusterModelAnswer.
+type ClusterModelAnswer struct {
+	Model *ClusterModel `json:"model"`
+}
+
+// ClusterRef defines model for ClusterRef.
+type ClusterRef struct {
+	Local bool   `json:"local"`
+	Name  string `json:"name"`
 }
 
 // Commit defines model for Commit.
@@ -323,6 +321,22 @@ type Error struct {
 		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"error"`
+}
+
+// Evidence defines model for Evidence.
+type Evidence struct {
+	Query    *string `json:"query"`
+	Ref      *string `json:"ref"`
+	Type     string  `json:"type"`
+	Via      *string `json:"via"`
+	Workload *string `json:"workload"`
+}
+
+// ExternalHost defines model for ExternalHost.
+type ExternalHost struct {
+	Host     string `json:"host"`
+	Via      string `json:"via"`
+	Workload string `json:"workload"`
 }
 
 // FeedbackEntry defines model for FeedbackEntry.
@@ -570,49 +584,58 @@ type IncidentRow struct {
 	Severity   *string    `json:"severity"`
 }
 
-// Inventory defines model for Inventory.
-type Inventory struct {
-	Namespaces []struct {
-		Ingresses []struct {
-			Backends []struct {
-				Host    string `json:"host"`
-				Service string `json:"service"`
-			} `json:"backends"`
-			Hosts []string `json:"hosts"`
-			Name  string   `json:"name"`
-		} `json:"ingresses"`
-		Name     string `json:"name"`
-		Services []struct {
-			Name   string   `json:"name"`
-			Ports  []string `json:"ports"`
-			Serves []string `json:"serves"`
-			Type   string   `json:"type"`
-		} `json:"services"`
-		System    bool `json:"system"`
-		Workloads []struct {
-			Desired   *int     `json:"desired"`
-			Images    []string `json:"images"`
-			Kind      string   `json:"kind"`
-			ManagedBy struct {
-				Chart     *string                                   `json:"chart"`
-				Name      *string                                   `json:"name"`
-				Namespace *string                                   `json:"namespace"`
-				Path      *string                                   `json:"path"`
-				Type      InventoryNamespacesWorkloadsManagedByType `json:"type"`
-			} `json:"managed_by"`
-			Name     string  `json:"name"`
-			Ready    *int    `json:"ready"`
-			Schedule *string `json:"schedule"`
-		} `json:"workloads"`
-	} `json:"namespaces"`
-	Scanned struct {
-		Complete   bool `json:"complete"`
-		Namespaces int  `json:"namespaces"`
-	} `json:"scanned"`
+// IngressBackend defines model for IngressBackend.
+type IngressBackend struct {
+	Host    string `json:"host"`
+	Service string `json:"service"`
 }
 
-// InventoryNamespacesWorkloadsManagedByType defines model for Inventory.Namespaces.Workloads.ManagedBy.Type.
-type InventoryNamespacesWorkloadsManagedByType string
+// Inventory defines model for Inventory.
+type Inventory struct {
+	Namespaces []InventoryNamespace `json:"namespaces"`
+	Scanned    InventoryScanned     `json:"scanned"`
+}
+
+// InventoryIngress defines model for InventoryIngress.
+type InventoryIngress struct {
+	Backends []IngressBackend `json:"backends"`
+	Hosts    []string         `json:"hosts"`
+	Name     string           `json:"name"`
+}
+
+// InventoryNamespace defines model for InventoryNamespace.
+type InventoryNamespace struct {
+	Ingresses []InventoryIngress  `json:"ingresses"`
+	Name      string              `json:"name"`
+	Services  []InventoryService  `json:"services"`
+	System    bool                `json:"system"`
+	Workloads []InventoryWorkload `json:"workloads"`
+}
+
+// InventoryScanned defines model for InventoryScanned.
+type InventoryScanned struct {
+	Complete   bool `json:"complete"`
+	Namespaces int  `json:"namespaces"`
+}
+
+// InventoryService defines model for InventoryService.
+type InventoryService struct {
+	Name   string   `json:"name"`
+	Ports  []string `json:"ports"`
+	Serves []string `json:"serves"`
+	Type   string   `json:"type"`
+}
+
+// InventoryWorkload defines model for InventoryWorkload.
+type InventoryWorkload struct {
+	Desired   *int      `json:"desired"`
+	Images    []string  `json:"images"`
+	Kind      string    `json:"kind"`
+	ManagedBy ManagedBy `json:"managed_by"`
+	Name      string    `json:"name"`
+	Ready     *int      `json:"ready"`
+	Schedule  *string   `json:"schedule"`
+}
 
 // LoginRequest defines model for LoginRequest.
 type LoginRequest struct {
@@ -627,10 +650,55 @@ type LowestBucket struct {
 	Mi *int      `json:"mi"`
 }
 
+// ManagedBy defines model for ManagedBy.
+type ManagedBy struct {
+	Chart     *string       `json:"chart"`
+	Name      *string       `json:"name"`
+	Namespace *string       `json:"namespace"`
+	Path      *string       `json:"path"`
+	Type      ManagedByType `json:"type"`
+}
+
+// ManagedByType defines model for ManagedBy.Type.
+type ManagedByType string
+
 // Me defines model for Me.
 type Me struct {
 	CsrfToken string `json:"csrf_token"`
 	User      User   `json:"user"`
+}
+
+// ModelChange defines model for ModelChange.
+type ModelChange struct {
+	Image    *GitKey `json:"image"`
+	Replicas *GitKey `json:"replicas"`
+}
+
+// ModelEdge defines model for ModelEdge.
+type ModelEdge struct {
+	Certainty string     `json:"certainty"`
+	Evidence  []Evidence `json:"evidence"`
+	From      string     `json:"from"`
+	Kind      string     `json:"kind"`
+	Role      *string    `json:"role"`
+	To        string     `json:"to"`
+}
+
+// ModelNode defines model for ModelNode.
+type ModelNode struct {
+	Host         *string `json:"host"`
+	Id           string  `json:"id"`
+	Kind         string  `json:"kind"`
+	Name         *string `json:"name"`
+	Namespace    string  `json:"namespace"`
+	WorkloadKind *string `json:"workload_kind"`
+}
+
+// ModelSnapshot defines model for ModelSnapshot.
+type ModelSnapshot struct {
+	AppliedRevision *string   `json:"applied_revision"`
+	At              time.Time `json:"at"`
+	RepoRevision    *string   `json:"repo_revision"`
 }
 
 // MovedRow defines model for MovedRow.
@@ -815,48 +883,47 @@ type Tone string
 
 // Topology defines model for Topology.
 type Topology struct {
-	ActiveClient *TopologyNode `json:"active_client"`
-	Backends     []struct {
-		Endpoint  string                `json:"endpoint"`
-		Kind      string                `json:"kind"`
-		Model     string                `json:"model"`
-		Name      string                `json:"name"`
-		Route     TopologyBackendsRoute `json:"route"`
-		ViaWorker bool                  `json:"via_worker"`
-	} `json:"backends"`
-	Capabilities []struct {
-		Name  string `json:"name"`
-		Tools []struct {
-			Name    string  `json:"name"`
-			Summary *string `json:"summary"`
-			Write   bool    `json:"write"`
-		} `json:"tools"`
-	} `json:"capabilities"`
-	Inbound       []TopologyNode `json:"inbound"`
-	Outbound      []TopologyNode `json:"outbound"`
-	Provider      string         `json:"provider"`
-	RegistryError *string        `json:"registry_error"`
+	ActiveClient  *TopologyNode     `json:"active_client"`
+	Backends      []TopologyBackend `json:"backends"`
+	Capabilities  []Capability      `json:"capabilities"`
+	Inbound       []TopologyNode    `json:"inbound"`
+	Outbound      []TopologyNode    `json:"outbound"`
+	Provider      string            `json:"provider"`
+	RegistryError *string           `json:"registry_error"`
 
 	// ToolsError The tool list could not be read; capabilities is then empty and this says why
 	ToolsError *string `json:"tools_error"`
 }
 
-// TopologyBackendsRoute defines model for Topology.Backends.Route.
-type TopologyBackendsRoute string
+// TopologyBackend defines model for TopologyBackend.
+type TopologyBackend struct {
+	Endpoint  string               `json:"endpoint"`
+	Kind      string               `json:"kind"`
+	Model     string               `json:"model"`
+	Name      string               `json:"name"`
+	Route     TopologyBackendRoute `json:"route"`
+	ViaWorker bool                 `json:"via_worker"`
+}
+
+// TopologyBackendRoute defines model for TopologyBackend.Route.
+type TopologyBackendRoute string
+
+// TopologyChild defines model for TopologyChild.
+type TopologyChild struct {
+	Detail string  `json:"detail"`
+	Id     *string `json:"id"`
+	Label  string  `json:"label"`
+}
 
 // TopologyNode defines model for TopologyNode.
 type TopologyNode struct {
-	Children []struct {
-		Detail string  `json:"detail"`
-		Id     *string `json:"id"`
-		Label  string  `json:"label"`
-	} `json:"children"`
-	Configured bool    `json:"configured"`
-	Detail     string  `json:"detail"`
-	Icon       *string `json:"icon"`
-	Id         *string `json:"id"`
-	Label      string  `json:"label"`
-	Meta       string  `json:"meta"`
+	Children   []TopologyChild `json:"children"`
+	Configured bool            `json:"configured"`
+	Detail     string          `json:"detail"`
+	Icon       *string         `json:"icon"`
+	Id         *string         `json:"id"`
+	Label      string          `json:"label"`
+	Meta       string          `json:"meta"`
 }
 
 // UpdateUserRequest defines model for UpdateUserRequest.
@@ -877,12 +944,6 @@ type User struct {
 	LastLoginAt *time.Time `json:"last_login_at"`
 	Role        Role       `json:"role"`
 	Username    string     `json:"username"`
-}
-
-// GetClusterModelParams defines parameters for GetClusterModel.
-type GetClusterModelParams struct {
-	// Ns One namespace
-	Ns *string `form:"ns,omitempty" json:"ns,omitempty"`
 }
 
 // ListIncidentsParams defines parameters for ListIncidents.
@@ -957,7 +1018,7 @@ type ServerInterface interface {
 	GetClusterInventory(w http.ResponseWriter, r *http.Request, name string)
 
 	// (GET /clusters/{name}/model)
-	GetClusterModel(w http.ResponseWriter, r *http.Request, name string, params GetClusterModelParams)
+	GetClusterModel(w http.ResponseWriter, r *http.Request, name string)
 
 	// (GET /digests)
 	ListDigests(w http.ResponseWriter, r *http.Request)
@@ -1157,24 +1218,8 @@ func (siw *ServerInterfaceWrapper) GetClusterModel(w http.ResponseWriter, r *htt
 		return
 	}
 
-	// Parameter object where we will unmarshal all parameters from the context
-	var params GetClusterModelParams
-
-	// ------------- Optional query parameter "ns" -------------
-
-	err = runtime.BindQueryParameterWithOptions("form", true, false, "ns", r.URL.Query(), &params.Ns, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
-	if err != nil {
-		var requiredError *runtime.RequiredParameterError
-		if errors.As(err, &requiredError) {
-			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "ns"})
-		} else {
-			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ns", Err: err})
-		}
-		return
-	}
-
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetClusterModel(w, r, name, params)
+		siw.Handler.GetClusterModel(w, r, name)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2018,12 +2063,7 @@ type ListClustersResponseObject interface {
 	VisitListClustersResponse(w http.ResponseWriter) error
 }
 
-type ListClusters200JSONResponse struct {
-	Items []struct {
-		Local bool   `json:"local"`
-		Name  string `json:"name"`
-	} `json:"items"`
-}
+type ListClusters200JSONResponse ClusterList
 
 func (response ListClusters200JSONResponse) VisitListClustersResponse(w http.ResponseWriter) error {
 
@@ -2061,20 +2101,6 @@ func (response ListClusters403JSONResponse) VisitListClustersResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(403)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type ListClusters501JSONResponse Error
-
-func (response ListClusters501JSONResponse) VisitListClustersResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(501)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2225,20 +2251,6 @@ func (response GetClusterInventory404JSONResponse) VisitGetClusterInventoryRespo
 	return err
 }
 
-type GetClusterInventory501JSONResponse Error
-
-func (response GetClusterInventory501JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(501)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 type GetClusterInventory503JSONResponse Error
 
 func (response GetClusterInventory503JSONResponse) VisitGetClusterInventoryResponse(w http.ResponseWriter) error {
@@ -2254,17 +2266,14 @@ func (response GetClusterInventory503JSONResponse) VisitGetClusterInventoryRespo
 }
 
 type GetClusterModelRequestObject struct {
-	Name   string `json:"name"`
-	Params GetClusterModelParams
+	Name string `json:"name"`
 }
 
 type GetClusterModelResponseObject interface {
 	VisitGetClusterModelResponse(w http.ResponseWriter) error
 }
 
-type GetClusterModel200JSONResponse struct {
-	Model *ClusterModel `json:"model"`
-}
+type GetClusterModel200JSONResponse ClusterModelAnswer
 
 func (response GetClusterModel200JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
 
@@ -2316,34 +2325,6 @@ func (response GetClusterModel404JSONResponse) VisitGetClusterModelResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type GetClusterModel422JSONResponse Error
-
-func (response GetClusterModel422JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(422)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type GetClusterModel501JSONResponse Error
-
-func (response GetClusterModel501JSONResponse) VisitGetClusterModelResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(501)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3142,20 +3123,6 @@ func (response GetTopology403JSONResponse) VisitGetTopologyResponse(w http.Respo
 	return err
 }
 
-type GetTopology501JSONResponse Error
-
-func (response GetTopology501JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(501)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 type GetTopology503JSONResponse Error
 
 func (response GetTopology503JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
@@ -3937,11 +3904,10 @@ func (sh *strictHandler) GetClusterInventory(w http.ResponseWriter, r *http.Requ
 }
 
 // GetClusterModel operation middleware
-func (sh *strictHandler) GetClusterModel(w http.ResponseWriter, r *http.Request, name string, params GetClusterModelParams) {
+func (sh *strictHandler) GetClusterModel(w http.ResponseWriter, r *http.Request, name string) {
 	var request GetClusterModelRequestObject
 
 	request.Name = name
-	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.GetClusterModel(ctx, request.(GetClusterModelRequestObject))

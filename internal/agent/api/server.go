@@ -68,8 +68,8 @@ type Server struct {
 	// hostsCache holds the one model behind the three hosts operations (E1).
 	hostsCache *ttlCache[struct{}, hosts.Model]
 	toolsCache *ttlCache[struct{}, []wire.ToolDefinition]
-	invCache   *ttlCache[string, inventory] // by cluster
-	dummy      string                       // a real hash no password matches, verified for unknown users so they cost the same time
+	invCache   *ttlCache[string, gen.Inventory] // by cluster
+	dummy      string                           // a real hash no password matches, verified for unknown users so they cost the same time
 }
 
 // New fills Deps' defaults (the clock, the logger). It fails when the dummy hash cannot be made: sign-in
@@ -91,7 +91,8 @@ func New(d Deps) (*Server, error) {
 		overCache:  newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now, requestBudget),
 		hostsCache: newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget),
 		toolsCache: newTTLCache[struct{}, []wire.ToolDefinition](clustersTTL, d.Now, requestBudget),
-		invCache:   newTTLCache[string, inventory](clustersTTL, d.Now, budgetOf("getClusterInventory"))}
+		invCache:   newTTLCache[string, gen.Inventory](clustersTTL, d.Now, budgetOf("getClusterInventory"))}
+	s.invCache.shareFailure = true
 	var err error
 	if s.dummy, err = d.Hash("nightjar dummy password"); err != nil {
 		return nil, fmt.Errorf("api: cannot make the dummy password hash: %w", err)

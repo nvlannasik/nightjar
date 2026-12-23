@@ -150,14 +150,14 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 	if a.reg.Strict {
 		names = a.reg.Names
 	}
-	routes, routesErr := llm.RouterRegistry(a.cfg.LLM.Provider, a.ext.Getenv)
-	srv, err := api.New(api.Deps{Config: a.cfg, Routes: routes, RoutesErr: routesErr, LocalTools: a.localTools, Model: a.peekModel,
-		Users: st, Sessions: ss, Throttle: th, Now: time.Now,
+	d := api.Deps{Users: st, Sessions: ss, Throttle: th, Now: time.Now,
 		Incidents: incidents.New(a.apiPool, a.reg), Clusters: names,
 		Remediations: remediation.NewStore(a.apiPool), Usage: usage.New(a.apiPool), Trace: trace.NewStore(a.apiPool),
 		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: people.New(a.ext.Slack),
 		Hosts: hostsSource{vm.NewStore(a.apiPool), a}, HostClusters: a.hostClusters(),
-		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")})
+		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")}
+	a.topologyDeps(&d)
+	srv, err := api.New(d)
 	if err != nil {
 		return fmt.Errorf("dashboard API: %w", err)
 	}
@@ -197,7 +197,7 @@ func (a *Agent) buildClients(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if needsDispatcher(a.cfg, routes) {
+	if llm.UsesWorker(a.cfg, routes) {
 		if a.dispatcher, err = a.newDispatcher(ctx, a.cfg.LLM.SQS.ResponseQueue, a.cfg.LLM.SQS.PollWaitSeconds); err != nil {
 			return err
 		}
@@ -213,26 +213,6 @@ func (a *Agent) buildClients(ctx context.Context) error {
 	}
 	a.loopDeps.Budget = budget.ResolveBudget(routes, a.cfg.LLM.Provider, a.cfg.LLM.MaxTokens)
 	return nil
-}
-
-// needsDispatcher: a private-llm backend (single or in the router) or GitOps in worker mode.
-func needsDispatcher(cfg config.Config, routes *llm.Registry) bool {
-	if cfg.LLM.Provider == llm.KindPrivate || (cfg.Gitops.Enabled && cfg.Gitops.Mode != "in-process") {
-		return true
-	}
-	for _, b := range backends(routes) {
-		if b.Kind == llm.KindPrivate {
-			return true
-		}
-	}
-	return false
-}
-
-func backends(r *llm.Registry) []llm.Spec {
-	if r == nil {
-		return nil
-	}
-	return r.Backends
 }
 
 // newDispatcher is a dispatcher over the process's one SQS client, nil without one: whatever needs it
@@ -329,8 +309,17 @@ func (a *Agent) threadCluster(ctx context.Context, thread string) (string, bool)
 
 func port(cfg config.Config) string { return ":" + strconv.Itoa(cfg.Port) }
 
-// localTools is the local cluster's tool list, looked up when asked: the API is built before the MCP client.
-func (a *Agent) localTools(ctx context.Context) ([]wirellm.ToolDefinition, error) {
+// topologyDeps sets what the Topology and Clusters pages read: the configuration, the router registry (and
+// why it could not be read), and the tools and the model cache, which exist only after the API does and are
+// looked up when asked.
+func (a *Agent) topologyDeps(d *api.Deps) {
+	d.Config = a.cfg
+	d.Routes, d.RoutesErr = llm.RouterRegistry(a.cfg.LLM.Provider, a.ext.Getenv)
+	d.LocalTools, d.Model = a.listLocalTools, a.peekModel
+}
+
+// listLocalTools is the local cluster's tool list, looked up when asked: the API is built before the MCP client.
+func (a *Agent) listLocalTools(ctx context.Context) ([]wirellm.ToolDefinition, error) {
 	if a.tools == nil {
 		return nil, errors.New("MCP is not connected")
 	}

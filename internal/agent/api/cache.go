@@ -12,12 +12,15 @@ import (
 // instead of each hitting Postgres. A failure is never kept, and a waiter that gives up (its ctx ends) leaves
 // the load running for the others.
 type ttlCache[K comparable, V any] struct {
-	ttl     time.Duration
-	budget  time.Duration // what one load may take
-	now     func() time.Time
-	mu      sync.Mutex
-	entries map[K]cacheEntry[V]
-	flights map[K]*flight[V]
+	ttl    time.Duration
+	budget time.Duration // what one load may take
+	// shareFailure gives a waiter the loader's failure instead of loading again: a request that waited behind
+	// a hung read has no time left for a second one, and the reason is the same.
+	shareFailure bool
+	now          func() time.Time
+	mu           sync.Mutex
+	entries      map[K]cacheEntry[V]
+	flights      map[K]*flight[V]
 }
 
 type cacheEntry[V any] struct {
@@ -50,6 +53,10 @@ func (c *ttlCache[K, V]) get(ctx context.Context, key K, load func(context.Conte
 			case <-f.done:
 				if f.err == nil {
 					return f.v, nil
+				}
+				if c.shareFailure {
+					var zero V
+					return zero, f.err
 				}
 				continue // the loader failed: the next waiter loads
 			case <-ctx.Done():

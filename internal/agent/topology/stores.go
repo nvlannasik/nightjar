@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/nvlannasik/nightjar/internal/agent/alerts"
+	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
 	"github.com/nvlannasik/nightjar/internal/agent/slack"
 	"github.com/nvlannasik/nightjar/migrations"
@@ -14,13 +15,9 @@ import (
 )
 
 // Store is one thing a dependency holds (a Postgres table, a Redis key namespace) or, for a queue, an end of
-// it. ID is set only where two parents share one node: the SQS response queue, which the LLM path and the
+// it. Id is set only where two parents share one node: the SQS response queue, which the LLM path and the
 // GitOps path both read, routed by requestId; drawing it twice would state the opposite.
-type Store struct {
-	ID     *string `json:"id"`
-	Label  string  `json:"label"`
-	Detail string  `json:"detail"`
-}
+type Store = gen.TopologyChild
 
 // createTable is not a SQL parser: these are our own migrations. A malformed file yields no match.
 var createTable = regexp.MustCompile(`(?i)create\s+table\s+(?:if\s+not\s+exists\s+)?(?:[a-z0-9_]+\.)?([a-z0-9_]+)`)

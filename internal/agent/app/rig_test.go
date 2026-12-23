@@ -27,11 +27,17 @@ import (
 // fakeMCP is a streamable-HTTP MCP server with two read tools; Close it to make the agent's pings fail.
 func fakeMCP(t *testing.T) *httptest.Server {
 	t.Helper()
+	return fakeMCPAnswering(t, map[string]string{"k8s_list_pods": "[]", "alertmanager_get_alerts": "[]"})
+}
+
+// fakeMCPAnswering is fakeMCP with its own tools, each answering its text.
+func fakeMCPAnswering(t *testing.T, tools map[string]string) *httptest.Server {
+	t.Helper()
 	s := mcp.NewServer(&mcp.Implementation{Name: "fake", Version: "1"}, nil)
-	for _, name := range []string{"k8s_list_pods", "alertmanager_get_alerts"} {
+	for name, text := range tools {
 		s.AddTool(&mcp.Tool{Name: name, Description: name, InputSchema: map[string]any{"type": "object"}},
 			func(context.Context, *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-				return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "[]"}}}, nil
+				return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: text}}}, nil
 			})
 	}
 	srv := httptest.NewServer(mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s },

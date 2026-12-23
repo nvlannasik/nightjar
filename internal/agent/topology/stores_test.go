@@ -10,8 +10,7 @@ import (
 	"github.com/nvlannasik/nightjar/migrations"
 )
 
-// Against the SHIPPED migrations, not a fixture: this proves the page describes what ships, and fails when a
-// migration adds a table the parser cannot see.
+// Against the SHIPPED migrations, not a fixture: the page lists the tables that ship.
 func TestTablesAreReadOutOfTheShippedMigrations(t *testing.T) {
 	var names []string
 	for _, s := range PostgresTables() {
@@ -56,5 +55,18 @@ func TestTheRedisKeysCoverEveryWriter(t *testing.T) {
 	}
 	if got := strings.Join(labels, " "); got != "conv:* rca:* skills:* cluster:* vm:* dedup:* inflight:* resume:* threadlock:*" {
 		t.Fatalf("got %s", got)
+	}
+}
+
+// A migration whose CREATE TABLE the parser does not see would be missing from the page with nothing failing:
+// every CREATE TABLE statement in every shipped file must be one the parser read, however it is spelled.
+func TestTheParserSeesEveryCreateTable(t *testing.T) {
+	anyCreate := regexp.MustCompile(`(?i)create\s+(?:\w+\s+)*table\b`)
+	files, _ := fs.Glob(migrations.FS, "*.sql")
+	for _, f := range files {
+		sql, _ := fs.ReadFile(migrations.FS, f)
+		if n, m := len(anyCreate.FindAll(sql, -1)), len(createTable.FindAll(sql, -1)); n != m {
+			t.Errorf("%s has %d CREATE TABLE statements and the parser read %d", f, n, m)
+		}
 	}
 }

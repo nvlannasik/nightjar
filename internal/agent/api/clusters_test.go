@@ -35,7 +35,10 @@ func (f *toolFake) Tool(ctx context.Context, cluster, name string, args map[stri
 		<-ctx.Done()
 		return "", ctx.Err()
 	}
-	if e := f.err[cluster]; e != nil {
+	if e, ok := f.err[cluster]; ok {
+		return "", e
+	}
+	if e, ok := f.err[""]; ok {
 		return "", e
 	}
 	if r, ok := f.reply[cluster]; ok {
@@ -117,7 +120,7 @@ func sameJSON[T any](t *testing.T, body string) T {
 func TestListClustersOfARegistry(t *testing.T) {
 	fx := newClustersRig(t, okFake())
 	code, body := fx.get("/clusters")
-	if code != 200 || body != `{"items":[{"name":"dev","local":true},{"name":"stg","local":false}]}` {
+	if code != 200 || strings.TrimSpace(body) != `{"items":[{"local":true,"name":"dev"},{"local":false,"name":"stg"}]}` {
 		t.Fatal(code, body)
 	}
 }
@@ -125,7 +128,7 @@ func TestListClustersOfARegistry(t *testing.T) {
 // E3: an agent without a registry has one cluster, named local.
 func TestListClustersWithoutARegistryIsLocal(t *testing.T) {
 	fx := newRig(t, func(d *Deps) { d.Hosts = okFake() })
-	if code, body := fx.get("/clusters"); code != 200 || body != `{"items":[{"name":"local","local":true}]}` {
+	if code, body := fx.get("/clusters"); code != 200 || strings.TrimSpace(body) != `{"items":[{"local":true,"name":"local"}]}` {
 		t.Fatal(code, body)
 	}
 	if code, _ := fx.get("/clusters/local/inventory"); code != 200 {

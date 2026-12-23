@@ -303,31 +303,14 @@ paths:
         '200': {description: The wiring, content: {application/json: {schema: {$ref: '#/components/schemas/Topology'}}}}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
-        '501': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
   /clusters:
     get:
       operationId: listClusters
       responses:
-        '200':
-          description: The clusters the agent can read
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items:
-                      type: object
-                      required: [name, local]
-                      properties:
-                        name: {type: string}
-                        local: {type: boolean}
+        '200': {description: The clusters the agent can read, content: {application/json: {schema: {$ref: '#/components/schemas/ClusterList'}}}}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
-        '501': {$ref: '#/components/responses/Error'}
   /clusters/{name}/inventory:
     parameters:
       - {name: name, in: path, required: true, schema: {type: string}}
@@ -338,30 +321,17 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
-        '501': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
   /clusters/{name}/model:
     parameters:
       - {name: name, in: path, required: true, schema: {type: string}}
     get:
       operationId: getClusterModel
-      parameters:
-        - {name: ns, in: query, description: One namespace, schema: {type: string}}
       responses:
-        '200':
-          description: The dependency model of one namespace, null when none has been built
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [model]
-                properties:
-                  model: {nullable: true, allOf: [{$ref: '#/components/schemas/ClusterModel'}]}
+        '200': {description: The cluster's dependency model, null while none has been built, content: {application/json: {schema: {$ref: '#/components/schemas/ClusterModelAnswer'}}}}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
-        '422': {$ref: '#/components/responses/Error'}
-        '501': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
 components:
   responses:
@@ -896,34 +866,31 @@ components:
         registry_error: {type: string, nullable: true}
         tools_error: {type: string, nullable: true, description: The tool list could not be read; capabilities is then empty and this says why}
         active_client: {nullable: true, allOf: [{$ref: '#/components/schemas/TopologyNode'}]}
-        backends:
-          type: array
-          items:
-            type: object
-            required: [name, kind, model, endpoint, route, via_worker]
-            properties:
-              name: {type: string}
-              kind: {type: string}
-              model: {type: string}
-              endpoint: {type: string}
-              route: {type: string, enum: [heavy, light, unrouted]}
-              via_worker: {type: boolean}
-        capabilities:
-          type: array
-          items:
-            type: object
-            required: [name, tools]
-            properties:
-              name: {type: string}
-              tools:
-                type: array
-                items:
-                  type: object
-                  required: [name, write, summary]
-                  properties:
-                    name: {type: string}
-                    write: {type: boolean}
-                    summary: {type: string, nullable: true}
+        backends: {type: array, items: {$ref: '#/components/schemas/TopologyBackend'}}
+        capabilities: {type: array, items: {$ref: '#/components/schemas/Capability'}}
+    TopologyBackend:
+      type: object
+      required: [name, kind, model, endpoint, route, via_worker]
+      properties:
+        name: {type: string}
+        kind: {type: string}
+        model: {type: string}
+        endpoint: {type: string}
+        route: {type: string, enum: [heavy, light, unrouted]}
+        via_worker: {type: boolean}
+    Capability:
+      type: object
+      required: [name, tools]
+      properties:
+        name: {type: string}
+        tools: {type: array, items: {$ref: '#/components/schemas/CapabilityTool'}}
+    CapabilityTool:
+      type: object
+      required: [name, write, summary]
+      properties:
+        name: {type: string}
+        write: {type: boolean}
+        summary: {type: string, nullable: true}
     TopologyNode:
       type: object
       required: [id, label, detail, meta, configured, icon, children]
@@ -934,80 +901,87 @@ components:
         meta: {type: string}
         configured: {type: boolean}
         icon: {type: string, nullable: true}
-        children:
-          type: array
-          items:
-            type: object
-            required: [id, label, detail]
-            properties:
-              id: {type: string, nullable: true}
-              label: {type: string}
-              detail: {type: string}
+        children: {type: array, items: {$ref: '#/components/schemas/TopologyChild'}}
+    TopologyChild:
+      type: object
+      required: [id, label, detail]
+      properties:
+        id: {type: string, nullable: true}
+        label: {type: string}
+        detail: {type: string}
+    ClusterList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/ClusterRef'}}
+    ClusterRef:
+      type: object
+      required: [name, local]
+      properties:
+        name: {type: string}
+        local: {type: boolean}
     Inventory:
       type: object
       required: [scanned, namespaces]
       properties:
-        scanned:
-          type: object
-          required: [namespaces, complete]
-          properties:
-            namespaces: {type: integer}
-            complete: {type: boolean}
-        namespaces:
-          type: array
-          items:
-            type: object
-            required: [name, system, workloads, services, ingresses]
-            properties:
-              name: {type: string}
-              system: {type: boolean}
-              workloads:
-                type: array
-                items:
-                  type: object
-                  required: [kind, name, ready, desired, images, managed_by, schedule]
-                  properties:
-                    kind: {type: string}
-                    name: {type: string}
-                    ready: {type: integer, nullable: true}
-                    desired: {type: integer, nullable: true}
-                    images: {type: array, items: {type: string}}
-                    managed_by:
-                      type: object
-                      required: [type, name, namespace, chart, path]
-                      properties:
-                        type: {type: string, enum: [helmrelease, kustomization, helm, unmanaged]}
-                        name: {type: string, nullable: true}
-                        namespace: {type: string, nullable: true}
-                        chart: {type: string, nullable: true}
-                        path: {type: string, nullable: true}
-                    schedule: {type: string, nullable: true}
-              services:
-                type: array
-                items:
-                  type: object
-                  required: [name, type, ports, serves]
-                  properties:
-                    name: {type: string}
-                    type: {type: string}
-                    ports: {type: array, items: {type: string}}
-                    serves: {type: array, items: {type: string}}
-              ingresses:
-                type: array
-                items:
-                  type: object
-                  required: [name, hosts, backends]
-                  properties:
-                    name: {type: string}
-                    hosts: {type: array, items: {type: string}}
-                    backends:
-                      type: array
-                      items:
-                        type: object
-                        required: [host, service]
-                        properties:
-                          host: {type: string}
-                          service: {type: string}
+        scanned: {$ref: '#/components/schemas/InventoryScanned'}
+        namespaces: {type: array, items: {$ref: '#/components/schemas/InventoryNamespace'}}
+    InventoryScanned:
+      type: object
+      required: [namespaces, complete]
+      properties:
+        namespaces: {type: integer}
+        complete: {type: boolean}
+    InventoryNamespace:
+      type: object
+      required: [name, system, workloads, services, ingresses]
+      properties:
+        name: {type: string}
+        system: {type: boolean}
+        workloads: {type: array, items: {$ref: '#/components/schemas/InventoryWorkload'}}
+        services: {type: array, items: {$ref: '#/components/schemas/InventoryService'}}
+        ingresses: {type: array, items: {$ref: '#/components/schemas/InventoryIngress'}}
+    InventoryWorkload:
+      type: object
+      required: [kind, name, ready, desired, images, managed_by, schedule]
+      properties:
+        kind: {type: string}
+        name: {type: string}
+        ready: {type: integer, nullable: true}
+        desired: {type: integer, nullable: true}
+        images: {type: array, items: {type: string}}
+        managed_by: {$ref: '#/components/schemas/ManagedBy'}
+        schedule: {type: string, nullable: true}
+    ManagedBy:
+      type: object
+      required: [type, name, namespace, chart, path]
+      properties:
+        type: {type: string, enum: [helmrelease, kustomization, helm, unmanaged]}
+        name: {type: string, nullable: true}
+        namespace: {type: string, nullable: true}
+        chart: {type: string, nullable: true}
+        path: {type: string, nullable: true}
+    InventoryService:
+      type: object
+      required: [name, type, ports, serves]
+      properties:
+        name: {type: string}
+        type: {type: string}
+        ports: {type: array, items: {type: string}}
+        serves: {type: array, items: {type: string}}
+    InventoryIngress:
+      type: object
+      required: [name, hosts, backends]
+      properties:
+        name: {type: string}
+        hosts: {type: array, items: {type: string}}
+        backends: {type: array, items: {$ref: '#/components/schemas/IngressBackend'}}
+    IngressBackend:
+      type: object
+      required: [host, service]
+      properties:
+        host: {type: string}
+        service: {type: string}
     GitKey:
       type: object
       required: [path, line, key, git_value, drift]
@@ -1017,67 +991,70 @@ components:
         key: {type: string}
         git_value: {type: string}
         drift: {type: boolean}
+    ClusterModelAnswer:
+      type: object
+      required: [model]
+      properties:
+        model: {nullable: true, allOf: [{$ref: '#/components/schemas/ClusterModel'}]}
     ClusterModel:
       type: object
       required: [snapshot, nodes, edges, external, unknowns, change_at]
       properties:
-        snapshot:
-          type: object
-          required: [at, applied_revision, repo_revision]
-          properties:
-            at: {type: string, format: date-time}
-            applied_revision: {type: string, nullable: true}
-            repo_revision: {type: string, nullable: true}
-        nodes:
-          type: array
-          items:
-            type: object
-            required: [id, kind, namespace, host, name, workload_kind]
-            properties:
-              id: {type: string}
-              kind: {type: string}
-              namespace: {type: string}
-              host: {type: string, nullable: true}
-              name: {type: string, nullable: true}
-              workload_kind: {type: string, nullable: true}
-        edges:
-          type: array
-          items:
-            type: object
-            required: [from, to, kind, certainty, role, evidence]
-            properties:
-              from: {type: string}
-              to: {type: string}
-              kind: {type: string}
-              certainty: {type: string}
-              role: {type: string, nullable: true}
-              evidence:
-                type: array
-                items:
-                  type: object
-                  required: [type, ref, query, workload, via]
-                  properties:
-                    type: {type: string}
-                    ref: {type: string, nullable: true}
-                    query: {type: string, nullable: true}
-                    workload: {type: string, nullable: true}
-                    via: {type: string, nullable: true}
-        external:
-          type: array
-          items:
-            type: object
-            required: [workload, host, via]
-            properties:
-              workload: {type: string}
-              host: {type: string}
-              via: {type: string}
+        snapshot: {$ref: '#/components/schemas/ModelSnapshot'}
+        nodes: {type: array, items: {$ref: '#/components/schemas/ModelNode'}}
+        edges: {type: array, items: {$ref: '#/components/schemas/ModelEdge'}}
+        external: {type: array, items: {$ref: '#/components/schemas/ExternalHost'}}
         unknowns: {type: array, items: {type: string}}
         change_at:
           type: object
           description: Where each workload's image and replicas are set in Git, by node id
-          additionalProperties:
-            type: object
-            required: [image, replicas]
-            properties:
-              image: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}
-              replicas: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}
+          additionalProperties: {$ref: '#/components/schemas/ModelChange'}
+    ModelSnapshot:
+      type: object
+      required: [at, applied_revision, repo_revision]
+      properties:
+        at: {type: string, format: date-time}
+        applied_revision: {type: string, nullable: true}
+        repo_revision: {type: string, nullable: true}
+    ModelNode:
+      type: object
+      required: [id, kind, namespace, host, name, workload_kind]
+      properties:
+        id: {type: string}
+        kind: {type: string}
+        namespace: {type: string}
+        host: {type: string, nullable: true}
+        name: {type: string, nullable: true}
+        workload_kind: {type: string, nullable: true}
+    ModelEdge:
+      type: object
+      required: [from, to, kind, certainty, role, evidence]
+      properties:
+        from: {type: string}
+        to: {type: string}
+        kind: {type: string}
+        certainty: {type: string}
+        role: {type: string, nullable: true}
+        evidence: {type: array, items: {$ref: '#/components/schemas/Evidence'}}
+    Evidence:
+      type: object
+      required: [type, ref, query, workload, via]
+      properties:
+        type: {type: string}
+        ref: {type: string, nullable: true}
+        query: {type: string, nullable: true}
+        workload: {type: string, nullable: true}
+        via: {type: string, nullable: true}
+    ExternalHost:
+      type: object
+      required: [workload, host, via]
+      properties:
+        workload: {type: string}
+        host: {type: string}
+        via: {type: string}
+    ModelChange:
+      type: object
+      required: [image, replicas]
+      properties:
+        image: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}
+        replicas: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}

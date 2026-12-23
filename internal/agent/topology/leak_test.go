@@ -14,11 +14,21 @@ import (
 )
 
 // marks hands out one distinct marker per field, so a marker found in the answer names the field it came from.
-type marks struct{ by map[string]string } // marker -> field
+// A field has the same marker in every config it fills, so the same config can be made with its flags off.
+type marks struct {
+	by map[string]string // marker -> field
+	of map[string]string // field -> marker
+	on bool              // what a bool field is set to
+}
+
+func newMarks() *marks { return &marks{by: map[string]string{}, of: map[string]string{}} }
 
 func (m *marks) next(field string) string {
+	if k, ok := m.of[field]; ok {
+		return k
+	}
 	k := fmt.Sprintf("ZQ%03dZQ", len(m.by))
-	m.by[k] = field
+	m.by[k], m.of[field] = field, k
 	return k
 }
 
@@ -30,20 +40,27 @@ func (m *marks) url(field string) string {
 		"?q" + m.next(field+"#query") + "#f" + m.next(field+"#fragment")
 }
 
-// fill gives every string in v, nested structs, slices and maps included, its own marker; bools are on and
-// numbers are 3, so every branch of Build has something to render.
+func (m *marks) text(field string) string {
+	if slices.Contains(urlFields, field) {
+		return m.url(field)
+	}
+	return m.next(field)
+}
+
+// fill gives every string in v, nested structs, slices, maps, pointers and byte slices included, its own marker;
+// bools are m.on and numbers are 3, so every branch of Build has something to render. A kind it does not know
+// panics: a field this test cannot fill is a field it would not check.
 func (m *marks) fill(v reflect.Value, field string) {
 	switch v.Kind() {
 	case reflect.String:
-		if slices.Contains(urlFields, field) {
-			v.SetString(m.url(field))
-		} else {
-			v.SetString(m.next(field))
-		}
+		v.SetString(m.text(field))
 	case reflect.Bool:
-		v.SetBool(true)
+		v.SetBool(m.on)
 	case reflect.Int, reflect.Int64:
 		v.SetInt(3)
+	case reflect.Pointer:
+		v.Set(reflect.New(v.Type().Elem()))
+		m.fill(v.Elem(), field)
 	case reflect.Struct:
 		for i := range v.NumField() {
 			if v.Type().Field(i).IsExported() {
@@ -51,6 +68,10 @@ func (m *marks) fill(v reflect.Value, field string) {
 			}
 		}
 	case reflect.Slice:
+		if v.Type().Elem().Kind() == reflect.Uint8 {
+			v.SetBytes([]byte(m.text(field)))
+			return
+		}
 		v.Set(reflect.MakeSlice(v.Type(), 2, 2))
 		for i := range 2 {
 			m.fill(v.Index(i), field)
@@ -61,6 +82,8 @@ func (m *marks) fill(v reflect.Value, field string) {
 		m.fill(k, field+"#key")
 		m.fill(e, field)
 		v.SetMapIndex(k, e)
+	default:
+		panic("leak_test: cannot fill " + field + " of kind " + v.Kind().String())
 	}
 }
 
@@ -94,9 +117,12 @@ func found(m *marks, js string) map[string]bool {
 }
 
 func TestTopologyNeverLeaks(t *testing.T) {
-	m := &marks{by: map[string]string{}}
-	var base config.Config
+	m := newMarks()
+	var base, off config.Config
+	m.on = true
 	m.fill(reflect.ValueOf(&base).Elem(), "")
+	m.on = false
+	m.fill(reflect.ValueOf(&off).Elem(), "")
 	var spec llm.Spec
 	m.fill(reflect.ValueOf(&spec).Elem(), "Spec")
 	private := llm.Spec{Name: "pl", Kind: llm.KindPrivate, RequestQueue: spec.RequestQueue, APIKey: spec.APIKey}
@@ -104,17 +130,19 @@ func TestTopologyNeverLeaks(t *testing.T) {
 
 	all := map[string]bool{}
 	// Each branch of Build: the provider (the marker itself is the unknown one), the transport, GitOps mode.
-	for _, provider := range []string{"router", "claude", "openai-compatible", "private-llm", base.LLM.Provider} {
-		for _, transport := range []string{"http", "stdio"} {
-			for _, mode := range []string{"worker", "in-process"} {
-				cfg := base
-				cfg.LLM.Provider, cfg.MCP.Transport, cfg.Gitops.Mode, cfg.Memory.Backend = provider, transport, mode, "redis"
-				var r *llm.Registry
-				if provider == "router" {
-					r = routes
-				}
-				for f := range seen(t, m, cfg, r) {
-					all[f] = true
+	for _, flags := range []config.Config{base, off} {
+		for _, provider := range []string{"router", "claude", "openai-compatible", "private-llm", base.LLM.Provider} {
+			for _, transport := range []string{"http", "stdio"} {
+				for _, mode := range []string{"worker", "in-process"} {
+					cfg := flags
+					cfg.LLM.Provider, cfg.MCP.Transport, cfg.Gitops.Mode, cfg.Memory.Backend = provider, transport, mode, "redis"
+					var r *llm.Registry
+					if provider == "router" {
+						r = routes
+					}
+					for f := range seen(t, m, cfg, r) {
+						all[f] = true
+					}
 				}
 			}
 		}
@@ -145,7 +173,7 @@ func TestTopologyNeverLeaks(t *testing.T) {
 
 // The check bites: a topology that does carry a secret is found by the same scan.
 func TestTheLeakScanFindsAPlantedSecret(t *testing.T) {
-	m := &marks{by: map[string]string{}}
+	m := newMarks()
 	var cfg config.Config
 	m.fill(reflect.ValueOf(&cfg).Elem(), "")
 	cfg.LLM.Provider = "claude"

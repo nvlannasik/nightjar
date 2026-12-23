@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/redact"
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
@@ -163,14 +164,16 @@ type reading struct {
 func toolJSON(ctx context.Context, s Source, cluster, what, tool string, args map[string]any) reading {
 	raw, err := s.Tool(ctx, cluster, tool, args)
 	if err != nil {
-		return reading{problem: fmt.Sprintf("%s: %s: %s", cluster, what, jsstr.Cut16(err.Error(), reasonCap))}
+		slog.WarnContext(ctx, "hosts: tool read failed", "cluster", cluster, "read", what, "err", err)
+		// redacted before the cut: a transport error names the URL it called, and a cut inside its user info would keep part of it
+		return reading{problem: fmt.Sprintf("%s: %s: %s", cluster, what, jsstr.Cut16(redact.URLs(err.Error()), reasonCap))}
 	}
 	if raw == "" {
 		return reading{}
 	}
 	var v any
 	if json.Unmarshal([]byte(raw), &v) != nil || v == nil {
-		return reading{problem: fmt.Sprintf("%s: %s: %s", cluster, what, jsstr.Cut16(raw, reasonCap))}
+		return reading{problem: fmt.Sprintf("%s: %s: %s", cluster, what, jsstr.Cut16(redact.URLs(raw), reasonCap))}
 	}
 	return reading{v: v}
 }
