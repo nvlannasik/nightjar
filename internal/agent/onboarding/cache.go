@@ -14,7 +14,12 @@ type cacheEntry struct {
 	at       time.Time
 	model    *ClusterModel
 	building chan struct{}
+	failedAt time.Time // the last build that gave nothing; zero after one that did
 }
+
+// failedBackoff is how long Peek, which a page polls, waits after a failed build before reading the inventory
+// again. Get, the Slack tour's, is never held back.
+const failedBackoff = 30 * time.Second
 
 // ClusterModelCache caches models 5 min per cluster and namespace scope. A stale model is served
 // while a rebuild runs; Peek never waits; a failed rebuild keeps the last good model. Per process:
@@ -58,7 +63,9 @@ func (c *ClusterModelCache) rebuild(ctx context.Context, key [2]string) chan str
 		model := c.buildWithin(bg, key)
 		c.mu.Lock()
 		if model != nil {
-			e.model, e.at = model, c.now()
+			e.model, e.at, e.failedAt = model, c.now(), time.Time{}
+		} else {
+			e.failedAt = c.now()
 		}
 		e.building = nil
 		c.mu.Unlock()
@@ -123,7 +130,7 @@ func (c *ClusterModelCache) Peek(ctx context.Context, cluster, ns string) *Clust
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	e := c.m[key]
-	if e == nil || e.model == nil || !c.fresh(e) {
+	if (e == nil || e.model == nil || !c.fresh(e)) && (e == nil || e.building != nil || c.now().Sub(e.failedAt) >= failedBackoff) {
 		c.rebuild(ctx, key)
 	}
 	if e = c.m[key]; e != nil {

@@ -150,9 +150,8 @@ func (e Tone) Valid() bool {
 
 // Defines values for TopologyBackendRoute.
 const (
-	Heavy    TopologyBackendRoute = "heavy"
-	Light    TopologyBackendRoute = "light"
-	Unrouted TopologyBackendRoute = "unrouted"
+	Heavy TopologyBackendRoute = "heavy"
+	Light TopologyBackendRoute = "light"
 )
 
 // Valid indicates whether the value is a known member of the TopologyBackendRoute enum.
@@ -161,8 +160,6 @@ func (e TopologyBackendRoute) Valid() bool {
 	case Heavy:
 		return true
 	case Light:
-		return true
-	case Unrouted:
 		return true
 	default:
 		return false
@@ -480,11 +477,11 @@ type FieldDiff struct {
 
 // Fleet defines model for Fleet.
 type Fleet struct {
-	Actions     []HostAction `json:"actions"`
-	Clusters    []HostGroup  `json:"clusters"`
-	Standalone  []HostCard   `json:"standalone"`
-	Summary     FleetSummary `json:"summary"`
-	Unavailable []string     `json:"unavailable"`
+	Actions    []HostAction `json:"actions"`
+	Clusters   []HostGroup  `json:"clusters"`
+	Standalone []HostCard   `json:"standalone"`
+	Summary    FleetSummary `json:"summary"`
+	Unread     []string     `json:"unread"`
 }
 
 // FleetSummary defines model for FleetSummary.
@@ -833,7 +830,7 @@ type LoginRequest struct {
 
 // LowestBucket defines model for LowestBucket.
 type LowestBucket struct {
-	// At The end of the bucket
+	// At The END of the bucket (an overview bucket's at is its start)
 	At time.Time `json:"at"`
 	Mi *int      `json:"mi"`
 }
@@ -1115,7 +1112,7 @@ type Rule struct {
 
 // SeriesPoint defines model for SeriesPoint.
 type SeriesPoint struct {
-	// At the bucket's start
+	// At the bucket's START
 	At    time.Time `json:"at"`
 	Count int       `json:"count"`
 }
@@ -1261,12 +1258,14 @@ type Topology struct {
 
 // TopologyBackend defines model for TopologyBackend.
 type TopologyBackend struct {
-	Endpoint  string               `json:"endpoint"`
-	Kind      string               `json:"kind"`
-	Model     string               `json:"model"`
-	Name      string               `json:"name"`
-	Route     TopologyBackendRoute `json:"route"`
-	ViaWorker bool                 `json:"via_worker"`
+	Endpoint string `json:"endpoint"`
+	Kind     string `json:"kind"`
+	Model    string `json:"model"`
+	Name     string `json:"name"`
+
+	// Route The lanes the backend serves, in lane order; empty when it serves none
+	Route     []TopologyBackendRoute `json:"route"`
+	ViaWorker bool                   `json:"via_worker"`
 }
 
 // TopologyBackendRoute defines model for TopologyBackend.Route.
@@ -3171,9 +3170,9 @@ type ListClusterHostsResponseObject interface {
 }
 
 type ListClusterHosts200JSONResponse struct {
-	Actions     []HostAction `json:"actions"`
-	Group       HostGroup    `json:"group"`
-	Unavailable []string     `json:"unavailable"`
+	Actions []HostAction `json:"actions"`
+	Group   HostGroup    `json:"group"`
+	Unread  []string     `json:"unread"`
 }
 
 func (response ListClusterHosts200JSONResponse) VisitListClusterHostsResponse(w http.ResponseWriter) error {
@@ -3678,10 +3677,10 @@ type GetHostResponseObject interface {
 }
 
 type GetHost200JSONResponse struct {
-	Actions     []HostAction `json:"actions"`
-	History     *HostHistory `json:"history"`
-	Host        HostCard     `json:"host"`
-	Unavailable []string     `json:"unavailable"`
+	Actions []HostAction `json:"actions"`
+	History *HostHistory `json:"history"`
+	Host    HostCard     `json:"host"`
+	Unread  []string     `json:"unread"`
 }
 
 func (response GetHost200JSONResponse) VisitGetHostResponse(w http.ResponseWriter) error {
@@ -3774,12 +3773,26 @@ func (response ListIncidents200JSONResponse) VisitListIncidentsResponse(w http.R
 	return err
 }
 
-type ListIncidents401JSONResponse struct{ ErrorJSONResponse }
+type ListIncidents400JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListIncidents400JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListIncidents401JSONResponse Error
 
 func (response ListIncidents401JSONResponse) VisitListIncidentsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -4155,12 +4168,26 @@ func (response ListMemoryKeys200JSONResponse) VisitListMemoryKeysResponse(w http
 	return err
 }
 
-type ListMemoryKeys401JSONResponse struct{ ErrorJSONResponse }
+type ListMemoryKeys400JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListMemoryKeys400JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMemoryKeys401JSONResponse Error
 
 func (response ListMemoryKeys401JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -4233,12 +4260,26 @@ func (response GetMemoryKey200JSONResponse) VisitGetMemoryKeyResponse(w http.Res
 	return err
 }
 
-type GetMemoryKey401JSONResponse struct{ ErrorJSONResponse }
+type GetMemoryKey400JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetMemoryKey400JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMemoryKey401JSONResponse Error
 
 func (response GetMemoryKey401JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -4456,12 +4497,26 @@ func (response GetOverview200JSONResponse) VisitGetOverviewResponse(w http.Respo
 	return err
 }
 
-type GetOverview401JSONResponse struct{ ErrorJSONResponse }
+type GetOverview400JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetOverview400JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetOverview401JSONResponse Error
 
 func (response GetOverview401JSONResponse) VisitGetOverviewResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -4665,12 +4720,26 @@ func (response ListReplayCandidates200JSONResponse) VisitListReplayCandidatesRes
 	return err
 }
 
-type ListReplayCandidates401JSONResponse struct{ ErrorJSONResponse }
+type ListReplayCandidates400JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListReplayCandidates400JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReplayCandidates401JSONResponse Error
 
 func (response ListReplayCandidates401JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")

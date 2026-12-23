@@ -51,7 +51,7 @@ func (h *handlers) ListHosts(ctx context.Context, _ gen.ListHostsRequestObject) 
 	if err != nil {
 		return nil, err
 	}
-	f := gen.Fleet{Clusters: groups(m.Clusters), Standalone: cards(m.Standalone), Actions: actions(m.Actions), Unavailable: m.Unavailable}
+	f := gen.Fleet{Clusters: groups(m.Clusters), Standalone: cards(m.Standalone), Actions: actions(m.Actions), Unread: m.Unavailable}
 	s := m.Summary
 	f.Summary = gen.FleetSummary{Hosts: s.Hosts, Clusters: s.Clusters, Standalone: s.Standalone, Reporting: s.Reporting, NeedLook: s.NeedLook, Unreachable: s.Unreachable}
 	return gen.ListHosts200JSONResponse(f), nil
@@ -81,7 +81,7 @@ func (h *handlers) ListClusterHosts(ctx context.Context, req gen.ListClusterHost
 			mine = append(mine, a)
 		}
 	}
-	return gen.ListClusterHosts200JSONResponse{Group: group(g), Actions: actions(mine), Unavailable: m.Unavailable}, nil
+	return gen.ListClusterHosts200JSONResponse{Group: group(g), Actions: actions(mine), Unread: m.Unavailable}, nil
 }
 
 // GetHost answers one host by its id, or by its name when it is standalone, with its week of history. The
@@ -99,7 +99,7 @@ func (h *handlers) GetHost(ctx context.Context, req gen.GetHostRequestObject) (g
 	if !ok {
 		return nil, errNotFound
 	}
-	out := gen.GetHost200JSONResponse{Host: card(c), Unavailable: append([]string{}, m.Unavailable...), Actions: []gen.HostAction{}}
+	out := gen.GetHost200JSONResponse{Host: card(c), Unread: append([]string{}, m.Unavailable...), Actions: []gen.HostAction{}}
 	for _, a := range m.Actions {
 		if a.Host == c.ID {
 			out.Actions = append(out.Actions, action(a))
@@ -108,7 +108,7 @@ func (h *handlers) GetHost(ctx context.Context, req gen.GetHostRequestObject) (g
 	points, err := h.d.Hosts.History(ctx, c.ID, historyHours)
 	if err != nil {
 		h.d.Log.WarnContext(ctx, "api: read host history", "host", c.ID, "err", err)
-		out.Unavailable = append(out.Unavailable, "history: could not be read")
+		out.Unread = append(out.Unread, "history: could not be read")
 		return out, nil
 	}
 	w := history(hosts.Week(points, h.d.Now()))

@@ -2,7 +2,10 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"testing"
+
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/hosts"
@@ -48,5 +51,20 @@ func TestHostsSourceOfAnAgentWithoutARegistryReadsTheOneCluster(t *testing.T) {
 	}
 	if c := a.hostClusters(); len(c.Names) != 0 || c.Local != "" {
 		t.Errorf("%+v", c)
+	}
+}
+
+type sampledTools struct{ mcpclient.Tools }
+
+func (sampledTools) CallTool(ctx context.Context, _ string, _ map[string]any) (string, error) {
+	sc := trace.SpanContextFromContext(ctx)
+	return fmt.Sprintf("valid=%v sampled=%v", sc.IsValid(), sc.IsSampled()), nil
+}
+
+// A page's read carries an unsampled parent: the tracer and the MCP server both leave it out.
+func TestAPageReadOfTheClusterCarriesAnUnsampledParent(t *testing.T) {
+	a := &Agent{tools: sampledTools{}}
+	if got, _ := (hostsSource{a: a}).Tool(t.Context(), hosts.LocalName, "k8s_list_nodes", nil); got != "valid=true sampled=false" {
+		t.Errorf("%q", got)
 	}
 }

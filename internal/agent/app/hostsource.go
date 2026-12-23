@@ -7,6 +7,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/hosts"
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
+	"github.com/nvlannasik/nightjar/pkg/telemetry"
 )
 
 // hostsSource is what the Hosts page reads: rows and history from a store over the API's own pool, and MCP
@@ -25,6 +26,7 @@ func (s hostsSource) Tool(ctx context.Context, clusterName, tool string, args ma
 	if s.a.tools == nil {
 		return "", errors.New("MCP is not connected")
 	}
+	ctx = telemetry.Unsampled(ctx) // a page's read makes no trace of its own
 	if s.a.reg.Strict {
 		ctx = cluster.WithCluster(ctx, &clusterName)
 	}

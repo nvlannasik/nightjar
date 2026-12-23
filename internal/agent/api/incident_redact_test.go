@@ -50,3 +50,13 @@ func TestAModelUnknownLosesItsURLQuery(t *testing.T) {
 		t.Errorf("%s", body)
 	}
 }
+
+// The contract documents 400 for a query value that is not of its type, on every operation with a query.
+func TestAMalformedQueryValueIs400(t *testing.T) {
+	fx := newIncRig(t)
+	for _, p := range []string{"/incidents?page=abc", "/memory/alerts?page=1.5", "/replay/candidates?days=x"} {
+		if code, body := fx.getAs("developer", p); code != 400 {
+			t.Errorf("%s: %d %s", p, code, body)
+		}
+	}
+}

@@ -167,3 +167,27 @@ func TestPingedTransportHealthChecksHTTP2(t *testing.T) {
 		t.Fatalf("HTTP2 = %+v, want 10s send / 5s ping timeouts", h)
 	}
 }
+
+// A read made for a page is not an investigation: under Unsampled the client leaves no span, and the server
+// that receives its traceparent (flag 00) leaves none either.
+func TestUnsampledReadLeavesNoSpanOnEitherSide(t *testing.T) {
+	mem := install(t)
+	up := httptest.NewServer(HTTPHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) }), "mcp"))
+	defer up.Close()
+	call := func(ctx context.Context) {
+		req, _ := http.NewRequestWithContext(ctx, "POST", up.URL+"/mcp", nil)
+		resp, err := (&http.Client{Transport: Transport(nil)}).Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+	}
+	call(Unsampled(context.Background()))
+	if n := len(mem.GetSpans()); n != 0 {
+		t.Fatalf("%d spans for an unsampled read", n)
+	}
+	call(context.Background())
+	if n := len(mem.GetSpans()); n != 2 {
+		t.Fatalf("an ordinary call records client and server: %d", n)
+	}
+}

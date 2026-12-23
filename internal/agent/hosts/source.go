@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"strconv"
 	"sync"
 	"time"
@@ -52,6 +53,8 @@ type Input struct {
 	Clusters    []ClusterRead
 	Local       string
 	Unavailable []string
+	// HostsUnread: the host rows could not be read (not: there are none).
+	HostsUnread bool
 }
 
 const (
@@ -94,6 +97,7 @@ func Load(ctx context.Context, s Source, c Clusters, perCluster time.Duration) I
 	if in.Actions == nil {
 		in.Actions = []vm.VMActionRow{}
 	}
+	in.HostsUnread = hostsLine != ""
 	for _, line := range []string{hostsLine, actionsLine} {
 		if line != "" {
 			in.Unavailable = append(in.Unavailable, line)
@@ -167,7 +171,11 @@ func readBounded(ctx context.Context, s Source, name string, d time.Duration) Cl
 type reading struct {
 	v       any
 	problem string
+	// notFound: the tool said the object does not exist (an "Error:" text), which for a Lease is not a failure.
+	notFound bool
 }
+
+var notFoundText = regexp.MustCompile(`(?i)^Error:.*not found`)
 
 // toolJSON is one MCP read decoded; a failure or text that is not JSON becomes a problem line.
 func toolJSON(ctx context.Context, s Source, cluster, what, tool string, args map[string]any) reading {
@@ -183,7 +191,7 @@ func toolJSON(ctx context.Context, s Source, cluster, what, tool string, args ma
 	}
 	var v any
 	if json.Unmarshal([]byte(raw), &v) != nil || v == nil {
-		return reading{problem: fmt.Sprintf("%s: %s: %s", cluster, what, jsstr.Cut16(redact.URLs(raw), reasonCap))}
+		return reading{notFound: notFoundText.MatchString(raw), problem: fmt.Sprintf("%s: %s: %s", cluster, what, jsstr.Cut16(redact.URLs(raw), reasonCap))}
 	}
 	return reading{v: v}
 }
@@ -205,8 +213,9 @@ func readCluster(ctx context.Context, s Source, name string) ClusterRead {
 		}
 	}
 	pods := readPods(ctx, s, name, names)
-	for _, x := range append(first, pods...) {
-		if x.problem != "" {
+	for i, x := range append(first, pods...) {
+		// a Lease that does not exist is held by nobody (k3s has no kube-scheduler or kube-vip lock)
+		if x.problem != "" && !(i >= 1 && i <= len(leases) && x.notFound) {
 			r.Unavailable = append(r.Unavailable, x.problem)
 		}
 	}

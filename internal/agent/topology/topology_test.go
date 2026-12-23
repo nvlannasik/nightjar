@@ -3,10 +3,12 @@ package topology
 import (
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/config"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 )
@@ -51,13 +53,13 @@ func TestBackendsCarryTheirRouteAndWhetherTheyGoViaTheWorker(t *testing.T) {
 		t.Fatalf("%+v", top)
 	}
 	b := top.Backends
-	if b[0].Route != "heavy" || b[0].ViaWorker || b[0].Endpoint != "https://api.test/v1" || b[0].Model != "claude-x" {
+	if !slices.Equal(b[0].Route, []gen.TopologyBackendRoute{gen.Heavy}) || b[0].ViaWorker || b[0].Endpoint != "https://api.test/v1" || b[0].Model != "claude-x" {
 		t.Errorf("sonnet: %+v", b[0])
 	}
-	if b[1].Route != "light" || !b[1].ViaWorker || b[1].Endpoint != "via llm-worker (SQS)" || b[1].Model != "—" {
+	if !slices.Equal(b[1].Route, []gen.TopologyBackendRoute{gen.Light}) || !b[1].ViaWorker || b[1].Endpoint != "via llm-worker (SQS)" || b[1].Model != "—" {
 		t.Errorf("qwen: %+v", b[1])
 	}
-	if b[2].Route != "unrouted" || b[2].Endpoint != "not configured" {
+	if len(b[2].Route) != 0 || b[2].Endpoint != "not configured" {
 		t.Errorf("spare: %+v", b[2])
 	}
 }
@@ -257,5 +259,30 @@ func TestToolsBecomeCapabilities(t *testing.T) {
 	top = Build(wired(), nil, nil, nilTools(tool("k8s_list_pods", ""), tool("k8s_get_logs", ""), tool("loki_query", "")))
 	if len(top.Capabilities) != 2 || top.Capabilities[0].Name != "k8s" {
 		t.Fatalf("%+v", top.Capabilities)
+	}
+}
+
+// Live: heavy = glm-octa + nvidia-openrouter, light = private-llm-agus + nvidia-openrouter, and each private
+// backend reads its own request queue.
+func TestABackendInBothLanesListsBothAndEachPrivateBackendsQueueIsListed(t *testing.T) {
+	r := &llm.Registry{Backends: []llm.Spec{
+		{Name: "glm-octa", Kind: llm.KindPrivate, RequestQueue: "octa.fifo"},
+		{Name: "nvidia-openrouter", Kind: llm.KindOpenAI},
+		{Name: "private-llm-agus", Kind: llm.KindPrivate},
+	}, Heavy: []string{"glm-octa", "nvidia-openrouter"}, Light: []string{"private-llm-agus", "nvidia-openrouter"}}
+	top := Build(wired(), r, nil, nil)
+	if got := top.Backends[1].Route; !slices.Equal(got, []gen.TopologyBackendRoute{gen.Heavy, gen.Light}) {
+		t.Errorf("both lanes, in lane order: %v", got)
+	}
+	w := node(t, top.Outbound, "llm-worker")
+	var queues []string
+	for _, ch := range w.Children {
+		queues = append(queues, ch.Label)
+	}
+	if want := []string{"octa.fifo", "llm-req.fifo", "llm-resp.fifo"}; !slices.Equal(queues, want) {
+		t.Errorf("children %v, want %v", queues, want)
+	}
+	if w.Detail != "octa.fifo, llm-req.fifo -> llm-resp.fifo" {
+		t.Errorf("detail %q", w.Detail)
 	}
 }

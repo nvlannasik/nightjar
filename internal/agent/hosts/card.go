@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
-	"strings"
 
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
@@ -110,61 +109,6 @@ func processesOf(s map[string]any) []Process {
 	return out
 }
 
-// podProcs is the RSS of the processes in pods whose name starts with prefix.
-func (m *Machine) podProcs(prefix string) (sum int) {
-	for _, x := range m.Processes {
-		if x.Where == "pod" && strings.HasPrefix(x.Name, prefix) {
-			sum += x.Mi
-		}
-	}
-	return sum
-}
-
-// etcd is etcd's memory: its systemd unit's, else the RSS of an etcd process that is not in a pod.
-func (m *Machine) etcd() int {
-	if e := m.service("etcd.service"); e != 0 {
-		return e
-	}
-	var sum int
-	for _, x := range m.Processes {
-		if x.Name == "etcd" && x.Where != "pod" {
-			sum += x.Mi
-		}
-	}
-	return sum
-}
-
-func (m *Machine) service(unit string) int {
-	for _, s := range m.Services {
-		if s.Unit == unit {
-			return s.Mi
-		}
-	}
-	return 0
-}
-
-// budgetOf splits the machine's memory from the pods up: the control plane's own pods, the rest of the pods,
-// etcd, the runtime, the OS and what is left. Each part is clamped at zero: the two halves are read a few
-// seconds apart from different counters, so the arithmetic can come out a little negative.
-func budgetOf(h *Machine, p *Pods) *Budget {
-	apiserver, controller, etcd := h.podProcs("kube-apiserver"), h.podProcs("kube-controller"), h.etcd()
-	runtime := h.service("containerd.service") + h.service("kubelet.service")
-	used := max(0, h.TotalMi-h.AvailableMi)
-	all := []BudgetPart{
-		{"apiserver", "kube-apiserver", apiserver}, {"controller", "controller-manager", controller},
-		{"pods", "other pods", max(0, p.WorkingSetMi-apiserver-controller)}, {"etcd", "etcd (systemd)", etcd},
-		{"runtime", "containerd + kubelet", runtime}, {"os", "OS & other", max(0, used-p.WorkingSetMi-etcd-runtime)},
-		{"free", "available", h.AvailableMi},
-	}
-	b := &Budget{Parts: []BudgetPart{}, TotalMi: h.TotalMi, AllocatableMi: p.AllocatableMi}
-	for _, x := range all {
-		if x.Mi > 0 || x.Key == "free" {
-			b.Parts = append(b.Parts, x)
-		}
-	}
-	return b
-}
-
 // nodeFacts is what newCard reads besides the host row: the node as Kubernetes lists it, its pods read, the
 // Leases it holds and its last action.
 type nodeFacts struct {
@@ -173,6 +117,8 @@ type nodeFacts struct {
 	lastAction     *vm.VMActionRow
 	// kubernetesKnown: the cluster answered, so a host it does not list is not one of its nodes.
 	kubernetesKnown bool
+	// hostsUnread: the host rows could not be read, so a node with no row is unknown, not unreported.
+	hostsUnread bool
 }
 
 func newCard(id, name string, cluster *string, h *vm.VMHostRow, f nodeFacts) Card {
@@ -242,7 +188,7 @@ func flagsOf(c Card, h *vm.VMHostRow, f nodeFacts) []Flag {
 	if c.Cluster != nil && f.kubernetesKnown && f.node == nil {
 		out = append(out, Flag{"not a node of this cluster", ToneWarning})
 	}
-	out = append(out, agentFlags(c, h)...)
+	out = append(out, agentFlags(c, h, f)...)
 	if a := f.lastAction; a != nil && (a.Status == "failed" || a.Status == "refused") {
 		out = append(out, Flag{"last restart " + a.Status, ToneWarning})
 	}
@@ -279,8 +225,10 @@ func machineFlags(m *Machine) (out []Flag) {
 }
 
 // agentFlags is what the host's devops-vm-agent says, or fails to say.
-func agentFlags(c Card, h *vm.VMHostRow) []Flag {
+func agentFlags(c Card, h *vm.VMHostRow, f nodeFacts) []Flag {
 	switch {
+	case h == nil && f.hostsUnread: // the page's unread list says why
+		return nil
 	case h == nil:
 		return []Flag{{"no devops-vm-agent reports here", ToneWarning}}
 	case h.Snapshot == nil:

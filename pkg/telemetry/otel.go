@@ -3,6 +3,7 @@ package telemetry
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
 	"strings"
 
@@ -12,6 +13,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/nvlannasik/nightjar/pkg/config"
 )
@@ -41,4 +43,15 @@ func newResource(service string) *resource.Resource {
 		semconv.ServiceVersion(config.String("SERVICE_VERSION", "dev")),
 		semconv.DeploymentEnvironmentName(config.String("DEPLOYMENT_ENV", config.String("NODE_ENV", "dev"))),
 	)
+}
+
+// Unsampled is ctx under a parent that is not sampled: a call made with it (an HTTP or SQS request to the MCP
+// server) records no span here, and the server that receives its traceparent, flag 00, records none either. For
+// a read made for a page, which would otherwise be a root trace of its own.
+func Unsampled(ctx context.Context) context.Context {
+	var tid trace.TraceID
+	var sid trace.SpanID
+	_, _ = rand.Read(tid[:])
+	_, _ = rand.Read(sid[:])
+	return trace.ContextWithSpanContext(ctx, trace.NewSpanContext(trace.SpanContextConfig{TraceID: tid, SpanID: sid}))
 }

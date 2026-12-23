@@ -137,6 +137,7 @@ paths:
         - {name: range, in: query, schema: {type: string, enum: ['24h', '7d', '30d'], default: 30d}}
       responses:
         '200': {description: The overview of one window, content: {application/json: {schema: {$ref: '#/components/schemas/Overview'}}}}
+        '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
@@ -153,9 +154,10 @@ paths:
         - {name: state, in: query, schema: {type: string, enum: [open, resolved]}}
         - {name: verdict, in: query, schema: {type: string, enum: [recovered, unchanged, worse, inconclusive]}}
         - {name: cluster, in: query, schema: {type: string}}
-        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
       responses:
         '200': {description: One page of incidents, newest first, content: {application/json: {schema: {$ref: '#/components/schemas/IncidentPage'}}}}
+        '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
@@ -187,7 +189,7 @@ paths:
       description: The investigation's harness events. Needs the developer role.
       responses:
         '200':
-          description: Events in order, start and end events left out
+          description: Events in order, start and end events left out. The first 2000, and the list does not say when it was cut
           content:
             application/json:
               schema:
@@ -215,7 +217,7 @@ paths:
       operationId: listPostmortems
       responses:
         '200':
-          description: Incidents with a draft, newest first
+          description: Incidents with a draft, newest first. The newest 100, and the list does not say when it was cut
           content:
             application/json:
               schema:
@@ -231,7 +233,7 @@ paths:
       operationId: listDigests
       responses:
         '200':
-          description: The daily digests, newest first
+          description: The daily digests, newest first. The newest 30, and the list does not say when it was cut
           content:
             application/json:
               schema:
@@ -263,11 +265,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [group, actions, unavailable]
+                required: [group, actions, unread]
                 properties:
                   group: {$ref: '#/components/schemas/HostGroup'}
                   actions: {type: array, items: {$ref: '#/components/schemas/HostAction'}}
-                  unavailable: {type: array, items: {type: string}}
+                  unread: {type: array, items: {type: string}}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
@@ -285,12 +287,12 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [host, history, actions, unavailable]
+                required: [host, history, actions, unread]
                 properties:
                   host: {$ref: '#/components/schemas/HostCard'}
                   history: {nullable: true, allOf: [{$ref: '#/components/schemas/HostHistory'}]}
                   actions: {type: array, items: {$ref: '#/components/schemas/HostAction'}}
-                  unavailable: {type: array, items: {type: string}}
+                  unread: {type: array, items: {type: string}}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
@@ -340,7 +342,7 @@ paths:
       parameters:
         - {name: alertname, in: query, schema: {type: string}}
         - {name: namespace, in: query, schema: {type: string}}
-        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
       responses:
         '200':
           description: One page of keys
@@ -353,6 +355,7 @@ paths:
                   items: {type: array, items: {$ref: '#/components/schemas/MemoryKey'}}
                   total: {type: integer}
                   has_more: {type: boolean}
+        '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
@@ -366,6 +369,7 @@ paths:
         - {name: ns, in: query, schema: {type: string}}
       responses:
         '200': {description: The key, content: {application/json: {schema: {$ref: '#/components/schemas/MemoryKeyDetail'}}}}
+        '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
@@ -492,6 +496,7 @@ paths:
                 properties:
                   days: {type: integer}
                   items: {type: array, items: {$ref: '#/components/schemas/ReplayCandidate'}}
+        '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
@@ -517,7 +522,7 @@ paths:
 components:
   responses:
     Error:
-      description: An error (status and code per operation)
+      description: An error (status and code per operation; 400 is a query value that is not of its type, e.g. page=abc)
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
   schemas:
     Error:
@@ -633,7 +638,7 @@ components:
       type: object
       required: [at, count]
       properties:
-        at: {type: string, format: date-time, description: the bucket's start, UTC}
+        at: {type: string, format: date-time, description: the bucket's START, UTC (a history bucket's at is its END)}
         count: {type: integer}
     SeverityCount:
       type: object
@@ -851,12 +856,12 @@ components:
       x-enum-varnames: [ToneNone, ToneOk, ToneWarning, ToneCritical]
     Fleet:
       type: object
-      required: [clusters, standalone, actions, unavailable, summary]
+      required: [clusters, standalone, actions, unread, summary]
       properties:
         clusters: {type: array, items: {$ref: '#/components/schemas/HostGroup'}}
         standalone: {type: array, items: {$ref: '#/components/schemas/HostCard'}}
         actions: {type: array, items: {$ref: '#/components/schemas/HostAction'}}
-        unavailable: {type: array, items: {type: string}}
+        unread: {type: array, items: {type: string}}
         summary: {$ref: '#/components/schemas/FleetSummary'}
     FleetSummary:
       type: object
@@ -1019,7 +1024,7 @@ components:
       type: object
       required: [at, mi]
       properties:
-        at: {type: string, format: date-time, description: The end of the bucket}
+        at: {type: string, format: date-time, description: The END of the bucket (an overview bucket's at is its start)}
         mi: {type: integer, nullable: true}
     MovedRow:
       type: object
@@ -1057,7 +1062,7 @@ components:
         kind: {type: string}
         model: {type: string}
         endpoint: {type: string}
-        route: {type: string, enum: [heavy, light, unrouted]}
+        route: {type: array, items: {type: string, enum: [heavy, light]}, description: 'The lanes the backend serves, in lane order; empty when it serves none'}
         via_worker: {type: boolean}
     Capability:
       type: object

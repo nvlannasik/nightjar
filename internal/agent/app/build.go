@@ -41,6 +41,7 @@ import (
 	wirellm "github.com/nvlannasik/nightjar/pkg/llm"
 	"github.com/nvlannasik/nightjar/pkg/mcpclient"
 	"github.com/nvlannasik/nightjar/pkg/sqsrpc"
+	"github.com/nvlannasik/nightjar/pkg/telemetry"
 	"github.com/nvlannasik/nightjar/prompts"
 )
 
@@ -333,7 +334,7 @@ func (a *Agent) listLocalTools(ctx context.Context) ([]wirellm.ToolDefinition, e
 	if a.tools == nil {
 		return nil, errors.New("MCP is not connected")
 	}
-	return cluster.LocalTools(ctx, a.reg, a.tools)
+	return cluster.LocalTools(telemetry.Unsampled(ctx), a.reg, a.tools)
 }
 
 // peekModel is the shared model cache's Peek (never waits); none before it is built.
@@ -341,5 +342,5 @@ func (a *Agent) peekModel(ctx context.Context, cl, ns string) *onboarding.Cluste
 	if a.models == nil {
 		return nil
 	}
-	return a.models.Peek(ctx, cl, ns)
+	return a.models.Peek(telemetry.Unsampled(ctx), cl, ns) // the page's read, not an investigation: no trace
 }

@@ -5,6 +5,7 @@
 package topology
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -93,19 +94,38 @@ func outbound(cfg config.Config, routes *llm.Registry) []Node {
 	}
 	// The tables and key namespaces are listed even when the dependency is not configured: they are what this
 	// agent would write, and "where does an incident go" deserves an answer either way.
+	queues := requestQueues(cfg, routes)
+	reqs := make([]Store, len(queues))
+	for i, qn := range queues {
+		reqs[i] = Store{Label: qn, Detail: "requests out — messages, tools, system prompt"}
+	}
 	return []Node{
 		{Label: "Postgres (incident memory)", Detail: pg, Meta: "ssl " + db.SSLMode, Configured: cfg.Incidents.Enabled, Icon: ptr("db"), Children: PostgresTables()},
 		{Label: "Redis (conversation memory)", Detail: redis, Meta: "tls " + onOff(mem.RedisTLS), Configured: mem.Backend == "redis", Icon: ptr("cache"), Children: RedisKeys()},
-		{Id: ptr(workerID), Label: "llm-worker (SQS)", Detail: q.RequestQueue + " -> " + q.ResponseQueue, Meta: "region " + q.Region + ", timeout " + secs(q.Timeout) + "s",
-			Configured: llm.UsesWorker(cfg, routes), Icon: ptr("queue"), Children: []Store{
-				{Label: q.RequestQueue, Detail: "requests out — messages, tools, system prompt"},
-				{Id: ptr(sqsResponseID), Label: q.ResponseQueue, Detail: responseDetail(cfg)},
-			}},
+		{Id: ptr(workerID), Label: "llm-worker (SQS)", Detail: strings.Join(queues, ", ") + " -> " + q.ResponseQueue, Meta: "region " + q.Region + ", timeout " + secs(q.Timeout) + "s",
+			Configured: llm.UsesWorker(cfg, routes), Icon: ptr("queue"), Children: append(reqs, Store{Id: ptr(sqsResponseID), Label: q.ResponseQueue, Detail: responseDetail(cfg)})},
 		gitops(cfg),
 		// Last on purpose: its tool families hang off it in a cluster of their own, and only the bottom node of
 		// the column has a clear run downward.
 		mcp(cfg),
 	}
+}
+
+// requestQueues are the queues the LLM path writes to: each private backend's own (LLM_BACKEND_<N>_REQUEST_QUEUE,
+// else the global one), once each; the global one when no backend is private.
+func requestQueues(cfg config.Config, routes *llm.Registry) []string {
+	var out []string
+	if routes != nil {
+		for _, b := range routes.Backends {
+			if q := cmp.Or(b.RequestQueue, cfg.LLM.SQS.RequestQueue); b.Kind == llm.KindPrivate && !slices.Contains(out, q) {
+				out = append(out, q)
+			}
+		}
+	}
+	if len(out) == 0 {
+		out = []string{cfg.LLM.SQS.RequestQueue}
+	}
+	return out
 }
 
 func gitops(cfg config.Config) Node {
@@ -155,18 +175,18 @@ func activeClient(cfg config.Config) *Node {
 }
 
 func backend(b llm.Spec, r *llm.Registry) BackendNode {
-	n := BackendNode{Name: b.Name, Kind: b.Kind, Model: b.Model, Endpoint: viaWorker, Route: "unrouted", ViaWorker: b.Kind == llm.KindPrivate}
+	n := BackendNode{Name: b.Name, Kind: b.Kind, Model: b.Model, Endpoint: viaWorker, Route: []gen.TopologyBackendRoute{}, ViaWorker: b.Kind == llm.KindPrivate}
 	if n.Model == "" {
 		n.Model = "—"
 	}
 	if !n.ViaWorker {
 		n.Endpoint = Redact(b.BaseURL)
 	}
-	switch {
-	case slices.Contains(r.Heavy, b.Name):
-		n.Route = "heavy"
-	case slices.Contains(r.Light, b.Name):
-		n.Route = "light"
+	if slices.Contains(r.Heavy, b.Name) { // a backend may serve both lanes
+		n.Route = append(n.Route, gen.Heavy)
+	}
+	if slices.Contains(r.Light, b.Name) {
+		n.Route = append(n.Route, gen.Light)
 	}
 	return n
 }

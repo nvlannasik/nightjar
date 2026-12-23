@@ -46,14 +46,14 @@ type ClaimedAction struct {
 	Params map[string]any
 }
 
-// RecentActions: the newest VM actions, any host.
+// RecentActions: the newest restarts, any host. A journal read is the agent reading, not something done to a host.
 func (s *Store) RecentActions(ctx context.Context, limit int) ([]VMActionRow, error) {
 	if s.pool == nil {
 		return nil, nil
 	}
 	rows, err := s.pool.Query(ctx,
 		`SELECT id, host, unit, action, status, created_at, finished_at, result->>'exitCode'
-         FROM vm_actions ORDER BY id DESC LIMIT $1`, limit)
+         FROM vm_actions WHERE action = 'restart' ORDER BY id DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
 	}

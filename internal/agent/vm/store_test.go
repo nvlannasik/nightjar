@@ -392,3 +392,19 @@ func TestClaimedRowIsNeverClaimedAgain(t *testing.T) {
 		t.Fatalf("a committed claim is final: %+v, %v", got, err)
 	}
 }
+
+func TestRecentActionsAreRestartsOnlyNotTheAgentsOwnJournalReads(t *testing.T) {
+	pool, ctx := newDB(t), context.Background()
+	s := NewStore(pool)
+	if _, _, err := s.EnqueueRead(ctx, "vm-a", "kubelet.service", ReadParams{Lines: 10}); err != nil {
+		t.Fatal(err)
+	}
+	id, _, _ := s.Enqueue(ctx, "vm-a", "nginx.service", nil)
+	if _, _, err := s.EnqueueRead(ctx, "vm-a", "etcd.service", ReadParams{Lines: 10}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := s.RecentActions(ctx, 30)
+	if err != nil || len(rows) != 1 || rows[0].ID != id || rows[0].Action != "restart" {
+		t.Errorf("%+v %v", rows, err)
+	}
+}

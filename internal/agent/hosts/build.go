@@ -281,7 +281,7 @@ func (b builder) group(c *ClusterRead, hosts []*vm.VMHostRow) Group {
 				holds = append(holds, l.label)
 			}
 		}
-		id, f := node, nodeFacts{node: nodeByName[node], nodePods: c.NodePods[node], holds: holds, kubernetesKnown: c.Answered}
+		id, f := node, nodeFacts{node: nodeByName[node], nodePods: c.NodePods[node], holds: holds, kubernetesKnown: c.Answered, hostsUnread: b.in.HostsUnread}
 		if h != nil {
 			id, f.lastAction = h.Name, b.lastAction[h.Name]
 		}

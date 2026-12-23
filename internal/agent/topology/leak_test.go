@@ -93,7 +93,7 @@ var allowed = []string{
 	"Slack.AlertChannel", "LLM.Provider", "LLM.ClaudeModel", "LLM.OpenAIModel", "LLM.OpenAIBaseURL",
 	"LLM.SQS.Region", "LLM.SQS.RequestQueue", "LLM.SQS.ResponseQueue", "Gitops.RequestQueue",
 	"MCP.HTTPURL", "Memory.RedisHost", "Incidents.DB.Host", "Incidents.DB.Name", "Incidents.DB.SSLMode",
-	"Spec.Name", "Spec.Kind", "Spec.Model", "Spec.BaseURL",
+	"Spec.Name", "Spec.Kind", "Spec.Model", "Spec.BaseURL", "Spec.RequestQueue",
 }
 
 // seen builds the topology of cfg and returns the fields whose markers are in its JSON.

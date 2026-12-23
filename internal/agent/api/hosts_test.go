@@ -132,8 +132,8 @@ func TestListHostsShape(t *testing.T) {
 	if len(f.Actions) != 2 || f.Summary.Hosts != 3 || f.Summary.Clusters != 2 || f.Summary.Standalone != 1 || f.Summary.Unreachable[0] != "stg" {
 		t.Errorf("summary: %+v", f.Summary)
 	}
-	if len(f.Unavailable) == 0 || !strings.HasPrefix(f.Unavailable[0], "stg: k8s_list_nodes: Error: connection refused") {
-		t.Errorf("unavailable: %q", f.Unavailable)
+	if len(f.Unread) == 0 || !strings.HasPrefix(f.Unread[0], "stg: k8s_list_nodes: Error: connection refused") {
+		t.Errorf("unavailable: %q", f.Unread)
 	}
 	for _, want := range []string{`"k8s":null`, `"budget":null`, `"last_action":null`, `"roles":[]`, `"flags":[`, `"holders":[]`} {
 		if !strings.Contains(body, want) {
@@ -173,9 +173,9 @@ func TestListClusterHosts(t *testing.T) {
 		t.Fatal(code, body)
 	}
 	var r struct {
-		Group       gen.HostGroup
-		Actions     []gen.HostAction
-		Unavailable []string
+		Group   gen.HostGroup
+		Actions []gen.HostAction
+		Unread  []string
 	}
 	if err := json.Unmarshal([]byte(body), &r); err != nil {
 		t.Fatal(err)
@@ -186,7 +186,7 @@ func TestListClusterHosts(t *testing.T) {
 	if len(r.Actions) != 1 || r.Actions[0].Id != 8 { // only the actions on this cluster's hosts: node-b's
 		t.Errorf("actions %+v", r.Actions)
 	}
-	if len(r.Unavailable) == 0 {
+	if len(r.Unread) == 0 {
 		t.Error("the other cluster's trouble is still said")
 	}
 }
@@ -229,10 +229,10 @@ func TestGetHostByIDAndByStandaloneName(t *testing.T) {
 			t.Fatal(id, code, body)
 		}
 		var r struct {
-			Host        gen.HostCard
-			History     *gen.HostHistory
-			Actions     []gen.HostAction
-			Unavailable []string
+			Host    gen.HostCard
+			History *gen.HostHistory
+			Actions []gen.HostAction
+			Unread  []string
 		}
 		if err := json.Unmarshal([]byte(body), &r); err != nil {
 			t.Fatal(err)
