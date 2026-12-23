@@ -26,6 +26,8 @@ type Child struct {
 	Subjects   []string
 	CreatedAt  time.Time
 	ResolvedAt *time.Time
+	// AlertStartedAt is nil when not recorded.
+	AlertStartedAt *time.Time
 }
 
 // FeedbackRow is what on-call confirmed about an incident.
@@ -45,10 +47,10 @@ func (s *Store) Detail(ctx context.Context, id int64) (*Detail, error) {
 	}
 	var d Detail
 	err := s.pool.QueryRow(ctx,
-		`SELECT id, alertname, namespace, COALESCE(cluster, $2::text), severity, root_cause, created_at, resolved_at,
+		`SELECT id, alertname, namespace, COALESCE(cluster, $2::text), severity, root_cause, created_at, resolved_at, alert_started_at,
 		        confidence, channel, thread_ts, rca, parent_id, changes
 		   FROM incidents WHERE id = $1 LIMIT 1`, id, local).
-		Scan(&d.ID, &d.Alertname, &d.Namespace, &d.Cluster, &d.Severity, &d.RootCause, &d.CreatedAt, &d.ResolvedAt,
+		Scan(&d.ID, &d.Alertname, &d.Namespace, &d.Cluster, &d.Severity, &d.RootCause, &d.CreatedAt, &d.ResolvedAt, &d.AlertStartedAt,
 			&d.Confidence, &d.Channel, &d.ThreadTs, &d.RCA, &d.ParentID, &d.Changes)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -67,7 +69,7 @@ func (s *Store) Children(ctx context.Context, parentID int64) ([]Child, error) {
 		return out, nil
 	}
 	rows, err := s.pool.Query(ctx,
-		`SELECT id, alertname, subjects, created_at, resolved_at FROM incidents
+		`SELECT id, alertname, subjects, created_at, resolved_at, alert_started_at FROM incidents
 		  WHERE parent_id = $1 ORDER BY created_at, id LIMIT 50`, parentID)
 	if err != nil {
 		return nil, err
@@ -76,7 +78,7 @@ func (s *Store) Children(ctx context.Context, parentID int64) ([]Child, error) {
 	for rows.Next() {
 		c := Child{Subjects: []string{}}
 		var subjects []string // jsonb NULL scans to nil
-		if err := rows.Scan(&c.ID, &c.Alertname, &subjects, &c.CreatedAt, &c.ResolvedAt); err != nil {
+		if err := rows.Scan(&c.ID, &c.Alertname, &subjects, &c.CreatedAt, &c.ResolvedAt, &c.AlertStartedAt); err != nil {
 			return nil, err
 		}
 		if subjects != nil {

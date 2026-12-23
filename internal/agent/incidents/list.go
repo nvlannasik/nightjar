@@ -30,6 +30,7 @@ type Row struct {
 	Namespace, Cluster, Severity, RootCause *string
 	CreatedAt                               time.Time
 	ResolvedAt                              *time.Time
+	AlertStartedAt                          *time.Time // when Alertmanager says the alert started; nil when not recorded
 }
 
 // Page is one page of rows with the total behind it. Total is at most CountCap, and Capped says it was cut.
@@ -65,7 +66,7 @@ func (s *Store) List(ctx context.Context, f Filter) (Page, error) {
 	args := []any{f.From, f.To, f.Alertname, f.Namespace, f.Severity, f.Resolved, f.Verdict, f.Cluster, local}
 	offset := (max(f.Page, 1) - 1) * PageSize
 	b := &pgx.Batch{}
-	b.Queue(`SELECT id, alertname, namespace, COALESCE(cluster, $9::text), severity, root_cause, created_at, resolved_at
+	b.Queue(`SELECT id, alertname, namespace, COALESCE(cluster, $9::text), severity, root_cause, created_at, resolved_at, alert_started_at
 	           FROM incidents `+listWhere+` ORDER BY created_at DESC, id DESC LIMIT $10 OFFSET $11`,
 		append(args, PageSize+1, offset)...)
 	b.Queue(`SELECT count(*) FROM (SELECT 1 FROM incidents `+listWhere+` LIMIT $10) c`, append(args, CountCap+1)...)
@@ -78,7 +79,7 @@ func (s *Store) List(ctx context.Context, f Filter) (Page, error) {
 		defer rows.Close()
 		for rows.Next() {
 			var r Row
-			if err := rows.Scan(&r.ID, &r.Alertname, &r.Namespace, &r.Cluster, &r.Severity, &r.RootCause, &r.CreatedAt, &r.ResolvedAt); err != nil {
+			if err := rows.Scan(&r.ID, &r.Alertname, &r.Namespace, &r.Cluster, &r.Severity, &r.RootCause, &r.CreatedAt, &r.ResolvedAt, &r.AlertStartedAt); err != nil {
 				return err
 			}
 			out.Rows = append(out.Rows, r)

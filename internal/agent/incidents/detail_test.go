@@ -60,3 +60,40 @@ func TestChildrenAndFeedback(t *testing.T) {
 		t.Fatal(fb, err)
 	}
 }
+
+// fired_at is alert_started_at, nil when it was not recorded; the list, the detail and the children all carry it.
+func TestFiredAt(t *testing.T) {
+	pool := newDB(t)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	p := seed(t, pool, `INSERT INTO incidents (alertname, rca, alert_started_at) VALUES ('P', 'r', $1) RETURNING id`, start)
+	seed(t, pool, `INSERT INTO incidents (alertname, rca, parent_id, alert_started_at) VALUES ('K', '', $1, $2) RETURNING id`, p, start.Add(time.Minute))
+	bare := seed(t, pool, `INSERT INTO incidents (alertname, rca) VALUES ('B', 'r') RETURNING id`)
+	s := New(pool, multi)
+	d, err := s.Detail(context.Background(), p)
+	if err != nil || d.AlertStartedAt == nil || !d.AlertStartedAt.Equal(start) {
+		t.Fatalf("detail: %+v %v", d, err)
+	}
+	if b, _ := s.Detail(context.Background(), bare); b.AlertStartedAt != nil {
+		t.Errorf("unrecorded: %v", b.AlertStartedAt)
+	}
+	kids, err := s.Children(context.Background(), p)
+	if err != nil || len(kids) != 1 || kids[0].AlertStartedAt == nil || !kids[0].AlertStartedAt.Equal(start.Add(time.Minute)) {
+		t.Errorf("children: %+v %v", kids, err)
+	}
+	pg, err := s.List(context.Background(), Filter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := 0
+	for _, r := range pg.Rows {
+		if r.ID == p && r.AlertStartedAt != nil && r.AlertStartedAt.Equal(start) {
+			got++
+		}
+		if r.ID == bare && r.AlertStartedAt != nil {
+			t.Errorf("list unrecorded: %v", r.AlertStartedAt)
+		}
+	}
+	if got != 1 {
+		t.Errorf("list rows: %+v", pg.Rows)
+	}
+}

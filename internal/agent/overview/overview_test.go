@@ -32,7 +32,7 @@ func exec(t *testing.T, pool *pgxpool.Pool, sql string, args ...any) {
 	}
 }
 
-// inc adds an incident created ago before noon; resolvedAfter < 0 leaves it open.
+// inc adds an incident created ago before noon (its alert started at the same moment); resolvedAfter < 0 leaves it open.
 func inc(t *testing.T, pool *pgxpool.Pool, alert string, ns, sev *string, ago, resolvedAfter time.Duration) {
 	t.Helper()
 	at := noon.Add(-ago)
@@ -41,7 +41,7 @@ func inc(t *testing.T, pool *pgxpool.Pool, alert string, ns, sev *string, ago, r
 		r := at.Add(resolvedAfter)
 		res = &r
 	}
-	exec(t, pool, `INSERT INTO incidents (alertname, namespace, severity, rca, created_at, resolved_at) VALUES ($1,$2,$3,'r',$4,$5)`,
+	exec(t, pool, `INSERT INTO incidents (alertname, namespace, severity, rca, created_at, resolved_at, alert_started_at) VALUES ($1,$2,$3,'r',$4,$5,$4)`,
 		alert, ns, sev, at, res)
 }
 
@@ -225,5 +225,41 @@ func TestLoadRecurring(t *testing.T) {
 	}
 	if len(o.Recurring) != 2 || o.Recurring[1].Namespace != nil {
 		t.Errorf("the NULL namespace stays apart: %+v", o.Recurring)
+	}
+}
+
+// MTTR runs from the alert's own start, over the rows that have both ends; a row with no recorded start is left out.
+func TestLoadMTTRFromAlertStart(t *testing.T) {
+	s, pool := newStore(t)
+	inc(t, pool, "A", nil, nil, 5*time.Hour, time.Hour) // created 5h ago, resolved 1h after: 4h before noon
+	exec(t, pool, `UPDATE incidents SET alert_started_at = created_at - interval '2 hours'`)
+	inc(t, pool, "B", nil, nil, 4*time.Hour, 10*time.Minute) // no recorded start: not in the mean
+	exec(t, pool, `UPDATE incidents SET alert_started_at = NULL WHERE alertname = 'B'`)
+	o, err := s.Load(context.Background(), R24h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.Total != 2 || o.Resolved != 2 || o.MTTRMs == nil || *o.MTTRMs != float64((3*time.Hour).Milliseconds()) {
+		t.Errorf("current %d %d %v", o.Total, o.Resolved, o.MTTRMs)
+	}
+	exec(t, pool, `UPDATE incidents SET alert_started_at = NULL`)
+	if o, err = s.Load(context.Background(), R24h); err != nil || o.MTTRMs != nil {
+		t.Errorf("no recorded start gives null: %v %v", o.MTTRMs, err)
+	}
+}
+
+func TestLoadPreviousMTTRFromAlertStart(t *testing.T) {
+	s, pool := newStore(t)
+	day := 24 * time.Hour
+	inc(t, pool, "C", nil, nil, 8*day, time.Hour)
+	exec(t, pool, `UPDATE incidents SET alert_started_at = created_at - interval '1 hour'`)
+	inc(t, pool, "D", nil, nil, 9*day, time.Minute) // no start: left out
+	exec(t, pool, `UPDATE incidents SET alert_started_at = NULL WHERE alertname = 'D'`)
+	o, err := s.Load(context.Background(), R7d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.Previous.Total != 2 || o.Previous.MTTRMs == nil || *o.Previous.MTTRMs != float64((2*time.Hour).Milliseconds()) {
+		t.Errorf("previous %+v", o.Previous)
 	}
 }

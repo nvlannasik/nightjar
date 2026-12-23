@@ -359,8 +359,13 @@ type Changes struct {
 
 // ChildIncident defines model for ChildIncident.
 type ChildIncident struct {
-	Alertname  string     `json:"alertname"`
-	CreatedAt  time.Time  `json:"created_at"`
+	Alertname string `json:"alertname"`
+
+	// CreatedAt When the agent stored the incident
+	CreatedAt time.Time `json:"created_at"`
+
+	// FiredAt When Alertmanager says the alert started; null when that is not recorded
+	FiredAt    *time.Time `json:"fired_at"`
 	Id         int64      `json:"id"`
 	ResolvedAt *time.Time `json:"resolved_at"`
 	Subjects   []string   `json:"subjects"`
@@ -697,17 +702,22 @@ type HostService struct {
 
 // IncidentDetail defines model for IncidentDetail.
 type IncidentDetail struct {
-	Alertname     string          `json:"alertname"`
-	Changes       *Changes        `json:"changes"`
-	Children      []ChildIncident `json:"children"`
-	Cluster       *string         `json:"cluster"`
-	Confidence    *string         `json:"confidence"`
-	CreatedAt     time.Time       `json:"created_at"`
-	Feedback      []FeedbackEntry `json:"feedback"`
-	HasPostmortem bool            `json:"has_postmortem"`
-	Id            int64           `json:"id"`
-	Namespace     *string         `json:"namespace"`
-	ParentId      *int64          `json:"parent_id"`
+	Alertname  string          `json:"alertname"`
+	Changes    *Changes        `json:"changes"`
+	Children   []ChildIncident `json:"children"`
+	Cluster    *string         `json:"cluster"`
+	Confidence *string         `json:"confidence"`
+
+	// CreatedAt When the agent stored the incident
+	CreatedAt time.Time       `json:"created_at"`
+	Feedback  []FeedbackEntry `json:"feedback"`
+
+	// FiredAt When Alertmanager says the alert started; null when that is not recorded
+	FiredAt       *time.Time `json:"fired_at"`
+	HasPostmortem bool       `json:"has_postmortem"`
+	Id            int64      `json:"id"`
+	Namespace     *string    `json:"namespace"`
+	ParentId      *int64     `json:"parent_id"`
 
 	// Rca Slack mrkdwn as the model wrote it; "" when none
 	Rca          string        `json:"rca"`
@@ -732,9 +742,14 @@ type IncidentPage struct {
 
 // IncidentRow defines model for IncidentRow.
 type IncidentRow struct {
-	Alertname  string     `json:"alertname"`
-	Cluster    *string    `json:"cluster"`
-	CreatedAt  time.Time  `json:"created_at"`
+	Alertname string  `json:"alertname"`
+	Cluster   *string `json:"cluster"`
+
+	// CreatedAt When the agent stored the incident
+	CreatedAt time.Time `json:"created_at"`
+
+	// FiredAt When Alertmanager says the alert started; null when that is not recorded
+	FiredAt    *time.Time `json:"fired_at"`
 	Id         int64      `json:"id"`
 	Namespace  *string    `json:"namespace"`
 	ResolvedAt *time.Time `json:"resolved_at"`
@@ -955,13 +970,15 @@ type Overview struct {
 		Total    int `json:"total"`
 	} `json:"feedback"`
 
-	// MttrMs null when nothing resolved
+	// MttrMs Mean of resolved_at minus the alert start (fired_at), over the incidents that have both; one with no recorded start is left out. null when there is none
 	MttrMs   *float64 `json:"mttr_ms"`
 	Previous struct {
-		FeedbackTotal int      `json:"feedback_total"`
-		MttrMs        *float64 `json:"mttr_ms"`
-		Open          int      `json:"open"`
-		Total         int      `json:"total"`
+		FeedbackTotal int `json:"feedback_total"`
+
+		// MttrMs The previous window's
+		MttrMs *float64 `json:"mttr_ms"`
+		Open   int      `json:"open"`
+		Total  int      `json:"total"`
 	} `json:"previous"`
 	Range        OverviewRange    `json:"range"`
 	Recurring    []RecurringAlert `json:"recurring"`

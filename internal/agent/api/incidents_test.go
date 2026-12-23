@@ -85,6 +85,15 @@ func TestListIncidentsShape(t *testing.T) {
 	if v, ok := got.Items[0]["namespace"]; !ok || v != nil {
 		t.Errorf("an absent value is an explicit null: %v", got.Items[0])
 	}
+	if v, ok := got.Items[0]["fired_at"]; !ok || v != nil {
+		t.Errorf("fired_at is present, null when not recorded: %v", got.Items[0])
+	}
+	at := time.Unix(0, 0).UTC()
+	r.inc.page.Rows[0].AlertStartedAt = &at
+	_, body = r.get("/incidents")
+	if !strings.Contains(body, `"fired_at":"1970-01-01T00:00:00Z"`) || !strings.Contains(body, `"created_at":"1970-01-01T00:00:01Z"`) {
+		t.Errorf("fired_at is the alert's start, created_at the store's: %s", body)
+	}
 }
 
 func TestOpenCountCached(t *testing.T) {

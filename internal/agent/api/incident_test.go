@@ -205,7 +205,9 @@ func TestGetIncident(t *testing.T) {
 			Check: &remediation.CheckRecord{Status: "done", Verdict: &ns}},
 	}
 	fx.inc.fb = []incidents.FeedbackRow{{SlackUser: &u2, Outcome: &ns}, {Outcome: &ns}}
-	fx.inc.kids = []incidents.Child{{ID: 8, Alertname: "Kid", Subjects: []string{"a"}}}
+	fired := time.Unix(1_799_990_000, 0).UTC()
+	fx.inc.detail.AlertStartedAt = &fired
+	fx.inc.kids = []incidents.Child{{ID: 8, Alertname: "Kid", Subjects: []string{"a"}, AlertStartedAt: &fired}}
 	fx.use.lines = []usage.Line{{Backend: "heavy", Model: "m", Calls: 2, Input: 1_000_000, Output: 100_000}, {Backend: "unknown", Model: "unknown", Calls: 1, Input: 5}}
 	fx.pm.has, fx.tr.otel = true, goodTrace
 	fx.names.names = map[string]string{"U001": "Ada"}
@@ -223,6 +225,9 @@ func TestGetIncident(t *testing.T) {
 	}
 	if d.Feedback[0].From.Id != "U002" || d.Feedback[0].From.Name != nil || d.Feedback[1].From != nil {
 		t.Errorf("feedback: %+v", d.Feedback)
+	}
+	if d.FiredAt == nil || !d.FiredAt.Equal(fired) || d.CreatedAt.Equal(fired) || d.Children[0].FiredAt == nil || !d.Children[0].FiredAt.Equal(fired) {
+		t.Errorf("fired_at: %v %v", d.FiredAt, d.Children[0].FiredAt)
 	}
 	if len(d.Children) != 1 || d.Children[0].Subjects[0] != "a" {
 		t.Errorf("children: %+v", d.Children)

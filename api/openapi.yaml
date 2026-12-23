@@ -597,7 +597,7 @@ components:
         capped: {type: boolean}
     IncidentRow:
       type: object
-      required: [id, alertname, namespace, cluster, severity, root_cause, created_at, resolved_at]
+      required: [id, alertname, namespace, cluster, severity, root_cause, created_at, fired_at, resolved_at]
       properties:
         id: {type: integer, format: int64}
         alertname: {type: string}
@@ -605,7 +605,8 @@ components:
         cluster: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         root_cause: {type: string, nullable: true}
-        created_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time, description: When the agent stored the incident, with its RCA}
+        fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
     IncidentPage:
       type: object
@@ -673,7 +674,7 @@ components:
         series: {type: array, items: {$ref: '#/components/schemas/SeriesPoint'}}
         total: {type: integer}
         resolved: {type: integer}
-        mttr_ms: {type: number, format: double, nullable: true, description: null when nothing resolved}
+        mttr_ms: {type: number, format: double, nullable: true, description: 'Mean of resolved_at minus the alert start (fired_at), over the incidents that have both; one with no recorded start is left out. null when there is none'}
         severity: {type: array, items: {$ref: '#/components/schemas/SeverityCount'}, description: 'NULL counted as "unknown", largest first'}
         remediations:
           type: object
@@ -704,7 +705,7 @@ components:
           properties:
             total: {type: integer}
             open: {type: integer}
-            mttr_ms: {type: number, format: double, nullable: true}
+            mttr_ms: {type: number, format: double, nullable: true, description: The previous window's, measured the same way}
             feedback_total: {type: integer}
     SlackThread:
       type: object
@@ -778,16 +779,17 @@ components:
         created_at: {type: string, format: date-time}
     ChildIncident:
       type: object
-      required: [id, alertname, subjects, created_at, resolved_at]
+      required: [id, alertname, subjects, created_at, fired_at, resolved_at]
       properties:
         id: {type: integer, format: int64}
         alertname: {type: string}
         subjects: {type: array, items: {type: string}}
-        created_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time, description: When the agent stored the incident, with its RCA}
+        fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
     IncidentDetail:
       type: object
-      required: [id, alertname, namespace, cluster, severity, confidence, created_at, resolved_at, rca, slack, parent_id, trace_url,
+      required: [id, alertname, namespace, cluster, severity, confidence, created_at, fired_at, resolved_at, rca, slack, parent_id, trace_url,
                  has_postmortem, changes, remediations, feedback, children, usage]
       properties:
         id: {type: integer, format: int64}
@@ -796,7 +798,8 @@ components:
         cluster: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         confidence: {type: string, nullable: true}
-        created_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time, description: When the agent stored the incident, with its RCA}
+        fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
         rca: {type: string, description: 'Slack mrkdwn as the model wrote it; "" when none'}
         slack: {nullable: true, allOf: [{$ref: '#/components/schemas/SlackThread'}]}

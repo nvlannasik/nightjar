@@ -61,8 +61,8 @@ type Tokens struct {
 	ByBackend                               []usage.Line
 }
 
-// Overview is the contract's Overview. MTTRMs is nil when nothing resolved: "none resolved" and "resolved at
-// once" are opposite readings.
+// Overview is the contract's Overview. MTTRMs runs from the alert's own start to resolved_at, over the rows with
+// both; it is nil when there is none: "none resolved" and "resolved at once" are opposite readings.
 type Overview struct {
 	Range  Range
 	Bucket string

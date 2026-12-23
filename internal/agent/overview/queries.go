@@ -23,12 +23,12 @@ const (
 	 GROUP BY 1 ORDER BY 1 LIMIT 32`
 
 	qTotals = `SELECT count(*)::int, count(resolved_at)::int,
-	       (extract(epoch FROM avg(resolved_at - created_at)) * 1000)::float8
+	       (extract(epoch FROM avg(resolved_at - alert_started_at)) * 1000)::float8
 	  FROM incidents WHERE created_at >= $2::timestamptz - make_interval(hours => $1)`
 
 	// The window before: >= 2W ago AND < W ago shares no row with the current one.
 	qPrevious = `SELECT count(*)::int, count(*) FILTER (WHERE resolved_at IS NULL)::int,
-	       (extract(epoch FROM avg(resolved_at - created_at)) * 1000)::float8,
+	       (extract(epoch FROM avg(resolved_at - alert_started_at)) * 1000)::float8,
 	       (SELECT count(*)::int FROM incident_feedback
 	         WHERE created_at >= $2::timestamptz - make_interval(hours => 2 * $1)
 	           AND created_at <  $2::timestamptz - make_interval(hours => $1))
