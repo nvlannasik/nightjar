@@ -56,6 +56,11 @@ type fakeTrace struct {
 	gateAsked  []string
 	exportAsk  []string
 	exportErr  error
+	// exportHold, when set, makes Export tell exportIn it has started and wait for the channel to close;
+	// exportPanic makes it panic.
+	exportHold  chan struct{}
+	exportIn    chan struct{}
+	exportPanic bool
 }
 
 func (f *fakeTrace) Harness(context.Context) (trace.Harness, error) {
@@ -70,6 +75,13 @@ func (f *fakeTrace) Gate(_ context.Context, name string) (trace.GateDrill, error
 
 func (f *fakeTrace) Export(_ context.Context, ts string) ([]trace.Stored, error) {
 	f.exportAsk = append(f.exportAsk, ts)
+	if f.exportPanic {
+		panic("boom")
+	}
+	if f.exportHold != nil {
+		f.exportIn <- struct{}{}
+		<-f.exportHold
+	}
 	return f.stored, f.exportErr
 }
 

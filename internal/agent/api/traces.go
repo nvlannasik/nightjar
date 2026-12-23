@@ -24,8 +24,27 @@ func (h *handlers) GetTrace(ctx context.Context, req gen.GetTraceRequestObject) 
 	if !threadTS.MatchString(req.Ts) {
 		return nil, errNoThread
 	}
+	actor := userFromCtx(ctx).ID
+	held := false // the slot goes with the response once there is one: the body is encoded after we return
+	select {      // one export at a time, no queue; the slot is given back on every way out, a panic included
+	case h.exports <- struct{}{}:
+		defer func() {
+			if !held {
+				<-h.exports
+			}
+		}()
+	default:
+		h.d.Log.InfoContext(ctx, "api: trace export refused, another is running", "actor_id", actor, "thread_ts", req.Ts)
+		return nil, errBusy
+	}
+	// the feedback first: a failure there must not throw away the payloads, which are the big read
+	fb, err := h.feedbackOf(ctx, req.Ts)
+	if err != nil {
+		return nil, err
+	}
 	evs, err := h.d.Trace.Export(ctx, req.Ts)
 	if errors.Is(err, trace.ErrTooLarge) {
+		h.d.Log.InfoContext(ctx, "api: trace export refused, too large", "actor_id", actor, "thread_ts", req.Ts)
 		return nil, errTraceTooLarge
 	}
 	if err != nil {
@@ -33,10 +52,6 @@ func (h *handlers) GetTrace(ctx context.Context, req gen.GetTraceRequestObject) 
 	}
 	if len(evs) == 0 {
 		return nil, errNoThread
-	}
-	fb, err := h.feedbackOf(ctx, req.Ts)
-	if err != nil {
-		return nil, err
 	}
 	out := gen.GetTrace200JSONResponse{ThreadTs: req.Ts, Events: make([]gen.TraceEvent, 0, len(evs)), Feedback: fb}
 	for _, e := range evs {
@@ -47,8 +62,20 @@ func (h *handlers) GetTrace(ctx context.Context, req gen.GetTraceRequestObject) 
 		}
 		out.Events = append(out.Events, gen.TraceEvent{ThreadTs: e.ThreadTs, Seq: e.Seq, Kind: e.Kind, Name: e.Name, Outcome: e.Outcome, Payload: payload, CreatedAt: e.CreatedAt})
 	}
-	h.d.Log.InfoContext(ctx, "api: trace exported", "actor_id", userFromCtx(ctx).ID, "thread_ts", req.Ts, "events", len(evs))
-	return out, nil
+	h.d.Log.InfoContext(ctx, "api: trace exported", "actor_id", actor, "thread_ts", req.Ts, "events", len(evs))
+	held = true
+	return heldExport{out, func() { <-h.exports }}, nil
+}
+
+// heldExport is the export's response, which gives its slot back once it has been written (or failed to be).
+type heldExport struct {
+	gen.GetTrace200JSONResponse
+	release func()
+}
+
+func (r heldExport) VisitGetTraceResponse(w http.ResponseWriter) error {
+	defer r.release()
+	return r.GetTrace200JSONResponse.VisitGetTraceResponse(w)
 }
 
 // feedbackOf is what on-call confirmed about the incident the thread was opened for; [] for a thread with none.

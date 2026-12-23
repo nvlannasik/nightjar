@@ -74,8 +74,8 @@ const (
 	             WHERE kind = 'llm' AND created_at > now() - interval '7 days' AND ms IS NOT NULL
 	          )
 	          SELECT coalesce(l.name, '(unknown)'), count(*),
-	                 round(percentile_cont(0.5) WITHIN GROUP (ORDER BY l.ms))::int,
-	                 round(percentile_cont(0.95) WITHIN GROUP (ORDER BY l.ms))::int
+	                 floor(percentile_cont(0.5) WITHIN GROUP (ORDER BY l.ms) + 0.5)::int,
+	                 floor(percentile_cont(0.95) WITHIN GROUP (ORDER BY l.ms) + 0.5)::int
 	            FROM llm l JOIN runs r ON r.run = l.run
 	           GROUP BY 1 ORDER BY 4 DESC, 1 LIMIT 50`
 	// dailySQL: thirty UTC days whatever the session's time zone says. agent_events_gate serves kind = 'gate',

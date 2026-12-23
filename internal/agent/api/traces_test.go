@@ -132,3 +132,54 @@ func TestGetTraceHasMoreTimeThanTenSeconds(t *testing.T) {
 		t.Errorf("a 16 MB read and its encoding get %s", got)
 	}
 }
+
+func TestOneTraceExportAtATimeTheSecondIsBusyAndTheSlotComesBack(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.stored = []trace.Stored{stored(tsOne, "start", `{}`)}
+	ft.exportHold, ft.exportIn = make(chan struct{}), make(chan struct{}, 1)
+	first := make(chan [2]any)
+	go func() { code, body := r.getDev("/traces/" + tsOne); first <- [2]any{code, body} }()
+	<-ft.exportIn
+	tok, _ := r.signIn("dev-two", "developer")
+	rec := r.do(req{method: "GET", path: "/api/v1/traces/" + tsOne, token: tok})
+	if rec.Code != 503 || !strings.Contains(rec.Body.String(), `"busy"`) || rec.Header().Get("Retry-After") == "" {
+		t.Errorf("second: %d %s %v", rec.Code, rec.Body.String(), rec.Header())
+	}
+	if !strings.Contains(r.logs.String(), "trace export refused, another is running") || !strings.Contains(r.logs.String(), "thread_ts") {
+		t.Errorf("busy is logged with the user and the thread: %s", r.logs.String())
+	}
+	close(ft.exportHold)
+	if got := <-first; got[0] != 200 {
+		t.Errorf("first: %v", got)
+	}
+	ft.exportHold = nil
+	if code, body := r.getDev("/traces/" + tsOne); code != 200 {
+		t.Errorf("third: %d %s", code, body)
+	}
+}
+
+func TestATraceExportThatPanicsKeepsNoSlot(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.stored = []trace.Stored{stored(tsOne, "start", `{}`)}
+	ft.exportPanic = true
+	if code, _ := r.getDev("/traces/" + tsOne); code != 500 {
+		t.Fatal(code)
+	}
+	ft.exportPanic = false
+	if code, body := r.getDev("/traces/" + tsOne); code != 200 {
+		t.Errorf("after the panic: %d %s", code, body)
+	}
+}
+
+func TestATooLargeTraceIsLoggedAndTheFeedbackIsReadBeforeThePayloads(t *testing.T) {
+	r, ft := traceRig(t)
+	ft.exportErr = trace.ErrTooLarge
+	if code, _ := r.getDev("/traces/" + tsOne); code != 413 || !strings.Contains(r.logs.String(), "trace export refused, too large") {
+		t.Errorf("%d %s", code, r.logs.String())
+	}
+	ft.exportErr, r.inc.failAt = nil, "ThreadIncidents"
+	ft.exportAsk = nil
+	if code, _ := r.getDev("/traces/" + tsOne); code != 503 || len(ft.exportAsk) != 0 {
+		t.Errorf("a failed feedback read must not cost the payloads: %d %v", code, ft.exportAsk)
+	}
+}

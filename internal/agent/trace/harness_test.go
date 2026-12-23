@@ -206,3 +206,16 @@ func TestHarnessNilPoolIsEmptyNotNull(t *testing.T) {
 		t.Fatal(h, g, err, err2)
 	}
 }
+
+// TS rounded half up; Postgres' round() of a float8 goes to the even neighbour: 100.5 must be 101.
+func TestHarnessLLMMedianRoundsHalfUp(t *testing.T) {
+	pool := newDB(t)
+	put(t, pool, "1.1", "start", "", "", `{"source":"prod","phase":"investigate","run":"prod-run"}`, day)
+	for _, ms := range []string{"100", "101"} {
+		put(t, pool, "1.1", "llm", "glm", "ok", `{"run":"prod-run","ms":`+ms+`}`, day)
+	}
+	h, err := NewStore(pool).Harness(context.Background())
+	if err != nil || len(h.LLM) != 1 || h.LLM[0].P50 != 101 {
+		t.Errorf("%+v %v", h.LLM, err)
+	}
+}
