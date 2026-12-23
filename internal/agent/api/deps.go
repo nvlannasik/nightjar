@@ -6,6 +6,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/digest"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
 	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
@@ -36,6 +37,22 @@ type IncidentReader interface {
 	Detail(ctx context.Context, id int64) (*incidents.Detail, error)
 	Children(ctx context.Context, parentID int64) ([]incidents.Child, error)
 	FeedbackOf(ctx context.Context, incidentID int64) ([]incidents.FeedbackRow, error)
+	MemoryKeys(ctx context.Context, f incidents.KeyFilter) (incidents.KeyPage, error)
+	MemoryKey(ctx context.Context, alertname string, namespace *string) (incidents.KeyDetail, error)
+	ThreadIncidents(ctx context.Context, threads []string) (map[string]incidents.ThreadIncident, error)
+}
+
+// RecallReader is the text the agent's own recall puts in front of the model for an alert's labels: the
+// incident memory's and the remediation memory's, each as the investigation reads it. A recall that could not
+// be read is its error, never an empty text.
+type RecallReader func(ctx context.Context, labels map[string]string) (incidents, remediations string, err error)
+
+// ConversationReader is the method set of *memory.Conversation the dashboard reads. The agent's own store is
+// built after the API: the app hands a reader that looks it up when asked.
+type ConversationReader interface {
+	List(ctx context.Context, limit int) ([]memory.ThreadSummary, error)
+	Inspect(ctx context.Context, thread string) (*memory.ThreadMemory, error)
+	InProcess() bool
 }
 
 // RemediationReader, UsageReader, TraceReader, PostmortemReader and NameLookup are what one incident's page
@@ -91,15 +108,16 @@ type Throttle interface {
 }
 
 var (
-	_ UserStore         = (*users.Store)(nil)
-	_ IncidentReader    = (*incidents.Store)(nil)
-	_ RemediationReader = (*remediation.Store)(nil)
-	_ UsageReader       = (*usage.Store)(nil)
-	_ TraceReader       = (*trace.Store)(nil)
-	_ PostmortemReader  = (*postmortem.Store)(nil)
-	_ OverviewReader    = (*overview.Store)(nil)
-	_ DigestReader      = (*digest.Store)(nil)
-	_ NameLookup        = (*people.Directory)(nil)
-	_ SessionStore      = (*users.Sessions)(nil)
-	_ Throttle          = (*users.Throttle)(nil)
+	_ UserStore          = (*users.Store)(nil)
+	_ IncidentReader     = (*incidents.Store)(nil)
+	_ RemediationReader  = (*remediation.Store)(nil)
+	_ UsageReader        = (*usage.Store)(nil)
+	_ TraceReader        = (*trace.Store)(nil)
+	_ PostmortemReader   = (*postmortem.Store)(nil)
+	_ OverviewReader     = (*overview.Store)(nil)
+	_ DigestReader       = (*digest.Store)(nil)
+	_ NameLookup         = (*people.Directory)(nil)
+	_ ConversationReader = (*memory.Conversation)(nil)
+	_ SessionStore       = (*users.Sessions)(nil)
+	_ Throttle           = (*users.Throttle)(nil)
 )

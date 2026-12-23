@@ -333,7 +333,32 @@ type fakeIncidents struct {
 	detail *incidents.Detail // nil: no such incident
 	kids   []incidents.Child
 	fb     []incidents.FeedbackRow
-	failAt string // the method that fails: Detail, Children or FeedbackOf
+	failAt string // the method that fails: Detail, Children, FeedbackOf, MemoryKeys, MemoryKey or ThreadIncidents
+
+	keyPage    incidents.KeyPage
+	keyDetail  incidents.KeyDetail
+	keyF       incidents.KeyFilter
+	keyAsked   int // MemoryKey calls
+	gotKey     string
+	gotNs      *string
+	byThread   map[string]incidents.ThreadIncident
+	threadsAsk [][]string // each ThreadIncidents call's argument
+}
+
+func (f *fakeIncidents) MemoryKeys(_ context.Context, fl incidents.KeyFilter) (incidents.KeyPage, error) {
+	f.keyF = fl
+	return f.keyPage, f.fails("MemoryKeys")
+}
+
+func (f *fakeIncidents) MemoryKey(_ context.Context, name string, ns *string) (incidents.KeyDetail, error) {
+	f.keyAsked++
+	f.gotKey, f.gotNs = name, ns
+	return f.keyDetail, f.fails("MemoryKey")
+}
+
+func (f *fakeIncidents) ThreadIncidents(_ context.Context, ts []string) (map[string]incidents.ThreadIncident, error) {
+	f.threadsAsk = append(f.threadsAsk, ts)
+	return f.byThread, f.fails("ThreadIncidents")
 }
 
 func (f *fakeIncidents) fails(m string) error {

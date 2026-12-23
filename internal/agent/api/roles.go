@@ -54,6 +54,21 @@ var minRole = map[string]Role{
 	"getClusterInventory": RoleReadOnly,
 	"getClusterModel":     RoleReadOnly,
 	"getTopology":         RoleReadOnly,
+
+	// The pages about the agent itself: its memory, prompts and traces are for those who run it.
+	"listMemoryKeys":       RoleDeveloper,
+	"getMemoryKey":         RoleDeveloper,
+	"listThreads":          RoleDeveloper,
+	"getThread":            RoleDeveloper,
+	"getAgentContext":      RoleDeveloper,
+	"getAgentPrompt":       RoleDeveloper,
+	"getAgentSkill":        RoleDeveloper,
+	"getHarness":           RoleDeveloper,
+	"getHarnessGate":       RoleDeveloper,
+	"getTrace":             RoleDeveloper,
+	"listReplayCandidates": RoleDeveloper,
+	"getBenchHistory":      RoleDeveloper,
+	"getPeople":            RoleAdmin, // who may approve is a claim about access
 }
 
 // roleMiddleware is the strict middleware: the generated code hands it each operation's operationId, so

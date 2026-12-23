@@ -155,6 +155,7 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 		Remediations: remediation.NewStore(a.apiPool), Usage: usage.New(a.apiPool), Trace: trace.NewStore(a.apiPool),
 		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: people.New(a.ext.Slack),
 		Hosts: hostsSource{vm.NewStore(a.apiPool), a}, HostClusters: a.hostClusters(),
+		Conversations: convSource{a}, Recall: a.alertRecall(),
 		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")}
 	a.topologyDeps(&d)
 	srv, err := api.New(d)
@@ -164,6 +165,11 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 	a.api, a.now = srv, time.Now
 	a.pruneThrottle, a.pruneSessions = users.NewThrottle(a.pool).Prune, users.NewSessions(a.pool).Prune
 	return nil
+}
+
+// alertRecall is the agent's own recall, read on the API's pool: one implementation of "what the model reads".
+func (a *Agent) alertRecall() api.RecallReader {
+	return remediation.AlertRecall(incidents.New(a.apiPool, a.reg), remediation.NewStore(a.apiPool), a.reg)
 }
 
 func (a *Agent) dbConfig() db.Config {

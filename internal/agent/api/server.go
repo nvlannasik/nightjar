@@ -36,6 +36,10 @@ type Deps struct {
 	Overview     OverviewReader
 	Digests      DigestReader
 	Names        NameLookup
+	// Recall and Conversations are what the agent remembers: its recall text per alert key, and the window of
+	// each Slack thread (Valkey, or this process). Either nil reads as unreachable.
+	Recall        RecallReader
+	Conversations ConversationReader
 	// Hosts is what the Hosts page reads and HostClusters the clusters it reads them from; both are read only.
 	Hosts        hosts.Source
 	HostClusters hosts.Clusters

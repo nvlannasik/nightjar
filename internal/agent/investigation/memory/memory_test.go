@@ -264,3 +264,12 @@ func TestTSThinkingBlocksSurviveGetAppend(t *testing.T) {
 		t.Fatalf("stored value changed\n got: %s\nwant: %s", got, want)
 	}
 }
+
+func TestInProcessIsWhetherThereIsNoCache(t *testing.T) {
+	if !New(nil).InProcess() {
+		t.Error("no cache is in-process")
+	}
+	if m, _ := redisMemory(t); m.InProcess() {
+		t.Error("a Valkey-backed conversation is not")
+	}
+}

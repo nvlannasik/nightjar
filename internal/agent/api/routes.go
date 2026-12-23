@@ -35,6 +35,19 @@ var routes = []route{
 	{"GET", "/clusters/{name}/inventory", "getClusterInventory"},
 	{"GET", "/clusters/{name}/model", "getClusterModel"},
 	{"GET", "/topology", "getTopology"},
+	{"GET", "/memory/alerts", "listMemoryKeys"},
+	{"GET", "/memory/alerts/key", "getMemoryKey"},
+	{"GET", "/memory/threads", "listThreads"},
+	{"GET", "/memory/threads/{ts}", "getThread"},
+	{"GET", "/agent/context", "getAgentContext"},
+	{"GET", "/agent/prompt", "getAgentPrompt"},
+	{"GET", "/agent/skills/{name}", "getAgentSkill"},
+	{"GET", "/harness", "getHarness"},
+	{"GET", "/harness/gates/{name}", "getHarnessGate"},
+	{"GET", "/traces/{ts}", "getTrace"},
+	{"GET", "/replay/candidates", "listReplayCandidates"},
+	{"GET", "/bench/history", "getBenchHistory"},
+	{"GET", "/people", "getPeople"},
 }
 
 // routeBudgets are the operations that may take longer than requestBudget: the hosts reads keep TS's 25 s

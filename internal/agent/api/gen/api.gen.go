@@ -100,6 +100,27 @@ func (e Role) Valid() bool {
 	}
 }
 
+// Defines values for ThreadMessageRole.
+const (
+	ThreadMessageRoleAgent ThreadMessageRole = "agent"
+	ThreadMessageRoleTool  ThreadMessageRole = "tool"
+	ThreadMessageRoleUser  ThreadMessageRole = "user"
+)
+
+// Valid indicates whether the value is a known member of the ThreadMessageRole enum.
+func (e ThreadMessageRole) Valid() bool {
+	switch e {
+	case ThreadMessageRoleAgent:
+		return true
+	case ThreadMessageRoleTool:
+		return true
+	case ThreadMessageRoleUser:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Tone.
 const (
 	ToneCritical Tone = "critical"
@@ -208,6 +229,89 @@ func (e GetOverviewParamsRange) Valid() bool {
 	}
 }
 
+// AgentContext defines model for AgentContext.
+type AgentContext struct {
+	Backends      []BackendBudget `json:"backends"`
+	Core          CoreBudget      `json:"core"`
+	Effective     EffectiveBudget `json:"effective"`
+	SkillMaxChars int             `json:"skill_max_chars"`
+	Skills        []SkillSummary  `json:"skills"`
+	ToolsError    *string         `json:"tools_error"`
+}
+
+// BackendBudget defines model for BackendBudget.
+type BackendBudget struct {
+	Available int    `json:"available"`
+	Core      int    `json:"core"`
+	Model     string `json:"model"`
+	Name      string `json:"name"`
+	Reserve   int    `json:"reserve"`
+	Tools     int    `json:"tools"`
+	Window    int    `json:"window"`
+}
+
+// BenchAxis defines model for BenchAxis.
+type BenchAxis struct {
+	Name   string `json:"name"`
+	Passed int    `json:"passed"`
+	Seen   int    `json:"seen"`
+}
+
+// BenchCase defines model for BenchCase.
+type BenchCase struct {
+	Attempts int    `json:"attempts"`
+	Excluded int    `json:"excluded"`
+	Id       string `json:"id"`
+	Passed   int    `json:"passed"`
+	Runs     int    `json:"runs"`
+}
+
+// BenchConfig defines model for BenchConfig.
+type BenchConfig struct {
+	Attempts  int     `json:"attempts"`
+	Backends  string  `json:"backends"`
+	CleanRuns int     `json:"clean_runs"`
+	LastAt    string  `json:"last_at"`
+	Passed    int     `json:"passed"`
+	Provider  *string `json:"provider"`
+	Runs      int     `json:"runs"`
+}
+
+// BenchFailure defines model for BenchFailure.
+type BenchFailure struct {
+	Attempt int      `json:"attempt"`
+	Case    string   `json:"case"`
+	Reasons []string `json:"reasons"`
+	Thrown  bool     `json:"thrown"`
+}
+
+// BenchHistory defines model for BenchHistory.
+type BenchHistory struct {
+	ByCase   []BenchCase   `json:"by_case"`
+	ByConfig []BenchConfig `json:"by_config"`
+	Runs     []BenchRun    `json:"runs"`
+}
+
+// BenchRun defines model for BenchRun.
+type BenchRun struct {
+	At       string         `json:"at"`
+	Attempts int            `json:"attempts"`
+	Axes     []BenchAxis    `json:"axes"`
+	Backends *string        `json:"backends"`
+	Cases    int            `json:"cases"`
+	Failures []BenchFailure `json:"failures"`
+	Filter   *string        `json:"filter"`
+
+	// Marks case to mark
+	Marks     map[string]string `json:"marks"`
+	MaxTokens *int              `json:"max_tokens"`
+	Pass1     float64           `json:"pass_1"`
+	PassHatK  float64           `json:"pass_hat_k"`
+	PassK     float64           `json:"pass_k"`
+	Provider  *string           `json:"provider"`
+	Sha       *string           `json:"sha"`
+}
+
 // BudgetPart defines model for BudgetPart.
 type BudgetPart struct {
 	Key   string `json:"key"`
@@ -296,6 +400,14 @@ type Commit struct {
 	Url     string `json:"url"`
 }
 
+// CoreBudget defines model for CoreBudget.
+type CoreBudget struct {
+	Chars    int      `json:"chars"`
+	Lines    int      `json:"lines"`
+	Sections []string `json:"sections"`
+	Tokens   int      `json:"tokens"`
+}
+
 // CreateUserRequest defines model for CreateUserRequest.
 type CreateUserRequest struct {
 	DisplayName *string `json:"display_name,omitempty"`
@@ -313,6 +425,12 @@ type Digest struct {
 
 	// Text Slack mrkdwn
 	Text string `json:"text"`
+}
+
+// EffectiveBudget defines model for EffectiveBudget.
+type EffectiveBudget struct {
+	Available int    `json:"available"`
+	Backend   string `json:"backend"`
 }
 
 // Error defines model for Error.
@@ -374,6 +492,29 @@ type FleetSummary struct {
 	Unreachable []string `json:"unreachable"`
 }
 
+// GateDay defines model for GateDay.
+type GateDay struct {
+	Count int    `json:"count"`
+	Day   string `json:"day"`
+}
+
+// GateEvent defines model for GateEvent.
+type GateEvent struct {
+	CreatedAt  time.Time `json:"created_at"`
+	Detail     string    `json:"detail"`
+	IncidentId *int64    `json:"incident_id"`
+	Outcome    string    `json:"outcome"`
+	ThreadTs   string    `json:"thread_ts"`
+}
+
+// GateRow defines model for GateRow.
+type GateRow struct {
+	D30     int    `json:"d30"`
+	D7      int    `json:"d7"`
+	Name    string `json:"name"`
+	Outcome string `json:"outcome"`
+}
+
 // GitKey defines model for GitKey.
 type GitKey struct {
 	Drift    bool   `json:"drift"`
@@ -381,6 +522,14 @@ type GitKey struct {
 	Key      string `json:"key"`
 	Line     int    `json:"line"`
 	Path     string `json:"path"`
+}
+
+// Harness defines model for Harness.
+type Harness struct {
+	Gates   []GateRow    `json:"gates"`
+	Llm     []LlmLatency `json:"llm"`
+	Runs30d int          `json:"runs_30d"`
+	Runs7d  int          `json:"runs_7d"`
 }
 
 // HarnessEvent defines model for HarnessEvent.
@@ -397,6 +546,13 @@ type HarnessEvent struct {
 	// Run "main" or "sub-1"
 	Run  string `json:"run"`
 	Size *int   `json:"size"`
+}
+
+// HarnessGate defines model for HarnessGate.
+type HarnessGate struct {
+	Daily  []GateDay   `json:"daily"`
+	Events []GateEvent `json:"events"`
+	Name   string      `json:"name"`
 }
 
 // HostAction defines model for HostAction.
@@ -637,6 +793,33 @@ type InventoryWorkload struct {
 	Schedule  *string   `json:"schedule"`
 }
 
+// KeyRemediation defines model for KeyRemediation.
+type KeyRemediation struct {
+	CreatedAt  time.Time `json:"created_at"`
+	IncidentId int64     `json:"incident_id"`
+	Status     string    `json:"status"`
+	Summary    string    `json:"summary"`
+	Verdict    *string   `json:"verdict"`
+}
+
+// LearnedRow defines model for LearnedRow.
+type LearnedRow struct {
+	ActionTaken        *string   `json:"action_taken"`
+	By                 *Person   `json:"by"`
+	ConfirmedRootCause *string   `json:"confirmed_root_cause"`
+	CreatedAt          time.Time `json:"created_at"`
+	IncidentId         int64     `json:"incident_id"`
+	Outcome            *string   `json:"outcome"`
+}
+
+// LlmLatency defines model for LlmLatency.
+type LlmLatency struct {
+	Backend string `json:"backend"`
+	Calls   int    `json:"calls"`
+	P50Ms   int    `json:"p50_ms"`
+	P95Ms   int    `json:"p95_ms"`
+}
+
 // LoginRequest defines model for LoginRequest.
 type LoginRequest struct {
 	Password string `json:"password"`
@@ -666,6 +849,52 @@ type ManagedByType string
 type Me struct {
 	CsrfToken string `json:"csrf_token"`
 	User      User   `json:"user"`
+}
+
+// Member defines model for Member.
+type Member struct {
+	Allowed      bool       `json:"allowed"`
+	Approved     int        `json:"approved"`
+	Approver     bool       `json:"approver"`
+	Deactivated  bool       `json:"deactivated"`
+	Handle       *string    `json:"handle"`
+	Id           string     `json:"id"`
+	LastApproval *time.Time `json:"last_approval"`
+	Listed       bool       `json:"listed"`
+	Name         *string    `json:"name"`
+	OnCall       bool       `json:"on_call"`
+	Rejected     int        `json:"rejected"`
+	Title        *string    `json:"title"`
+}
+
+// MemoryKey defines model for MemoryKey.
+type MemoryKey struct {
+	Alertname    string    `json:"alertname"`
+	LastSeen     time.Time `json:"last_seen"`
+	Learned      int       `json:"learned"`
+	Namespace    *string   `json:"namespace"`
+	Rcas         int       `json:"rcas"`
+	Recovered    int       `json:"recovered"`
+	Remediations int       `json:"remediations"`
+	Worse        int       `json:"worse"`
+}
+
+// MemoryKeyDetail defines model for MemoryKeyDetail.
+type MemoryKeyDetail struct {
+	Alertname string       `json:"alertname"`
+	Learned   []LearnedRow `json:"learned"`
+	Namespace *string      `json:"namespace"`
+	Rcas      []RcaRow     `json:"rcas"`
+
+	// Recall null when recall could not be read
+	Recall       *MemoryRecall    `json:"recall"`
+	Remediations []KeyRemediation `json:"remediations"`
+}
+
+// MemoryRecall defines model for MemoryRecall.
+type MemoryRecall struct {
+	Incidents    string `json:"incidents"`
+	Remediations string `json:"remediations"`
 }
 
 // ModelChange defines model for ModelChange.
@@ -759,6 +988,20 @@ type OverviewBucket string
 // OverviewRange defines model for Overview.Range.
 type OverviewRange string
 
+// People defines model for People.
+type People struct {
+	Members    []Member     `json:"members"`
+	NamesError *string      `json:"names_error"`
+	Policy     PeoplePolicy `json:"policy"`
+}
+
+// PeoplePolicy defines model for PeoplePolicy.
+type PeoplePolicy struct {
+	Approve Rule `json:"approve"`
+	Mention Rule `json:"mention"`
+	Paged   Rule `json:"paged"`
+}
+
 // Person defines model for Person.
 type Person struct {
 	Id   string  `json:"id"`
@@ -784,6 +1027,15 @@ type PostmortemSummary struct {
 	RequestedBy *Person   `json:"requested_by"`
 	Revisions   int       `json:"revisions"`
 	Severity    *string   `json:"severity"`
+}
+
+// RcaRow defines model for RcaRow.
+type RcaRow struct {
+	Confidence *string   `json:"confidence"`
+	CreatedAt  time.Time `json:"created_at"`
+	IncidentId int64     `json:"incident_id"`
+	RootCause  *string   `json:"root_cause"`
+	Severity   *string   `json:"severity"`
 }
 
 // RecurringAlert defines model for RecurringAlert.
@@ -819,6 +1071,19 @@ type RemediationCheck struct {
 	Verdict   *string    `json:"verdict"`
 }
 
+// ReplayCandidate defines model for ReplayCandidate.
+type ReplayCandidate struct {
+	Alertname  string    `json:"alertname"`
+	Confirmed  bool      `json:"confirmed"`
+	CreatedAt  time.Time `json:"created_at"`
+	Gates      []string  `json:"gates"`
+	IncidentId int64     `json:"incident_id"`
+	Namespace  *string   `json:"namespace"`
+	NotFixed   bool      `json:"not_fixed"`
+	Rejected   bool      `json:"rejected"`
+	ThreadTs   string    `json:"thread_ts"`
+}
+
 // Role defines model for Role.
 type Role string
 
@@ -828,6 +1093,16 @@ type RootDisk struct {
 	DaysToFull   *float64 `json:"days_to_full"`
 	Forecast     *string  `json:"forecast"`
 	UsedPercent  float64  `json:"used_percent"`
+}
+
+// Rule defines model for Rule.
+type Rule struct {
+	Count int  `json:"count"`
+	Open  bool `json:"open"`
+
+	// Setting the environment variable that closes it
+	Setting   string `json:"setting"`
+	ViaOnCall bool   `json:"via_on_call"`
 }
 
 // SeriesPoint defines model for SeriesPoint.
@@ -848,10 +1123,89 @@ type SeverityCount struct {
 	Severity string `json:"severity"`
 }
 
+// Skill defines model for Skill.
+type Skill struct {
+	Always      bool   `json:"always"`
+	Body        string `json:"body"`
+	Chars       int    `json:"chars"`
+	Description string `json:"description"`
+	MaxChars    int    `json:"max_chars"`
+	Name        string `json:"name"`
+	When        string `json:"when"`
+}
+
+// SkillSummary defines model for SkillSummary.
+type SkillSummary struct {
+	Always      bool   `json:"always"`
+	Chars       int    `json:"chars"`
+	Description string `json:"description"`
+	Name        string `json:"name"`
+	When        string `json:"when"`
+}
+
 // SlackThread defines model for SlackThread.
 type SlackThread struct {
 	Channel  string `json:"channel"`
 	ThreadTs string `json:"thread_ts"`
+}
+
+// Thread defines model for Thread.
+type Thread struct {
+	Held       bool            `json:"held"`
+	Incident   *ThreadIncident `json:"incident"`
+	Messages   []ThreadMessage `json:"messages"`
+	RcaSent    bool            `json:"rca_sent"`
+	Skills     []string        `json:"skills"`
+	ThreadTs   string          `json:"thread_ts"`
+	TtlSeconds *int64          `json:"ttl_seconds"`
+}
+
+// ThreadCall defines model for ThreadCall.
+type ThreadCall struct {
+	// Input the arguments as JSON text
+	Input string `json:"input"`
+	Name  string `json:"name"`
+}
+
+// ThreadIncident defines model for ThreadIncident.
+type ThreadIncident struct {
+	Alertname string  `json:"alertname"`
+	Id        int64   `json:"id"`
+	Resolved  bool    `json:"resolved"`
+	Severity  *string `json:"severity"`
+}
+
+// ThreadMessage defines model for ThreadMessage.
+type ThreadMessage struct {
+	Calls []ThreadCall `json:"calls"`
+
+	// Other the types of the blocks that are none of these
+	Other   []string          `json:"other"`
+	Results []ThreadResult    `json:"results"`
+	Role    ThreadMessageRole `json:"role"`
+	Texts   []string          `json:"texts"`
+}
+
+// ThreadMessageRole defines model for ThreadMessage.Role.
+type ThreadMessageRole string
+
+// ThreadResult defines model for ThreadResult.
+type ThreadResult struct {
+	// FirstLine cut to 160 characters
+	FirstLine string `json:"first_line"`
+
+	// Size characters
+	Size int `json:"size"`
+}
+
+// ThreadSummary defines model for ThreadSummary.
+type ThreadSummary struct {
+	Incident   *ThreadIncident `json:"incident"`
+	Messages   int             `json:"messages"`
+	RcaSent    bool            `json:"rca_sent"`
+	Skills     []string        `json:"skills"`
+	ThreadTs   string          `json:"thread_ts"`
+	TtlSeconds *int64          `json:"ttl_seconds"`
 }
 
 // TokenLine defines model for TokenLine.
@@ -926,6 +1280,31 @@ type TopologyNode struct {
 	Meta       string          `json:"meta"`
 }
 
+// Trace defines model for Trace.
+type Trace struct {
+	Events   []TraceEvent    `json:"events"`
+	Feedback []TraceFeedback `json:"feedback"`
+	ThreadTs string          `json:"thread_ts"`
+}
+
+// TraceEvent defines model for TraceEvent.
+type TraceEvent struct {
+	CreatedAt time.Time      `json:"created_at"`
+	Kind      string         `json:"kind"`
+	Name      *string        `json:"name"`
+	Outcome   *string        `json:"outcome"`
+	Payload   map[string]any `json:"payload"`
+	Seq       int            `json:"seq"`
+	ThreadTs  string         `json:"thread_ts"`
+}
+
+// TraceFeedback defines model for TraceFeedback.
+type TraceFeedback struct {
+	ActionTaken        *string `json:"action_taken"`
+	ConfirmedRootCause *string `json:"confirmed_root_cause"`
+	Outcome            *string `json:"outcome"`
+}
+
 // UpdateUserRequest defines model for UpdateUserRequest.
 type UpdateUserRequest struct {
 	Disabled    *bool   `json:"disabled,omitempty"`
@@ -970,6 +1349,19 @@ type ListIncidentsParamsState string
 // ListIncidentsParamsVerdict defines parameters for ListIncidents.
 type ListIncidentsParamsVerdict string
 
+// ListMemoryKeysParams defines parameters for ListMemoryKeys.
+type ListMemoryKeysParams struct {
+	Alertname *string `form:"alertname,omitempty" json:"alertname,omitempty"`
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+	Page      *int    `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// GetMemoryKeyParams defines parameters for GetMemoryKey.
+type GetMemoryKeyParams struct {
+	Name string  `form:"name" json:"name"`
+	Ns   *string `form:"ns,omitempty" json:"ns,omitempty"`
+}
+
 // GetOverviewParams defines parameters for GetOverview.
 type GetOverviewParams struct {
 	Range *GetOverviewParamsRange `form:"range,omitempty" json:"range,omitempty"`
@@ -977,6 +1369,11 @@ type GetOverviewParams struct {
 
 // GetOverviewParamsRange defines parameters for GetOverview.
 type GetOverviewParamsRange string
+
+// ListReplayCandidatesParams defines parameters for ListReplayCandidates.
+type ListReplayCandidatesParams struct {
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginRequest
@@ -996,6 +1393,15 @@ type SetUserPasswordJSONRequestBody = SetPasswordRequest
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
+	// (GET /agent/context)
+	GetAgentContext(w http.ResponseWriter, r *http.Request)
+
+	// (GET /agent/prompt)
+	GetAgentPrompt(w http.ResponseWriter, r *http.Request)
+
+	// (GET /agent/skills/{name})
+	GetAgentSkill(w http.ResponseWriter, r *http.Request, name string)
+
 	// (POST /auth/login)
 	Login(w http.ResponseWriter, r *http.Request)
 
@@ -1007,6 +1413,9 @@ type ServerInterface interface {
 
 	// (POST /auth/password)
 	ChangeOwnPassword(w http.ResponseWriter, r *http.Request)
+
+	// (GET /bench/history)
+	GetBenchHistory(w http.ResponseWriter, r *http.Request)
 
 	// (GET /clusters)
 	ListClusters(w http.ResponseWriter, r *http.Request)
@@ -1022,6 +1431,12 @@ type ServerInterface interface {
 
 	// (GET /digests)
 	ListDigests(w http.ResponseWriter, r *http.Request)
+
+	// (GET /harness)
+	GetHarness(w http.ResponseWriter, r *http.Request)
+
+	// (GET /harness/gates/{name})
+	GetHarnessGate(w http.ResponseWriter, r *http.Request, name string)
 
 	// (GET /hosts)
 	ListHosts(w http.ResponseWriter, r *http.Request)
@@ -1044,14 +1459,35 @@ type ServerInterface interface {
 	// (GET /incidents/{id}/postmortem)
 	GetPostmortem(w http.ResponseWriter, r *http.Request, id int64)
 
+	// (GET /memory/alerts)
+	ListMemoryKeys(w http.ResponseWriter, r *http.Request, params ListMemoryKeysParams)
+
+	// (GET /memory/alerts/key)
+	GetMemoryKey(w http.ResponseWriter, r *http.Request, params GetMemoryKeyParams)
+
+	// (GET /memory/threads)
+	ListThreads(w http.ResponseWriter, r *http.Request)
+
+	// (GET /memory/threads/{ts})
+	GetThread(w http.ResponseWriter, r *http.Request, ts string)
+
 	// (GET /overview)
 	GetOverview(w http.ResponseWriter, r *http.Request, params GetOverviewParams)
+
+	// (GET /people)
+	GetPeople(w http.ResponseWriter, r *http.Request)
 
 	// (GET /postmortems)
 	ListPostmortems(w http.ResponseWriter, r *http.Request)
 
+	// (GET /replay/candidates)
+	ListReplayCandidates(w http.ResponseWriter, r *http.Request, params ListReplayCandidatesParams)
+
 	// (GET /topology)
 	GetTopology(w http.ResponseWriter, r *http.Request)
+
+	// (GET /traces/{ts})
+	GetTrace(w http.ResponseWriter, r *http.Request, ts string)
 
 	// (GET /users)
 	ListUsers(w http.ResponseWriter, r *http.Request)
@@ -1080,6 +1516,60 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// GetAgentContext operation middleware
+func (siw *ServerInterfaceWrapper) GetAgentContext(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAgentContext(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAgentPrompt operation middleware
+func (siw *ServerInterfaceWrapper) GetAgentPrompt(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAgentPrompt(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAgentSkill operation middleware
+func (siw *ServerInterfaceWrapper) GetAgentSkill(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAgentSkill(w, r, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // Login operation middleware
 func (siw *ServerInterfaceWrapper) Login(w http.ResponseWriter, r *http.Request) {
@@ -1128,6 +1618,20 @@ func (siw *ServerInterfaceWrapper) ChangeOwnPassword(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ChangeOwnPassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetBenchHistory operation middleware
+func (siw *ServerInterfaceWrapper) GetBenchHistory(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetBenchHistory(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1234,6 +1738,46 @@ func (siw *ServerInterfaceWrapper) ListDigests(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListDigests(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetHarness operation middleware
+func (siw *ServerInterfaceWrapper) GetHarness(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetHarness(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetHarnessGate operation middleware
+func (siw *ServerInterfaceWrapper) GetHarnessGate(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetHarnessGate(w, r, name)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1512,6 +2056,151 @@ func (siw *ServerInterfaceWrapper) GetPostmortem(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListMemoryKeys operation middleware
+func (siw *ServerInterfaceWrapper) ListMemoryKeys(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMemoryKeysParams
+
+	// ------------- Optional query parameter "alertname" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "alertname", r.URL.Query(), &params.Alertname, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "alertname"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "alertname", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "namespace" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "namespace", r.URL.Query(), &params.Namespace, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "namespace"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "namespace", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "page"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMemoryKeys(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMemoryKey operation middleware
+func (siw *ServerInterfaceWrapper) GetMemoryKey(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMemoryKeyParams
+
+	// ------------- Required query parameter "name" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "name", r.URL.Query(), &params.Name, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "name"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "ns" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ns", r.URL.Query(), &params.Ns, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "ns"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ns", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMemoryKey(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListThreads operation middleware
+func (siw *ServerInterfaceWrapper) ListThreads(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListThreads(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetThread operation middleware
+func (siw *ServerInterfaceWrapper) GetThread(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "ts" -------------
+	var ts string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "ts", r.PathValue("ts"), &ts, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ts", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetThread(w, r, ts)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetOverview operation middleware
 func (siw *ServerInterfaceWrapper) GetOverview(w http.ResponseWriter, r *http.Request) {
 
@@ -1545,6 +2234,20 @@ func (siw *ServerInterfaceWrapper) GetOverview(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetPeople operation middleware
+func (siw *ServerInterfaceWrapper) GetPeople(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPeople(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListPostmortems operation middleware
 func (siw *ServerInterfaceWrapper) ListPostmortems(w http.ResponseWriter, r *http.Request) {
 
@@ -1559,11 +2262,70 @@ func (siw *ServerInterfaceWrapper) ListPostmortems(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// ListReplayCandidates operation middleware
+func (siw *ServerInterfaceWrapper) ListReplayCandidates(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListReplayCandidatesParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListReplayCandidates(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetTopology operation middleware
 func (siw *ServerInterfaceWrapper) GetTopology(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetTopology(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetTrace operation middleware
+func (siw *ServerInterfaceWrapper) GetTrace(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "ts" -------------
+	var ts string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "ts", r.PathValue("ts"), &ts, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ts", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetTrace(w, r, ts)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1850,11 +2612,233 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters", wrapper.ListClusters)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters/{name}/inventory", wrapper.GetClusterInventory)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/clusters/{name}/model", wrapper.GetClusterModel)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/alerts", wrapper.ListMemoryKeys)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/alerts/key", wrapper.GetMemoryKey)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/threads", wrapper.ListThreads)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/threads/{ts}", wrapper.GetThread)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/agent/context", wrapper.GetAgentContext)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/agent/prompt", wrapper.GetAgentPrompt)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/agent/skills/{name}", wrapper.GetAgentSkill)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/harness", wrapper.GetHarness)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/harness/gates/{name}", wrapper.GetHarnessGate)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/traces/{ts}", wrapper.GetTrace)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/replay/candidates", wrapper.ListReplayCandidates)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/bench/history", wrapper.GetBenchHistory)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/people", wrapper.GetPeople)
 
 	return m
 }
 
 type ErrorJSONResponse Error
+
+type GetAgentContextRequestObject struct {
+}
+
+type GetAgentContextResponseObject interface {
+	VisitGetAgentContextResponse(w http.ResponseWriter) error
+}
+
+type GetAgentContext200JSONResponse AgentContext
+
+func (response GetAgentContext200JSONResponse) VisitGetAgentContextResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentContext401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetAgentContext401JSONResponse) VisitGetAgentContextResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentContext403JSONResponse Error
+
+func (response GetAgentContext403JSONResponse) VisitGetAgentContextResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentContext503JSONResponse Error
+
+func (response GetAgentContext503JSONResponse) VisitGetAgentContextResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentPromptRequestObject struct {
+}
+
+type GetAgentPromptResponseObject interface {
+	VisitGetAgentPromptResponse(w http.ResponseWriter) error
+}
+
+type GetAgentPrompt200JSONResponse struct {
+	Body   string `json:"body"`
+	Chars  int    `json:"chars"`
+	Lines  int    `json:"lines"`
+	Tokens int    `json:"tokens"`
+}
+
+func (response GetAgentPrompt200JSONResponse) VisitGetAgentPromptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentPrompt401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetAgentPrompt401JSONResponse) VisitGetAgentPromptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentPrompt403JSONResponse Error
+
+func (response GetAgentPrompt403JSONResponse) VisitGetAgentPromptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentPrompt503JSONResponse Error
+
+func (response GetAgentPrompt503JSONResponse) VisitGetAgentPromptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentSkillRequestObject struct {
+	Name string `json:"name"`
+}
+
+type GetAgentSkillResponseObject interface {
+	VisitGetAgentSkillResponse(w http.ResponseWriter) error
+}
+
+type GetAgentSkill200JSONResponse Skill
+
+func (response GetAgentSkill200JSONResponse) VisitGetAgentSkillResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentSkill401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetAgentSkill401JSONResponse) VisitGetAgentSkillResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentSkill403JSONResponse Error
+
+func (response GetAgentSkill403JSONResponse) VisitGetAgentSkillResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentSkill404JSONResponse Error
+
+func (response GetAgentSkill404JSONResponse) VisitGetAgentSkillResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAgentSkill503JSONResponse Error
+
+func (response GetAgentSkill503JSONResponse) VisitGetAgentSkillResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type LoginRequestObject struct {
 	Body *LoginJSONRequestBody
@@ -2052,6 +3036,69 @@ func (response ChangeOwnPassword422JSONResponse) VisitChangeOwnPasswordResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBenchHistoryRequestObject struct {
+}
+
+type GetBenchHistoryResponseObject interface {
+	VisitGetBenchHistoryResponse(w http.ResponseWriter) error
+}
+
+type GetBenchHistory200JSONResponse BenchHistory
+
+func (response GetBenchHistory200JSONResponse) VisitGetBenchHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBenchHistory401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetBenchHistory401JSONResponse) VisitGetBenchHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBenchHistory403JSONResponse Error
+
+func (response GetBenchHistory403JSONResponse) VisitGetBenchHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBenchHistory503JSONResponse Error
+
+func (response GetBenchHistory503JSONResponse) VisitGetBenchHistoryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2397,6 +3444,147 @@ func (response ListDigests403JSONResponse) VisitListDigestsResponse(w http.Respo
 type ListDigests503JSONResponse Error
 
 func (response ListDigests503JSONResponse) VisitListDigestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarnessRequestObject struct {
+}
+
+type GetHarnessResponseObject interface {
+	VisitGetHarnessResponse(w http.ResponseWriter) error
+}
+
+type GetHarness200JSONResponse Harness
+
+func (response GetHarness200JSONResponse) VisitGetHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarness401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetHarness401JSONResponse) VisitGetHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarness403JSONResponse Error
+
+func (response GetHarness403JSONResponse) VisitGetHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarness503JSONResponse Error
+
+func (response GetHarness503JSONResponse) VisitGetHarnessResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarnessGateRequestObject struct {
+	Name string `json:"name"`
+}
+
+type GetHarnessGateResponseObject interface {
+	VisitGetHarnessGateResponse(w http.ResponseWriter) error
+}
+
+type GetHarnessGate200JSONResponse HarnessGate
+
+func (response GetHarnessGate200JSONResponse) VisitGetHarnessGateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarnessGate401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetHarnessGate401JSONResponse) VisitGetHarnessGateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarnessGate403JSONResponse Error
+
+func (response GetHarnessGate403JSONResponse) VisitGetHarnessGateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarnessGate404JSONResponse Error
+
+func (response GetHarnessGate404JSONResponse) VisitGetHarnessGateResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetHarnessGate503JSONResponse Error
+
+func (response GetHarnessGate503JSONResponse) VisitGetHarnessGateResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
@@ -2931,6 +4119,311 @@ func (response GetPostmortem503JSONResponse) VisitGetPostmortemResponse(w http.R
 	return err
 }
 
+type ListMemoryKeysRequestObject struct {
+	Params ListMemoryKeysParams
+}
+
+type ListMemoryKeysResponseObject interface {
+	VisitListMemoryKeysResponse(w http.ResponseWriter) error
+}
+
+type ListMemoryKeys200JSONResponse struct {
+	HasMore bool        `json:"has_more"`
+	Items   []MemoryKey `json:"items"`
+	Total   int         `json:"total"`
+}
+
+func (response ListMemoryKeys200JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMemoryKeys401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListMemoryKeys401JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMemoryKeys403JSONResponse Error
+
+func (response ListMemoryKeys403JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMemoryKeys422JSONResponse Error
+
+func (response ListMemoryKeys422JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListMemoryKeys503JSONResponse Error
+
+func (response ListMemoryKeys503JSONResponse) VisitListMemoryKeysResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMemoryKeyRequestObject struct {
+	Params GetMemoryKeyParams
+}
+
+type GetMemoryKeyResponseObject interface {
+	VisitGetMemoryKeyResponse(w http.ResponseWriter) error
+}
+
+type GetMemoryKey200JSONResponse MemoryKeyDetail
+
+func (response GetMemoryKey200JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMemoryKey401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetMemoryKey401JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMemoryKey403JSONResponse Error
+
+func (response GetMemoryKey403JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMemoryKey422JSONResponse Error
+
+func (response GetMemoryKey422JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetMemoryKey503JSONResponse Error
+
+func (response GetMemoryKey503JSONResponse) VisitGetMemoryKeyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListThreadsRequestObject struct {
+}
+
+type ListThreadsResponseObject interface {
+	VisitListThreadsResponse(w http.ResponseWriter) error
+}
+
+type ListThreads200JSONResponse struct {
+	// InMemory the conversations live in this process
+	InMemory bool            `json:"in_memory"`
+	Items    []ThreadSummary `json:"items"`
+}
+
+func (response ListThreads200JSONResponse) VisitListThreadsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListThreads401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListThreads401JSONResponse) VisitListThreadsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListThreads403JSONResponse Error
+
+func (response ListThreads403JSONResponse) VisitListThreadsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListThreads503JSONResponse Error
+
+func (response ListThreads503JSONResponse) VisitListThreadsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThreadRequestObject struct {
+	Ts string `json:"ts"`
+}
+
+type GetThreadResponseObject interface {
+	VisitGetThreadResponse(w http.ResponseWriter) error
+}
+
+type GetThread200JSONResponse Thread
+
+func (response GetThread200JSONResponse) VisitGetThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThread401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetThread401JSONResponse) VisitGetThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThread403JSONResponse Error
+
+func (response GetThread403JSONResponse) VisitGetThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThread404JSONResponse Error
+
+func (response GetThread404JSONResponse) VisitGetThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetThread503JSONResponse Error
+
+func (response GetThread503JSONResponse) VisitGetThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetOverviewRequestObject struct {
 	Params GetOverviewParams
 }
@@ -3009,6 +4502,69 @@ func (response GetOverview503JSONResponse) VisitGetOverviewResponse(w http.Respo
 	return err
 }
 
+type GetPeopleRequestObject struct {
+}
+
+type GetPeopleResponseObject interface {
+	VisitGetPeopleResponse(w http.ResponseWriter) error
+}
+
+type GetPeople200JSONResponse People
+
+func (response GetPeople200JSONResponse) VisitGetPeopleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPeople401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetPeople401JSONResponse) VisitGetPeopleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPeople403JSONResponse Error
+
+func (response GetPeople403JSONResponse) VisitGetPeopleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetPeople503JSONResponse Error
+
+func (response GetPeople503JSONResponse) VisitGetPeopleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPostmortemsRequestObject struct {
 }
 
@@ -3074,6 +4630,87 @@ func (response ListPostmortems503JSONResponse) VisitListPostmortemsResponse(w ht
 	return err
 }
 
+type ListReplayCandidatesRequestObject struct {
+	Params ListReplayCandidatesParams
+}
+
+type ListReplayCandidatesResponseObject interface {
+	VisitListReplayCandidatesResponse(w http.ResponseWriter) error
+}
+
+type ListReplayCandidates200JSONResponse struct {
+	Days  int               `json:"days"`
+	Items []ReplayCandidate `json:"items"`
+}
+
+func (response ListReplayCandidates200JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReplayCandidates401JSONResponse struct{ ErrorJSONResponse }
+
+func (response ListReplayCandidates401JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReplayCandidates403JSONResponse Error
+
+func (response ListReplayCandidates403JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReplayCandidates422JSONResponse Error
+
+func (response ListReplayCandidates422JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListReplayCandidates503JSONResponse Error
+
+func (response ListReplayCandidates503JSONResponse) VisitListReplayCandidatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetTopologyRequestObject struct {
 }
 
@@ -3126,6 +4763,98 @@ func (response GetTopology403JSONResponse) VisitGetTopologyResponse(w http.Respo
 type GetTopology503JSONResponse Error
 
 func (response GetTopology503JSONResponse) VisitGetTopologyResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTraceRequestObject struct {
+	Ts string `json:"ts"`
+}
+
+type GetTraceResponseObject interface {
+	VisitGetTraceResponse(w http.ResponseWriter) error
+}
+
+type GetTrace200JSONResponse Trace
+
+func (response GetTrace200JSONResponse) VisitGetTraceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrace401JSONResponse struct{ ErrorJSONResponse }
+
+func (response GetTrace401JSONResponse) VisitGetTraceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrace403JSONResponse Error
+
+func (response GetTrace403JSONResponse) VisitGetTraceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrace404JSONResponse Error
+
+func (response GetTrace404JSONResponse) VisitGetTraceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrace413JSONResponse Error
+
+func (response GetTrace413JSONResponse) VisitGetTraceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(413)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrace503JSONResponse Error
+
+func (response GetTrace503JSONResponse) VisitGetTraceResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
@@ -3599,6 +5328,15 @@ func (response RevokeUserSessions404JSONResponse) VisitRevokeUserSessionsRespons
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 
+	// (GET /agent/context)
+	GetAgentContext(ctx context.Context, request GetAgentContextRequestObject) (GetAgentContextResponseObject, error)
+
+	// (GET /agent/prompt)
+	GetAgentPrompt(ctx context.Context, request GetAgentPromptRequestObject) (GetAgentPromptResponseObject, error)
+
+	// (GET /agent/skills/{name})
+	GetAgentSkill(ctx context.Context, request GetAgentSkillRequestObject) (GetAgentSkillResponseObject, error)
+
 	// (POST /auth/login)
 	Login(ctx context.Context, request LoginRequestObject) (LoginResponseObject, error)
 
@@ -3610,6 +5348,9 @@ type StrictServerInterface interface {
 
 	// (POST /auth/password)
 	ChangeOwnPassword(ctx context.Context, request ChangeOwnPasswordRequestObject) (ChangeOwnPasswordResponseObject, error)
+
+	// (GET /bench/history)
+	GetBenchHistory(ctx context.Context, request GetBenchHistoryRequestObject) (GetBenchHistoryResponseObject, error)
 
 	// (GET /clusters)
 	ListClusters(ctx context.Context, request ListClustersRequestObject) (ListClustersResponseObject, error)
@@ -3625,6 +5366,12 @@ type StrictServerInterface interface {
 
 	// (GET /digests)
 	ListDigests(ctx context.Context, request ListDigestsRequestObject) (ListDigestsResponseObject, error)
+
+	// (GET /harness)
+	GetHarness(ctx context.Context, request GetHarnessRequestObject) (GetHarnessResponseObject, error)
+
+	// (GET /harness/gates/{name})
+	GetHarnessGate(ctx context.Context, request GetHarnessGateRequestObject) (GetHarnessGateResponseObject, error)
 
 	// (GET /hosts)
 	ListHosts(ctx context.Context, request ListHostsRequestObject) (ListHostsResponseObject, error)
@@ -3647,14 +5394,35 @@ type StrictServerInterface interface {
 	// (GET /incidents/{id}/postmortem)
 	GetPostmortem(ctx context.Context, request GetPostmortemRequestObject) (GetPostmortemResponseObject, error)
 
+	// (GET /memory/alerts)
+	ListMemoryKeys(ctx context.Context, request ListMemoryKeysRequestObject) (ListMemoryKeysResponseObject, error)
+
+	// (GET /memory/alerts/key)
+	GetMemoryKey(ctx context.Context, request GetMemoryKeyRequestObject) (GetMemoryKeyResponseObject, error)
+
+	// (GET /memory/threads)
+	ListThreads(ctx context.Context, request ListThreadsRequestObject) (ListThreadsResponseObject, error)
+
+	// (GET /memory/threads/{ts})
+	GetThread(ctx context.Context, request GetThreadRequestObject) (GetThreadResponseObject, error)
+
 	// (GET /overview)
 	GetOverview(ctx context.Context, request GetOverviewRequestObject) (GetOverviewResponseObject, error)
+
+	// (GET /people)
+	GetPeople(ctx context.Context, request GetPeopleRequestObject) (GetPeopleResponseObject, error)
 
 	// (GET /postmortems)
 	ListPostmortems(ctx context.Context, request ListPostmortemsRequestObject) (ListPostmortemsResponseObject, error)
 
+	// (GET /replay/candidates)
+	ListReplayCandidates(ctx context.Context, request ListReplayCandidatesRequestObject) (ListReplayCandidatesResponseObject, error)
+
 	// (GET /topology)
 	GetTopology(ctx context.Context, request GetTopologyRequestObject) (GetTopologyResponseObject, error)
+
+	// (GET /traces/{ts})
+	GetTrace(ctx context.Context, request GetTraceRequestObject) (GetTraceResponseObject, error)
 
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -3715,6 +5483,80 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// GetAgentContext operation middleware
+func (sh *strictHandler) GetAgentContext(w http.ResponseWriter, r *http.Request) {
+	var request GetAgentContextRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAgentContext(ctx, request.(GetAgentContextRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAgentContext")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAgentContextResponseObject); ok {
+		if err := validResponse.VisitGetAgentContextResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAgentPrompt operation middleware
+func (sh *strictHandler) GetAgentPrompt(w http.ResponseWriter, r *http.Request) {
+	var request GetAgentPromptRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAgentPrompt(ctx, request.(GetAgentPromptRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAgentPrompt")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAgentPromptResponseObject); ok {
+		if err := validResponse.VisitGetAgentPromptResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAgentSkill operation middleware
+func (sh *strictHandler) GetAgentSkill(w http.ResponseWriter, r *http.Request, name string) {
+	var request GetAgentSkillRequestObject
+
+	request.Name = name
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAgentSkill(ctx, request.(GetAgentSkillRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAgentSkill")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAgentSkillResponseObject); ok {
+		if err := validResponse.VisitGetAgentSkillResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // Login operation middleware
@@ -3820,6 +5662,30 @@ func (sh *strictHandler) ChangeOwnPassword(w http.ResponseWriter, r *http.Reques
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ChangeOwnPasswordResponseObject); ok {
 		if err := validResponse.VisitChangeOwnPasswordResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetBenchHistory operation middleware
+func (sh *strictHandler) GetBenchHistory(w http.ResponseWriter, r *http.Request) {
+	var request GetBenchHistoryRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetBenchHistory(ctx, request.(GetBenchHistoryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetBenchHistory")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetBenchHistoryResponseObject); ok {
+		if err := validResponse.VisitGetBenchHistoryResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -3946,6 +5812,56 @@ func (sh *strictHandler) ListDigests(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListDigestsResponseObject); ok {
 		if err := validResponse.VisitListDigestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetHarness operation middleware
+func (sh *strictHandler) GetHarness(w http.ResponseWriter, r *http.Request) {
+	var request GetHarnessRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetHarness(ctx, request.(GetHarnessRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetHarness")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetHarnessResponseObject); ok {
+		if err := validResponse.VisitGetHarnessResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetHarnessGate operation middleware
+func (sh *strictHandler) GetHarnessGate(w http.ResponseWriter, r *http.Request, name string) {
+	var request GetHarnessGateRequestObject
+
+	request.Name = name
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetHarnessGate(ctx, request.(GetHarnessGateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetHarnessGate")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetHarnessGateResponseObject); ok {
+		if err := validResponse.VisitGetHarnessGateResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -4131,6 +6047,108 @@ func (sh *strictHandler) GetPostmortem(w http.ResponseWriter, r *http.Request, i
 	}
 }
 
+// ListMemoryKeys operation middleware
+func (sh *strictHandler) ListMemoryKeys(w http.ResponseWriter, r *http.Request, params ListMemoryKeysParams) {
+	var request ListMemoryKeysRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListMemoryKeys(ctx, request.(ListMemoryKeysRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMemoryKeys")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListMemoryKeysResponseObject); ok {
+		if err := validResponse.VisitListMemoryKeysResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetMemoryKey operation middleware
+func (sh *strictHandler) GetMemoryKey(w http.ResponseWriter, r *http.Request, params GetMemoryKeyParams) {
+	var request GetMemoryKeyRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetMemoryKey(ctx, request.(GetMemoryKeyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMemoryKey")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetMemoryKeyResponseObject); ok {
+		if err := validResponse.VisitGetMemoryKeyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListThreads operation middleware
+func (sh *strictHandler) ListThreads(w http.ResponseWriter, r *http.Request) {
+	var request ListThreadsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListThreads(ctx, request.(ListThreadsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListThreads")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListThreadsResponseObject); ok {
+		if err := validResponse.VisitListThreadsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetThread operation middleware
+func (sh *strictHandler) GetThread(w http.ResponseWriter, r *http.Request, ts string) {
+	var request GetThreadRequestObject
+
+	request.Ts = ts
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetThread(ctx, request.(GetThreadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetThread")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetThreadResponseObject); ok {
+		if err := validResponse.VisitGetThreadResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetOverview operation middleware
 func (sh *strictHandler) GetOverview(w http.ResponseWriter, r *http.Request, params GetOverviewParams) {
 	var request GetOverviewRequestObject
@@ -4150,6 +6168,30 @@ func (sh *strictHandler) GetOverview(w http.ResponseWriter, r *http.Request, par
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetOverviewResponseObject); ok {
 		if err := validResponse.VisitGetOverviewResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetPeople operation middleware
+func (sh *strictHandler) GetPeople(w http.ResponseWriter, r *http.Request) {
+	var request GetPeopleRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetPeople(ctx, request.(GetPeopleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPeople")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetPeopleResponseObject); ok {
+		if err := validResponse.VisitGetPeopleResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -4181,6 +6223,32 @@ func (sh *strictHandler) ListPostmortems(w http.ResponseWriter, r *http.Request)
 	}
 }
 
+// ListReplayCandidates operation middleware
+func (sh *strictHandler) ListReplayCandidates(w http.ResponseWriter, r *http.Request, params ListReplayCandidatesParams) {
+	var request ListReplayCandidatesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ListReplayCandidates(ctx, request.(ListReplayCandidatesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListReplayCandidates")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListReplayCandidatesResponseObject); ok {
+		if err := validResponse.VisitListReplayCandidatesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetTopology operation middleware
 func (sh *strictHandler) GetTopology(w http.ResponseWriter, r *http.Request) {
 	var request GetTopologyRequestObject
@@ -4198,6 +6266,32 @@ func (sh *strictHandler) GetTopology(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetTopologyResponseObject); ok {
 		if err := validResponse.VisitGetTopologyResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetTrace operation middleware
+func (sh *strictHandler) GetTrace(w http.ResponseWriter, r *http.Request, ts string) {
+	var request GetTraceRequestObject
+
+	request.Ts = ts
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetTrace(ctx, request.(GetTraceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTrace")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetTraceResponseObject); ok {
+		if err := validResponse.VisitGetTraceResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

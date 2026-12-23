@@ -78,6 +78,9 @@ func New(c cache.Client) *Conversation {
 		skills: map[string][]string{}, clusters: map[string]string{}, vms: map[string]string{}}
 }
 
+// InProcess reports that the threads live in this process, with no expiry, not in Valkey.
+func (m *Conversation) InProcess() bool { return m.c == nil }
+
 func key(prefix, thread string) string { return prefix + ":" + thread }
 
 // Get returns the stored window. A corrupt cache entry is dropped (logged), not returned as an

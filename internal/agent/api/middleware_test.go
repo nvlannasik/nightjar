@@ -12,7 +12,13 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-func routeURL(rt route) string { return "/api/v1" + strings.ReplaceAll(rt.pattern, "{id}", "1") }
+func routeURL(rt route) string {
+	u := "/api/v1" + strings.ReplaceAll(rt.pattern, "{id}", "1")
+	if rt.op == "getMemoryKey" { // a required query parameter is bound before the role check runs
+		u += "?name=x"
+	}
+	return u
+}
 
 func codeOf(rec *httptest.ResponseRecorder) string {
 	var b struct {

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nvlannasik/nightjar/internal/agent/cluster"
 	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
@@ -25,8 +26,18 @@ type RecallRow struct {
 // so a multi-cluster recall surfaces only the SAME cluster's rows (NULL reads as local); nil = no
 // cluster predicate. Errors are logged and read as no rows.
 func (s *Store) RecallForAlert(ctx context.Context, alertname string, namespace *string, limit int, scope *incidents.Scope) []RecallRow {
-	if s.pool == nil {
+	rows, err := s.recallRows(ctx, alertname, namespace, limit, scope)
+	if err != nil {
+		slog.Error("[remediation] recallForAlert failed", "error", err)
 		return nil
+	}
+	return rows
+}
+
+// recallRows is RecallForAlert with its failure kept.
+func (s *Store) recallRows(ctx context.Context, alertname string, namespace *string, limit int, scope *incidents.Scope) ([]RecallRow, error) {
+	if s.pool == nil {
+		return nil, nil
 	}
 	sql := `SELECT r.params->>'summary' AS summary, r.status, r.result, r.created_at,
                 c.verdict, c.detail
@@ -44,8 +55,7 @@ func (s *Store) RecallForAlert(ctx context.Context, alertname string, namespace 
 	rows, err := s.pool.Query(ctx, sql+`
           ORDER BY r.created_at DESC LIMIT $3`, args...)
 	if err != nil {
-		slog.Error("[remediation] recallForAlert failed", "error", err)
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	var out []RecallRow
@@ -53,8 +63,7 @@ func (s *Store) RecallForAlert(ctx context.Context, alertname string, namespace 
 		var r RecallRow
 		var summary, result, verdict, detail *string
 		if err := rows.Scan(&summary, &r.Status, &result, &r.CreatedAt, &verdict, &detail); err != nil {
-			slog.Error("[remediation] recallForAlert failed", "error", err)
-			return nil
+			return nil, err
 		}
 		r.Summary, r.Result, r.Verdict, r.Detail = "(remediation)", deref(result), deref(verdict), deref(detail)
 		if summary != nil {
@@ -62,26 +71,55 @@ func (s *Store) RecallForAlert(ctx context.Context, alertname string, namespace 
 		}
 		out = append(out, r)
 	}
-	if err := rows.Err(); err != nil {
-		slog.Error("[remediation] recallForAlert failed", "error", err)
-		return nil
-	}
-	return out
+	return out, rows.Err()
 }
 
 // Recall is what the investigation reads about earlier remediations of this alert ("" = none, and for a
 // mention-driven flow with no alertname). scope is incidents.ResolveScope(labels, registry). It fits
 // intake.WorkerDeps.Remediations through a closure over the store and the registry.
 func Recall(ctx context.Context, s *Store, labels map[string]string, scope *incidents.Scope) string {
-	alertname := labels["alertname"]
+	alertname, ns := recallKey(labels)
 	if alertname == "" {
 		return ""
 	}
+	return renderRecall(labels, s.RecallForAlert(ctx, alertname, ns, 3, scope))
+}
+
+// RecallChecked is Recall for the dashboard, which must tell "nothing recalled" from "could not read it":
+// the same text, and the read's failure instead of an empty string.
+func RecallChecked(ctx context.Context, s *Store, labels map[string]string, scope *incidents.Scope) (string, error) {
+	alertname, ns := recallKey(labels)
+	if alertname == "" {
+		return "", nil
+	}
+	rows, err := s.recallRows(ctx, alertname, ns, 3, scope)
+	if err != nil {
+		return "", err
+	}
+	return renderRecall(labels, rows), nil
+}
+
+// AlertRecall is the dashboard's "what the agent will read" for an alert's labels: the incident memory's recall
+// and this one, each as the investigation reads it, under the scope the labels' cluster resolves to. The text
+// the model also gets from similar wording needs the alert's own text, which a key does not have, and is not here.
+func AlertRecall(inc *incidents.Store, s *Store, reg cluster.Registry) func(ctx context.Context, labels map[string]string) (string, string, error) {
+	return func(ctx context.Context, labels map[string]string) (string, string, error) {
+		fromIncidents, err := inc.RecallIncidents(ctx, labels, "")
+		if err != nil {
+			return "", "", err
+		}
+		fromRemediations, err := RecallChecked(ctx, s, labels, incidents.ResolveScope(labels, reg))
+		return fromIncidents, fromRemediations, err
+	}
+}
+
+// recallKey is the alert's name and its namespace, nil when the labels carry none.
+func recallKey(labels map[string]string) (string, *string) {
 	var ns *string
 	if v, ok := labels["namespace"]; ok {
 		ns = &v
 	}
-	return renderRecall(labels, s.RecallForAlert(ctx, alertname, ns, 3, scope))
+	return labels["alertname"], ns
 }
 
 func renderRecall(labels map[string]string, rows []RecallRow) string {

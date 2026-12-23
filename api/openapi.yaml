@@ -333,6 +333,187 @@ paths:
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /memory/alerts:
+    get:
+      operationId: listMemoryKeys
+      description: The alert keys the agent remembers, most confirmed first. Needs the developer role.
+      parameters:
+        - {name: alertname, in: query, schema: {type: string}}
+        - {name: namespace, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+      responses:
+        '200':
+          description: One page of keys
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, has_more]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/MemoryKey'}}
+                  total: {type: integer}
+                  has_more: {type: boolean}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /memory/alerts/key:
+    get:
+      operationId: getMemoryKey
+      description: One key's sources and the text recall puts in front of the model. A missing ns is the NULL-namespace key. Needs the developer role.
+      parameters:
+        - {name: name, in: query, required: true, schema: {type: string}}
+        - {name: ns, in: query, schema: {type: string}}
+      responses:
+        '200': {description: The key, content: {application/json: {schema: {$ref: '#/components/schemas/MemoryKeyDetail'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /memory/threads:
+    get:
+      operationId: listThreads
+      description: The Slack threads that still hold a conversation, newest first, at most 100. Needs the developer role.
+      responses:
+        '200':
+          description: The threads
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, in_memory]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/ThreadSummary'}}
+                  in_memory: {type: boolean, description: the conversations live in this process, not in Valkey}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /memory/threads/{ts}:
+    parameters:
+      - {name: ts, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getThread
+      description: One thread's conversation. A tool result is its size and first line, never more. A thread that holds none any more is held false. Needs the developer role.
+      responses:
+        '200': {description: The thread, content: {application/json: {schema: {$ref: '#/components/schemas/Thread'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /agent/context:
+    get:
+      operationId: getAgentContext
+      description: What the model is given besides the conversation. Needs the developer role.
+      responses:
+        '200': {description: The context, content: {application/json: {schema: {$ref: '#/components/schemas/AgentContext'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /agent/prompt:
+    get:
+      operationId: getAgentPrompt
+      description: The core system prompt. Needs the developer role.
+      responses:
+        '200':
+          description: The prompt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [body, lines, chars, tokens]
+                properties:
+                  body: {type: string}
+                  lines: {type: integer}
+                  chars: {type: integer}
+                  tokens: {type: integer}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /agent/skills/{name}:
+    parameters:
+      - {name: name, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getAgentSkill
+      description: One playbook. Needs the developer role.
+      responses:
+        '200': {description: The skill, content: {application/json: {schema: {$ref: '#/components/schemas/Skill'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /harness:
+    get:
+      operationId: getHarness
+      description: How often each gate fired and how long the model calls took. Needs the developer role.
+      responses:
+        '200': {description: The harness, content: {application/json: {schema: {$ref: '#/components/schemas/Harness'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /harness/gates/{name}:
+    parameters:
+      - {name: name, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getHarnessGate
+      description: One gate's days and recent events. Needs the developer role.
+      responses:
+        '200': {description: The gate, content: {application/json: {schema: {$ref: '#/components/schemas/HarnessGate'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /traces/{ts}:
+    parameters:
+      - {name: ts, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getTrace
+      description: The stored events of one thread, whole. Refused with 413 trace_too_large past 16 MB. Needs the developer role.
+      responses:
+        '200': {description: The trace, content: {application/json: {schema: {$ref: '#/components/schemas/Trace'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /replay/candidates:
+    get:
+      operationId: listReplayCandidates
+      description: Incidents worth replaying. Needs the developer role.
+      parameters:
+        - {name: days, in: query, schema: {type: integer, minimum: 1, maximum: 90, default: 30}}
+      responses:
+        '200':
+          description: The candidates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [days, items]
+                properties:
+                  days: {type: integer}
+                  items: {type: array, items: {$ref: '#/components/schemas/ReplayCandidate'}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /bench/history:
+    get:
+      operationId: getBenchHistory
+      description: The benchmark runs and what they say by case and by configuration. Needs the developer role.
+      responses:
+        '200': {description: The history, content: {application/json: {schema: {$ref: '#/components/schemas/BenchHistory'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /people:
+    get:
+      operationId: getPeople
+      description: Who may approve, who is mentioned and who is paged, with what each did. Needs the admin role.
+      responses:
+        '200': {description: The people, content: {application/json: {schema: {$ref: '#/components/schemas/People'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
 components:
   responses:
     Error:
@@ -1058,3 +1239,346 @@ components:
       properties:
         image: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}
         replicas: {nullable: true, allOf: [{$ref: '#/components/schemas/GitKey'}]}
+    MemoryKey:
+      type: object
+      required: [alertname, namespace, rcas, learned, remediations, recovered, worse, last_seen]
+      properties:
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        rcas: {type: integer}
+        learned: {type: integer}
+        remediations: {type: integer}
+        recovered: {type: integer}
+        worse: {type: integer}
+        last_seen: {type: string, format: date-time}
+    MemoryRecall:
+      type: object
+      required: [incidents, remediations]
+      properties:
+        incidents: {type: string}
+        remediations: {type: string}
+    LearnedRow:
+      type: object
+      required: [incident_id, by, confirmed_root_cause, action_taken, outcome, created_at]
+      properties:
+        incident_id: {type: integer, format: int64}
+        by: {nullable: true, allOf: [{$ref: '#/components/schemas/Person'}]}
+        confirmed_root_cause: {type: string, nullable: true}
+        action_taken: {type: string, nullable: true}
+        outcome: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+    RcaRow:
+      type: object
+      required: [incident_id, created_at, severity, confidence, root_cause]
+      properties:
+        incident_id: {type: integer, format: int64}
+        created_at: {type: string, format: date-time}
+        severity: {type: string, nullable: true}
+        confidence: {type: string, nullable: true}
+        root_cause: {type: string, nullable: true}
+    KeyRemediation:
+      type: object
+      required: [incident_id, summary, status, verdict, created_at]
+      properties:
+        incident_id: {type: integer, format: int64}
+        summary: {type: string}
+        status: {type: string}
+        verdict: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+    MemoryKeyDetail:
+      type: object
+      required: [alertname, namespace, recall, learned, rcas, remediations]
+      properties:
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        recall: {nullable: true, description: null when recall could not be read, allOf: [{$ref: '#/components/schemas/MemoryRecall'}]}
+        learned: {type: array, items: {$ref: '#/components/schemas/LearnedRow'}}
+        rcas: {type: array, items: {$ref: '#/components/schemas/RcaRow'}}
+        remediations: {type: array, items: {$ref: '#/components/schemas/KeyRemediation'}}
+    ThreadIncident:
+      type: object
+      required: [id, alertname, severity, resolved]
+      properties:
+        id: {type: integer, format: int64}
+        alertname: {type: string}
+        severity: {type: string, nullable: true}
+        resolved: {type: boolean}
+    ThreadSummary:
+      type: object
+      required: [thread_ts, messages, ttl_seconds, rca_sent, skills, incident]
+      properties:
+        thread_ts: {type: string}
+        messages: {type: integer}
+        ttl_seconds: {type: integer, format: int64, nullable: true}
+        rca_sent: {type: boolean}
+        skills: {type: array, items: {type: string}}
+        incident: {nullable: true, allOf: [{$ref: '#/components/schemas/ThreadIncident'}]}
+    ThreadCall:
+      type: object
+      required: [name, input]
+      properties:
+        name: {type: string}
+        input: {type: string, description: the arguments as JSON text, cut to 300 characters}
+    ThreadResult:
+      type: object
+      required: [size, first_line]
+      properties:
+        size: {type: integer, description: characters}
+        first_line: {type: string, description: cut to 160 characters}
+    ThreadMessage:
+      type: object
+      required: [role, texts, calls, results, other]
+      properties:
+        role: {type: string, enum: [user, agent, tool]}
+        texts: {type: array, items: {type: string}}
+        calls: {type: array, items: {$ref: '#/components/schemas/ThreadCall'}}
+        results: {type: array, items: {$ref: '#/components/schemas/ThreadResult'}}
+        other: {type: array, items: {type: string}, description: the types of the blocks that are none of these}
+    Thread:
+      type: object
+      required: [thread_ts, held, incident, ttl_seconds, rca_sent, skills, messages]
+      properties:
+        thread_ts: {type: string}
+        held: {type: boolean}
+        incident: {nullable: true, allOf: [{$ref: '#/components/schemas/ThreadIncident'}]}
+        ttl_seconds: {type: integer, format: int64, nullable: true}
+        rca_sent: {type: boolean}
+        skills: {type: array, items: {type: string}}
+        messages: {type: array, items: {$ref: '#/components/schemas/ThreadMessage'}}
+    SkillSummary:
+      type: object
+      required: [name, description, when, always, chars]
+      properties:
+        name: {type: string}
+        description: {type: string}
+        when: {type: string}
+        always: {type: boolean}
+        chars: {type: integer}
+    Skill:
+      type: object
+      required: [name, description, when, always, chars, body, max_chars]
+      properties:
+        name: {type: string}
+        description: {type: string}
+        when: {type: string}
+        always: {type: boolean}
+        chars: {type: integer}
+        body: {type: string}
+        max_chars: {type: integer}
+    CoreBudget:
+      type: object
+      required: [lines, chars, tokens, sections]
+      properties:
+        lines: {type: integer}
+        chars: {type: integer}
+        tokens: {type: integer}
+        sections: {type: array, items: {type: string}}
+    BackendBudget:
+      type: object
+      required: [name, model, window, reserve, core, tools, available]
+      properties:
+        name: {type: string}
+        model: {type: string}
+        window: {type: integer}
+        reserve: {type: integer}
+        core: {type: integer}
+        tools: {type: integer}
+        available: {type: integer}
+    EffectiveBudget:
+      type: object
+      required: [backend, available]
+      properties:
+        backend: {type: string}
+        available: {type: integer}
+    AgentContext:
+      type: object
+      required: [core, skills, skill_max_chars, backends, effective, tools_error]
+      properties:
+        core: {$ref: '#/components/schemas/CoreBudget'}
+        skills: {type: array, items: {$ref: '#/components/schemas/SkillSummary'}}
+        skill_max_chars: {type: integer}
+        backends: {type: array, items: {$ref: '#/components/schemas/BackendBudget'}}
+        effective: {$ref: '#/components/schemas/EffectiveBudget'}
+        tools_error: {type: string, nullable: true}
+    GateRow:
+      type: object
+      required: [name, outcome, d7, d30]
+      properties:
+        name: {type: string}
+        outcome: {type: string}
+        d7: {type: integer}
+        d30: {type: integer}
+    LlmLatency:
+      type: object
+      required: [backend, calls, p50_ms, p95_ms]
+      properties:
+        backend: {type: string}
+        calls: {type: integer}
+        p50_ms: {type: integer}
+        p95_ms: {type: integer}
+    Harness:
+      type: object
+      required: [runs_7d, runs_30d, gates, llm]
+      properties:
+        runs_7d: {type: integer}
+        runs_30d: {type: integer}
+        gates: {type: array, items: {$ref: '#/components/schemas/GateRow'}}
+        llm: {type: array, items: {$ref: '#/components/schemas/LlmLatency'}}
+    GateDay:
+      type: object
+      required: [day, count]
+      properties:
+        day: {type: string}
+        count: {type: integer}
+    GateEvent:
+      type: object
+      required: [thread_ts, outcome, detail, created_at, incident_id]
+      properties:
+        thread_ts: {type: string}
+        outcome: {type: string}
+        detail: {type: string}
+        created_at: {type: string, format: date-time}
+        incident_id: {type: integer, format: int64, nullable: true}
+    HarnessGate:
+      type: object
+      required: [name, daily, events]
+      properties:
+        name: {type: string}
+        daily: {type: array, items: {$ref: '#/components/schemas/GateDay'}}
+        events: {type: array, items: {$ref: '#/components/schemas/GateEvent'}}
+    TraceEvent:
+      type: object
+      required: [thread_ts, seq, kind, name, outcome, payload, created_at]
+      properties:
+        thread_ts: {type: string}
+        seq: {type: integer}
+        kind: {type: string}
+        name: {type: string, nullable: true}
+        outcome: {type: string, nullable: true}
+        payload: {type: object, additionalProperties: true}
+        created_at: {type: string, format: date-time}
+    TraceFeedback:
+      type: object
+      required: [confirmed_root_cause, action_taken, outcome]
+      properties:
+        confirmed_root_cause: {type: string, nullable: true}
+        action_taken: {type: string, nullable: true}
+        outcome: {type: string, nullable: true}
+    Trace:
+      type: object
+      required: [thread_ts, events, feedback]
+      properties:
+        thread_ts: {type: string}
+        events: {type: array, items: {$ref: '#/components/schemas/TraceEvent'}}
+        feedback: {type: array, items: {$ref: '#/components/schemas/TraceFeedback'}}
+    ReplayCandidate:
+      type: object
+      required: [incident_id, thread_ts, alertname, namespace, created_at, confirmed, rejected, not_fixed, gates]
+      properties:
+        incident_id: {type: integer, format: int64}
+        thread_ts: {type: string}
+        alertname: {type: string}
+        namespace: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        confirmed: {type: boolean}
+        rejected: {type: boolean}
+        not_fixed: {type: boolean}
+        gates: {type: array, items: {type: string}}
+    BenchAxis:
+      type: object
+      required: [name, passed, seen]
+      properties:
+        name: {type: string}
+        passed: {type: integer}
+        seen: {type: integer}
+    BenchFailure:
+      type: object
+      required: [case, attempt, reasons, thrown]
+      properties:
+        case: {type: string}
+        attempt: {type: integer}
+        reasons: {type: array, items: {type: string}}
+        thrown: {type: boolean}
+    BenchRun:
+      type: object
+      required: [at, sha, provider, backends, max_tokens, cases, attempts, pass_1, pass_k, pass_hat_k, axes, marks, failures, filter]
+      properties:
+        at: {type: string}
+        sha: {type: string, nullable: true}
+        provider: {type: string, nullable: true}
+        backends: {type: string, nullable: true}
+        max_tokens: {type: integer, nullable: true}
+        cases: {type: integer}
+        attempts: {type: integer}
+        pass_1: {type: number, format: double}
+        pass_k: {type: number, format: double}
+        pass_hat_k: {type: number, format: double}
+        axes: {type: array, items: {$ref: '#/components/schemas/BenchAxis'}}
+        marks: {type: object, additionalProperties: {type: string}, description: case to mark}
+        failures: {type: array, items: {$ref: '#/components/schemas/BenchFailure'}}
+        filter: {type: string, nullable: true}
+    BenchCase:
+      type: object
+      required: [id, passed, attempts, runs, excluded]
+      properties:
+        id: {type: string}
+        passed: {type: integer}
+        attempts: {type: integer}
+        runs: {type: integer}
+        excluded: {type: integer}
+    BenchConfig:
+      type: object
+      required: [backends, provider, runs, passed, attempts, clean_runs, last_at]
+      properties:
+        backends: {type: string}
+        provider: {type: string, nullable: true}
+        runs: {type: integer}
+        passed: {type: integer}
+        attempts: {type: integer}
+        clean_runs: {type: integer}
+        last_at: {type: string}
+    BenchHistory:
+      type: object
+      required: [runs, by_case, by_config]
+      properties:
+        runs: {type: array, items: {$ref: '#/components/schemas/BenchRun'}}
+        by_case: {type: array, items: {$ref: '#/components/schemas/BenchCase'}}
+        by_config: {type: array, items: {$ref: '#/components/schemas/BenchConfig'}}
+    Rule:
+      type: object
+      required: [open, count, via_on_call, setting]
+      properties:
+        open: {type: boolean}
+        count: {type: integer}
+        via_on_call: {type: boolean}
+        setting: {type: string, description: the environment variable that closes it}
+    PeoplePolicy:
+      type: object
+      required: [approve, mention, paged]
+      properties:
+        approve: {$ref: '#/components/schemas/Rule'}
+        mention: {$ref: '#/components/schemas/Rule'}
+        paged: {$ref: '#/components/schemas/Rule'}
+    Member:
+      type: object
+      required: [id, name, handle, title, deactivated, on_call, approver, allowed, listed, approved, rejected, last_approval]
+      properties:
+        id: {type: string}
+        name: {type: string, nullable: true}
+        handle: {type: string, nullable: true}
+        title: {type: string, nullable: true}
+        deactivated: {type: boolean}
+        on_call: {type: boolean}
+        approver: {type: boolean}
+        allowed: {type: boolean}
+        listed: {type: boolean}
+        approved: {type: integer}
+        rejected: {type: integer}
+        last_approval: {type: string, format: date-time, nullable: true}
+    People:
+      type: object
+      required: [policy, names_error, members]
+      properties:
+        policy: {$ref: '#/components/schemas/PeoplePolicy'}
+        names_error: {type: string, nullable: true}
+        members: {type: array, items: {$ref: '#/components/schemas/Member'}}

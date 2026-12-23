@@ -389,3 +389,60 @@ func TestRecallSingleClusterHasNoClusterPredicate(t *testing.T) {
 		t.Errorf("an alert with no cluster and no local matches the rows that read as no cluster: %+v", got)
 	}
 }
+
+// The dashboard shows what the agent reads, so it must tell "nothing recalled" from "could not read it";
+// the investigation keeps its text-only Recall and reads the same answer.
+func TestRecallCheckedSaysAFailureAndRecallStaysQuiet(t *testing.T) {
+	s, ctx := recallFixture(t)
+	labels := map[string]string{"alertname": "KubePodCrashLooping", "namespace": "kube-system"}
+	got, err := RecallChecked(ctx, s, labels, nil)
+	if err != nil || got == "" || got != Recall(ctx, s, labels, nil) {
+		t.Fatalf("same text as Recall: %q %v", got, err)
+	}
+	none, err := RecallChecked(ctx, s, map[string]string{"alertname": "Nothing"}, nil)
+	if err != nil || none != "" {
+		t.Errorf("no rows is empty, not an error: %q %v", none, err)
+	}
+	s.pool.Close()
+	if text, err := RecallChecked(ctx, s, labels, nil); err == nil || text != "" {
+		t.Errorf("a failed read must be an error: %q %v", text, err)
+	}
+	if Recall(ctx, s, labels, nil) != "" {
+		t.Error("the investigation's Recall still reads a failure as no rows")
+	}
+}
+
+// The dashboard's "what the agent will read" is the agent's own recall: for the same labels, the same text, under
+// the same cluster scope (a stg alert reads stg's rows, a NULL cluster reads as local).
+func TestAlertRecallIsWhatTheInvestigationReads(t *testing.T) {
+	pool, ctx := newDB(t), context.Background()
+	reg := cluster.Registry{Local: "dev", Strict: true, Names: []string{"dev", "stg"}}
+	s, inc := NewStore(pool), incidents.New(pool, reg)
+	for _, c := range []struct {
+		cluster *string
+		target  string
+	}{{nil, "on-dev"}, {sp("stg"), "on-stg"}} {
+		id := seedRem(t, s, ptr(seedIncident(t, pool, "KubePodCrashLooping", sp("kube-system"), c.cluster)), "", c.target)
+		s.Finish(ctx, id, true, "ok")
+	}
+	recall := AlertRecall(inc, s, reg)
+	for _, labels := range []map[string]string{
+		{"alertname": "KubePodCrashLooping", "namespace": "kube-system", "cluster": "stg"},
+		{"alertname": "KubePodCrashLooping", "namespace": "kube-system"},
+		{"alertname": "KubePodCrashLooping"}, // the NULL-namespace key
+	} {
+		gotInc, gotRem, err := recall(ctx, labels)
+		wantInc, werr := inc.RecallIncidents(ctx, labels, "")
+		if err != nil || werr != nil || gotInc != wantInc || gotRem != Recall(ctx, s, labels, incidents.ResolveScope(labels, reg)) {
+			t.Errorf("%v: %v %v\n%q\n%q", labels, err, werr, gotInc, gotRem)
+		}
+	}
+	stg, rem, _ := recall(ctx, map[string]string{"alertname": "KubePodCrashLooping", "namespace": "kube-system", "cluster": "stg"})
+	if !strings.Contains(rem, "on-stg") || strings.Contains(rem, "on-dev") || stg == "" {
+		t.Errorf("stg scope: %q %q", stg, rem)
+	}
+	pool.Close()
+	if _, _, err := recall(ctx, map[string]string{"alertname": "KubePodCrashLooping", "namespace": "kube-system"}); err == nil {
+		t.Error("a recall that could not read is an error, not an empty text")
+	}
+}
