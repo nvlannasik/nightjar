@@ -29,7 +29,7 @@ func URL(raw string) string {
 	return u.String()
 }
 
-var urlInText = regexp.MustCompile(`https?://[^\s"']+`)
+var urlInText = regexp.MustCompile(`(?i)https?://[^\s"']+`)
 
 // URLs redacts every URL in a text, e.g. a Go transport error (Post "http://h/mcp?token=…": EOF), whose
 // url.Error hides only a password. Redact before cutting a text to length: a cut inside the user info would

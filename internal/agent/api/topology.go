@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
-	"github.com/nvlannasik/nightjar/internal/agent/redact"
 	"github.com/nvlannasik/nightjar/internal/agent/topology"
 	wire "github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 

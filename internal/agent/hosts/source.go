@@ -9,9 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nvlannasik/nightjar/internal/agent/redact"
 	"github.com/nvlannasik/nightjar/internal/agent/vm"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/redact"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
 // Source is what the page reads: rows and history from Postgres, and MCP tools per cluster.
@@ -110,11 +111,19 @@ func Load(ctx context.Context, s Source, c Clusters, perCluster time.Duration) I
 func within[T any](ctx context.Context, d time.Duration, fn func(context.Context) T) (T, bool) {
 	ctx, cancel := context.WithTimeout(ctx, d)
 	defer cancel()
-	ch := make(chan T, 1)
-	go func() { ch <- fn(ctx) }()
+	type res struct {
+		v  T
+		ok bool
+	}
+	ch := make(chan res, 1)
+	go func() {
+		var v T
+		err := safe.Call(ctx, "hosts read", func() error { v = fn(ctx); return nil }) // a panic is that read's failure, not the process's
+		ch <- res{v, err == nil}
+	}()
 	select {
-	case v := <-ch:
-		return v, true
+	case r := <-ch:
+		return r.v, r.ok
 	case <-ctx.Done():
 		var zero T
 		return zero, false
@@ -128,9 +137,9 @@ func soft[T any](ctx context.Context, d time.Duration, what string, fallback T, 
 		v   T
 		err error
 	}
-	r, ok := within(ctx, d, func(ctx context.Context) result {
-		v, err := fn(ctx)
-		return result{v, err}
+	r, ok := within(ctx, d, func(ctx context.Context) (r result) {
+		r.err = safe.Call(ctx, "hosts "+what, func() (err error) { r.v, err = fn(ctx); return err })
+		return r
 	})
 	switch {
 	case !ok:
@@ -162,7 +171,8 @@ type reading struct {
 
 // toolJSON is one MCP read decoded; a failure or text that is not JSON becomes a problem line.
 func toolJSON(ctx context.Context, s Source, cluster, what, tool string, args map[string]any) reading {
-	raw, err := s.Tool(ctx, cluster, tool, args)
+	var raw string
+	err := safe.Call(ctx, "hosts "+what, func() (err error) { raw, err = s.Tool(ctx, cluster, tool, args); return err })
 	if err != nil {
 		slog.WarnContext(ctx, "hosts: tool read failed", "cluster", cluster, "read", what, "err", err)
 		// redacted before the cut: a transport error names the URL it called, and a cut inside its user info would keep part of it

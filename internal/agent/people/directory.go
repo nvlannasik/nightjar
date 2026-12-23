@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nvlannasik/nightjar/pkg/safe"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -149,7 +150,8 @@ func (d *Directory) lookupOf(id string) <-chan struct{} {
 func (d *Directory) lookup(id string, done chan struct{}) {
 	d.slots <- struct{}{}
 	ctx, cancel := context.WithTimeout(context.Background(), d.lookupCap)
-	u, err := d.r.UserInfo(ctx, id)
+	var u slackx.User
+	err := safe.Call(ctx, "people lookup", func() (err error) { u, err = d.r.UserInfo(ctx, id); return err })
 	cancel()
 	<-d.slots
 	d.mu.Lock()

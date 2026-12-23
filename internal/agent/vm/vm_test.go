@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"strings"
 	"testing"
 )
@@ -18,7 +19,7 @@ func TestUnitNameAndRedactTSAssertions(t *testing.T) {
 		}
 	}
 	raw := "level=info token=abc123 user=bob\nAuthorization: Bearer abcdefghijklmnop\npull https://robot:s3cr3t@registry.example/v2/"
-	out := RedactSecrets(raw)
+	out := redact.Secrets(raw)
 	for _, leaked := range []string{"abc123", "abcdefghijklmnop", "s3cr3t"} {
 		if strings.Contains(out, leaked) {
 			t.Errorf("%q leaked: %s", leaked, out)

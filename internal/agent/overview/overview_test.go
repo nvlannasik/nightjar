@@ -149,6 +149,11 @@ func TestLoadVerdicts(t *testing.T) {
 		exec(t, pool, `INSERT INTO remediation_checks (remediation_id, channel, thread_ts, target, due_at, verdict, created_at)
 		               VALUES ($1,'c','t','{}',$2,$3,$2)`, i+1, noon.Add(-time.Hour), v)
 	}
+	// a PR nobody merged: its check expired with no verdict, and is not "still being checked"
+	exec(t, pool, `INSERT INTO remediations (id, incident_id, action, params, status, created_at) VALUES (7,1,'x','{}','succeeded',$1)`, noon.Add(-time.Hour))
+	exec(t, pool, `INSERT INTO remediation_checks (remediation_id, channel, thread_ts, target, due_at, status, created_at)
+	               VALUES (7,'c','t','{}',$1,'expired',$1)`, noon.Add(-time.Hour))
+	exec(t, pool, `UPDATE remediation_checks SET status = 'awaiting' WHERE remediation_id = 4`)
 	o, err := s.Load(context.Background(), R7d)
 	if err != nil {
 		t.Fatal(err)
@@ -156,7 +161,7 @@ func TestLoadVerdicts(t *testing.T) {
 	if v := o.Verdicts; v.Recovered != 2 || v.Worse != 1 || v.Pending != 3 || v.Unchanged != 0 || v.Inconclusive != 0 {
 		t.Errorf("verdicts %+v", v)
 	}
-	if o.Remediations.Succeeded != 3 || o.Remediations.Failed != 2 {
+	if o.Remediations.Succeeded != 4 || o.Remediations.Failed != 2 {
 		t.Errorf("remediations %+v", o.Remediations)
 	}
 }

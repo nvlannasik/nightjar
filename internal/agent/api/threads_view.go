@@ -7,8 +7,8 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
 	"github.com/nvlannasik/nightjar/internal/agent/investigation/memory"
-	"github.com/nvlannasik/nightjar/internal/agent/redact"
 	"github.com/nvlannasik/nightjar/pkg/llm"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"github.com/nvlannasik/nightjar/pkg/response"
 )
 

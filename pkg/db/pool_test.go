@@ -60,3 +60,12 @@ func TestNewPoolAppliesStatementTimeoutAndMax(t *testing.T) {
 		t.Fatalf("MaxConns = %d, want 5", n)
 	}
 }
+
+func TestNewLazyPoolDoesNotConnectAtOpen(t *testing.T) {
+	start := time.Now()
+	pool, err := NewLazyPool(context.Background(), Config{Host: "127.0.0.1", Port: 1, User: "u", Name: "d", ConnectTimeout: 5 * time.Second})
+	if err != nil || time.Since(start) > time.Second {
+		t.Fatalf("%v after %v", err, time.Since(start))
+	}
+	pool.Close()
+}

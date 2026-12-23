@@ -3,6 +3,7 @@ package vm
 import (
 	"context"
 	"fmt"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"math"
 	"time"
 
@@ -91,9 +92,9 @@ func journalAnswer(node, unit string, p ReadParams, status string, result map[st
 		if v := result["exitCode"]; v != nil {
 			exit = jsString(v)
 		}
-		return fmt.Sprintf("Error: journalctl for `%s` on `%s` failed (exit %s): %s", unit, node, exit, jsstr.Tail16(RedactSecrets(jsString(result["error"])), 300))
+		return fmt.Sprintf("Error: journalctl for `%s` on `%s` failed (exit %s): %s", unit, node, exit, jsstr.Tail16(redact.Secrets(jsString(result["error"])), 300))
 	}
-	text := jsstr.Trim(jsstr.Tail16(RedactSecrets(jsString(result["journal"])), journalOutChars))
+	text := jsstr.Trim(jsstr.Tail16(redact.Secrets(jsString(result["journal"])), journalOutChars))
 	if text == "" {
 		text = "(no lines)"
 	}

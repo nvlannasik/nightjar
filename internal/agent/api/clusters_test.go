@@ -302,3 +302,23 @@ func TestAnUnknownOrMalformedClusterIs404BeforeAnyRead(t *testing.T) {
 		t.Errorf("%d reads", f.count())
 	}
 }
+
+func TestAnInventoryThatDoesNotAnswerLeavesAWarningWithTheRedactedCause(t *testing.T) {
+	old := inventoryWait
+	inventoryWait = 50 * time.Millisecond
+	defer func() { inventoryWait = old }()
+	for name, f := range map[string]*toolFake{
+		"timeout": {hang: true},
+		"empty":   {reply: map[string]string{"": "  "}},
+		"tool":    {reply: map[string]string{"": `Error: Get "http://k.test/api?token=LOGSECRET": refused`}},
+	} {
+		fx := newClustersRig(t, f)
+		if code, _ := fx.get("/clusters/stg/inventory"); code != 503 {
+			t.Fatalf("%s: %d", name, code)
+		}
+		logs := fx.logs.String()
+		if !strings.Contains(logs, `"level":"WARN"`) || !strings.Contains(logs, `"cluster":"stg"`) || strings.Contains(logs, "LOGSECRET") {
+			t.Errorf("%s: %s", name, logs)
+		}
+	}
+}

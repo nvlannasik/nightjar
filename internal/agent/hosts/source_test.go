@@ -311,3 +311,20 @@ func TestLoadRedactsTheURLsInAFailedRead(t *testing.T) {
 		t.Errorf("the raw error belongs in the log, once per failed read: %s", logs.String())
 	}
 }
+
+type panicHosts struct{ fakeSource }
+
+func (panicHosts) Hosts(context.Context) ([]vm.VMHostRow, error) { panic("boom") }
+
+func TestLoadASourceThatPanicsIsThatReadsFailureNotTheProcess(t *testing.T) {
+	src := &panicHosts{fakeSource{tool: func(ctx context.Context, c, n string, a map[string]any) (string, error) {
+		if n == "k8s_node_pods" {
+			panic("boom")
+		}
+		return healthy(ctx, c, n, a)
+	}}}
+	in := Load(context.Background(), src, Clusters{}, time.Second)
+	if len(in.Unavailable) < 2 || !strings.Contains(strings.Join(in.Unavailable, "|"), "host snapshots: could not be read") {
+		t.Errorf("%v", in.Unavailable)
+	}
+}

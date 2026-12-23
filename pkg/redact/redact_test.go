@@ -59,3 +59,9 @@ func TestURLsRedactsEveryURLInAText(t *testing.T) {
 		}
 	}
 }
+
+func TestURLsMatchesTheSchemeInAnyCase(t *testing.T) {
+	if got := URLs(`Post "HTTP://h.example/mcp?token=abc": EOF`); strings.Contains(got, "abc") {
+		t.Errorf("%q", got)
+	}
+}

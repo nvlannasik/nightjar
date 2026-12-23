@@ -67,6 +67,20 @@ func poolConfig(cfg Config) (*pgxpool.Config, error) {
 // the dial of each connection only, not the wait for a free pool slot (the TS
 // connectionTimeoutMillis bounded both); callers bound acquire with their own context.
 func NewPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
+	pool, err := NewLazyPool(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("db ping: %w", err)
+	}
+	return pool, nil
+}
+
+// NewLazyPool is a pool that connects when first used, with no ping: the config is checked, not the server.
+// For a second pool beside one that has already proved the server answers, whose own time limits are short.
+func NewLazyPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
 	pc, err := poolConfig(cfg)
 	if err != nil {
 		return nil, err
@@ -74,10 +88,6 @@ func NewPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
 	pool, err := pgxpool.NewWithConfig(ctx, pc)
 	if err != nil {
 		return nil, fmt.Errorf("db pool: %w", err)
-	}
-	if err := pool.Ping(ctx); err != nil {
-		pool.Close()
-		return nil, fmt.Errorf("db ping: %w", err)
 	}
 	return pool, nil
 }

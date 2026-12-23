@@ -286,3 +286,32 @@ func TestSinceHoursIsAnIntegerFromOneToAWeek(t *testing.T) {
 		t.Errorf("default %v %v", h, err)
 	}
 }
+
+func sp(s string) *string { return &s }
+
+func withContainer(c tmplContainer) podTemplate {
+	c.name = "api"
+	return podTemplate{containers: []tmplContainer{c}}
+}
+
+func TestALiteralSecretEnvIsHiddenButAChangeIsStillListed(t *testing.T) {
+	env := func(n, v string) tmplEnv { return tmplEnv{name: n, value: sp(v)} }
+	a := withContainer(tmplContainer{env: []tmplEnv{env("DB_PASSWORD", "hunter2"), env("API-KEY", "k1"), env("SAME_TOKEN", "t"), env("URL", "postgres://u:pw@h/db")}})
+	b := withContainer(tmplContainer{env: []tmplEnv{env("DB_PASSWORD", "hunter3"), env("API-KEY", "k2"), env("SAME_TOKEN", "t"), env("URL", "postgres://u:pw2@h/db")}})
+	want := []fieldDiff{{"api.env.DB_PASSWORD", "(hidden)", "(hidden)"}, {"api.env.API-KEY", "(hidden)", "(hidden)"}, {"api.env.URL", "postgres://u:[REDACTED]@h/db", "postgres://u:[REDACTED]@h/db"}}
+	if got := diffPodTemplates(a, b); !reflect.DeepEqual(got, want) {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestASecretFlagInArgsAndCommandIsHiddenInBothForms(t *testing.T) {
+	a := withContainer(tmplContainer{args: sp(`["--port=80","--password=x","--db-token","t1"]`), command: sp(`["run","--api-key","k1"]`)})
+	b := withContainer(tmplContainer{args: sp(`["--port=81","--password=y","--db-token","t2"]`), command: sp(`["run","--api-key","k2"]`)})
+	want := []fieldDiff{
+		{"api.command", `["run","--api-key","(hidden)"]`, `["run","--api-key","(hidden)"]`},
+		{"api.args", `["--port=80","--password=(hidden)","--db-token","(hidden)"]`, `["--port=81","--password=(hidden)","--db-token","(hidden)"]`},
+	}
+	if got := diffPodTemplates(a, b); !reflect.DeepEqual(got, want) {
+		t.Errorf("%+v", got)
+	}
+}

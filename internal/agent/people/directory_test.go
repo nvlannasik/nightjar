@@ -261,3 +261,17 @@ func TestProfilesASlackThatAnswersTooLateIsATimeoutNotASilentAllClear(t *testing
 		t.Errorf("%v %q", got, code)
 	}
 }
+
+type panicSlack struct{ slackx.Reader }
+
+func (panicSlack) UserInfo(context.Context, string) (slackx.User, error) { panic("boom") }
+
+func TestAPanickingLookupIsThatLookupsFailureNotTheProcess(t *testing.T) {
+	d := New(panicSlack{})
+	if got, code := d.Profiles(context.Background(), []string{"U001"}); len(got) != 0 || code != "unavailable" {
+		t.Errorf("%v %q", got, code)
+	}
+	if got, code := d.Profiles(context.Background(), []string{"U001"}); len(got) != 0 || code != "unavailable" { // the slot and the in-flight mark were given back
+		t.Errorf("again: %v %q", got, code)
+	}
+}

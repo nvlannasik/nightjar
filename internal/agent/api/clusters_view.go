@@ -8,6 +8,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/onboarding"
 	"github.com/nvlannasik/nightjar/internal/contracts/sqsgitops"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 )
 
 // What k8s_cluster_inventory({detail: true}) answers, read into the contract's own types.
@@ -87,7 +88,7 @@ func modelView(m *onboarding.ClusterModel) *gen.ClusterModel {
 	if m == nil {
 		return nil
 	}
-	out := &gen.ClusterModel{Nodes: []gen.ModelNode{}, Edges: []gen.ModelEdge{}, External: []gen.ExternalHost{}, Unknowns: orEmpty(m.Unknowns), ChangeAt: map[string]gen.ModelChange{}}
+	out := &gen.ClusterModel{Nodes: []gen.ModelNode{}, Edges: []gen.ModelEdge{}, External: []gen.ExternalHost{}, Unknowns: redactAll(m.Unknowns), ChangeAt: map[string]gen.ModelChange{}}
 	out.Snapshot.AppliedRevision, out.Snapshot.RepoRevision = m.Snapshot.AppliedRevision, m.Snapshot.RepoRevision
 	out.Snapshot.At, _ = time.Parse(time.RFC3339, m.Snapshot.At) // the model's own ISO string; a bad one is the zero time
 	for _, n := range m.Nodes {
@@ -105,6 +106,15 @@ func modelView(m *onboarding.ClusterModel) *gen.ClusterModel {
 	}
 	for _, c := range m.ChangeAt {
 		out.ChangeAt[c.ID] = gen.ModelChange{Image: gitKey(c.Image), Replicas: gitKey(c.Replicas)}
+	}
+	return out
+}
+
+// redactAll is a copy of texts with every URL in them made safe (never nil).
+func redactAll(texts []string) []string {
+	out := make([]string, len(texts))
+	for i, t := range texts {
+		out[i] = redact.URLs(t)
 	}
 	return out
 }

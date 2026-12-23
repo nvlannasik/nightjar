@@ -2,6 +2,7 @@ package vm
 
 import (
 	"encoding/json"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"testing"
 )
 
@@ -86,8 +87,8 @@ func TestRedactSecretsMatchesTS(t *testing.T) {
 	readGolden(t, "redact", &cases)
 	wantCount(t, len(cases), 32)
 	for _, c := range cases {
-		if got := RedactSecrets(c.Raw); got != c.Want {
-			t.Errorf("RedactSecrets(%q)\n got %q\nwant %q", c.Raw, got, c.Want)
+		if got := redact.Secrets(c.Raw); got != c.Want {
+			t.Errorf("redact.Secrets(%q)\n got %q\nwant %q", c.Raw, got, c.Want)
 		}
 	}
 }

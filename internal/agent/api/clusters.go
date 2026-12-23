@@ -10,8 +10,8 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/hosts"
-	"github.com/nvlannasik/nightjar/internal/agent/redact"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"github.com/nvlannasik/nightjar/pkg/safe"
 )
 
@@ -60,12 +60,16 @@ func (h *handlers) readInventory(ctx context.Context, name string) (gen.Inventor
 	if h.d.Hosts == nil {
 		return gen.Inventory{}, unreachable("MCP is not connected")
 	}
+	fail := func(cause string) (gen.Inventory, error) { // one warning with the cause, redacted like what the page shows
+		h.d.Log.WarnContext(ctx, "api: inventory not read", "cluster", name, "cause", jsstr.Cut16(redact.URLs(cause), maxReasonUnits))
+		return gen.Inventory{}, unreachable(cause)
+	}
 	raw, err := safe.Within(ctx, inventoryWait, func(ctx context.Context) (string, error) {
 		return h.d.Hosts.Tool(ctx, name, "k8s_cluster_inventory", map[string]any{"detail": true})
 	})
 	switch {
 	case errors.Is(err, safe.ErrTimeout):
-		return gen.Inventory{}, unreachable(name + " did not answer within " + inventoryWait.String())
+		return fail(name + " did not answer within " + inventoryWait.String())
 	case err != nil:
 		h.d.Log.WarnContext(ctx, "api: read inventory", "cluster", name, "err", err)
 		return gen.Inventory{}, unreachable("Inventory failed: " + err.Error())
@@ -73,9 +77,9 @@ func (h *handlers) readInventory(ctx context.Context, name string) (gen.Inventor
 	inv, err := parseInventory(raw)
 	if err != nil { // a tool failure is text ("Error: …"), not a Go error: show that text
 		if strings.TrimSpace(raw) == "" {
-			return gen.Inventory{}, unreachable("Empty inventory response")
+			return fail("Empty inventory response")
 		}
-		return gen.Inventory{}, unreachable(raw)
+		return fail(raw)
 	}
 	return inv, nil
 }

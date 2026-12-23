@@ -7,6 +7,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 )
 
 const unreadTimeline = "the stored change timeline could not be read"
@@ -23,14 +24,17 @@ func (h *handlers) changes(ctx context.Context, id int64, raw json.RawMessage) *
 		return &gen.Changes{Changes: []gen.ChangeEntry{}, Commits: []gen.Commit{}, Unread: []string{unreadTimeline}}
 	}
 	out := gen.Changes{Changes: make([]gen.ChangeEntry, 0, len(t.Changes)), Commits: make([]gen.Commit, 0, len(t.Commits)),
-		Unread: append([]string{}, t.Unread...)}
+		Unread: make([]string, len(t.Unread))}
+	for i, u := range t.Unread {
+		out.Unread[i] = redact.URLs(u)
+	}
 	for _, c := range t.Changes {
 		e := gen.ChangeEntry{At: c.At, Kind: c.Kind, Workload: c.Workload, Diff: make([]gen.FieldDiff, 0, len(c.Diff))}
 		if c.Revision != "" {
 			e.Revision = &c.Revision
 		}
 		for _, d := range c.Diff {
-			e.Diff = append(e.Diff, gen.FieldDiff{Field: d.Field, From: d.From, To: d.To})
+			e.Diff = append(e.Diff, gen.FieldDiff{Field: d.Field, From: redact.Field(d.Field, d.From), To: redact.Field(d.Field, d.To)})
 		}
 		out.Changes = append(out.Changes, e)
 	}

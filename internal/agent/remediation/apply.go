@@ -9,6 +9,7 @@ import (
 
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/gates"
 	"github.com/nvlannasik/nightjar/pkg/quantity"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 )
 
 // ExpectField is one value the live workload must show once Flux has applied a GitOps PR
@@ -68,7 +69,8 @@ func ExpectFromChanges(changes []Change, container string) *ApplyExpectation {
 func ExpectFromRevert(diff []DiffEntry) *ApplyExpectation {
 	var fields []ExpectField
 	for _, d := range diff {
-		if d.Field != "" {
+		// a hidden or redacted value can never match the live workload: leave the field out
+		if d.Field != "" && !redact.Masked(d.Field, d.From) {
 			fields = append(fields, ExpectField{d.Field, d.From})
 		}
 	}

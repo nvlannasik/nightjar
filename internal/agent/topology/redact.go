@@ -1,6 +1,6 @@
 package topology
 
-import "github.com/nvlannasik/nightjar/internal/agent/redact"
+import "github.com/nvlannasik/nightjar/pkg/redact"
 
 const notConfigured = "not configured"
 

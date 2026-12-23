@@ -11,6 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 )
 
 var errIncidentNotFound = &apiError{http.StatusNotFound, "not_found", "no such incident", 0}
@@ -156,7 +157,7 @@ func person(id *string, names map[string]string) *gen.Person {
 
 func remediationOf(r remediation.Record, names map[string]string) gen.Remediation {
 	out := gen.Remediation{Id: r.ID, Action: r.Action, Params: r.Params, HasBackup: r.HasBackup, Status: r.Status,
-		ApprovedBy: person(r.ApprovedBy, names), Result: r.Result, CreatedAt: r.CreatedAt, ExecutedAt: r.ExecutedAt}
+		ApprovedBy: person(r.ApprovedBy, names), Result: redactPtr(r.Result), CreatedAt: r.CreatedAt, ExecutedAt: r.ExecutedAt}
 	if out.Params == nil {
 		out.Params = map[string]any{}
 	}
@@ -164,4 +165,12 @@ func remediationOf(r remediation.Record, names map[string]string) gen.Remediatio
 		out.Check = &gen.RemediationCheck{Status: c.Status, Verdict: c.Verdict, Detail: c.Detail, CheckedAt: c.CheckedAt, DueAt: c.DueAt}
 	}
 	return out
+}
+
+func redactPtr(s *string) *string {
+	if s == nil {
+		return nil
+	}
+	r := redact.URLs(*s)
+	return &r
 }

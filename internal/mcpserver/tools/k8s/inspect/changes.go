@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/mcpserver"
+	"github.com/nvlannasik/nightjar/pkg/redact"
 	"github.com/nvlannasik/nightjar/pkg/response"
 )
 
@@ -188,27 +189,44 @@ func lookup(m map[string]string, k string) *string {
 	return nil
 }
 
-func envMap(c tmplContainer) ([]string, map[string]string) {
-	var keys []string
-	m := map[string]string{}
+// envMap returns each variable's value as compared (raw) and as shown: a literal under a secret-like name is
+// hidden and any other literal passes through Secrets, a reference is a name and stays.
+func maskArgs(s *string) *string {
+	if s == nil {
+		return nil
+	}
+	out := redact.Args(*s)
+	return &out
+}
+
+func envMap(c tmplContainer) (keys []string, raw, shown map[string]string) {
+	raw, shown = map[string]string{}, map[string]string{}
 	for _, e := range c.env {
-		if _, ok := m[e.name]; !ok {
+		if _, ok := raw[e.name]; !ok {
 			keys = append(keys, e.name)
 		}
-		m[e.name] = envValue(e)
+		raw[e.name] = envValue(e)
+		shown[e.name] = raw[e.name]
+		switch {
+		case e.value == nil:
+		default:
+			shown[e.name] = redact.Env(e.name, raw[e.name])
+		}
 	}
-	return keys, m
+	return keys, raw, shown
 }
 
 func ptrEq(a, b *string) bool { return (a == nil && b == nil) || (a != nil && b != nil && *a == *b) }
 
 func diffPodTemplates(prev, next podTemplate) []fieldDiff {
 	out := []fieldDiff{}
-	add := func(field string, a, b *string) {
+	// the comparison is over the raw values, so a changed secret is still listed; only what is shown is masked
+	addShown := func(field string, a, b, sa, sb *string) {
 		if !ptrEq(a, b) {
-			out = append(out, fieldDiff{field, orAbsent(a), orAbsent(b)})
+			out = append(out, fieldDiff{field, orAbsent(sa), orAbsent(sb)})
 		}
 	}
+	add := func(field string, a, b *string) { addShown(field, a, b, a, b) }
 	pn, p := containerIndex(prev)
 	nn, n := containerIndex(next)
 	for _, name := range orderedUnion(pn, nn) {
@@ -224,12 +242,12 @@ func diffPodTemplates(prev, next podTemplate) []fieldDiff {
 			continue
 		}
 		add(name+".image", a.image, b.image)
-		add(name+".command", a.command, b.command)
-		add(name+".args", a.args, b.args)
-		ak, am := envMap(a)
-		bk, bm := envMap(b)
+		addShown(name+".command", a.command, b.command, maskArgs(a.command), maskArgs(b.command))
+		addShown(name+".args", a.args, b.args, maskArgs(a.args), maskArgs(b.args))
+		ak, am, ash := envMap(a)
+		bk, bm, bsh := envMap(b)
 		for _, k := range orderedUnion(ak, bk) {
-			add(name+".env."+k, lookup(am, k), lookup(bm, k))
+			addShown(name+".env."+k, lookup(am, k), lookup(bm, k), lookup(ash, k), lookup(bsh, k))
 		}
 		for _, side := range []struct {
 			name   string
