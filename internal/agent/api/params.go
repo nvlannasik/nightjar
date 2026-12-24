@@ -62,8 +62,8 @@ func incidentFilter(p gen.ListIncidentsParams) (incidents.Filter, error) {
 		if !p.State.Valid() {
 			ok = false
 		}
-		resolved := *p.State == "resolved"
-		f.Resolved = &resolved
+		state := string(*p.State)
+		f.State = &state
 	}
 	if p.Verdict != nil {
 		if !p.Verdict.Valid() {

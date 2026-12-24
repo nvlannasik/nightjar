@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
 
@@ -86,7 +87,8 @@ func (s *Store) PendingFor(ctx context.Context, target string) (int64, bool, err
 	return id, err == nil, err
 }
 
-const expiry = "15 minutes" // ExpiryMinutes, spelled for the interval literal
+// expiry is the approval window; the incident list reads the same constant to say who is waited for.
+const expiry = incidents.ApprovalWindow
 
 // ClaimKind is how a claim ended.
 type ClaimKind int

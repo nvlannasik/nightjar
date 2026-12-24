@@ -135,6 +135,7 @@ paths:
       operationId: getOverview
       parameters:
         - {name: range, in: query, schema: {type: string, enum: ['24h', '7d', '30d'], default: 30d}}
+        - {name: tz, in: query, description: 'An IANA zone name such as Asia/Jakarta; absent or empty is UTC. The day buckets (7d, 30d) are that zone''s calendar days and at is the instant such a day starts; the hour buckets stay UTC hours. Nothing but the series depends on it.', schema: {type: string, maxLength: 64}}
       responses:
         '200': {description: The overview of one window, content: {application/json: {schema: {$ref: '#/components/schemas/Overview'}}}}
         '400': {$ref: '#/components/responses/Error'}
@@ -151,9 +152,10 @@ paths:
         - {name: alertname, in: query, schema: {type: string}}
         - {name: namespace, in: query, schema: {type: string}}
         - {name: severity, in: query, description: '"unknown" matches a NULL severity', schema: {type: string}}
-        - {name: state, in: query, schema: {type: string, enum: [open, resolved]}}
+        - {name: state, in: query, description: 'needs_you: open, no parent, and a remediation proposed inside its approval window; the incidents whose progress.stage is needs_you', schema: {type: string, enum: [open, resolved, needs_you]}}
         - {name: verdict, in: query, schema: {type: string, enum: [recovered, unchanged, worse, inconclusive]}}
         - {name: cluster, in: query, schema: {type: string}}
+        - {name: q, in: query, description: 'Case-insensitive text in the alert name, namespace, root cause or analysis; blank filters nothing', schema: {type: string, maxLength: 100}}
         - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
       responses:
         '200': {description: One page of incidents, newest first, content: {application/json: {schema: {$ref: '#/components/schemas/IncidentPage'}}}}
@@ -597,7 +599,7 @@ components:
         capped: {type: boolean}
     IncidentRow:
       type: object
-      required: [id, alertname, namespace, cluster, severity, root_cause, created_at, fired_at, resolved_at]
+      required: [id, alertname, namespace, cluster, severity, root_cause, created_at, fired_at, resolved_at, progress]
       properties:
         id: {type: integer, format: int64}
         alertname: {type: string}
@@ -608,6 +610,14 @@ components:
         created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
+        progress: {$ref: '#/components/schemas/Progress'}
+    Progress:
+      type: object
+      description: How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
+      required: [stage, until]
+      properties:
+        stage: {type: string, enum: [needs_you, applying, checking, not_held, held, no_fix, merged, fixed_by_agent, fixed_by_person, after_fix, cleared]}
+        until: {type: string, format: date-time, nullable: true, description: "needs_you: the end of the approval window; checking: the check's due time (null while a pull request waits to be merged)"}
     IncidentPage:
       type: object
       required: [items, total, capped, has_more, clusters]
@@ -637,10 +647,20 @@ components:
         cost_usd: {type: number, format: double, nullable: true, description: null when the model is not priced}
     SeriesPoint:
       type: object
-      required: [at, count]
+      required: [at, count, critical, warning, lower, resolved, mttr_ms, checked, held, tokens, cost_usd]
+      description: One bucket. The incidents are those created in it, and critical + warning + lower is count
       properties:
         at: {type: string, format: date-time, description: "the bucket's START, UTC (a history bucket's at is its END)"}
         count: {type: integer}
+        critical: {type: integer, description: 'severity critical'}
+        warning: {type: integer, description: 'severity warning or high'}
+        lower: {type: integer, description: 'every other severity, none included'}
+        resolved: {type: integer, description: 'Of count, those with a resolved_at'}
+        mttr_ms: {type: number, format: double, nullable: true, description: 'As the window mttr_ms, over this bucket; null when no incident of it has both times'}
+        checked: {type: integer, description: 'Checks created in the bucket with a verdict other than inconclusive'}
+        held: {type: integer, description: 'Of checked, those that recovered'}
+        tokens: {type: integer, format: int64, description: 'Input plus output of the calls in the bucket'}
+        cost_usd: {type: number, format: double, nullable: true, description: 'The priced backends of the bucket; null when none of its calls has a price'}
     SeverityCount:
       type: object
       required: [severity, count]
@@ -789,7 +809,7 @@ components:
         resolved_at: {type: string, format: date-time, nullable: true}
     IncidentDetail:
       type: object
-      required: [id, alertname, namespace, cluster, severity, confidence, created_at, fired_at, resolved_at, rca, slack, parent_id, trace_url,
+      required: [id, alertname, namespace, cluster, severity, confidence, created_at, fired_at, resolved_at, progress, rca, slack, parent_id, trace_url,
                  has_postmortem, changes, remediations, feedback, children, usage]
       properties:
         id: {type: integer, format: int64}
@@ -801,6 +821,7 @@ components:
         created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
+        progress: {$ref: '#/components/schemas/Progress'}
         rca: {type: string, description: 'Slack mrkdwn as the model wrote it; "" when none'}
         slack: {nullable: true, allOf: [{$ref: '#/components/schemas/SlackThread'}]}
         parent_id: {type: integer, format: int64, nullable: true}
@@ -894,7 +915,7 @@ components:
         node: {type: string}
     HostCard:
       type: object
-      required: [id, name, cluster, roles, control_plane, holds, k8s, pods, agent, host, budget, last_action, flags]
+      required: [id, name, cluster, roles, control_plane, holds, k8s, pods, agent, host, budget, last_action, flags, lowest_7d]
       properties:
         id: {type: string, description: "The host's agent name when one reports, else the Kubernetes node name"}
         name: {type: string}
@@ -912,6 +933,10 @@ components:
           type: array
           description: What on this card deserves a look, worst first
           items: {$ref: '#/components/schemas/HostFlag'}
+        lowest_7d:
+          type: array
+          description: 'The lowest available memory in Mi of each six hours of the last week, oldest first: 28 values (null where the host reported nothing), or none when the host has no points'
+          items: {type: integer, nullable: true}
     HostK8s:
       type: object
       required: [ready, pressure, cordoned, taints]

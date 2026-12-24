@@ -60,7 +60,6 @@ func TestListFilters(t *testing.T) {
 	seedCheck(t, pool, a, "worse")
 	seedCheck(t, pool, a, "recovered")
 	tm := func(d time.Duration) *time.Time { x := listT0.Add(d); return &x }
-	yes := true
 	cases := []struct {
 		name string
 		f    Filter
@@ -71,8 +70,8 @@ func TestListFilters(t *testing.T) {
 		{"namespace", Filter{Namespace: sp("ns-C")}, []int64{c}},
 		{"severity", Filter{Severity: sp("critical")}, []int64{a}},
 		{"severity unknown is NULL", Filter{Severity: sp("unknown")}, []int64{c}},
-		{"open", Filter{Resolved: new(bool)}, []int64{c, a}},
-		{"resolved", Filter{Resolved: &yes}, []int64{b}},
+		{"open", Filter{State: sp(StateOpen)}, []int64{c, a}},
+		{"resolved", Filter{State: sp(StateResolved)}, []int64{b}},
 		{"verdict appears once", Filter{Verdict: sp("worse")}, []int64{a}},
 		{"cluster dev reads NULL as dev", Filter{Cluster: sp("dev")}, []int64{c, a}},
 		{"cluster stg", Filter{Cluster: sp("stg")}, []int64{b}},

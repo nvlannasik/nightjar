@@ -79,6 +79,51 @@ func (e OverviewRange) Valid() bool {
 	}
 }
 
+// Defines values for ProgressStage.
+const (
+	ProgressStageAfterFix      ProgressStage = "after_fix"
+	ProgressStageApplying      ProgressStage = "applying"
+	ProgressStageChecking      ProgressStage = "checking"
+	ProgressStageCleared       ProgressStage = "cleared"
+	ProgressStageFixedByAgent  ProgressStage = "fixed_by_agent"
+	ProgressStageFixedByPerson ProgressStage = "fixed_by_person"
+	ProgressStageHeld          ProgressStage = "held"
+	ProgressStageMerged        ProgressStage = "merged"
+	ProgressStageNeedsYou      ProgressStage = "needs_you"
+	ProgressStageNoFix         ProgressStage = "no_fix"
+	ProgressStageNotHeld       ProgressStage = "not_held"
+)
+
+// Valid indicates whether the value is a known member of the ProgressStage enum.
+func (e ProgressStage) Valid() bool {
+	switch e {
+	case ProgressStageAfterFix:
+		return true
+	case ProgressStageApplying:
+		return true
+	case ProgressStageChecking:
+		return true
+	case ProgressStageCleared:
+		return true
+	case ProgressStageFixedByAgent:
+		return true
+	case ProgressStageFixedByPerson:
+		return true
+	case ProgressStageHeld:
+		return true
+	case ProgressStageMerged:
+		return true
+	case ProgressStageNeedsYou:
+		return true
+	case ProgressStageNoFix:
+		return true
+	case ProgressStageNotHeld:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Role.
 const (
 	Admin     Role = "admin"
@@ -168,16 +213,19 @@ func (e TopologyBackendRoute) Valid() bool {
 
 // Defines values for ListIncidentsParamsState.
 const (
-	Open     ListIncidentsParamsState = "open"
-	Resolved ListIncidentsParamsState = "resolved"
+	ListIncidentsParamsStateNeedsYou ListIncidentsParamsState = "needs_you"
+	ListIncidentsParamsStateOpen     ListIncidentsParamsState = "open"
+	ListIncidentsParamsStateResolved ListIncidentsParamsState = "resolved"
 )
 
 // Valid indicates whether the value is a known member of the ListIncidentsParamsState enum.
 func (e ListIncidentsParamsState) Valid() bool {
 	switch e {
-	case Open:
+	case ListIncidentsParamsStateNeedsYou:
 		return true
-	case Resolved:
+	case ListIncidentsParamsStateOpen:
+		return true
+	case ListIncidentsParamsStateResolved:
 		return true
 	default:
 		return false
@@ -604,9 +652,12 @@ type HostCard struct {
 	Id         string      `json:"id"`
 	K8s        *HostK8s    `json:"k8s"`
 	LastAction *HostAction `json:"last_action"`
-	Name       string      `json:"name"`
-	Pods       *HostPods   `json:"pods"`
-	Roles      []string    `json:"roles"`
+
+	// Lowest7d The lowest available memory in Mi of each six hours of the last week, oldest first: 28 values (null where the host reported nothing), or none when the host has no points
+	Lowest7d []*int    `json:"lowest_7d"`
+	Name     string    `json:"name"`
+	Pods     *HostPods `json:"pods"`
+	Roles    []string  `json:"roles"`
 }
 
 // HostDisk defines model for HostDisk.
@@ -719,6 +770,9 @@ type IncidentDetail struct {
 	Namespace     *string    `json:"namespace"`
 	ParentId      *int64     `json:"parent_id"`
 
+	// Progress How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
+	Progress Progress `json:"progress"`
+
 	// Rca Slack mrkdwn as the model wrote it; "" when none
 	Rca          string        `json:"rca"`
 	Remediations []Remediation `json:"remediations"`
@@ -749,9 +803,12 @@ type IncidentRow struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// FiredAt When Alertmanager says the alert started; null when that is not recorded
-	FiredAt    *time.Time `json:"fired_at"`
-	Id         int64      `json:"id"`
-	Namespace  *string    `json:"namespace"`
+	FiredAt   *time.Time `json:"fired_at"`
+	Id        int64      `json:"id"`
+	Namespace *string    `json:"namespace"`
+
+	// Progress How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
+	Progress   Progress   `json:"progress"`
 	ResolvedAt *time.Time `json:"resolved_at"`
 	RootCause  *string    `json:"root_cause"`
 	Severity   *string    `json:"severity"`
@@ -1049,6 +1106,17 @@ type PostmortemSummary struct {
 	Severity    *string   `json:"severity"`
 }
 
+// Progress How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
+type Progress struct {
+	Stage ProgressStage `json:"stage"`
+
+	// Until needs_you: the end of the approval window; checking: the check's due time (null while a pull request waits to be merged)
+	Until *time.Time `json:"until"`
+}
+
+// ProgressStage defines model for Progress.Stage.
+type ProgressStage string
+
 // RcaRow defines model for RcaRow.
 type RcaRow struct {
 	Confidence *string   `json:"confidence"`
@@ -1127,11 +1195,38 @@ type Rule struct {
 	ViaOnCall bool   `json:"via_on_call"`
 }
 
-// SeriesPoint defines model for SeriesPoint.
+// SeriesPoint One bucket. The incidents are those created in it, and critical + warning + lower is count
 type SeriesPoint struct {
 	// At the bucket's START, UTC (a history bucket's at is its END)
-	At    time.Time `json:"at"`
-	Count int       `json:"count"`
+	At time.Time `json:"at"`
+
+	// Checked Checks created in the bucket with a verdict other than inconclusive
+	Checked int `json:"checked"`
+
+	// CostUsd The priced backends of the bucket; null when none of its calls has a price
+	CostUsd *float64 `json:"cost_usd"`
+	Count   int      `json:"count"`
+
+	// Critical severity critical
+	Critical int `json:"critical"`
+
+	// Held Of checked, those that recovered
+	Held int `json:"held"`
+
+	// Lower every other severity, none included
+	Lower int `json:"lower"`
+
+	// MttrMs As the window mttr_ms, over this bucket; null when no incident of it has both times
+	MttrMs *float64 `json:"mttr_ms"`
+
+	// Resolved Of count, those with a resolved_at
+	Resolved int `json:"resolved"`
+
+	// Tokens Input plus output of the calls in the bucket
+	Tokens int64 `json:"tokens"`
+
+	// Warning severity warning or high
+	Warning int `json:"warning"`
 }
 
 // SetPasswordRequest defines model for SetPasswordRequest.
@@ -1362,11 +1457,16 @@ type ListIncidentsParams struct {
 	Namespace *string    `form:"namespace,omitempty" json:"namespace,omitempty"`
 
 	// Severity "unknown" matches a NULL severity
-	Severity *string                     `form:"severity,omitempty" json:"severity,omitempty"`
-	State    *ListIncidentsParamsState   `form:"state,omitempty" json:"state,omitempty"`
-	Verdict  *ListIncidentsParamsVerdict `form:"verdict,omitempty" json:"verdict,omitempty"`
-	Cluster  *string                     `form:"cluster,omitempty" json:"cluster,omitempty"`
-	Page     *int                        `form:"page,omitempty" json:"page,omitempty"`
+	Severity *string `form:"severity,omitempty" json:"severity,omitempty"`
+
+	// State needs_you: open, no parent, and a remediation proposed inside its approval window; the incidents whose progress.stage is needs_you
+	State   *ListIncidentsParamsState   `form:"state,omitempty" json:"state,omitempty"`
+	Verdict *ListIncidentsParamsVerdict `form:"verdict,omitempty" json:"verdict,omitempty"`
+	Cluster *string                     `form:"cluster,omitempty" json:"cluster,omitempty"`
+
+	// Q Case-insensitive text in the alert name, namespace, root cause or analysis; blank filters nothing
+	Q    *string `form:"q,omitempty" json:"q,omitempty"`
+	Page *int    `form:"page,omitempty" json:"page,omitempty"`
 }
 
 // ListIncidentsParamsState defines parameters for ListIncidents.
@@ -1391,6 +1491,9 @@ type GetMemoryKeyParams struct {
 // GetOverviewParams defines parameters for GetOverview.
 type GetOverviewParams struct {
 	Range *GetOverviewParamsRange `form:"range,omitempty" json:"range,omitempty"`
+
+	// Tz An IANA zone name such as Asia/Jakarta; absent or empty is UTC. The day buckets (7d, 30d) are that zone's calendar days and at is the instant such a day starts; the hour buckets stay UTC hours. Nothing but the series depends on it.
+	Tz *string `form:"tz,omitempty" json:"tz,omitempty"`
 }
 
 // GetOverviewParamsRange defines parameters for GetOverview.
@@ -1966,6 +2069,19 @@ func (siw *ServerInterfaceWrapper) ListIncidents(w http.ResponseWriter, r *http.
 		return
 	}
 
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "page" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
@@ -2245,6 +2361,19 @@ func (siw *ServerInterfaceWrapper) GetOverview(w http.ResponseWriter, r *http.Re
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "range"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "range", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "tz" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "tz", r.URL.Query(), &params.Tz, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "tz"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "tz", Err: err})
 		}
 		return
 	}

@@ -19,7 +19,7 @@ const (
 type Filter struct {
 	From, To                                         *time.Time // created_at >= From AND < To
 	Alertname, Namespace, Severity, Verdict, Cluster *string
-	Resolved                                         *bool
+	State                                            *string // StateOpen, StateResolved or StateNeedsYou
 	Page                                             int
 }
 
@@ -31,6 +31,7 @@ type Row struct {
 	CreatedAt                               time.Time
 	ResolvedAt                              *time.Time
 	AlertStartedAt                          *time.Time // when Alertmanager says the alert started; nil when not recorded
+	Progress                                Progress
 }
 
 // Page is one page of rows with the total behind it. Total is at most CountCap, and Capped says it was cut.
@@ -47,7 +48,8 @@ const listWhere = `WHERE ($1::timestamptz IS NULL OR created_at >= $1)
   AND ($3::text IS NULL OR alertname = $3)
   AND ($4::text IS NULL OR namespace = $4)
   AND ($5::text IS NULL OR COALESCE(severity, 'unknown') = $5)
-  AND ($6::boolean IS NULL OR (resolved_at IS NOT NULL) = $6)
+  AND ($6::text IS NULL OR CASE $6::text WHEN 'resolved' THEN resolved_at IS NOT NULL WHEN 'open' THEN resolved_at IS NULL
+                                           WHEN 'needs_you' THEN ps.stage = 'needs_you' END)
   AND ($7::text IS NULL OR EXISTS (
         SELECT 1 FROM remediations r JOIN remediation_checks rc ON rc.remediation_id = r.id
          WHERE r.incident_id = incidents.id AND rc.verdict = $7))
@@ -63,13 +65,13 @@ func (s *Store) List(ctx context.Context, f Filter) (Page, error) {
 	if s.reg.Local != "" {
 		local = &s.reg.Local
 	}
-	args := []any{f.From, f.To, f.Alertname, f.Namespace, f.Severity, f.Resolved, f.Verdict, f.Cluster, local}
+	args := []any{f.From, f.To, f.Alertname, f.Namespace, f.Severity, f.State, f.Verdict, f.Cluster, local}
 	offset := (max(f.Page, 1) - 1) * PageSize
 	b := &pgx.Batch{}
-	b.Queue(`SELECT id, alertname, namespace, COALESCE(cluster, $9::text), severity, root_cause, created_at, resolved_at, alert_started_at
-	           FROM incidents `+listWhere+` ORDER BY created_at DESC, id DESC LIMIT $10 OFFSET $11`,
+	b.Queue(`SELECT id, alertname, namespace, COALESCE(cluster, $9::text), severity, root_cause, created_at, resolved_at, alert_started_at, `+progressCols+`
+	           FROM incidents `+progressJoin+` `+listWhere+` ORDER BY created_at DESC, id DESC LIMIT $10 OFFSET $11`,
 		append(args, PageSize+1, offset)...)
-	b.Queue(`SELECT count(*) FROM (SELECT 1 FROM incidents `+listWhere+` LIMIT $10) c`, append(args, CountCap+1)...)
+	b.Queue(`SELECT count(*) FROM (SELECT 1 FROM incidents `+progressJoin+` `+listWhere+` LIMIT $10) c`, append(args, CountCap+1)...)
 	out := Page{Rows: []Row{}}
 	err := db.ReadOnly(ctx, s.pool, b, func(br pgx.BatchResults) error {
 		rows, err := br.Query()
@@ -79,7 +81,7 @@ func (s *Store) List(ctx context.Context, f Filter) (Page, error) {
 		defer rows.Close()
 		for rows.Next() {
 			var r Row
-			if err := rows.Scan(&r.ID, &r.Alertname, &r.Namespace, &r.Cluster, &r.Severity, &r.RootCause, &r.CreatedAt, &r.ResolvedAt, &r.AlertStartedAt); err != nil {
+			if err := rows.Scan(&r.ID, &r.Alertname, &r.Namespace, &r.Cluster, &r.Severity, &r.RootCause, &r.CreatedAt, &r.ResolvedAt, &r.AlertStartedAt, &r.Progress.Stage, &r.Progress.Until); err != nil {
 				return err
 			}
 			out.Rows = append(out.Rows, r)

@@ -43,7 +43,7 @@ func TestListIncidentsMapsFilters(t *testing.T) {
 	}
 	f := r.inc.gotF
 	if f.From != nil || f.To != nil || f.Alertname != nil || f.Namespace != nil || f.Severity != nil || f.Verdict != nil ||
-		f.Cluster != nil || f.Resolved != nil || f.Page != 1 {
+		f.Cluster != nil || f.State != nil || f.Page != 1 {
 		t.Errorf("defaults: %+v", f)
 	}
 	q := "from=2026-12-01T00:00:00Z&to=2026-12-02T00:00:00%2B07:00&alertname=A&namespace=n&severity=unknown&state=open&verdict=worse&cluster=stg&page=3"
@@ -52,13 +52,17 @@ func TestListIncidentsMapsFilters(t *testing.T) {
 	}
 	f = r.inc.gotF
 	if !f.From.Equal(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)) || !f.To.Equal(time.Date(2026, 12, 1, 17, 0, 0, 0, time.UTC)) ||
-		*f.Alertname != "A" || *f.Namespace != "n" || *f.Severity != "unknown" || *f.Resolved || *f.Verdict != "worse" ||
+		*f.Alertname != "A" || *f.Namespace != "n" || *f.Severity != "unknown" || *f.State != "open" || *f.Verdict != "worse" ||
 		*f.Cluster != "stg" || f.Page != 3 {
 		t.Errorf("mapped: %+v", f)
 	}
 	r.get("/incidents?state=resolved")
-	if !*r.inc.gotF.Resolved {
+	if *r.inc.gotF.State != "resolved" {
 		t.Error("state=resolved")
+	}
+	r.get("/incidents?state=needs_you")
+	if *r.inc.gotF.State != "needs_you" {
+		t.Error("state=needs_you")
 	}
 }
 
