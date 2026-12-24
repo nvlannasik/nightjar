@@ -50,7 +50,7 @@ func sp(s string) *string { return &s }
 func TestLoadEmpty(t *testing.T) {
 	s, _ := newStore(t)
 	for r, n := range map[Range]int{R24h: 25, R7d: 8, R30d: 31} {
-		o, err := s.Load(context.Background(), r)
+		o, err := s.Load(context.Background(), r, time.UTC)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -83,7 +83,7 @@ func TestLoadSeries(t *testing.T) {
 	}
 	defer ny.Close()
 	s.pool = ny
-	o, err := s.Load(context.Background(), R30d)
+	o, err := s.Load(context.Background(), R30d, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +106,7 @@ func TestLoadSeries(t *testing.T) {
 	if last := o.Series[len(o.Series)-1].At; !last.Equal(time.Date(2026, 3, 9, 0, 0, 0, 0, time.UTC)) {
 		t.Errorf("last bucket %v", last)
 	}
-	h, err := s.Load(context.Background(), R24h)
+	h, err := s.Load(context.Background(), R24h, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestLoadPrevious(t *testing.T) {
 	inc(t, pool, "D", nil, nil, 14*day+time.Second, -1) // before both
 	exec(t, pool, `INSERT INTO incident_feedback (incident_id, trigger_key, created_at) VALUES (1,'a',$1),(1,'b',$2)`,
 		noon.Add(-8*day), noon.Add(-day))
-	o, err := s.Load(context.Background(), R7d)
+	o, err := s.Load(context.Background(), R7d, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -155,7 +155,7 @@ func TestLoadVerdicts(t *testing.T) {
 	               VALUES (7,'c','t','{}',$1,'expired',$1)`, noon.Add(-time.Hour))
 	exec(t, pool, `UPDATE remediation_checks SET status = 'awaiting' WHERE remediation_id = 4`)
 	exec(t, pool, `UPDATE remediation_checks SET status = 'running' WHERE remediation_id = 5`) // being read right now, under a lease
-	o, err := s.Load(context.Background(), R7d)
+	o, err := s.Load(context.Background(), R7d, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +174,7 @@ func TestLoadUsage(t *testing.T) {
 		               VALUES ($1,$2,$3,2,3,4,$4)`, fmt.Sprintf("b%02d", i), "m", 10+i, noon.Add(-time.Hour))
 	}
 	exec(t, pool, `INSERT INTO llm_usage (input_tokens, created_at) VALUES (1, $1)`, noon.Add(-time.Hour))
-	o, err := s.Load(context.Background(), R24h)
+	o, err := s.Load(context.Background(), R24h, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +190,7 @@ func TestLoadUsage(t *testing.T) {
 	}
 	// the NULL backend is the smallest line, so it is cut from 20; look at it with room
 	exec(t, pool, `DELETE FROM llm_usage WHERE backend IN ('b00','b01','b02')`)
-	if o, err = s.Load(context.Background(), R24h); err != nil {
+	if o, err = s.Load(context.Background(), R24h, time.UTC); err != nil {
 		t.Fatal(err)
 	}
 	last := o.Tokens.ByBackend[len(o.Tokens.ByBackend)-1]
@@ -207,7 +207,7 @@ func TestLoadRecurring(t *testing.T) {
 		}
 	}
 	inc(t, pool, "A11", nil, nil, time.Hour, -1) // the same alert with no namespace is its own row
-	o, err := s.Load(context.Background(), R7d)
+	o, err := s.Load(context.Background(), R7d, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +221,7 @@ func TestLoadRecurring(t *testing.T) {
 		t.Errorf("a NULL severity is unknown: %+v", o.Severity)
 	}
 	exec(t, pool, `DELETE FROM incidents WHERE namespace IS NOT NULL AND alertname <> 'A11'`)
-	if o, err = s.Load(context.Background(), R7d); err != nil {
+	if o, err = s.Load(context.Background(), R7d, time.UTC); err != nil {
 		t.Fatal(err)
 	}
 	if len(o.Recurring) != 2 || o.Recurring[1].Namespace != nil {
@@ -236,7 +236,7 @@ func TestLoadMTTRFromAlertStart(t *testing.T) {
 	exec(t, pool, `UPDATE incidents SET alert_started_at = created_at - interval '2 hours'`)
 	inc(t, pool, "B", nil, nil, 4*time.Hour, 10*time.Minute) // no recorded start: not in the mean
 	exec(t, pool, `UPDATE incidents SET alert_started_at = NULL WHERE alertname = 'B'`)
-	o, err := s.Load(context.Background(), R24h)
+	o, err := s.Load(context.Background(), R24h, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +244,7 @@ func TestLoadMTTRFromAlertStart(t *testing.T) {
 		t.Errorf("current %d %d %v", o.Total, o.Resolved, o.MTTRMs)
 	}
 	exec(t, pool, `UPDATE incidents SET alert_started_at = NULL`)
-	if o, err = s.Load(context.Background(), R24h); err != nil || o.MTTRMs != nil {
+	if o, err = s.Load(context.Background(), R24h, time.UTC); err != nil || o.MTTRMs != nil {
 		t.Errorf("no recorded start gives null: %v %v", o.MTTRMs, err)
 	}
 }
@@ -256,7 +256,7 @@ func TestLoadPreviousMTTRFromAlertStart(t *testing.T) {
 	exec(t, pool, `UPDATE incidents SET alert_started_at = created_at - interval '1 hour'`)
 	inc(t, pool, "D", nil, nil, 9*day, time.Minute) // no start: left out
 	exec(t, pool, `UPDATE incidents SET alert_started_at = NULL WHERE alertname = 'D'`)
-	o, err := s.Load(context.Background(), R7d)
+	o, err := s.Load(context.Background(), R7d, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -275,7 +275,7 @@ func TestLoadMTTRLeavesOutAResolveBeforeTheStart(t *testing.T) {
 		inc(t, pool, "skew", nil, nil, ago, time.Hour)
 	}
 	exec(t, pool, `UPDATE incidents SET alert_started_at = resolved_at + interval '3 hours' WHERE alertname = 'skew'`)
-	o, err := s.Load(context.Background(), R7d)
+	o, err := s.Load(context.Background(), R7d, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}

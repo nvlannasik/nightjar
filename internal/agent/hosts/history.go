@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	historyHours = 168
-	bucketHours  = 6
+	historyHours = vm.WeekHours
+	bucketHours  = vm.BucketHours
 	movedHours   = 24
 	// summarizeHistory names at most this many services and processes.
 	movedServices  = 8

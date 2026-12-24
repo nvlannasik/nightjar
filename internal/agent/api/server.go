@@ -78,7 +78,7 @@ type Server struct {
 	slots     chan struct{} // one per request in flight, maxInFlight in all
 	exports   chan struct{} // the one trace export at a time: one at the cap holds about 48 MB, the pod 512 Mi
 	openCache *ttlCache[struct{}, openCount]
-	overCache *ttlCache[overview.Range, overview.Overview]
+	overCache *ttlCache[overviewKey, overview.Overview]
 	// hostsCache holds the one model behind the three hosts operations (E1).
 	hostsCache *ttlCache[struct{}, hosts.Model]
 	toolsCache *ttlCache[struct{}, []wire.ToolDefinition]
@@ -105,7 +105,7 @@ func New(d Deps) (*Server, error) {
 		d.Hash = passhash.Hash
 	}
 	s := &Server{d: d, slots: make(chan struct{}, maxInFlight), exports: make(chan struct{}, 1), openCache: newTTLCache[struct{}, openCount](openCountTTL, d.Now, requestBudget),
-		overCache:    newTTLCache[overview.Range, overview.Overview](overviewTTL, d.Now, requestBudget),
+		overCache:    newTTLCache[overviewKey, overview.Overview](overviewTTL, d.Now, requestBudget).bounded(overviewEntries),
 		hostsCache:   newTTLCache[struct{}, hosts.Model](hostsTTL, d.Now, hostsBudget),
 		toolsCache:   newTTLCache[struct{}, []wire.ToolDefinition](clustersTTL, d.Now, requestBudget),
 		harnessCache: newTTLCache[struct{}, trace.Harness](harnessTTL, d.Now, requestBudget),

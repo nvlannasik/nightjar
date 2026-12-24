@@ -17,10 +17,12 @@ type ttlCache[K comparable, V any] struct {
 	// shareFailure gives a waiter the loader's failure instead of loading again: a request that waited behind
 	// a hung read has no time left for a second one, and the reason is the same.
 	shareFailure bool
-	now          func() time.Time
-	mu           sync.Mutex
-	entries      map[K]cacheEntry[V]
-	flights      map[K]*flight[V]
+	// maxEntries bounds the kept entries when a caller chooses the key (0: no bound); past it the expired go, then the oldest.
+	maxEntries int
+	now        func() time.Time
+	mu         sync.Mutex
+	entries    map[K]cacheEntry[V]
+	flights    map[K]*flight[V]
 }
 
 type cacheEntry[V any] struct {
@@ -37,6 +39,31 @@ type flight[V any] struct {
 
 func newTTLCache[K comparable, V any](ttl time.Duration, now func() time.Time, budget time.Duration) *ttlCache[K, V] {
 	return &ttlCache[K, V]{ttl: ttl, budget: budget, now: now, entries: map[K]cacheEntry[V]{}, flights: map[K]*flight[V]{}}
+}
+
+// bounded keeps at most n entries.
+func (c *ttlCache[K, V]) bounded(n int) *ttlCache[K, V] {
+	c.maxEntries = n
+	return c
+}
+
+// trim drops entries past maxEntries, expired ones first and then the oldest. The caller holds mu.
+func (c *ttlCache[K, V]) trim() {
+	for len(c.entries) > c.maxEntries && c.maxEntries > 0 {
+		var oldest K
+		var at time.Time
+		first := true
+		for k, e := range c.entries {
+			if c.now().Sub(e.at) >= c.ttl {
+				delete(c.entries, k)
+			} else if first || e.at.Before(at) {
+				oldest, at, first = k, e.at, false
+			}
+		}
+		if len(c.entries) > c.maxEntries && !first {
+			delete(c.entries, oldest)
+		}
+	}
 }
 
 func (c *ttlCache[K, V]) get(ctx context.Context, key K, load func(context.Context) (V, error)) (V, error) {
@@ -86,6 +113,7 @@ func (c *ttlCache[K, V]) run(ctx context.Context, key K, f *flight[V], load func
 		delete(c.flights, key)
 		if f.err == nil {
 			c.entries[key] = cacheEntry[V]{f.v, c.now()}
+			c.trim()
 		}
 		c.mu.Unlock()
 		close(f.done)

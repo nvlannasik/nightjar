@@ -18,6 +18,8 @@ import (
 )
 
 type fakeSource struct {
+	lowest     map[string][]*int
+	lowestErr  error
 	hosts      []vm.VMHostRow
 	hostsErr   error
 	actionsErr error
@@ -29,6 +31,9 @@ func (f *fakeSource) RecentActions(context.Context, int) ([]vm.VMActionRow, erro
 	return nil, f.actionsErr
 }
 func (f *fakeSource) History(context.Context, string, int) ([]vm.StoredPoint, error) { return nil, nil }
+func (f *fakeSource) LowestWeek(context.Context, []string, time.Time) (map[string][]*int, error) {
+	return f.lowest, f.lowestErr
+}
 func (f *fakeSource) Tool(ctx context.Context, cluster, name string, args map[string]any) (string, error) {
 	return f.tool(ctx, cluster, name, args)
 }
@@ -343,5 +348,30 @@ func TestHostsUnreadIsSetOnlyWhenTheHostRowsFailed(t *testing.T) {
 	src := &fakeSource{actionsErr: errors.New("db down"), tool: healthy}
 	if Load(t.Context(), src, Clusters{}, time.Second).HostsUnread {
 		t.Error("a failed actions read says nothing about the host rows")
+	}
+}
+
+// The week of lowest memory is one more read of the database: when it fails the fleet still answers, with no week
+// for any host and one line saying so, and the error stays in the log.
+func TestLoadAFailedLowestReadLeavesTheFleetWhole(t *testing.T) {
+	src := &fakeSource{hosts: []vm.VMHostRow{{Name: "node-b"}}, lowestErr: errors.New("connection to server at 10.0.0.9 failed"), tool: healthy}
+	in := Load(t.Context(), src, Clusters{Names: []string{"dev"}, Local: "dev"}, time.Second)
+	if !slices.Equal(in.Unavailable, []string{"host memory history: could not be read"}) || len(in.Hosts) != 1 || len(in.Lowest) != 0 {
+		t.Errorf("%q %v %v", in.Unavailable, in.Hosts, in.Lowest)
+	}
+	m := Build(in)
+	for _, g := range m.Clusters {
+		for _, c := range g.Cards {
+			if c.Lowest7d == nil || len(c.Lowest7d) != 0 {
+				t.Errorf("%s: %v", c.ID, c.Lowest7d)
+			}
+		}
+	}
+	src.lowestErr, src.lowest = nil, map[string][]*int{"node-b": make([]*int, 28)}
+	in = Load(t.Context(), src, Clusters{Names: []string{"dev"}, Local: "dev"}, time.Second)
+	for _, c := range append(Build(in).Standalone, Build(in).Clusters[0].Cards...) {
+		if c.ID == "node-b" && len(c.Lowest7d) != 28 {
+			t.Errorf("%s: %d values", c.ID, len(c.Lowest7d))
+		}
 	}
 }

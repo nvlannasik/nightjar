@@ -125,6 +125,7 @@ type Card struct {
 	Budget       *Budget         `json:"budget"`
 	LastAction   *vm.VMActionRow `json:"lastAction"`
 	Flags        []Flag          `json:"flags"`
+	Lowest7d     []*int          `json:"-"` // not in the TS-shaped JSON; WeekBuckets values in Mi, nil where nothing was reported; empty without points
 }
 
 // Holder is a leader Lease and the node holding it.

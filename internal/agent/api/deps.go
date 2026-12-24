@@ -82,7 +82,7 @@ type PostmortemReader interface {
 
 // OverviewReader is *overview.Store; DigestReader is the archive of *digest.Store.
 type OverviewReader interface {
-	Load(ctx context.Context, r overview.Range) (overview.Overview, error)
+	Load(ctx context.Context, r overview.Range, loc *time.Location) (overview.Overview, error)
 }
 
 type DigestReader interface {

@@ -96,6 +96,13 @@ func Build(in Input) Model {
 		m.Standalone = append(m.Standalone, newCard(h.Name, h.Name, nil, h, nodeFacts{lastAction: lastAction[h.Name]}))
 	}
 	sortCards(m.Standalone)
+	for _, cards := range append([][]Card{m.Standalone}, groupCards(m.Clusters)...) {
+		for i := range cards {
+			if l, ok := in.Lowest[cards[i].ID]; ok {
+				cards[i].Lowest7d = l
+			}
+		}
+	}
 	m.Summary = summarize(m)
 	return m
 }
@@ -295,4 +302,12 @@ func (b builder) group(c *ClusterRead, hosts []*vm.VMHostRow) Group {
 		g.Note = &n
 	}
 	return g
+}
+
+func groupCards(gs []Group) [][]Card {
+	out := make([][]Card, len(gs))
+	for i := range gs {
+		out[i] = gs[i].Cards
+	}
+	return out
 }

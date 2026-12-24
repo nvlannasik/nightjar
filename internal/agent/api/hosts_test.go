@@ -20,6 +20,7 @@ type hostsFake struct {
 	hosts      []vm.VMHostRow
 	actions    []vm.VMActionRow
 	points     []vm.StoredPoint
+	lowest     map[string][]*int
 	historyErr error
 	tool       func(ctx context.Context, cluster, name string, args map[string]any) (string, error)
 	hostReads  int
@@ -50,6 +51,10 @@ func (f *hostsFake) History(_ context.Context, host string, _ int) ([]vm.StoredP
 	defer f.mu.Unlock()
 	f.histReads = append(f.histReads, host)
 	return f.points, f.historyErr
+}
+
+func (f *hostsFake) LowestWeek(context.Context, []string, time.Time) (map[string][]*int, error) {
+	return f.lowest, nil
 }
 
 func (f *hostsFake) Tool(ctx context.Context, cluster, name string, args map[string]any) (string, error) {
@@ -319,5 +324,33 @@ func TestGetHostByNodeNameFindsNoClusterHost(t *testing.T) {
 	}
 	if code, body := fx.get("/hosts/worker1"); code != 404 {
 		t.Errorf("%d %s", code, body)
+	}
+}
+
+func TestHostCardsCarryTheirWeekOfLowestMemory(t *testing.T) {
+	src := standardFake()
+	week := make([]*int, 28)
+	week[27] = ptr(512)
+	src.lowest = map[string][]*int{"node-a": week}
+	fx := newHostsRig(t, src)
+	_, body := fx.get("/hosts")
+	var f gen.Fleet
+	if err := json.Unmarshal([]byte(body), &f); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range append(f.Clusters[0].Cards, f.Standalone...) {
+		switch c.Id {
+		case "node-a":
+			if len(c.Lowest7d) != 28 || c.Lowest7d[0] != nil || *c.Lowest7d[27] != 512 {
+				t.Errorf("node-a: %v", c.Lowest7d)
+			}
+		default:
+			if c.Lowest7d == nil || len(c.Lowest7d) != 0 {
+				t.Errorf("%s: %v", c.Id, c.Lowest7d)
+			}
+		}
+	}
+	if !strings.Contains(body, `"lowest_7d":[]`) {
+		t.Errorf("a host with no points says [] and not null: %s", body)
 	}
 }

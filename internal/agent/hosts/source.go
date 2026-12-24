@@ -21,6 +21,8 @@ type Source interface {
 	Hosts(ctx context.Context) ([]vm.VMHostRow, error)
 	RecentActions(ctx context.Context, limit int) ([]vm.VMActionRow, error)
 	History(ctx context.Context, host string, hours int) ([]vm.StoredPoint, error)
+	// LowestWeek is every named host's lowest free memory of the last week, in one read (vm.Store.LowestWeek).
+	LowestWeek(ctx context.Context, names []string, now time.Time) (map[string][]*int, error)
 	// Tool answers a tool's text, read against cluster (bound with cluster.WithCluster). A tool-side failure
 	// is text starting "Error:", not a Go error.
 	Tool(ctx context.Context, cluster, name string, args map[string]any) (string, error)
@@ -55,6 +57,8 @@ type Input struct {
 	Unavailable []string
 	// HostsUnread: the host rows could not be read (not: there are none).
 	HostsUnread bool
+	// Lowest is each host's week of lowest free memory by host name; a host with no points, or a failed read, is absent.
+	Lowest map[string][]*int
 }
 
 const (
@@ -77,7 +81,7 @@ func Load(ctx context.Context, s Source, c Clusters, perCluster time.Duration) I
 	if len(names) == 0 {
 		names, local = []string{LocalName}, LocalName
 	}
-	in := Input{Local: local, Hosts: []vm.VMHostRow{}, Actions: []vm.VMActionRow{}, Clusters: make([]ClusterRead, len(names)), Unavailable: []string{}}
+	in := Input{Local: local, Hosts: []vm.VMHostRow{}, Actions: []vm.VMActionRow{}, Clusters: make([]ClusterRead, len(names)), Unavailable: []string{}, Lowest: map[string][]*int{}}
 	var wg sync.WaitGroup
 	var hostsLine, actionsLine string
 	wg.Go(func() {
@@ -91,6 +95,15 @@ func Load(ctx context.Context, s Source, c Clusters, perCluster time.Duration) I
 		wg.Go(func() { in.Clusters[i] = readBounded(ctx, s, name, perCluster) })
 	}
 	wg.Wait()
+	var lowestLine string
+	if len(in.Hosts) > 0 {
+		names := make([]string, len(in.Hosts))
+		for i, h := range in.Hosts {
+			names[i] = h.Name
+		}
+		in.Lowest, lowestLine = soft(ctx, perCluster, "host memory history", in.Lowest,
+			func(ctx context.Context) (map[string][]*int, error) { return s.LowestWeek(ctx, names, time.Now()) })
+	}
 	if in.Hosts == nil { // a store with no pool answers nil
 		in.Hosts = []vm.VMHostRow{}
 	}
@@ -98,7 +111,7 @@ func Load(ctx context.Context, s Source, c Clusters, perCluster time.Duration) I
 		in.Actions = []vm.VMActionRow{}
 	}
 	in.HostsUnread = hostsLine != ""
-	for _, line := range []string{hostsLine, actionsLine} {
+	for _, line := range []string{hostsLine, actionsLine, lowestLine} {
 		if line != "" {
 			in.Unavailable = append(in.Unavailable, line)
 		}

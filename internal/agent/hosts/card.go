@@ -123,7 +123,7 @@ type nodeFacts struct {
 
 func newCard(id, name string, cluster *string, h *vm.VMHostRow, f nodeFacts) Card {
 	n, np := f.node, f.nodePods
-	c := Card{ID: id, Name: name, Cluster: cluster, Roles: []string{}, Holds: f.holds, LastAction: f.lastAction, Flags: []Flag{}}
+	c := Card{ID: id, Name: name, Cluster: cluster, Roles: []string{}, Holds: f.holds, LastAction: f.lastAction, Flags: []Flag{}, Lowest7d: []*int{}}
 	if c.Holds == nil {
 		c.Holds = []string{}
 	}

@@ -147,3 +147,18 @@ func TestOpenCountRouteBeforeID(t *testing.T) {
 		t.Fatal(op)
 	}
 }
+
+func TestListIncidentsQ(t *testing.T) {
+	r := newRig(t)
+	if c, b := r.get("/incidents?q=100%25+disk"); c != 200 || r.inc.gotF.Q == nil || *r.inc.gotF.Q != "100% disk" {
+		t.Fatal(c, b, r.inc.gotF.Q)
+	}
+	if c, _ := r.get("/incidents?q=" + strings.Repeat("%C3%A9", 100)); c != 200 {
+		t.Errorf("100 characters of two bytes each: %d", c)
+	}
+	for name, q := range map[string]string{"101 characters": strings.Repeat("a", 101), "NUL": "a%00b", "not UTF-8": "%FF"} {
+		if c, b := r.get("/incidents?q=" + q); c != 422 || !strings.Contains(b, "invalid_filter") {
+			t.Errorf("%s: %d %s", name, c, b)
+		}
+	}
+}

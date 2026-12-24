@@ -5,11 +5,58 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/llm"
 	"github.com/nvlannasik/nightjar/internal/agent/overview"
 )
 
 // overviewTTL is how long one range's answer is reused: the page asks on every visit and nine statements back it.
 const overviewTTL = 60 * time.Second
+
+// maxZoneBytes is the contract's maxLength of tz; overviewEntries bounds the cache, since a reader chooses the zone.
+const (
+	maxZoneBytes    = 64
+	overviewEntries = 32
+)
+
+type overviewKey struct {
+	r    overview.Range
+	zone string
+}
+
+// zoneOf is the reader's zone: none or "" is UTC. Local would be the server's, and a name the tz database does not
+// know (or one past the contract's length) is the reader's mistake.
+func zoneOf(tz *string) (*time.Location, error) {
+	if tz == nil || *tz == "" {
+		return time.UTC, nil
+	}
+	if len(*tz) > maxZoneBytes || *tz == "Local" {
+		return nil, errInvalidFilter
+	}
+	loc, err := time.LoadLocation(*tz)
+	if err != nil {
+		return nil, errInvalidFilter
+	}
+	return loc, nil
+}
+
+// seriesPoint is a bucket with its tokens priced: the sum of the backends that have a price, none when none has.
+func (h *handlers) seriesPoint(p overview.Point) gen.SeriesPoint {
+	out := gen.SeriesPoint{At: p.At, Count: p.Count, Critical: p.Critical, Warning: p.Warning, Lower: p.Lower, Resolved: p.Resolved,
+		MttrMs: p.MTTRMs, Checked: p.Checked, Held: p.Held, Tokens: p.Tokens}
+	var sum float64
+	priced := false
+	for _, b := range p.Backends {
+		if pr, ok := h.d.Prices[b.Backend]; ok {
+			if c, ok := llm.CostUSD(&pr, int(b.Input), int(b.Output), int(b.CacheRead)); ok {
+				sum, priced = sum+c, true
+			}
+		}
+	}
+	if priced {
+		out.CostUsd = &sum
+	}
+	return out
+}
 
 // GetOverview answers one window of the Overview page. The answer is the same for every reader, so it is cached
 // per range (three keys at most: the range is validated before it is one).
@@ -21,7 +68,15 @@ func (h *handlers) GetOverview(ctx context.Context, req gen.GetOverviewRequestOb
 		}
 		r = overview.Range(*p)
 	}
-	o, err := h.overCache.get(ctx, r, func(ctx context.Context) (overview.Overview, error) { return h.d.Overview.Load(ctx, r) })
+	loc, err := zoneOf(req.Params.Tz)
+	if err != nil {
+		return nil, err
+	}
+	key := overviewKey{r: r}
+	if r.Bucket() == "day" { // the hour buckets are UTC hours: one answer for every zone
+		key.zone = loc.String()
+	}
+	o, err := h.overCache.get(ctx, key, func(ctx context.Context) (overview.Overview, error) { return h.d.Overview.Load(ctx, r, loc) })
 	if err != nil {
 		return nil, h.unavailable(ctx, "read overview", err)
 	}
@@ -34,7 +89,7 @@ func (h *handlers) GetOverview(ctx context.Context, req gen.GetOverviewRequestOb
 	out.Feedback.Total, out.Feedback.Resolved = o.Feedback.Total, o.Feedback.Resolved
 	out.Previous.Total, out.Previous.Open, out.Previous.MttrMs, out.Previous.FeedbackTotal = o.Previous.Total, o.Previous.Open, o.Previous.MTTRMs, o.Previous.FeedbackTotal
 	for _, p := range o.Series {
-		out.Series = append(out.Series, gen.SeriesPoint{At: p.At, Count: p.Count})
+		out.Series = append(out.Series, h.seriesPoint(p))
 	}
 	for _, s := range o.Severity {
 		out.Severity = append(out.Severity, gen.SeverityCount{Severity: s.Severity, Count: s.Count})

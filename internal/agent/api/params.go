@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"regexp"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
@@ -33,6 +34,15 @@ func plainText(v string) bool {
 	return true
 }
 
+// maxQRunes is the free text's length in characters, as the contract's maxLength counts it.
+const maxQRunes = 100
+
+// validQ: UTF-8, no NUL, at most maxQRunes characters (the byte bound of the other filters would cut a short
+// text in a wide script).
+func validQ(v string) bool {
+	return utf8.ValidString(v) && !strings.ContainsRune(v, 0) && utf8.RuneCountInString(v) <= maxQRunes
+}
+
 // text is an optional text filter; "" means no filter, as in the TS dashboard.
 func text(p *string, ok *bool) *string {
 	if p == nil || *p == "" {
@@ -51,6 +61,10 @@ func incidentFilter(p gen.ListIncidentsParams) (incidents.Filter, error) {
 		Alertname: text(p.Alertname, &ok), Namespace: text(p.Namespace, &ok), Severity: text(p.Severity, &ok), Cluster: text(p.Cluster, &ok)}
 	if f.Cluster != nil && !clusterName.MatchString(*f.Cluster) {
 		ok = false
+	}
+	if p.Q != nil {
+		f.Q = p.Q
+		ok = ok && validQ(*p.Q)
 	}
 	if p.Page != nil {
 		if *p.Page < 1 || *p.Page > maxPage {

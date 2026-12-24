@@ -2,6 +2,7 @@ package incidents
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -20,6 +21,7 @@ type Filter struct {
 	From, To                                         *time.Time // created_at >= From AND < To
 	Alertname, Namespace, Severity, Verdict, Cluster *string
 	State                                            *string // StateOpen, StateResolved or StateNeedsYou
+	Q                                                *string // text anywhere in the alert, namespace, root cause or analysis; blank filters nothing
 	Page                                             int
 }
 
@@ -42,7 +44,7 @@ type Page struct {
 }
 
 // listWhere is the one predicate of the page and its count (TS INCIDENT_WHERE). The verdict is an EXISTS, not a
-// join: an incident with three remediations must appear once. $9 is the local cluster a NULL cluster reads as.
+// join: an incident with three remediations must appear once. $9 is the local cluster a NULL cluster reads as, $10 the text as a LIKE pattern.
 const listWhere = `WHERE ($1::timestamptz IS NULL OR created_at >= $1)
   AND ($2::timestamptz IS NULL OR created_at <  $2)
   AND ($3::text IS NULL OR alertname = $3)
@@ -53,7 +55,8 @@ const listWhere = `WHERE ($1::timestamptz IS NULL OR created_at >= $1)
   AND ($7::text IS NULL OR EXISTS (
         SELECT 1 FROM remediations r JOIN remediation_checks rc ON rc.remediation_id = r.id
          WHERE r.incident_id = incidents.id AND rc.verdict = $7))
-  AND ($8::text IS NULL OR COALESCE(cluster, $9::text) = $8::text)`
+  AND ($8::text IS NULL OR COALESCE(cluster, $9::text) = $8::text)
+  AND ($10::text IS NULL OR alertname ILIKE $10 OR namespace ILIKE $10 OR root_cause ILIKE $10 OR rca ILIKE $10)`
 
 // List answers one page. The rows and the count run as one batch in one repeatable-read snapshot, so the total
 // can never be smaller than the page it sits under (TS floored it; that reported 30 on page 4 of 23).
@@ -65,13 +68,13 @@ func (s *Store) List(ctx context.Context, f Filter) (Page, error) {
 	if s.reg.Local != "" {
 		local = &s.reg.Local
 	}
-	args := []any{f.From, f.To, f.Alertname, f.Namespace, f.Severity, f.State, f.Verdict, f.Cluster, local}
+	args := []any{f.From, f.To, f.Alertname, f.Namespace, f.Severity, f.State, f.Verdict, f.Cluster, local, likePattern(f.Q)}
 	offset := (max(f.Page, 1) - 1) * PageSize
 	b := &pgx.Batch{}
 	b.Queue(`SELECT id, alertname, namespace, COALESCE(cluster, $9::text), severity, root_cause, created_at, resolved_at, alert_started_at, `+progressCols+`
-	           FROM incidents `+progressJoin+` `+listWhere+` ORDER BY created_at DESC, id DESC LIMIT $10 OFFSET $11`,
+	           FROM incidents `+progressJoin+` `+listWhere+` ORDER BY created_at DESC, id DESC LIMIT $11 OFFSET $12`,
 		append(args, PageSize+1, offset)...)
-	b.Queue(`SELECT count(*) FROM (SELECT 1 FROM incidents `+progressJoin+` `+listWhere+` LIMIT $10) c`, append(args, CountCap+1)...)
+	b.Queue(`SELECT count(*) FROM (SELECT 1 FROM incidents `+progressJoin+` `+listWhere+` LIMIT $11) c`, append(args, CountCap+1)...)
 	out := Page{Rows: []Row{}}
 	err := db.ReadOnly(ctx, s.pool, b, func(br pgx.BatchResults) error {
 		rows, err := br.Query()
@@ -117,3 +120,15 @@ func (s *Store) CountOpen(ctx context.Context) (n int, capped bool, err error) {
 	}
 	return n, capped, err
 }
+
+// likePattern is q as a contains-pattern, nil for none or blank. \, % and _ are the pattern's own characters
+// and are escaped, so "100%" finds a percent sign and nothing else.
+func likePattern(q *string) *string {
+	if q == nil || strings.TrimSpace(*q) == "" {
+		return nil
+	}
+	p := "%" + likeEscape.Replace(strings.TrimSpace(*q)) + "%"
+	return &p
+}
+
+var likeEscape = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)

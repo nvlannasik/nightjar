@@ -196,3 +196,17 @@ func TestCacheLoadRunsUnderItsOwnBudget(t *testing.T) {
 		t.Errorf("a load past its budget: %v", err)
 	}
 }
+
+func TestCacheBoundedKeepsTheNewest(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	c := newTTLCache[int, int](time.Minute, func() time.Time { return now }, time.Second).bounded(3)
+	for i := range 10 {
+		now = now.Add(time.Second)
+		if _, err := c.get(t.Context(), i, func(context.Context) (int, error) { return i, nil }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, ok := c.entries[9]; len(c.entries) != 3 || !ok {
+		t.Errorf("%d entries, newest kept: %v", len(c.entries), ok)
+	}
+}

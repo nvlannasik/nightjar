@@ -35,10 +35,24 @@ func (r Range) Valid() bool { _, ok := specs[r]; return ok }
 // Bucket is what one point of the series covers: "hour" or "day".
 func (r Range) Bucket() string { return specs[r].bucket }
 
-// Point is one bucket of the series; At is its start in UTC.
+// Point is one bucket of the series; At is its start (an instant, UTC). The incidents are those created in
+// the bucket, and Critical + Warning + Lower is Count. Checked and Held are the checks created in it;
+// Backends is its calls' tokens by backend, for the caller to price (the store has no prices).
 type Point struct {
-	At    time.Time
-	Count int
+	At                       time.Time
+	Count                    int
+	Critical, Warning, Lower int
+	Resolved                 int
+	MTTRMs                   *float64
+	Checked, Held            int
+	Tokens                   int64
+	Backends                 []BackendTokens
+}
+
+// BackendTokens is one backend's calls in a bucket.
+type BackendTokens struct {
+	Backend                  string
+	Input, Output, CacheRead int64
 }
 
 type SeverityCount struct {
@@ -94,16 +108,26 @@ type Store struct {
 
 func New(pool *pgxpool.Pool) *Store { return &Store{pool: pool, now: time.Now} }
 
-// Load reads every figure of window r in one snapshot, all measured from the same instant.
-func (s *Store) Load(ctx context.Context, r Range) (Overview, error) {
+// Load reads every figure of window r in one snapshot, all measured from the same instant. A day bucket is a
+// calendar day of loc (nil is UTC); an hour bucket is a UTC hour whatever loc is, and nothing but the series
+// depends on it.
+func (s *Store) Load(ctx context.Context, r Range, loc *time.Location) (Overview, error) {
 	sp := specs[r]
 	o := Overview{Range: r, Bucket: sp.bucket, Series: []Point{}, Severity: []SeverityCount{}, Recurring: []Recurring{},
 		Tokens: Tokens{ByBackend: []usage.Line{}}}
 	if s.pool == nil || sp.hours == 0 {
 		return o, nil
 	}
-	if err := s.read(ctx, sp, &o); err != nil {
+	if err := s.read(ctx, sp, zoneOf(sp, loc), &o); err != nil {
 		return Overview{}, err
 	}
 	return o, nil
+}
+
+// zoneOf is the zone name the series is bucketed in: UTC for an hour bucket and for no zone at all.
+func zoneOf(sp spec, loc *time.Location) string {
+	if sp.bucket != "day" || loc == nil {
+		return "UTC"
+	}
+	return loc.String()
 }

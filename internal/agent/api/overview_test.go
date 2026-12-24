@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -17,14 +18,16 @@ import (
 type fakeOverview struct {
 	mu    sync.Mutex
 	asked []overview.Range
+	zones []string
 	o     overview.Overview
 	err   error
 }
 
-func (f *fakeOverview) Load(_ context.Context, r overview.Range) (overview.Overview, error) {
+func (f *fakeOverview) Load(_ context.Context, r overview.Range, loc *time.Location) (overview.Overview, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.asked = append(f.asked, r)
+	f.zones = append(f.zones, loc.String())
 	o := f.o
 	o.Range = r
 	return o, f.err
@@ -112,5 +115,45 @@ func TestOverviewFailureIs503AndNotCached(t *testing.T) {
 	fo.err = nil
 	if c, b := fx.get("/overview"); c != 200 {
 		t.Fatal("a failure was kept", c, b)
+	}
+}
+
+func TestOverviewZone(t *testing.T) {
+	fx, fo := newOverviewRig(t)
+	for _, q := range []string{"tz=Mars/Base", "tz=Local", "tz=" + strings.Repeat("a", 65), "tz=%00", "tz=UTC%00"} {
+		if code, body := fx.get("/overview?range=7d&" + q); code != 422 || !strings.Contains(body, `"invalid_filter"`) {
+			t.Errorf("%s: %d %s", q, code, body)
+		}
+	}
+	if len(fo.asked) != 0 {
+		t.Error("an invalid zone reached the store")
+	}
+	for _, p := range []string{"/overview?range=7d", "/overview?range=7d&tz=", "/overview?range=7d&tz=UTC", "/overview?range=7d&tz=Asia/Jakarta",
+		"/overview?range=24h&tz=Asia/Jakarta", "/overview?range=24h&tz=Europe/Paris", "/overview?range=24h"} {
+		if c, b := fx.get(p); c != 200 {
+			t.Fatal(p, c, b)
+		}
+	}
+	// 7d: UTC (absent, empty and named alike) and Jakarta; the 24h answer is the same in every zone: one load (it was asked in Jakarta first)
+	if fmt.Sprint(fo.zones) != "[UTC Asia/Jakarta Asia/Jakarta]" || fmt.Sprint(fo.asked) != "[7d 7d 24h]" {
+		t.Errorf("loads: %v %v", fo.asked, fo.zones)
+	}
+}
+
+func TestOverviewSeriesCost(t *testing.T) {
+	fx, fo := newOverviewRig(t)
+	fo.o = overview.Overview{Bucket: "day", Series: []overview.Point{
+		{Backends: []overview.BackendTokens{{Backend: "heavy", Input: 1_000_000, Output: 100_000}, {Backend: "free", Input: 5}}, Tokens: 1_100_005},
+		{Backends: []overview.BackendTokens{{Backend: "free", Input: 5}}, Tokens: 5},
+		{Backends: []overview.BackendTokens{}},
+	}}
+	_, body := fx.get("/overview?range=7d")
+	var o gen.Overview
+	if err := json.Unmarshal([]byte(body), &o); err != nil {
+		t.Fatal(err, body)
+	}
+	s := o.Series
+	if s[0].CostUsd == nil || *s[0].CostUsd != 4.5 || s[1].CostUsd != nil || s[2].CostUsd != nil || s[0].Tokens != 1_100_005 {
+		t.Errorf("cost: %s", body)
 	}
 }

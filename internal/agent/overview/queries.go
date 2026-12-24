@@ -2,6 +2,8 @@ package overview
 
 import (
 	"context"
+	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
@@ -12,15 +14,30 @@ import (
 // reads incidents and the rest from $2 - $1 hours on. Nothing is spliced into the text: $3 is the bucket.
 const (
 	// The series is made of every bucket in the window, not only those with an incident: grouping the incidents
-	// alone skipped empty days and the line drew a slope across them. It runs on timestamp without a zone
-	// (UTC) because generate_series on timestamptz steps a '1 day' interval in the SESSION's zone, which is
-	// 23 or 25 hours across a DST change.
-	qSeries = `SELECT b.d AT TIME ZONE 'UTC', count(i.id)::int
-	  FROM generate_series(date_trunc($3, ($2::timestamptz - make_interval(hours => $1)) AT TIME ZONE 'UTC'),
-	                       date_trunc($3, $2::timestamptz AT TIME ZONE 'UTC'), ('1 ' || $3)::interval) AS b(d)
-	  LEFT JOIN incidents i ON date_trunc($3, i.created_at AT TIME ZONE 'UTC') = b.d
+	// alone skipped empty days and the line drew a slope across them. It runs on timestamp without a zone (the
+	// zone's wall clock, $4) because generate_series on timestamptz steps a '1 day' interval in the SESSION's
+	// zone, and a day of a zone with DST is 23 or 25 hours: stepping the wall clock is stepping calendar days.
+	// The first column is the wall time the other series statements are joined on, the second its instant.
+	qSeries = `SELECT b.d, b.d AT TIME ZONE $4, count(i.id)::int,
+	       count(i.id) FILTER (WHERE lower(i.severity) = 'critical')::int,
+	       count(i.id) FILTER (WHERE lower(i.severity) IN ('warning', 'high'))::int,
+	       count(i.resolved_at)::int,
+	       (extract(epoch FROM avg(i.resolved_at - i.alert_started_at) FILTER (WHERE i.resolved_at >= i.alert_started_at)) * 1000)::float8
+	  FROM generate_series(date_trunc($3, ($2::timestamptz - make_interval(hours => $1)) AT TIME ZONE $4),
+	                       date_trunc($3, $2::timestamptz AT TIME ZONE $4), ('1 ' || $3)::interval) AS b(d)
+	  LEFT JOIN incidents i ON date_trunc($3, i.created_at AT TIME ZONE $4) = b.d
 	                       AND i.created_at >= $2::timestamptz - make_interval(hours => $1)
 	 GROUP BY 1 ORDER BY 1 LIMIT 32`
+
+	// Checks and tokens of a bucket: the same bucketing, joined to the series in Go by the wall time.
+	qSeriesChecks = `SELECT date_trunc($3, created_at AT TIME ZONE $4),
+	       count(*) FILTER (WHERE verdict IS NOT NULL AND verdict <> 'inconclusive')::int, count(*) FILTER (WHERE verdict = 'recovered')::int
+	  FROM remediation_checks WHERE created_at >= $2::timestamptz - make_interval(hours => $1) GROUP BY 1`
+
+	// No LIMIT: the window's by_backend is capped at 20 lines, the series is not.
+	qSeriesTokens = `SELECT date_trunc($3, created_at AT TIME ZONE $4), coalesce(backend, 'unknown'),
+	       coalesce(sum(input_tokens), 0)::bigint, coalesce(sum(output_tokens), 0)::bigint, coalesce(sum(cache_read_tokens), 0)::bigint
+	  FROM llm_usage WHERE created_at >= $2::timestamptz - make_interval(hours => $1) GROUP BY 1, 2 ORDER BY 1, 2`
 
 	qTotals = `SELECT count(*)::int, count(resolved_at)::int,
 	       (extract(epoch FROM avg(resolved_at - alert_started_at) FILTER (WHERE resolved_at >= alert_started_at)) * 1000)::float8
@@ -70,10 +87,12 @@ const (
 )
 
 // read queues every statement in the order scan reads them back, and runs them as one batch in one snapshot.
-func (s *Store) read(ctx context.Context, sp spec, o *Overview) error {
-	args := []any{sp.hours, s.now(), sp.bucket}
+func (s *Store) read(ctx context.Context, sp spec, zone string, o *Overview) error {
+	args := []any{sp.hours, s.now(), sp.bucket, zone}
 	b := &pgx.Batch{}
 	b.Queue(qSeries, args...)
+	b.Queue(qSeriesChecks, args...)
+	b.Queue(qSeriesTokens, args...)
 	for _, q := range []string{qTotals, qPrevious, qSeverity, qRecurring, qRemediations, qVerdicts, qFeedback, qTokens, qLines} {
 		b.Queue(q, args[:2]...)
 	}
@@ -82,14 +101,7 @@ func (s *Store) read(ctx context.Context, sp spec, o *Overview) error {
 
 // scan reads the results in queue order; the first failure ends it.
 func scan(br pgx.BatchResults, o *Overview) error {
-	if err := each(br, func(r pgx.Rows) error {
-		var p Point
-		if err := r.Scan(&p.At, &p.Count); err != nil {
-			return err
-		}
-		o.Series = append(o.Series, Point{p.At.UTC(), p.Count})
-		return nil
-	}); err != nil {
+	if err := scanSeries(br, o); err != nil {
 		return err
 	}
 	if err := br.QueryRow().Scan(&o.Total, &o.Resolved, &o.MTTRMs); err != nil {
@@ -149,4 +161,55 @@ func each(br pgx.BatchResults, row func(pgx.Rows) error) error {
 		}
 	}
 	return rows.Err()
+}
+
+// scanSeries reads the three series statements: the buckets, then their checks and tokens filed under the wall
+// time of the bucket they belong to. A row of no bucket (created after the instant the window is measured
+// from) is dropped, as the bucket count is.
+func scanSeries(br pgx.BatchResults, o *Overview) error {
+	var walls []time.Time
+	if err := each(br, func(r pgx.Rows) error {
+		var wall time.Time
+		var p Point
+		if err := r.Scan(&wall, &p.At, &p.Count, &p.Critical, &p.Warning, &p.Resolved, &p.MTTRMs); err != nil {
+			return err
+		}
+		p.At, p.Lower, p.Backends = p.At.UTC(), p.Count-p.Critical-p.Warning, []BackendTokens{}
+		walls = append(walls, wall)
+		o.Series = append(o.Series, p)
+		return nil
+	}); err != nil {
+		return err
+	}
+	at := func(wall time.Time) *Point {
+		if i := slices.IndexFunc(walls, wall.Equal); i >= 0 {
+			return &o.Series[i]
+		}
+		return nil
+	}
+	if err := each(br, func(r pgx.Rows) error {
+		var wall time.Time
+		var checked, held int
+		if err := r.Scan(&wall, &checked, &held); err != nil {
+			return err
+		}
+		if p := at(wall); p != nil {
+			p.Checked, p.Held = checked, held
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	return each(br, func(r pgx.Rows) error {
+		var wall time.Time
+		var b BackendTokens
+		if err := r.Scan(&wall, &b.Backend, &b.Input, &b.Output, &b.CacheRead); err != nil {
+			return err
+		}
+		if p := at(wall); p != nil {
+			p.Tokens += b.Input + b.Output
+			p.Backends = append(p.Backends, b)
+		}
+		return nil
+	})
 }

@@ -36,7 +36,7 @@ func cards(cs []hosts.Card) []gen.HostCard {
 
 func card(c hosts.Card) gen.HostCard {
 	out := gen.HostCard{Id: c.ID, Name: c.Name, Cluster: c.Cluster, Roles: c.Roles, ControlPlane: c.ControlPlane, Holds: c.Holds,
-		Flags: make([]gen.HostFlag, 0, len(c.Flags)), Lowest7d: []*int{}}
+		Flags: make([]gen.HostFlag, 0, len(c.Flags)), Lowest7d: c.Lowest7d}
 	for _, f := range c.Flags {
 		out.Flags = append(out.Flags, gen.HostFlag{Text: f.Text, Tone: tone(f.Tone)})
 	}

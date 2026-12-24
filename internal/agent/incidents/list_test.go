@@ -174,3 +174,44 @@ func TestListNoPool(t *testing.T) {
 		t.Fatal(n, c, err)
 	}
 }
+
+func TestListQ(t *testing.T) {
+	pool := newDB(t)
+	s := New(pool, multi)
+	ins := func(alert, ns, root, rca string) int64 {
+		return seed(t, pool, `INSERT INTO incidents (alertname, namespace, root_cause, rca) VALUES ($1, $2, $3, $4) RETURNING id`, alert, ns, root, rca)
+	}
+	byAlert := ins("KubeApiServerDown", "shop", "", "")
+	byNS := ins("Other", "orders-api", "", "")
+	byRoot := ins("Other", "x", "Disk pressure on node-b", "")
+	byRCA := ins("Other", "x", "", "the pod was OOMKilled at 100% of its limit")
+	under := ins("Other", "x", "", "a_b")
+	any := ins("Other", "x", "", "aXb")
+	back := ins("Other", "x", "", `C:\temp`)
+	cases := []struct {
+		q    *string
+		want []int64
+	}{
+		{sp("apiserver"), []int64{byAlert}},
+		{sp("ORDERS-api"), []int64{byNS}},
+		{sp("disk pressure"), []int64{byRoot}},
+		{sp("oomkilled"), []int64{byRCA}},
+		{sp("100%"), []int64{byRCA}},
+		{sp("%"), []int64{byRCA}},
+		{sp("a_b"), []int64{under}},
+		{sp(`\temp`), []int64{back}},
+		{sp(" apiserver "), []int64{byAlert}},
+		{sp(""), []int64{back, any, under, byRCA, byRoot, byNS, byAlert}},
+		{sp("  "), []int64{back, any, under, byRCA, byRoot, byNS, byAlert}},
+		{nil, []int64{back, any, under, byRCA, byRoot, byNS, byAlert}},
+	}
+	for _, tc := range cases {
+		p, err := s.List(context.Background(), Filter{Q: tc.q, Page: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := ids(p); fmt.Sprint(got) != fmt.Sprint(tc.want) || p.Total != len(tc.want) {
+			t.Errorf("q %v: %v total %d, want %v", tc.q, got, p.Total, tc.want)
+		}
+	}
+}
