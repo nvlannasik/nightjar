@@ -69,6 +69,7 @@ var minRole = map[string]Role{
 	"listReplayCandidates": RoleDeveloper,
 	"getBenchHistory":      RoleDeveloper,
 	"getPeople":            RoleAdmin, // who may approve is a claim about access
+	"decideRemediation":    RoleAdmin, // the access path to a write on a cluster
 }
 
 // roleMiddleware is the strict middleware: the generated code hands it each operation's operationId, so

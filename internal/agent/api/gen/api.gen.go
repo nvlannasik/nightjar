@@ -16,6 +16,54 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
+// Defines values for DecisionExecutingStatus.
+const (
+	Executing DecisionExecutingStatus = "executing"
+)
+
+// Valid indicates whether the value is a known member of the DecisionExecutingStatus enum.
+func (e DecisionExecutingStatus) Valid() bool {
+	switch e {
+	case Executing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionRejectedStatus.
+const (
+	Rejected DecisionRejectedStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the DecisionRejectedStatus enum.
+func (e DecisionRejectedStatus) Valid() bool {
+	switch e {
+	case Rejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionRequestDecision.
+const (
+	Approve DecisionRequestDecision = "approve"
+	Reject  DecisionRequestDecision = "reject"
+)
+
+// Valid indicates whether the value is a known member of the DecisionRequestDecision enum.
+func (e DecisionRequestDecision) Valid() bool {
+	switch e {
+	case Approve:
+		return true
+	case Reject:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ManagedByType.
 const (
 	Helm          ManagedByType = "helm"
@@ -471,6 +519,30 @@ type CreateUserRequest struct {
 	Role        Role    `json:"role"`
 	Username    string  `json:"username"`
 }
+
+// DecisionExecuting defines model for DecisionExecuting.
+type DecisionExecuting struct {
+	Status DecisionExecutingStatus `json:"status"`
+}
+
+// DecisionExecutingStatus defines model for DecisionExecuting.Status.
+type DecisionExecutingStatus string
+
+// DecisionRejected defines model for DecisionRejected.
+type DecisionRejected struct {
+	Status DecisionRejectedStatus `json:"status"`
+}
+
+// DecisionRejectedStatus defines model for DecisionRejected.Status.
+type DecisionRejectedStatus string
+
+// DecisionRequest defines model for DecisionRequest.
+type DecisionRequest struct {
+	Decision DecisionRequestDecision `json:"decision"`
+}
+
+// DecisionRequestDecision defines model for DecisionRequest.Decision.
+type DecisionRequestDecision string
 
 // Digest defines model for Digest.
 type Digest struct {
@@ -1075,8 +1147,11 @@ type People struct {
 // PeoplePolicy defines model for PeoplePolicy.
 type PeoplePolicy struct {
 	Approve Rule `json:"approve"`
-	Mention Rule `json:"mention"`
-	Paged   Rule `json:"paged"`
+
+	// DashboardAdmins the active admin accounts, who may approve on the dashboard
+	DashboardAdmins int  `json:"dashboard_admins"`
+	Mention         Rule `json:"mention"`
+	Paged           Rule `json:"paged"`
 }
 
 // Person defines model for Person.
@@ -1510,6 +1585,9 @@ type LoginJSONRequestBody = LoginRequest
 // ChangeOwnPasswordJSONRequestBody defines body for ChangeOwnPassword for application/json ContentType.
 type ChangeOwnPasswordJSONRequestBody = ChangePasswordRequest
 
+// DecideRemediationJSONRequestBody defines body for DecideRemediation for application/json ContentType.
+type DecideRemediationJSONRequestBody = DecisionRequest
+
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = CreateUserRequest
 
@@ -1608,6 +1686,9 @@ type ServerInterface interface {
 
 	// (GET /postmortems)
 	ListPostmortems(w http.ResponseWriter, r *http.Request)
+
+	// (POST /remediations/{id}/decision)
+	DecideRemediation(w http.ResponseWriter, r *http.Request, id int64)
 
 	// (GET /replay/candidates)
 	ListReplayCandidates(w http.ResponseWriter, r *http.Request, params ListReplayCandidatesParams)
@@ -2417,6 +2498,32 @@ func (siw *ServerInterfaceWrapper) ListPostmortems(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
+// DecideRemediation operation middleware
+func (siw *ServerInterfaceWrapper) DecideRemediation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DecideRemediation(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListReplayCandidates operation middleware
 func (siw *ServerInterfaceWrapper) ListReplayCandidates(w http.ResponseWriter, r *http.Request) {
 
@@ -2779,6 +2886,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/traces/{ts}", wrapper.GetTrace)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/replay/candidates", wrapper.ListReplayCandidates)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/bench/history", wrapper.GetBenchHistory)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/remediations/{id}/decision", wrapper.DecideRemediation)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/people", wrapper.GetPeople)
 
 	return m
@@ -4841,6 +4949,141 @@ func (response ListPostmortems503JSONResponse) VisitListPostmortemsResponse(w ht
 	return err
 }
 
+type DecideRemediationRequestObject struct {
+	Id   int64 `json:"id"`
+	Body *DecideRemediationJSONRequestBody
+}
+
+type DecideRemediationResponseObject interface {
+	VisitDecideRemediationResponse(w http.ResponseWriter) error
+}
+
+type DecideRemediation200JSONResponse DecisionRejected
+
+func (response DecideRemediation200JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation202JSONResponse DecisionExecuting
+
+func (response DecideRemediation202JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation401JSONResponse struct{ ErrorJSONResponse }
+
+func (response DecideRemediation401JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation403JSONResponse Error
+
+func (response DecideRemediation403JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation404JSONResponse Error
+
+func (response DecideRemediation404JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation409JSONResponse Error
+
+func (response DecideRemediation409JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation413JSONResponse Error
+
+func (response DecideRemediation413JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(413)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation422JSONResponse Error
+
+func (response DecideRemediation422JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DecideRemediation503JSONResponse Error
+
+func (response DecideRemediation503JSONResponse) VisitDecideRemediationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListReplayCandidatesRequestObject struct {
 	Params ListReplayCandidatesParams
 }
@@ -5639,6 +5882,9 @@ type StrictServerInterface interface {
 
 	// (GET /postmortems)
 	ListPostmortems(ctx context.Context, request ListPostmortemsRequestObject) (ListPostmortemsResponseObject, error)
+
+	// (POST /remediations/{id}/decision)
+	DecideRemediation(ctx context.Context, request DecideRemediationRequestObject) (DecideRemediationResponseObject, error)
 
 	// (GET /replay/candidates)
 	ListReplayCandidates(ctx context.Context, request ListReplayCandidatesRequestObject) (ListReplayCandidatesResponseObject, error)
@@ -6441,6 +6687,39 @@ func (sh *strictHandler) ListPostmortems(w http.ResponseWriter, r *http.Request)
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListPostmortemsResponseObject); ok {
 		if err := validResponse.VisitListPostmortemsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DecideRemediation operation middleware
+func (sh *strictHandler) DecideRemediation(w http.ResponseWriter, r *http.Request, id int64) {
+	var request DecideRemediationRequestObject
+
+	request.Id = id
+
+	var body DecideRemediationJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DecideRemediation(ctx, request.(DecideRemediationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecideRemediation")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DecideRemediationResponseObject); ok {
+		if err := validResponse.VisitDecideRemediationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

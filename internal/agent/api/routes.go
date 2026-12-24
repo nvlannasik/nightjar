@@ -47,6 +47,7 @@ var routes = []route{
 	{"GET", "/traces/{ts}", "getTrace"},
 	{"GET", "/replay/candidates", "listReplayCandidates"},
 	{"GET", "/bench/history", "getBenchHistory"},
+	{"POST", "/remediations/{id}/decision", "decideRemediation"},
 	{"GET", "/people", "getPeople"},
 }
 

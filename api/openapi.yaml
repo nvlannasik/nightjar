@@ -512,6 +512,36 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /remediations/{id}/decision:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    post:
+      operationId: decideRemediation
+      description: |
+        Approves or rejects a proposed fix, through the path a click in Slack takes: the row is claimed in one
+        statement before the answer, so a second decision, from anywhere, is refused. Needs the admin role.
+        The decider is stored as `dashboard:<username>`, which is no Slack id and is never sent to Slack as one.
+        An approval answers 202 once the fix is claimed and the write runs after the answer, survives a shutdown
+        the way a click does and is checked as after a click: read the incident again for how it went. A rejection
+        answers 200 when the row was flipped. 404 not_found: no such fix. 409 expired: the approval window has
+        passed (the fix is closed, nothing ran). 409 already_decided: somebody decided first, in Slack or here.
+        422 invalid_decision: the body names neither approve nor reject. 503 unavailable: the agent is shutting
+        down, or has no remediation flow or no database.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DecisionRequest'}
+      responses:
+        '200': {description: Rejected, content: {application/json: {schema: {$ref: '#/components/schemas/DecisionRejected'}}}}
+        '202': {description: Claimed; the write runs after this answer, content: {application/json: {schema: {$ref: '#/components/schemas/DecisionExecuting'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
   /people:
     get:
       operationId: getPeople
@@ -570,6 +600,21 @@ components:
       properties:
         current_password: {type: string}
         new_password: {type: string}
+    DecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [approve, reject]}
+    DecisionExecuting:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [executing]}
+    DecisionRejected:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [rejected]}
     SetPasswordRequest:
       type: object
       required: [password]
@@ -1587,8 +1632,9 @@ components:
         setting: {type: string, description: the environment variable that closes it}
     PeoplePolicy:
       type: object
-      required: [approve, mention, paged]
+      required: [approve, mention, paged, dashboard_admins]
       properties:
+        dashboard_admins: {type: integer, description: 'the active admin accounts, who may approve on the dashboard'}
         approve: {$ref: '#/components/schemas/Rule'}
         mention: {$ref: '#/components/schemas/Rule'}
         paged: {$ref: '#/components/schemas/Rule'}
