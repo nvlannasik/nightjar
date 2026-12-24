@@ -84,3 +84,38 @@ func TestWaitBlocksUntilAnInFlightClickReturns(t *testing.T) {
 	}
 	<-clicked
 }
+
+// The dashboard's decisions join the same wait and the same drain as a click: Wait covers the run, the run's
+// context ends with the drain, and nothing new may begin once the drain has ended.
+func TestBeginJoinsWaitAndTheDrainAndRefusesAfterIt(t *testing.T) {
+	g := newRig(t)
+	rctx, done, ok := g.app.Begin(ctx)
+	if !ok {
+		t.Fatal("refused before any drain")
+	}
+	waited := make(chan struct{})
+	go func() { defer close(waited); g.app.Wait() }()
+	select {
+	case <-waited:
+		t.Fatal("Wait returned while a dashboard decision was still running")
+	case <-time.After(100 * time.Millisecond):
+	}
+	if rctx.Err() != nil {
+		t.Fatal("the decision's context was cut before the drain ended")
+	}
+	g.work.Drain(time.Millisecond) // ends the drain's context
+	select {
+	case <-rctx.Done(): // cancelled by an AfterFunc, a moment after the drain
+	case <-time.After(5 * time.Second):
+		t.Error("the decision's context outlives the drain")
+	}
+	if _, _, ok := g.app.Begin(ctx); ok {
+		t.Error("a decision began after the drain")
+	}
+	done()
+	select {
+	case <-waited:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Wait did not return after the decision did")
+	}
+}

@@ -146,12 +146,31 @@ func (s *Store) ClaimForExecution(ctx context.Context, id int64, approvedBy stri
 
 // Reject closes a still-proposed card; false when it was no longer proposed.
 func (s *Store) Reject(ctx context.Context, id int64, by string) (bool, error) {
+	k, err := s.Decline(ctx, id, by)
+	return k == ClaimWon, err
+}
+
+// Decline is Reject that says why it did not flip: ClaimWon flipped it, ClaimTaken it was not proposed any
+// more, ClaimNone there is no such row. One UPDATE decides; the read after it only names the refusal.
+func (s *Store) Decline(ctx context.Context, id int64, by string) (ClaimKind, error) {
 	if s.pool == nil {
-		return false, nil
+		return ClaimNone, nil
 	}
 	tag, err := s.pool.Exec(ctx,
 		`UPDATE remediations SET status = 'rejected', approved_by = $2 WHERE id = $1 AND status = 'proposed'`, id, by)
-	return tag.RowsAffected() > 0, err
+	if err != nil {
+		return ClaimNone, err
+	}
+	if tag.RowsAffected() > 0 {
+		return ClaimWon, nil
+	}
+	var one int
+	if err := s.pool.QueryRow(ctx, `SELECT 1 FROM remediations WHERE id = $1`, id).Scan(&one); errors.Is(err, pgx.ErrNoRows) {
+		return ClaimNone, nil
+	} else if err != nil {
+		return ClaimNone, err
+	}
+	return ClaimTaken, nil
 }
 
 // Finish records how an executed remediation ended. result is cut to 2000 (UTF-16 units, as TS).

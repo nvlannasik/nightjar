@@ -165,7 +165,7 @@ type Postmortem struct{ AutoSeverities []string }
 // Auth is the first admin, used only while the users table is empty (never a default password).
 type Auth struct{ AdminUsername, AdminPassword string }
 
-// Dashboard is the read-only incident dashboard.
+// Dashboard is the incident dashboard (read-only, except that an admin may approve or reject a fix).
 type Dashboard struct {
 	Enabled                 bool
 	Port                    int

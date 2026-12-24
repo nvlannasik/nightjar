@@ -121,7 +121,7 @@ func prOpened(head, label, by, url string, await *ApplyWatch, checks []sqsgitops
 	if await != nil {
 		tail = " Once it runs, I check whether it fixed the problem."
 	}
-	return fmt.Sprintf("✅ *%s* — %s (approved by <@%s>)\n%s\n%s%s%s", head, label, by, url, merge, tail, gitops.PreflightNote(checks))
+	return fmt.Sprintf("✅ *%s* — %s (approved by %s)\n%s\n%s%s%s", head, label, Mention(by), url, merge, tail, gitops.PreflightNote(checks))
 }
 
 func (r *Remediator) executeRevert(ctx context.Context, id int64, approvedBy, label string, p map[string]any) ExecResult {

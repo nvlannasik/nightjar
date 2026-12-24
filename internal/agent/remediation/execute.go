@@ -79,7 +79,8 @@ func cleanup(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
 }
 
-func refusalText(k ClaimKind) string {
+// RefusalText is what a claim that did not win says (a click's card; the dashboard's late decision).
+func RefusalText(k ClaimKind) string {
 	switch k {
 	case ClaimExpired:
 		return textExpired
@@ -100,19 +101,34 @@ func (r *Remediator) toolTimeout() time.Duration {
 	return 45 * time.Second
 }
 
-// Execute is the approve path: atomically claim the row (double click / multi-pod safe), replay the
-// stored action on the row's cluster, record the outcome. The error is only a failed claim; every
-// execution failure is a failed ExecResult text.
-func (r *Remediator) Execute(ctx context.Context, id int64, approvedBy string) (ExecResult, error) {
+// Claim is the atomic half of an approval: proposed -> executing in one statement, bounded by the window. A
+// caller that has to answer before the write runs claims, answers, and then Runs a won claim; nothing else
+// may run one. The error is only a failed claim.
+func (r *Remediator) Claim(ctx context.Context, id int64, approvedBy string) (ClaimResult, error) {
 	// On the cleanup ctx: a drain landing mid-UPDATE must not leave a committed `executing` row unacted on.
 	cctx, cancel := cleanup(ctx)
-	claim, err := r.Store.ClaimForExecution(cctx, id, approvedBy)
-	cancel()
+	defer cancel()
+	return r.Store.ClaimForExecution(cctx, id, approvedBy)
+}
+
+// Execute is the approve path of a click: Claim, then Run. Every execution failure is a failed ExecResult
+// text; the error is only a failed claim.
+func (r *Remediator) Execute(ctx context.Context, id int64, approvedBy string) (ExecResult, error) {
+	claim, err := r.Claim(ctx, id, approvedBy)
 	if err != nil {
 		return ExecResult{}, err
 	}
 	if claim.Kind != ClaimWon {
-		return ExecResult{Text: refusalText(claim.Kind)}, nil
+		return ExecResult{Text: RefusalText(claim.Kind)}, nil
+	}
+	return r.Run(ctx, id, approvedBy, claim), nil
+}
+
+// Run replays the stored action of a claim this caller WON, on the row's cluster, and records the outcome.
+// A panic is recovered into a failed row: it must not stay `executing`.
+func (r *Remediator) Run(ctx context.Context, id int64, approvedBy string, claim ClaimResult) ExecResult {
+	if claim.Kind != ClaimWon { // a claim somebody else won, or none, is not a licence to write
+		return ExecResult{Text: RefusalText(claim.Kind)}
 	}
 	ctx = r.onCluster(ctx, claim.Cluster)
 	var out ExecResult
@@ -124,12 +140,12 @@ func (r *Remediator) Execute(ctx context.Context, id int64, approvedBy string) (
 		cctx, cancel := cleanup(ctx)
 		defer cancel()
 		r.Store.Finish(cctx, id, false, err.Error())
-		return ExecResult{Text: "❌ *Remediation failed* — " + claim.Action + ": " + jsstr.Truncate(err.Error(), 300)}, nil
+		return ExecResult{Text: "❌ *Remediation failed* — " + claim.Action + ": " + jsstr.Truncate(err.Error(), 300)}
 	}
 	if r.strict() {
 		out.Cluster = cluster.StoredCluster(claim.Cluster, *r.Clusters)
 	}
-	return out, nil
+	return out
 }
 
 func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy string, claim ClaimResult) ExecResult {
@@ -179,7 +195,7 @@ func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy stri
 	if !ok {
 		return ExecResult{Text: fmt.Sprintf("❌ *Remediation failed* — %s:\n`%s`", label, jsstr.Truncate(result, 400))}
 	}
-	out := ExecResult{Text: fmt.Sprintf("✅ *Remediation executed* — %s (approved by <@%s>)\n`%s`", label, approvedBy, jsstr.Truncate(result, 400))}
+	out := ExecResult{Text: fmt.Sprintf("✅ *Remediation executed* — %s (approved by %s)\n`%s`", label, Mention(approvedBy), jsstr.Truncate(result, 400))}
 	if backup != nil {
 		out.BackupJSON = indentedBackup(result)
 	}
@@ -228,17 +244,24 @@ func BackupText(id int64, manifestJSON string) string {
 
 // ProgressText is the card while the action runs.
 func ProgressText(id int64, user string) string {
-	return fmt.Sprintf("⏳ Executing remediation %d — approved by <@%s>...", id, user)
+	return fmt.Sprintf("⏳ Executing remediation %d — approved by %s...", id, Mention(user))
 }
 
 // Reject closes a still-proposed card.
 func (r *Remediator) Reject(ctx context.Context, id int64, by string) (string, error) {
-	flipped, err := r.Store.Reject(ctx, id, by)
+	text, _, err := r.Decline(ctx, id, by)
+	return text, err
+}
+
+// Decline is Reject that also says how it ended: ClaimWon flipped, ClaimTaken somebody was first (or it
+// expired), ClaimNone no such row. The text is Reject's.
+func (r *Remediator) Decline(ctx context.Context, id int64, by string) (string, ClaimKind, error) {
+	k, err := r.Store.Decline(ctx, id, by)
 	if err != nil {
-		return "", err
+		return "", k, err
 	}
-	if flipped {
-		return fmt.Sprintf("🚫 Remediation rejected by <@%s>. Nothing was executed.", by), nil
+	if k == ClaimWon {
+		return fmt.Sprintf("🚫 Remediation rejected by %s. Nothing was executed.", Mention(by)), k, nil
 	}
-	return "⚠️ Already handled (or expired).", nil
+	return "⚠️ Already handled (or expired).", k, nil
 }

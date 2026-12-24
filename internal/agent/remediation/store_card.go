@@ -27,6 +27,28 @@ func (s *Store) CardOf(ctx context.Context, id int64) (channel, threadTS string,
 	return *ch, *th, true, nil
 }
 
+// Place is where to say something about a fix: its card's channel, message and thread, else the incident's
+// thread (no message to change, so ts is ""), else nothing. The dashboard shows a decision there.
+func (s *Store) Place(ctx context.Context, id int64) (channel, ts, thread string, err error) {
+	if s.pool == nil {
+		return "", "", "", nil
+	}
+	var cc, ct, cth, ic, ith *string
+	err = s.pool.QueryRow(ctx,
+		`SELECT r.card_channel, r.card_ts, r.card_thread_ts, i.channel, i.thread_ts
+		   FROM remediations r LEFT JOIN incidents i ON i.id = r.incident_id WHERE r.id = $1`, id).Scan(&cc, &ct, &cth, &ic, &ith)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", "", nil
+	}
+	if err != nil {
+		return "", "", "", err
+	}
+	if deref(cc) != "" && deref(ct) != "" {
+		return *cc, *ct, deref(cth), nil
+	}
+	return deref(ic), "", deref(ith), nil
+}
+
 // RecordCard remembers where the card was posted, so ExpireStale can close the message and tell the thread.
 func (s *Store) RecordCard(ctx context.Context, id int64, channel, ts, threadTS string) {
 	if s.pool == nil {

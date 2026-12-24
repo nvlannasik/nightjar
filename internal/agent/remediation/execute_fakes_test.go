@@ -88,7 +88,12 @@ func (s *xStore) PendingFor(context.Context, string) (int64, bool, error) { retu
 func (s *xStore) ClaimForExecution(context.Context, int64, string) (ClaimResult, error) {
 	return s.claim, nil
 }
-func (s *xStore) Reject(context.Context, int64, string) (bool, error) { return s.flipped, nil }
+func (s *xStore) Decline(context.Context, int64, string) (ClaimKind, error) {
+	if s.flipped {
+		return ClaimWon, nil
+	}
+	return ClaimTaken, nil
+}
 func (s *xStore) Finish(_ context.Context, id int64, ok bool, result string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

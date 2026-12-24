@@ -134,6 +134,18 @@ func (a *App) Action(ctx context.Context, x slackx.Action) {
 	}
 }
 
+// Begin is how a decision that arrives from outside Slack (the dashboard's) joins what shutdown waits for: it
+// is tracked by Wait and runs on the drain's context, like a click. ok is false once the drain has ended, when
+// nothing new may start. Call done when the decision's work is over.
+func (a *App) Begin(parent context.Context) (ctx context.Context, done func(), ok bool) {
+	if a.Draining() {
+		return nil, nil, false
+	}
+	a.bg.Add(1)
+	ctx, stop := a.TurnCtx(parent)
+	return ctx, func() { stop(); a.bg.Done() }, true
+}
+
 // feedbackHost is the feedback flow's view of the app.
 type feedbackHost struct{ a *App }
 

@@ -42,6 +42,9 @@ type Deps struct {
 	// Profiles and Decisions are the People page's: Slack's profiles of ids, and the last 30 days of clicks.
 	Profiles  ProfileLookup
 	Decisions DecisionReader
+	// Decider is the approval flow, looked up when asked (it is built after the API); nil, or returning nil, is
+	// an agent with no remediation flow, and a decision is then 503.
+	Decider func() FixDecider
 	// Skills is the loaded playbook registry, looked up when asked (it is built after the API); BenchHistory is bench.History, parsed on first use.
 	Skills       func() *skills.Registry
 	BenchHistory []byte

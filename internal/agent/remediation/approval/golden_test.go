@@ -225,6 +225,10 @@ type recCards struct {
 	calls []any
 }
 
+func (c *recCards) Place(context.Context, int64) (string, string, string, error) {
+	return "", "", "", nil
+}
+
 func (c *recCards) RecordCard(_ context.Context, id int64, channel, ts, thread string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -440,4 +444,15 @@ type noTS struct{ *slackx.Fake }
 func (n noTS) Post(ctx context.Context, m slackx.Message) (string, error) {
 	_, err := n.Fake.Post(ctx, m)
 	return "", err
+}
+
+// The dashboard's half of the interface: the Slack flow never calls it.
+func (f *fakeRem) Claim(context.Context, int64, string) (remediation.ClaimResult, error) {
+	return remediation.ClaimResult{}, nil
+}
+func (f *fakeRem) Run(context.Context, int64, string, remediation.ClaimResult) remediation.ExecResult {
+	return remediation.ExecResult{}
+}
+func (f *fakeRem) Decline(context.Context, int64, string) (string, remediation.ClaimKind, error) {
+	return "", remediation.ClaimNone, nil
 }

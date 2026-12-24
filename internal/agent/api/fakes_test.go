@@ -24,6 +24,7 @@ type fakeUsers struct {
 	listed    time.Time // of the last List call
 	createdBy *int64    // of the last Create
 	sess      *fakeSessions
+	adminsErr error // what ActiveAdmins answers instead of a count
 }
 
 func newFakeUsers() *fakeUsers { return &fakeUsers{byID: map[int64]*users.User{}} }
@@ -85,6 +86,9 @@ func (f *fakeUsers) TouchLogin(_ context.Context, id int64) error {
 func (f *fakeUsers) ActiveAdmins(context.Context) (int, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.adminsErr != nil {
+		return 0, f.adminsErr
+	}
 	return f.activeAdmins(0), nil
 }
 

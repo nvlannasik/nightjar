@@ -11,6 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/people"
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
+	"github.com/nvlannasik/nightjar/internal/agent/remediation/approval"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
 	"github.com/nvlannasik/nightjar/internal/agent/users"
@@ -104,6 +105,12 @@ type DecisionReader interface {
 	DecisionsByUser(ctx context.Context) ([]remediation.Decisions, error)
 }
 
+// FixDecider is what decides about a proposed fix from the dashboard: approval.Flow, through the claim a click in
+// Slack takes. by is remediation.DashboardUser's.
+type FixDecider interface {
+	Decide(ctx context.Context, id int64, by string, approve bool) (approval.Decision, error)
+}
+
 // SessionStore is the method set of *users.Sessions.
 type SessionStore interface {
 	Create(ctx context.Context, userID int64, ua, ip string, now time.Time) (token, csrf string, err error)
@@ -134,6 +141,7 @@ var (
 	_ ProfileLookup      = (*people.Directory)(nil)
 	_ DecisionReader     = (*remediation.Store)(nil)
 	_ ConversationReader = (*memory.Conversation)(nil)
+	_ FixDecider         = (*approval.Flow)(nil)
 	_ SessionStore       = (*users.Sessions)(nil)
 	_ Throttle           = (*users.Throttle)(nil)
 )

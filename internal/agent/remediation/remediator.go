@@ -15,14 +15,14 @@ import (
 )
 
 // RemediationStore is the remediations table as the Remediator uses it: the duplicate-card lookup and
-// the proposal insert (Task 12), the approval claim, the reject, the finish, the orphan-delete backup and
+// the proposal insert (Task 12), the approval claim, the reject (Decline), the finish, the orphan-delete backup and
 // the stale-card sweep (Task 14). *Store is it.
 // Small on purpose: replay's accept-all store and unit fakes plug in without Postgres.
 type RemediationStore interface {
 	Propose(ctx context.Context, incidentID *int64, action string, params map[string]any, cluster string) (int64, ProposeResult)
 	PendingFor(ctx context.Context, target string) (int64, bool, error)
 	ClaimForExecution(ctx context.Context, id int64, approvedBy string) (ClaimResult, error)
-	Reject(ctx context.Context, id int64, by string) (bool, error)
+	Decline(ctx context.Context, id int64, by string) (ClaimKind, error)
 	Finish(ctx context.Context, id int64, ok bool, result string)
 	SaveBackup(ctx context.Context, id int64, manifest any)
 	ExpireStale(ctx context.Context) []ExpiredCard

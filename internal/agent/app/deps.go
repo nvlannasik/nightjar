@@ -152,7 +152,7 @@ func (a *Agent) buildRemediation(context.Context) error {
 	a.flow = &approval.Flow{
 		Remediation: a.remediator, Poster: a.ext.Slack, Cards: a.remStore, Gates: a.recorder,
 		Note: approval.NoteIn(a.mem), Approvers: approval.ApproversOf(cfg.Slack.ApproverUsers, cfg.Slack.OncallUsers),
-		PollEvery: cfg.Remediation.VerifyPoll, AfterTick: a.reconcileAndPrune,
+		PollEvery: cfg.Remediation.VerifyPoll, AfterTick: a.reconcileAndPrune, Begin: a.beginDecision,
 	}
 	if a.reg.Strict { // left nil in single-cluster mode: the card is unchanged
 		a.flow.ThreadCluster = a.inv.ThreadCluster

@@ -275,3 +275,23 @@ func TestAPanickingLookupIsThatLookupsFailureNotTheProcess(t *testing.T) {
 		t.Errorf("again: %v %q", got, code)
 	}
 }
+
+// An account of the dashboard is "dashboard:<username>" in approved_by. It is no Slack id, and Slack must never
+// be asked about it, whatever the username looks like.
+func TestADashboardDeciderIsNeverLookedUpInSlack(t *testing.T) {
+	f := &fakeSlack{users: map[string]slackx.User{"dashboard:alice": {RealName: "Not Alice"}, "UALICE": {RealName: "Alice"}}}
+	d := New(f)
+	ids := []string{"dashboard:alice", "dashboard:UALICE", "dashboard:U123ABC", "dashboard:", "UALICE"}
+	got, code := d.Profiles(context.Background(), ids)
+	if code != "" || len(got) != 1 || got["UALICE"].Name != "Alice" {
+		t.Fatalf("profiles = %v, %q", got, code)
+	}
+	for id, n := range f.calls {
+		if strings.HasPrefix(id, "dashboard:") {
+			t.Errorf("Slack was asked about %q (%d times)", id, n)
+		}
+	}
+	if n := d.Names(context.Background(), ids); len(n) != 1 || n["UALICE"] != "Alice" {
+		t.Errorf("names = %v", n)
+	}
+}

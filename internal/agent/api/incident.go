@@ -131,12 +131,14 @@ func (h *handlers) tokenLine(l usage.Line) gen.TokenLine {
 	return t
 }
 
-// slackIDs is every Slack user id the page names: who approved and who gave feedback.
+// slackIDs is every Slack user id the page names: who approved (but not on the dashboard) and who gave feedback.
 func slackIDs(rems []remediation.Record, fb []incidents.FeedbackRow) []string {
 	var ids []string
 	for _, r := range rems {
 		if r.ApprovedBy != nil {
-			ids = append(ids, *r.ApprovedBy)
+			if _, dash := remediation.DashboardName(*r.ApprovedBy); !dash {
+				ids = append(ids, *r.ApprovedBy)
+			}
 		}
 	}
 	for _, f := range fb {
@@ -153,7 +155,9 @@ func person(id *string, names map[string]string) *gen.Person {
 		return nil
 	}
 	p := gen.Person{Id: *id}
-	if n, ok := names[*id]; ok {
+	if n, ok := remediation.DashboardName(*id); ok { // an account of this dashboard: no Slack to ask
+		p.Name = &n
+	} else if n, ok := names[*id]; ok {
 		p.Name = &n
 	}
 	return &p

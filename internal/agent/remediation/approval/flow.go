@@ -27,14 +27,20 @@ type Remediation interface {
 	Propose(ctx context.Context, incidentID *int64, labels map[string]string, rca string, o remediation.ProposeOptions) (remediation.Outcome, error)
 	Execute(ctx context.Context, id int64, approvedBy string) (remediation.ExecResult, error)
 	Reject(ctx context.Context, id int64, by string) (string, error)
+	// Claim, Run and Decline are the dashboard's door: Execute taken apart, and Reject that says why not.
+	Claim(ctx context.Context, id int64, approvedBy string) (remediation.ClaimResult, error)
+	Run(ctx context.Context, id int64, approvedBy string, claim remediation.ClaimResult) remediation.ExecResult
+	Decline(ctx context.Context, id int64, by string) (string, remediation.ClaimKind, error)
 	ScheduleCheck(ctx context.Context, id int64, channel, threadTS string, t remediation.Target, cluster string)
 	ScheduleAwaiting(ctx context.Context, id int64, channel, threadTS string, a remediation.ApplyWatch)
 	RunDueChecks(ctx context.Context) remediation.Tick
 }
 
-// Cards remembers where a card was posted, so the expiry sweep can close the message: *remediation.Store.
+// Cards remembers where a card was posted, so the expiry sweep can close the message, and says where it is
+// for a decision the dashboard takes: *remediation.Store.
 type Cards interface {
 	RecordCard(ctx context.Context, id int64, channel, ts, threadTS string)
+	Place(ctx context.Context, id int64) (channel, ts, thread string, err error)
 }
 
 var (
@@ -57,6 +63,10 @@ type Flow struct {
 	// ThreadCluster is the cluster a card states above its buttons; set only in multi-cluster strict mode,
 	// "" = none. nil = single-cluster, the card is unchanged.
 	ThreadCluster func(ctx context.Context, thread string) string
+	// Begin is how a decision from the dashboard joins what shutdown waits for: it returns the context the
+	// decision's work runs on and the func to call when that work is over, or false once nothing new may
+	// start. nil = the dashboard may not decide (Decide refuses).
+	Begin func(ctx context.Context) (context.Context, func(), bool)
 	// PollEvery is REMEDIATION_VERIFY_POLL_SECONDS (zero: 30 s).
 	PollEvery time.Duration
 	// AfterTick is the rest of TS's verification tick (incident reconcile, trace retention): it runs after

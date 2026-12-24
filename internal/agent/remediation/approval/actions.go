@@ -68,46 +68,57 @@ func (f *Flow) reject(ctx context.Context, id int64, a slackx.Action) error {
 	// The row is flipped: the card and the note must land even when the drain cut this turn, as approve's do.
 	ctx, cancel := finishCtx(ctx)
 	defer cancel()
-	if err := f.setCard(ctx, a, text); err != nil {
+	if err := f.setCard(ctx, clickSpot(a), text); err != nil {
 		return err
 	}
 	f.note(ctx, a.ThreadTS, text)
 	return nil
 }
 
+func clickSpot(a slackx.Action) spot { return spot{channel: a.Channel, ts: a.TS, thread: a.ThreadTS} }
+
 func (f *Flow) approve(ctx context.Context, id int64, a slackx.Action) error {
 	// show progress at once: the MCP call may take a while
-	if err := f.setCard(ctx, a, remediation.ProgressText(id, a.User)); err != nil {
+	if err := f.setCard(ctx, clickSpot(a), remediation.ProgressText(id, a.User)); err != nil {
 		return err
 	}
 	res, err := f.Remediation.Execute(ctx, id, a.User)
 	if err != nil {
 		return err
 	}
+	f.settle(ctx, id, clickSpot(a), res)
+	return nil
+}
+
+// spot is where a card is: its channel, the message to change and the thread it sits in.
+type spot struct{ channel, ts, thread string }
+
+// settle is what follows an approval's outcome, for a click and for the dashboard alike: the card shows the
+// result, the thread's memory is told, a deleted object's manifest is posted and the check is scheduled.
+func (f *Flow) settle(ctx context.Context, id int64, s spot, res remediation.ExecResult) {
 	// The write ran (or was refused) on its own ctx: the card must not stay on "Executing" because the drain
 	// cut this turn, so what follows runs on a ctx that outlives it.
 	ctx, cancel := finishCtx(ctx)
 	defer cancel()
 	// A failed card update is logged and the rest still follows: returning would skip the note, the backup
 	// and the check, and `fail` would then overwrite the card of an action that ran (TS does; fixed in Go only).
-	if err := f.setCard(ctx, a, res.Text); err != nil {
-		slog.ErrorContext(ctx, "[remediation] could not show the result on the card", "remediation", id, "ts", a.TS, "err", err)
+	if err := f.setCard(ctx, s, res.Text); err != nil {
+		slog.ErrorContext(ctx, "[remediation] could not show the result on the card", "remediation", id, "ts", s.ts, "err", err)
 	}
-	f.note(ctx, a.ThreadTS, res.Text)
-	thread := a.ThreadTS
+	f.note(ctx, s.thread, res.Text)
+	thread := s.thread
 	if thread == "" {
-		thread = a.TS
+		thread = s.ts
 	}
-	f.postBackup(ctx, id, a.Channel, thread, res)
+	f.postBackup(ctx, id, s.channel, thread, res)
 	switch {
 	case res.Target != nil:
 		// Scheduled in Postgres, not on a timer in this pod: a restart between the click and the check costs nothing.
-		f.Remediation.ScheduleCheck(ctx, id, a.Channel, thread, *res.Target, res.Cluster)
+		f.Remediation.ScheduleCheck(ctx, id, s.channel, thread, *res.Target, res.Cluster)
 	case res.AwaitApply != nil:
 		// A GitOps PR: nothing is live until it merges and Flux syncs, so the check waits for the workload to run what it set.
-		f.Remediation.ScheduleAwaiting(ctx, id, a.Channel, thread, *res.AwaitApply)
+		f.Remediation.ScheduleAwaiting(ctx, id, s.channel, thread, *res.AwaitApply)
 	}
-	return nil
 }
 
 // postBackup posts a deleted object's manifest where whoever approved it can reach it. The row in Postgres is
@@ -124,8 +135,16 @@ func (f *Flow) postBackup(ctx context.Context, id int64, channel, thread string,
 	}
 }
 
-func (f *Flow) setCard(ctx context.Context, a slackx.Action, text string) error {
-	return f.Poster.Update(ctx, slackx.Message{Channel: a.Channel, TS: a.TS, Text: text, Blocks: blocks.RemediationStatus(text)})
+// setCard shows text on the card's message. A card with no message of its own (never recorded: the dashboard
+// found only the incident's thread) is answered with a post in that thread, and with nowhere to say it, nothing.
+func (f *Flow) setCard(ctx context.Context, s spot, text string) error {
+	switch {
+	case s.ts != "":
+		return f.Poster.Update(ctx, slackx.Message{Channel: s.channel, TS: s.ts, Text: text, Blocks: blocks.RemediationStatus(text)})
+	case s.channel != "":
+		return f.say(ctx, s.channel, s.thread, text)
+	}
+	return nil
 }
 
 // fail shows an error on the card. A turn the drain cut says nothing: the shutdown notice is the thread's one
@@ -136,7 +155,7 @@ func (f *Flow) fail(ctx context.Context, a slackx.Action, err error) {
 		return
 	}
 	// if this update is swallowed the card stays frozen mid-flight: say so in the log at least
-	if uerr := f.setCard(ctx, a, llm.UserFacingError(err, llm.WorkRemediation)); uerr != nil {
+	if uerr := f.setCard(ctx, clickSpot(a), llm.UserFacingError(err, llm.WorkRemediation)); uerr != nil {
 		slog.ErrorContext(ctx, "[remediation] card left showing a stale state — update failed", "ts", a.TS, "err", uerr)
 	}
 }
