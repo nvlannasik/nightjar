@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -33,5 +35,24 @@ func TestLogLevelLikeTS(t *testing.T) {
 func TestJaegerServiceNameStaysTheTSAgents(t *testing.T) {
 	if serviceName != "devops-ai-agent" {
 		t.Fatal(serviceName)
+	}
+}
+
+// An argument the agent does not know is one line on stderr and exit 2, before anything is opened; no argument
+// starts the agent, and `users` is still the users command.
+func TestAnUnknownArgumentIsRefused(t *testing.T) {
+	for _, a := range []string{"health", "--help", "-h", "-version", ""} {
+		var out, errw bytes.Buffer
+		code, done := command([]string{a}, &out, &errw)
+		if code != 2 || !done || out.Len() != 0 || strings.Count(errw.String(), "\n") != 1 || !strings.Contains(errw.String(), "unknown argument") {
+			t.Errorf("%q: exit %d done %v out %q err %q", a, code, done, out.String(), errw.String())
+		}
+	}
+	var out, errw bytes.Buffer
+	if code, done := command([]string{"users"}, &out, &errw); !done || code != 2 || !strings.Contains(errw.String(), usersUsage) {
+		t.Errorf("users: %d %v %q", code, done, errw.String())
+	}
+	if code, done := command(nil, &out, &errw); done || code != 0 {
+		t.Errorf("no argument must start the agent: %d %v", code, done)
 	}
 }

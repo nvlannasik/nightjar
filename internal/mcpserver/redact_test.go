@@ -175,15 +175,18 @@ func TestEnvEntriesAreJudgedByNameAndValue(t *testing.T) {
 // that is no argument list (a log line, a list of names) is left alone.
 func TestFlagsInArraysAreJudgedByRedactSecretValue(t *testing.T) {
 	for in, want := range map[string]string{
-		`["--requirepass","abcdefgh"]`:                   `["--requirepass","[REDACTED]"]`,
-		`["--webhook-url","https://hooks.example/x"]`:    `["--webhook-url","[REDACTED]"]`,
-		`["--webhook-url=https://hooks.example/x"]`:      `["--webhook-url=[REDACTED]"]`,
-		`["--api-keys=fake-one,fake-two"]`:               `["--api-keys=[REDACTED]"]`,
-		`["--max-tokens","4096","--port","6379"]`:        `["--max-tokens","4096","--port","6379"]`,
-		`["--token-file","/var/run/token"]`:              `["--token-file","/var/run/token"]`,
-		`["--password","--port=6379"]`:                   `["--password","--port=6379"]`,
-		`["connection refused","token expired"]`:         `["connection refused","token expired"]`,
-		`["redis-server --requirepass abcdefgh --port"]`: `["redis-server --requirepass [REDACTED] --port"]`,
+		`["--requirepass","abcdefgh"]`:                             `["--requirepass","[REDACTED]"]`,
+		`["--webhook-url","https://hooks.example/x"]`:              `["--webhook-url","[REDACTED]"]`,
+		`["--webhook-url=https://hooks.example/x"]`:                `["--webhook-url=[REDACTED]"]`,
+		`["--api-keys=fake-one,fake-two"]`:                         `["--api-keys=[REDACTED]"]`,
+		`["--max-tokens","4096","--port","6379"]`:                  `["--max-tokens","4096","--port","6379"]`,
+		`["--token-file","/var/run/token"]`:                        `["--token-file","/var/run/token"]`,
+		`["--password","--port=6379"]`:                             `["--password","--port=6379"]`,
+		`["-password","abcdefgh","-x","--long-name","abcdefgh"]`:   `["-password","[REDACTED]","-x","--long-name","abcdefgh"]`,
+		`["- connection to the token service refused","abcdefgh"]`: `["- connection to the token service refused","abcdefgh"]`,
+		`["-","abcdefgh"]`:                                         `["-","abcdefgh"]`,
+		`["connection refused","token expired"]`:                   `["connection refused","token expired"]`,
+		`["redis-server --requirepass abcdefgh --port"]`:           `["redis-server --requirepass [REDACTED] --port"]`,
 	} {
 		var v any
 		if err := json.Unmarshal([]byte(in), &v); err != nil {

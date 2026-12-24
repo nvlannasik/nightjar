@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -29,13 +30,27 @@ var version = "dev"
 const serviceName = "devops-ai-agent"
 
 func main() {
-	logger.New(logLevel(os.Getenv))
-	if len(os.Args) > 1 && os.Args[1] == "users" {
-		os.Exit(runUsers(os.Args[2:], os.Stdout, os.Stderr))
+	if code, done := command(os.Args[1:], os.Stdout, os.Stderr); done {
+		os.Exit(code)
 	}
+	logger.New(logLevel(os.Getenv))
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
 	os.Exit(run(sig))
+}
+
+// command runs what an argument asks for. No argument starts the agent (done is false); `users ...` is the one
+// command; anything else, `-h` and the empty string too, is refused with one line and exit 2 before anything is
+// opened: a typo must not boot an agent that then serves.
+func command(args []string, out, errw io.Writer) (code int, done bool) {
+	switch {
+	case len(args) == 0:
+		return 0, false
+	case args[0] == "users":
+		return runUsers(args[1:], out, errw), true
+	}
+	fmt.Fprintf(errw, "agent: unknown argument %q (the agent takes none; the one command is: users)\n", args[0])
+	return 2, true
 }
 
 // logLevel is logger.ts: LOG_LEVEL, else info only for NODE_ENV=prod, debug for anything else.

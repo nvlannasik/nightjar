@@ -152,11 +152,15 @@ func (r *redactor) walkTyped(v any) any {
 	return r.walk(tree)
 }
 
+// flagShape is a flag as written: one or two dashes and a name with no space in it. "- connection to the token
+// service refused" is a log line that starts with a dash, and its next element is not a value.
+var flagShape = regexp.MustCompile(`^--?[^\s-]\S*$`)
+
 // flagTakes: prev is a bare flag (--requirepass) and the element after it is a value redact.SecretValue says is a
 // secret: a container's args, not any array (a log line is no argument list).
 func flagTakes(prev string, v any) bool {
 	val, ok := v.(string)
-	if !ok || !strings.HasPrefix(prev, "-") || strings.Contains(prev, "=") || strings.HasPrefix(val, "-") {
+	if !ok || !flagShape.MatchString(prev) || strings.Contains(prev, "=") || strings.HasPrefix(val, "-") {
 		return false
 	}
 	return redact.SecretValue(strings.TrimLeft(prev, "-"), val)

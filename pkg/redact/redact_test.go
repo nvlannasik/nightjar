@@ -107,7 +107,9 @@ func TestSecretValueTable(t *testing.T) {
 		{"TOKEN_ALGORITHM", "RS256", false},
 		{"PUBLIC_KEY", "ssh-rsa AAA", false}, {"PRIMARY_KEY", "id", false}, {"PARTITION_KEY", "p", false}, {"SORT_KEY", "s", false},
 		{"ROUTING_KEY", "r", false}, {"CACHE_KEY", "c", false},
-		{"SSL_KEY", "/etc/ssl/key.pem", false}, {"key", "/etc/tls/tls.key", false}, {"DB_PASSWORD", "/etc/x", true}, {"API_KEY_2", "/abc+def==", true},
+		{"SSL_KEY", "/etc/ssl/key.pem", false}, {"key", "/etc/tls/tls.key", false}, // an absolute path is a pointer only with two segments or more
+		{"DB_PASSWORD_OLD", "/hunter2", true}, {"DB_PASSWORD_OLD", "/etc/app/config.yaml", false}, {"DB_PASSWORD_OLD", "/etc/app/", false}, {"TOKEN_PROD", "/hunter2/", true},
+		{"DB_PASSWORD", "/etc/x", true}, {"API_KEY_2", "/abc+def==", true},
 		{"enable-token-auth", "true", false}, {"PORT", "80", false}, {"CLUSTER_NAME", "dev", false},
 	} {
 		if got := SecretValue(c.name, c.value); got != c.hidden {
