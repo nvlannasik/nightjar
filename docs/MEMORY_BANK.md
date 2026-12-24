@@ -2,6 +2,46 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-22/23 — phase 4b (the Monitor pages): Overview, incidents, postmortems and digests are live in dev
+
+Range: nightjar 39c4fac..d6b6516 (which also holds the API of 4c and 4d); `nightjar-dashboard` 02b8dae..bb85d09; GitOps 1e06c46 (MCP server), 0df61ef (agent), a1ccdde (dashboard). Plan: `docs/superpowers/plans/2026-12-22-nightjar-phase-4b-monitor-pages.md`.
+
+**What exists now:**
+- API: `/overview`, `/incidents`, `/incidents/open-count`, `/incidents/{id}`, `/incidents/{id}/harness` (developer), `/incidents/{id}/postmortem`, `/postmortems`, `/digests`. One read, one snapshot: statements that must agree run in one `REPEATABLE READ, READ ONLY` batch (`pkg/db.ReadOnly`).
+- Dashboard: `/`, `/incidents`, `/incidents/:id`, `/incidents/:id/postmortem`, `/postmortems`, `/digests`. Text a model wrote is parsed into React elements (`src/text`), never into HTML.
+- `pkg/redact` is the one place for hiding: `URLs` (what authenticates in a URL), `Secrets` (the host agent's patterns), `Env`/`Args`/`Field` (secret values in a change diff).
+
+**Rules that cost something to find:**
+- **A diff carries secrets.** `k8s_recent_changes` returned a changed `DB_PASSWORD` in clear, because its redaction looked at JSON keys and these are `from` and `to`. It now compares raw values and shows hidden ones; the API hides again for rows stored before. A revert's expectation leaves a hidden value out: it could never match the live workload.
+- **`remediations.result` starts with a deleted object's manifest** (`k8s_delete_orphan`), and so does the `[system note]` in the thread. A result that names `backupManifest` is withheld whole.
+- **A goroutine started for a page must run under `pkg/safe`.** A panic in it kills the agent and every running investigation; the API's own recover cannot reach it.
+- **The API's pool connects when it is first used**, and the first-admin check runs on the agent's pool: a slow Postgres must not keep the agent from starting.
+- **A clock that moves over data that stands still tells lies.** An open incident page said "still firing" about a resolved one. A page whose words depend on now must refetch.
+- **While the next page of a list loads, the old answer's figures are not shown.** `keepPreviousData` mixes the new address with the old total.
+- **One function says what a check means** (`checkView`): the lifecycle and the table once told two stories about one remediation.
+- **An effect that throws takes the page down.** `decodeURIComponent` on `#%` did. `useHashScroll` is the one hook for in-page addresses.
+- **Tables stack at 56rem of page** (TS: 46rem). A stacked row needs `overflow-wrap: anywhere` and its own spine, or an image digest pushes every row out of a phone's frame.
+- Regular expressions over model text must be linear: three TS patterns were quadratic on one long line, and one loop never ended.
+- `requested_by` NULL is the draft the agent wrote by itself: "automatic".
+
+**Live checks, 2026-12-24:**
+- All three rolled out between 00:56 and 00:59 WIB: Ready, no restart, 67 tools, the Slack socket connected, no warning in the first quarter of an hour.
+- Through the LAN ingress every page answers 200, every API path 401 without a session, and the CSP is the one of 4a.
+- Over a private copy of the real rows, with the same commits: the Overview, the list, the firing filter, two incidents, postmortems and digests, at 1280 in light and at 390 in dark: no console error, nothing wider than its frame. The mean time to resolve reads 5h 48m, because it starts when the alert fired.
+
+**Not checked live:** a signed-in reader on the public address. Cloudflare's challenge stops a script there, so the owner's browser is the check.
+
+**Found on the way, not 4b's:**
+- Five alert rules drop the `cluster` label (SampleAppHighLatency, PostgresDown's `absent()`, PostgresConnectionsNearLimit, LogShipperStalled, Loki's UnexpectedErrorLog), so the agent investigates them without Kubernetes and caps the RCA to Low: 5 of 50 incidents.
+- The machine the builds run on is `worker2-raspi`, a node of the cluster: heavy local commands are pinned to two cores.
+
+**Carries:**
+- `pkg/redact/secrets.go` `plainValue` takes any absolute path for a pointer, so `/hunter2` is shown; ask for two segments.
+- `internal/mcpserver/redact.go` `flagTakes` takes a log line that starts with `-` for a flag; ask for the shape of a flag.
+- `/app <unknown word>` starts a whole second agent, socket and all. `cmd/agent` must refuse arguments it does not know. Until then never run `kubectl exec … -- /app health`.
+- Dashboard: a 401 that arrives after Sign out says "Your session ended"; a numeric error code would read as Forbidden; an incident that resolved before it was recorded shows "—, recorded to resolved".
+- The design of 2026-12-24 needs five things the API does not send: a short headline per incident, incidents grouped by cause, the agent's state per open incident, incidents per day by severity, and how an incident ended.
+
 ## 2026-12-21/22 — phase 4a (API foundation and sign-in): the dashboard is live in dev
 
 Range: nightjar bca8278..a636b65; new repo `nightjar-dashboard` (e303241..02b8dae); chart `devops-ai-helm-charts` 9adc41b (v0.10.0); GitOps `cc7cbcb` then `d979abe`, 2026-12-22 22:31 WIB. Spec: `docs/superpowers/specs/2026-12-20-nightjar-phase-4-dashboard-design.md`.
