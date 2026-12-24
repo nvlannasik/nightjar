@@ -51,8 +51,8 @@ func TestMigrateFromEmpty(t *testing.T) {
 	if err := Migrate(ctx, got, migrations.FS); err != nil {
 		t.Fatal(err)
 	}
-	if n := appliedCount(t, got); n != 28 {
-		t.Fatalf("applied %d, want 28", n)
+	if n := appliedCount(t, got); n != 29 {
+		t.Fatalf("applied %d, want 29", n)
 	}
 	files, _ := migrations.FS.ReadDir(".")
 	for _, f := range files {
@@ -90,7 +90,7 @@ func TestRecognisesTSAppliedRows(t *testing.T) {
 	if err := pool.QueryRow(ctx, "SELECT to_regclass('public.incidents') IS NOT NULL").Scan(&exists); err != nil {
 		t.Fatal(err)
 	}
-	if exists || appliedCount(t, pool) != 28 {
+	if exists || appliedCount(t, pool) != 29 {
 		t.Fatal("a migration the TS runner recorded was applied again")
 	}
 }
@@ -114,7 +114,7 @@ func TestTwoRunnersApplyOnce(t *testing.T) {
 	if err := pool.QueryRow(ctx, "SELECT count(*), count(DISTINCT version) FROM schema_migrations").Scan(&n, &distinct); err != nil {
 		t.Fatal(err)
 	}
-	if n != 28 || distinct != 28 {
-		t.Fatalf("rows %d distinct %d, want 28", n, distinct)
+	if n != 29 || distinct != 29 {
+		t.Fatalf("rows %d distinct %d, want 29", n, distinct)
 	}
 }
