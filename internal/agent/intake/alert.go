@@ -221,6 +221,17 @@ func (w *Worker) afterStore(ctx context.Context, a *alertRun, rca string, id int
 	if id == 0 {
 		return
 	}
+	w.proposal(ctx, a, rca, id)
+	// The last step, also for an answer that asked for input: the headline is for the page, not the card.
+	if w.Summarize != nil {
+		_ = w.Summarize(ctx, id) // logs its own failure
+		stepEnded(ctx, job.ThreadTs, "headline and cause")
+	}
+}
+
+// proposal is the remediation proposal step.
+func (w *Worker) proposal(ctx context.Context, a *alertRun, rca string, id int64) {
+	job := a.job
 	// The alert path is otherwise ungated, an alert firing IS the evidence. The one answer that cannot
 	// support a card reached no conclusion and asked the human for the input it already had (incident
 	// 143: it still became a card proposing a rolling restart of a workload the run never looked at).

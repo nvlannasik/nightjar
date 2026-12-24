@@ -79,6 +79,9 @@ type WorkerDeps struct {
 	SkillNames func() []string
 	// Reformat is reformatToConversation, a light-route LLM call (nil = a leaked RCA is kept as is).
 	Reformat func(ctx context.Context, text string) (string, error)
+	// Summarize writes the incident's headline and cause (summary.Summarizer.Summarize): the last step
+	// after the store, best effort, with a limit of its own (nil = none).
+	Summarize func(ctx context.Context, incidentID int64) error
 
 	// InvestigationTimeout (INVESTIGATION_TIMEOUT_SECONDS) also bounds the steps after the store (the
 	// proposal is an LLM call plus reads); zero is the config default, 300 s.

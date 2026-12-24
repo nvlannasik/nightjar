@@ -190,7 +190,7 @@ func (a *Agent) buildSlack(context.Context) error {
 			return changes.CollectChanges(ctx, cd, labels, at, subjects, thread)
 		},
 		VMFor: a.vmFor(), ToolNames: a.toolNames, SkillNames: a.skillNames,
-		Reformat:             intake.NewReformatter(a.llm, a.recorder, a.usage).Reformat,
+		Reformat: intake.NewReformatter(a.llm, a.recorder, a.usage).Reformat, Summarize: a.summarizer(),
 		InvestigationTimeout: cfg.InvestigationTimeout, Cutoff: cutoff, Repeat: cfg.Repeat, Oncall: cfg.Slack.OncallUsers,
 		MentionToolRounds: cfg.MentionToolRounds,
 	})
