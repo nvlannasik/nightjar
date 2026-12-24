@@ -49,6 +49,9 @@ func newUnmasked(cfg config.Config, deps BuildDeps) (Client, error) {
 	case "openai-compatible":
 		return single{scrub(backend.NewOpenAI(backend.OpenAIOptions{BaseURL: l.OpenAIBaseURL, APIKey: l.OpenAIAPIKey, Model: l.OpenAIModel, MaxTokens: l.MaxTokens, HTTP: deps.HTTP}), l.OpenAIAPIKey, l.OpenAIBaseURL, "")}, nil
 	case "private-llm":
+		if deps.DirectOnly {
+			return nil, ErrNoDirectBackend
+		}
 		if deps.Dispatcher == nil {
 			return nil, errNoDispatcher
 		}
@@ -65,6 +68,13 @@ func newRouter(cfg config.Config, deps BuildDeps) (Client, error) {
 	reg, err := RouterRegistry(cfg.LLM.Provider, getenv)
 	if err != nil {
 		return nil, err
+	}
+	if deps.DirectOnly {
+		d, err := reg.Direct()
+		if err != nil {
+			return nil, err
+		}
+		reg = &d
 	}
 	for _, b := range reg.Backends {
 		if b.Kind == KindPrivate && deps.Dispatcher == nil {

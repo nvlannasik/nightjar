@@ -1,6 +1,7 @@
 package llm
 
 import (
+	"errors"
 	"fmt"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 	"math"
@@ -244,6 +245,7 @@ type BuildDeps struct {
 	DefaultMaxTokens int                 // MAX_TOKENS, for a backend with none of its own
 	Effort           string              // LLM_EFFORT, Claude only
 	Getenv           func(string) string // reads the router's LLM_BACKEND_* registry; nil is os.Getenv
+	DirectOnly       bool                // leave out private-llm backends (a command that runs beside the live agent)
 }
 
 // BuildBackends builds one client per spec, keyed by name.
@@ -268,4 +270,35 @@ func BuildBackends(specs []Spec, d BuildDeps) map[string]backend.Backend {
 		}
 	}
 	return out
+}
+
+// ErrNoDirectBackend is a registry with nothing but private-llm backends.
+var ErrNoDirectBackend = errors.New("no backend answers directly: every configured backend is private-llm, which needs the live agent's SQS response queue")
+
+// Direct is the registry without its private-llm backends and their names in the routes. The light lane
+// that has none left is empty (its calls then run the heavy chain); a heavy lane left empty takes the
+// light one. ErrNoDirectBackend when nothing is left.
+func (r Registry) Direct() (Registry, error) {
+	var out Registry
+	for _, b := range r.Backends {
+		if b.Kind != KindPrivate {
+			out.Backends = append(out.Backends, b)
+		}
+	}
+	keep := func(names []string) (kept []string) {
+		for _, n := range names {
+			if slices.ContainsFunc(out.Backends, func(b Spec) bool { return b.Name == n }) {
+				kept = append(kept, n)
+			}
+		}
+		return kept
+	}
+	out.Heavy, out.Light = keep(r.Heavy), keep(r.Light)
+	if len(out.Heavy) == 0 {
+		out.Heavy, out.Light = out.Light, nil
+	}
+	if len(out.Heavy) == 0 {
+		return Registry{}, ErrNoDirectBackend
+	}
+	return out, nil
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/replytext"
 	"github.com/nvlannasik/nightjar/internal/agent/slack/blocks"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
+	"github.com/nvlannasik/nightjar/pkg/safe"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -224,7 +225,8 @@ func (w *Worker) afterStore(ctx context.Context, a *alertRun, rca string, id int
 	w.proposal(ctx, a, rca, id)
 	// The last step, also for an answer that asked for input: the headline is for the page, not the card.
 	if w.Summarize != nil {
-		_ = w.Summarize(ctx, id) // logs its own failure
+		// A panic costs the headline and nothing else: safe.Call logs it, and the turn ends as it would without the step.
+		_ = safe.Call(ctx, "headline and cause", func() error { return w.Summarize(ctx, id) }) // Summarize logs its own failure
 		stepEnded(ctx, job.ThreadTs, "headline and cause")
 	}
 }

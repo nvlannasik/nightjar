@@ -35,7 +35,7 @@ type realRunner struct {
 
 // runSummarize is `/app summarize ...` (kubectl exec beside the live agent): config, the DB pool and the
 // LLM client only. No loops, no sockets, no migrations, no server; a private-llm backend needs the SQS
-// response queue the live agent already reads, so it is refused rather than started a second time.
+// response queue the live agent already reads, so those are left out (DirectOnly), never started a second time.
 func runSummarize(args []string, out, errw io.Writer) int {
 	var pool *pgxpool.Pool
 	defer func() {
@@ -59,7 +59,7 @@ func runSummarize(args []string, out, errw io.Writer) int {
 		if dry {
 			return realRunner{Store: st}, nil
 		}
-		client, err := llm.NewClient(cfg, llm.BuildDeps{HTTP: http.DefaultClient, Getenv: os.Getenv})
+		client, err := llm.NewClient(cfg, llm.BuildDeps{HTTP: http.DefaultClient, Getenv: os.Getenv, DirectOnly: true})
 		if err != nil {
 			return nil, err
 		}
