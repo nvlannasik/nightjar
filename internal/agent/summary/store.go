@@ -5,7 +5,9 @@ package summary
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"github.com/jackc/pgx/v5"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -116,3 +118,36 @@ func (s *Store) Missing(ctx context.Context, days int) ([]int64, error) {
 	return out, rows.Err()
 }
 
+// row is what a summary reads of an incident.
+type row struct {
+	Alertname, Namespace, Cluster, Thread, RCA, Confidence string
+	Labels                                                 map[string]string
+	Child                                                  bool
+}
+
+// read is the incident's row; ErrGone when there is none.
+func (s *Store) read(ctx context.Context, id int64) (row, error) {
+	var r row
+	var ns, cl, th, conf *string
+	var labels []byte
+	var parent *int64
+	err := s.pool.QueryRow(ctx, `SELECT alertname, namespace, cluster, thread_ts, rca, confidence, group_labels, parent_id FROM incidents WHERE id = $1`, id).
+		Scan(&r.Alertname, &ns, &cl, &th, &r.RCA, &conf, &labels, &parent)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return r, ErrGone
+	}
+	if err != nil {
+		return r, err
+	}
+	r.Namespace, r.Cluster, r.Thread, r.Confidence = deref(ns), deref(cl), deref(th), deref(conf)
+	_ = json.Unmarshal(labels, &r.Labels) // labels are context for the check; none is no harm
+	r.Child = parent != nil || strings.HasPrefix(r.RCA, "Merged into")
+	return r, nil
+}
+
+func deref(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
+}
