@@ -84,6 +84,43 @@ type Progress struct { Stage string; Until *time.Time }
 - [ ] **Step 7: Carries.** `plainValue` takes an absolute path only with two segments or more (`/hunter2` is hidden, `/etc/app/config.yaml` is shown). `flagTakes` takes only the shape of a flag, `-x` or `--long-name`, so a log line that starts with `- ` is not one. `cmd/agent` with an argument it does not know prints one line to stderr and exits 2 before it opens anything; test with `health`, `--help` and `users`.
 - [ ] **Step 8: Everything green** (`go build ./... && go vet ./... && golangci-lint run && go test -p 2 ./...` with the test database), commit in three commits (contract and progress; series, `q` and hosts; carries), push.
 
+### Task 1b: A decision from the dashboard (`nightjar`)
+
+Added on 2026-12-24, after the owner allowed it (spec §4 and §5.5).
+
+**Files:**
+- Modify: `api/openapi.yaml`, `internal/agent/api/gen/*` (generated), `internal/agent/api/{deps,roles,incident,people}.go`, `internal/agent/remediation/{execute,execute_gitops,store_card,remediator}.go`, `internal/agent/remediation/approval/{flow,actions}.go`, `internal/agent/slackapp/app.go`, `internal/agent/app/deps.go`, `internal/agent/people/access.go`
+- Create: `internal/agent/api/decision.go`, `internal/agent/remediation/approval/decide.go`, `internal/agent/remediation/by.go`
+- Test: beside each
+
+**Interfaces — produces (contract):**
+
+```yaml
+/remediations/{id}/decision:
+  post: {operationId: decideRemediation, body: {decision: approve | reject}}     # admin
+    202 {status: executing}  |  200 {status: rejected}
+    404 not_found | 409 expired | 409 already_decided | 422 | 503 unavailable
+PeoplePolicy.dashboard_admins: integer     # active admins, who may approve on the dashboard; required
+```
+
+```go
+// package remediation
+func DashboardUser(username string) string            // "dashboard:alice", what approved_by holds
+func Mention(by string) string                        // "<@U123>", or "alice (dashboard)"
+func (r *Remediator) Claim(ctx, id, by) (ClaimResult, error)
+func (r *Remediator) Run(ctx, id, by, claim) ExecResult     // Execute is Claim, then Run
+func (s *Store) Place(ctx, id) (channel, ts, thread string, err error)   // the card's, else the incident's thread
+// package approval
+func (f *Flow) Decide(ctx, id int64, by string, approve bool) (Decision, error)
+```
+
+- [ ] **Step 1: Failing tests of `Decide`**, on Postgres with a fake tool client and a fake poster: approve claims before it returns and runs the tool once, after; the card goes to the progress text and then to the result; the note, the backup of a deleted object and the check follow as after a click; the second of two decisions is `AlreadyDecided` and the tool ran once, also when the first one was a click in Slack; past the window `Expired`, no tool call, and the card says so (the expiry sweep never sees that row again); reject flips the row, changes the card, runs nothing; a card that was never recorded falls back to the incident's thread; a failed card update stops nothing.
+- [ ] **Step 2: The shutdown.** The run is tracked like a click's (`App.Wait`) and gets the drain's context; a decision that arrives while the agent drains is refused before the claim.
+- [ ] **Step 3: Failing tests of the operation:** each role, no session, no CSRF token, an unknown id, a body that is neither, each refusal's code, an agent without a remediation flow. `minRole` says admin.
+- [ ] **Step 4: Names.** `approved_by` with the prefix is a person `{id: "dashboard:alice", name: "alice"}` in every answer and is never looked up in Slack; every text that said `<@id>` uses `Mention`; the texts for Slack ids stay byte for byte (the golden tests).
+- [ ] **Step 5: The People answer** counts the active admins; a decider of the dashboard is listed under its name.
+- [ ] **Step 6: Green, commit, push.**
+
 ### Task 2: The parts (`nightjar-dashboard`)
 
 **Files:**
@@ -188,7 +225,7 @@ export function openSentence(open: number, waiting: number): string
 **Files:** rewrite `src/pages/Overview.tsx`, `src/pages/overview/*`; tests beside them.
 
 - [ ] **Step 1: Failing tests** over fixtures of three kinds: the drawn one (a proposal, a check, prices); the real one (30 days, 49 critical and 1 warning, no remediation, no check, no price, nothing open); nothing at all (a fresh database). Claims: the sentence of `openSentence` counts `state=open` rows and the `needs_you` ones; the bird sleeps at zero; "All quiet" is not said while the open list is loading or could not be read ("The open incidents could not be read."); the note under the branch names the window's peak ("Dec 9: 14 incidents, the most in a day") and is left out when the peak is 1; a column's link carries its day as `from` and `to`; hours use the reader's own zone and days UTC, as `bucketLabel` does.
-- [ ] **Step 2: The decision block** takes the oldest `needs_you` row, reads its detail, and shows `describeFix`, the first sentence of the cause, and when it was proposed. Its button is "Approve in Slack", a link to the thread; beside it "See the incident". When `until` passes while the page is open the block goes, without waiting for the next read. More than one: "Two more wait for you", a link to the open list.
+- [ ] **Step 2: The decision block** takes the oldest `needs_you` row, reads its detail, and shows `describeFix`, the first sentence of the cause, and when it was proposed. Its button is "Review the fix", the way to the incident, where the decision is made. When `until` passes while the page is open the block goes, without waiting for the next read. More than one: "Two more wait for you", a link to the open list.
 - [ ] **Step 3: The facts.** Resolved in percent of the window with points against the window before; mean time to resolve; checks that recovered of those that concluded ("none tried" with a dash when there is none, "1 made it worse" when there is one); the cost of the priced backends, or the tokens when none is priced. Each with its line from the series; a null is a gap, and a line of fewer than two points is not drawn.
 - [ ] **Step 4: The columns and the table.** "What keeps coming back": the alert as its title, its name and namespace under it, a bar on one scale, the count, when last, a link to that filter. "Recently resolved": the five newest resolved with how each ended. "What each model used" keeps every figure of today's table.
 - [ ] **Step 5: Green, commit, push.**
@@ -210,6 +247,7 @@ export function openSentence(open: number, waiting: number): string
 
 - [ ] **Step 1: Failing tests.** `wayOf`: fired (or recorded, and it says so), cause found with the confidence, one step per remediation in the order they were proposed ("Fix 1 did not hold"), the check that is due, resolved; at most six steps, the oldest fixes folded into "2 earlier fixes". `eventsOf`: changes and commits, the alert, the cause, each fix with who decided and its check, each reply, the end, in time order, with the day where it is not the incident's own.
 - [ ] **Step 2: The page** as `D/pages/Incident.html`: the night with severity, alert, namespace, cluster, how long it is or was open, the title, the first sentence of the TL;DR and the way; the block for `needs_you`, `applying`/`checking`, `not_held` and `held`; the analysis as sections of `nj-doc`, with the TL;DR's full text first; what happened; for developers what the harness did. The pane: started, namespace, cluster, confidence, how many calls and tokens, cost by backend, who confirmed; the alerts that fired with it; the thread, the trace, the draft.
+- [ ] **Step 2b: The decision** (spec §4, Task 1b): for an admin the block's buttons are Reject and Approve; Approve opens a dialog with what will run, the cluster and target, why, and the exact parameters. For every other role the block leads to the Slack thread.
 - [ ] **Step 3: Everything the page showed is still there**: a remediation's parameters and result, the withheld manifest's note, "Not read: …" under the changes, a merged alert's own words, the 404 of an incident that is not there, hashes that scroll to a section.
 - [ ] **Step 4: Green, commit, push.**
 

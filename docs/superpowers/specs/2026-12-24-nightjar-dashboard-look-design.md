@@ -53,7 +53,7 @@ When nothing is open: "All quiet. Nothing is open.", the bird asleep, and no amb
 
 **An incident** (`/incidents/:id`). Its name in words, its first sentence, and its way along the branch: fired, cause found, each fix that was tried, checked, resolved. Then, only where one applies, the decision block: needs you, checking, held, did not hold. The analysis, section by section, as the agent wrote it. What happened, one list in time: changes, the alert, the cause, fixes, checks, replies, the end. Beside it the facts, the alerts that fired with it, and the way to everything else: the Slack thread, the trace, the postmortem draft. For developers, what the harness did.
 
-**Approving stays in Slack.** The block's button opens the thread. Whether the dashboard may approve is the owner's open question; nothing here assumes the answer.
+**Deciding about a fix.** An admin approves or rejects a proposal on the incident's page; the owner allowed it on 2026-12-24. Approve asks once more and shows what will run, on which cluster, with the exact parameters. Everybody else gets the way to the Slack thread, where the approvers' list goes on deciding. The Overview and the preview only lead to the incident ("Review the fix"). See §5.5 for what the agent does with it.
 
 **Postmortems, a draft, Digests, Users, Account, the errors** keep what they do today, in the new parts. A draft has its facts and its contents beside it. Digests has the days beside the day. Disabling, enabling, the role and a new password are in each user's menu.
 
@@ -61,7 +61,7 @@ When nothing is open: "All quiet. Nothing is open.", the bird asleep, and no amb
 
 **On a phone** the night reaches up behind the bar, four destinations are at the bottom (Overview, Incidents, Hosts once it exists, More), the way hangs down, and a table becomes a list with each value under its column's name.
 
-## 5. What the API has to say as well
+## 5. What the API has to say and do as well
 
 1. **How far an incident is**, on every row and on the detail: `progress { stage, until }`. The stage is computed in SQL from the last remediation, its check, the feedback and `resolved_at`, never by the page.
 
@@ -82,6 +82,8 @@ When nothing is open: "All quiet. Nothing is open.", the bird asleep, and no amb
 2. **The Overview's series**: each bucket with its critical, warning and lower incidents, how many of them are resolved, their mean time to resolve, how many checks concluded and how many recovered, the tokens, and the cost (null when no backend in it has a price).
 3. **Free text** on the incident list, `q`: the alert, the namespace and the analysis.
 4. **A week of each host's lowest free memory** in the host lists, 28 values of six hours, null where nothing was reported.
+
+5. **A decision from the dashboard**, `POST /remediations/{id}/decision` with `approve` or `reject`, for the role `admin` only. It is the same path as a click in Slack, with another door: the row is claimed atomically before the answer, so a second decision, wherever it comes from, is refused (`already_decided`) and a late one too (`expired`); the write runs after the answer, survives a shutdown the way a click's does, and is checked the same way. The Slack card changes as if it had been clicked there, so nobody finds live buttons on a decided fix, and the thread says who decided. The decider is stored as `dashboard:<username>`, which cannot be a Slack id, is never sent to Slack as one, and is shown as the username. The People page counts the dashboard's admins among those who may approve.
 
 A short headline written by the agent for each incident would replace "Kubernetes api server down in shop", which the page makes out of the alert's name. It changes the prompt and needs the benchmark, so it is not part of this work.
 
