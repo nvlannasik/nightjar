@@ -1,7 +1,8 @@
 // Package approval is the Slack side of guarded remediation: the proposal after an alert or a mention,
 // the approval card, the approve and reject clicks, and the verification poller that posts verdicts and
 // closes expired cards. The decisions (gates, claim, execute, verify) are the remediation package's; this
-// package only posts, and never executes anything but through Remediation.Execute, which claims once.
+// package only posts, and never executes anything but through Remediation.Execute (a click) or Claim and Run
+// (the dashboard's decision), which claim once and run only a won claim.
 package approval
 
 import (
@@ -31,6 +32,8 @@ type Remediation interface {
 	Claim(ctx context.Context, id int64, approvedBy string) (remediation.ClaimResult, error)
 	Run(ctx context.Context, id int64, approvedBy string, claim remediation.ClaimResult) remediation.ExecResult
 	Decline(ctx context.Context, id int64, by string) (string, remediation.ClaimKind, error)
+	// Lapsed names a refused claim: the row was closed because its window passed.
+	Lapsed(ctx context.Context, id int64) (bool, error)
 	ScheduleCheck(ctx context.Context, id int64, channel, threadTS string, t remediation.Target, cluster string)
 	ScheduleAwaiting(ctx context.Context, id int64, channel, threadTS string, a remediation.ApplyWatch)
 	RunDueChecks(ctx context.Context) remediation.Tick

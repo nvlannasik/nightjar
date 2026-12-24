@@ -160,7 +160,7 @@ func (a *Agent) buildAccounts(ctx context.Context) (err error) {
 		Postmortems: postmortem.NewStore(a.apiPool), Overview: overview.New(a.apiPool), Digests: digest.NewStore(a.apiPool), Names: dir,
 		Hosts: hostsSource{vm.NewStore(a.apiPool), a}, HostClusters: a.hostClusters(),
 		Conversations: convSource{a}, Recall: a.alertRecall(),
-		Profiles: dir, Decisions: remediation.NewStore(a.apiPool), Decider: a.decider, Skills: func() *skills.Registry { return a.skills }, BenchHistory: bench.History,
+		Profiles: dir, Decisions: remediation.NewStore(a.apiPool), Skills: func() *skills.Registry { return a.skills }, BenchHistory: bench.History,
 		Prices: llm.BackendPrices(a.ext.Getenv), TracingURL: strings.TrimRight(a.cfg.Dashboard.TracingUIURL, "/")}
 	a.topologyDeps(&d)
 	srv, err := api.New(d)
@@ -327,6 +327,7 @@ func (a *Agent) topologyDeps(d *api.Deps) {
 	d.Config = a.cfg
 	d.Routes, d.RoutesErr = llm.RouterRegistry(a.cfg.LLM.Provider, a.ext.Getenv)
 	d.LocalTools, d.Model = a.listLocalTools, a.peekModel
+	d.Decider = a.decider // the approval flow, built after the API
 }
 
 // listLocalTools is the local cluster's tool list, looked up when asked: the API is built before the MCP client.

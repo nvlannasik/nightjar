@@ -144,14 +144,9 @@ func (s *Store) ClaimForExecution(ctx context.Context, id int64, approvedBy stri
 	return ClaimResult{Kind: ClaimExpired}, err
 }
 
-// Reject closes a still-proposed card; false when it was no longer proposed.
-func (s *Store) Reject(ctx context.Context, id int64, by string) (bool, error) {
-	k, err := s.Decline(ctx, id, by)
-	return k == ClaimWon, err
-}
-
-// Decline is Reject that says why it did not flip: ClaimWon flipped it, ClaimTaken it was not proposed any
-// more, ClaimNone there is no such row. One UPDATE decides; the read after it only names the refusal.
+// Decline closes a still-proposed card: ClaimWon flipped it, ClaimTaken it was not proposed any more, ClaimNone
+// there is no such row. One UPDATE decides; the read after it only names the refusal, and when that read
+// fails the refusal is ClaimTaken (logged), as a click in Slack has always been told.
 func (s *Store) Decline(ctx context.Context, id int64, by string) (ClaimKind, error) {
 	if s.pool == nil {
 		return ClaimNone, nil
@@ -168,9 +163,24 @@ func (s *Store) Decline(ctx context.Context, id int64, by string) (ClaimKind, er
 	if err := s.pool.QueryRow(ctx, `SELECT 1 FROM remediations WHERE id = $1`, id).Scan(&one); errors.Is(err, pgx.ErrNoRows) {
 		return ClaimNone, nil
 	} else if err != nil {
-		return ClaimNone, err
+		slog.Error("[remediation] could not name a refused reject", "id", id, "error", err)
 	}
 	return ClaimTaken, nil
+}
+
+// Lapsed is true for a row that closed because its approval window passed: rejected with nobody to have
+// rejected it, which only an expiry writes (the sweep, or a late claim). It names a refusal a claim has already
+// made and decides nothing; an error means the answer is not known.
+func (s *Store) Lapsed(ctx context.Context, id int64) (bool, error) {
+	if s.pool == nil {
+		return false, nil
+	}
+	var lapsed bool
+	err := s.pool.QueryRow(ctx, `SELECT status = 'rejected' AND approved_by IS NULL FROM remediations WHERE id = $1`, id).Scan(&lapsed)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	return lapsed, err
 }
 
 // Finish records how an executed remediation ended. result is cut to 2000 (UTF-16 units, as TS).

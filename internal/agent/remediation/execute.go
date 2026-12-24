@@ -253,6 +253,11 @@ func (r *Remediator) Reject(ctx context.Context, id int64, by string) (string, e
 	return text, err
 }
 
+// Lapsed is Store.Lapsed: whether a refused row was closed by the passing of its window.
+func (r *Remediator) Lapsed(ctx context.Context, id int64) (bool, error) {
+	return r.Store.Lapsed(ctx, id)
+}
+
 // Decline is Reject that also says how it ended: ClaimWon flipped, ClaimTaken somebody was first (or it
 // expired), ClaimNone no such row. The text is Reject's.
 func (r *Remediator) Decline(ctx context.Context, id int64, by string) (string, ClaimKind, error) {

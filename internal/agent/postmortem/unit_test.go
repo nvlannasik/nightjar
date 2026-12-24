@@ -202,3 +202,13 @@ func TestShippedSkillIsTheNarrativeGuide(t *testing.T) {
 	}
 	t.Fatal("postmortem-format skill missing from the embedded registry")
 }
+
+func TestRemediationEventNamesADashboardApprover(t *testing.T) {
+	dash, slack := "dashboard:alice", "U123"
+	for by, want := range map[*string]string{&dash: "executed (approved by alice, on the dashboard) ·", &slack: "executed (approved by U123) ·"} {
+		ev := remediationEvents(Remediation{Summary: "restart", CreatedAt: "2026-12-24T10:00:00.000Z", ExecutedAt: "2026-12-24T10:01:00.000Z", Status: "succeeded", ApprovedBy: by})
+		if got := ev[1].Event; !strings.HasPrefix(got, want) {
+			t.Errorf("%q, want prefix %q", got, want)
+		}
+	}
+}

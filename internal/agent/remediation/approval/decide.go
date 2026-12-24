@@ -41,11 +41,17 @@ func (f *Flow) Decide(ctx context.Context, id int64, by string, approve bool) (D
 	if !ok {
 		return 0, ErrStopping
 	}
+	started := false
+	defer func() { // a panic before the work is handed over must not strand the tracked slot
+		if !started {
+			done()
+		}
+	}()
 	d, then, err := f.claimed(ctx, id, by, approve)
 	if then == nil {
-		done()
 		return d, err
 	}
+	started = true
 	go func() {
 		defer done()
 		if err := safe.Call(ctx, "dashboard decision", func() error { then(); return nil }); err != nil {
@@ -57,46 +63,73 @@ func (f *Flow) Decide(ctx context.Context, id int64, by string, approve bool) (D
 
 // claimed decides, synchronously and through the claim alone, and returns what is left to do after the answer.
 func (f *Flow) claimed(ctx context.Context, id int64, by string, approve bool) (Decision, func(), error) {
-	if !approve {
-		text, kind, err := f.Remediation.Decline(ctx, id, by)
-		switch {
-		case err != nil:
-			return 0, nil, err
-		case kind == remediation.ClaimWon:
-			return Rejected, func() { f.showRejected(ctx, id, text) }, nil
-		}
-		return refused(kind), nil, nil
+	var kind remediation.ClaimKind
+	var claim remediation.ClaimResult
+	var text string
+	var err error
+	if approve {
+		claim, err = f.Remediation.Claim(ctx, id, by)
+		kind = claim.Kind
+	} else {
+		// A rejection has no deadline of its own (TurnCtx dropped the request's) and a drain must not cut the
+		// UPDATE: bound it, on a context the drain cannot cancel.
+		dctx, cancel := finishCtx(ctx)
+		defer cancel()
+		text, kind, err = f.Remediation.Decline(dctx, id, by)
 	}
-	claim, err := f.Remediation.Claim(ctx, id, by)
-	switch {
-	case err != nil:
+	if err != nil {
 		return 0, nil, err
-	case claim.Kind == remediation.ClaimWon:
+	}
+	switch {
+	case kind == remediation.ClaimWon && approve:
 		return Executing, func() { f.run(ctx, id, by, claim) }, nil
-	case claim.Kind == remediation.ClaimExpired:
+	case kind == remediation.ClaimWon:
+		return Rejected, func() { f.showRejected(ctx, id, text) }, nil
+	case kind == remediation.ClaimExpired:
 		// The claim closed the row, so the sweep will not see this card: say here what a late click says.
 		return Expired, func() {
-			f.settle(ctx, id, f.spotOf(ctx, id), remediation.ExecResult{Text: remediation.RefusalText(claim.Kind)})
+			f.settle(ctx, id, f.spotOf(ctx, id), remediation.ExecResult{Text: remediation.RefusalText(kind)})
 		}, nil
-	}
-	return refused(claim.Kind), nil, nil
-}
-
-func refused(k remediation.ClaimKind) Decision {
-	if k == remediation.ClaimNone {
-		return NotFound
-	}
-	return AlreadyDecided
-}
-
-func (f *Flow) run(ctx context.Context, id int64, by string, claim remediation.ClaimResult) {
-	s := f.spotOf(ctx, id)
-	if s.ts != "" { // progress is a change to the card; with no card of its own the result alone is posted
-		if err := f.setCard(ctx, s, remediation.ProgressText(id, by)); err != nil {
-			slog.WarnContext(ctx, "[remediation] could not show progress on the card", "remediation", id, "err", err)
+	case kind == remediation.ClaimTaken:
+		// The sweep may have closed a lapsed row first, and it has changed the card already: that is "expired",
+		// not "somebody decided". The read only names a refusal the claim made; if it fails, "decided" is not
+		// proven either, so the caller gets an error.
+		lctx, cancel := finishCtx(ctx)
+		defer cancel()
+		lapsed, lerr := f.Remediation.Lapsed(lctx, id)
+		switch {
+		case lerr != nil:
+			return 0, nil, lerr
+		case lapsed:
+			return Expired, nil, nil
 		}
 	}
-	f.settle(ctx, id, s, f.Remediation.Run(ctx, id, by, claim))
+	if kind == remediation.ClaimNone {
+		return NotFound, nil, nil
+	}
+	return AlreadyDecided, nil, nil
+}
+
+// run shows progress (a panic in that must not keep the write from running or the row from ending), runs the
+// write, and settles on the card's place read again when there was no message to change before.
+func (f *Flow) run(ctx context.Context, id int64, by string, claim remediation.ClaimResult) {
+	var s spot
+	if err := safe.Call(ctx, "card progress", func() error {
+		s = f.spotOf(ctx, id)
+		if s.ts != "" { // progress is a change to the card; with no card of its own the result alone is posted
+			if err := f.setCard(ctx, s, remediation.ProgressText(id, by)); err != nil {
+				slog.WarnContext(ctx, "[remediation] could not show progress on the card", "remediation", id, "err", err)
+			}
+		}
+		return nil
+	}); err != nil {
+		slog.ErrorContext(ctx, "[remediation] progress failed", "remediation", id, "err", err)
+	}
+	res := f.Remediation.Run(ctx, id, by, claim)
+	if s.ts == "" { // a card recorded while the write ran must not keep live buttons
+		s = f.spotOf(ctx, id)
+	}
+	f.settle(ctx, id, s, res)
 }
 
 func (f *Flow) showRejected(ctx context.Context, id int64, text string) {

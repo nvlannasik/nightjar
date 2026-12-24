@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/changes"
+	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/slack/blocks"
 	"github.com/nvlannasik/nightjar/pkg/jsstr"
 )
@@ -110,6 +111,16 @@ func resolvedEvent(by string) string {
 	return "marked resolved by " + by
 }
 
+// approver is who approved, as the facts say it: a Slack id as it is, a dashboard account by its name.
+func approver(s *string) string {
+	if s != nil {
+		if name, ok := remediation.DashboardName(*s); ok {
+			return name + ", on the dashboard"
+		}
+	}
+	return orQ(s)
+}
+
 func orQ(s *string) string {
 	if s == nil {
 		return "?"
@@ -130,7 +141,7 @@ func remediationEvents(r Remediation) []TimelineEvent {
 	if r.Verdict != nil {
 		verdict = *r.Verdict
 	}
-	return append(ev, TimelineEvent{r.ExecutedAt, fmt.Sprintf("executed (approved by %s) · %s · verdict %s%s", orQ(r.ApprovedBy), r.Status, verdict, pr)})
+	return append(ev, TimelineEvent{r.ExecutedAt, fmt.Sprintf("executed (approved by %s) · %s · verdict %s%s", approver(r.ApprovedBy), r.Status, verdict, pr)})
 }
 
 // parseAt is Date.parse for the ISO strings this package holds; ok=false is NaN.

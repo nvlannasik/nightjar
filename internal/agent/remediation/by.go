@@ -19,7 +19,7 @@ func DashboardName(by string) (name string, ok bool) {
 // dashboard decision (a "<@dashboard:alice>" would be a dead mention in the thread).
 func Mention(by string) string {
 	if name, ok := DashboardName(by); ok {
-		return name + " (dashboard)"
+		return name + ", on the dashboard"
 	}
 	return "<@" + by + ">"
 }

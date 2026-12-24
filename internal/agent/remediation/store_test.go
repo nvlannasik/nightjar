@@ -22,7 +22,7 @@ func TestNilPoolStoresAreInert(t *testing.T) {
 	if r, err := s.ClaimForExecution(ctx, 1, "U"); r.Kind != ClaimNone || err != nil {
 		t.Error("claim")
 	}
-	if ok, err := s.Reject(ctx, 1, "U"); ok || err != nil {
+	if ok, err := s.Decline(ctx, 1, "U"); ok == ClaimWon || err != nil {
 		t.Error("reject")
 	}
 	if _, _, ok, err := s.CardOf(ctx, 1); ok || err != nil {
@@ -211,10 +211,10 @@ func TestRejectOnlyWhileProposed(t *testing.T) {
 	pool, ctx := newDB(t), context.Background()
 	s := NewStore(pool)
 	id := seedRem(t, s, nil, "", "t")
-	if ok, err := s.Reject(ctx, id, "U1"); !ok || err != nil {
+	if ok, err := s.Decline(ctx, id, "U1"); ok != ClaimWon || err != nil {
 		t.Fatalf("reject = %v, %v", ok, err)
 	}
-	if ok, _ := s.Reject(ctx, id, "U2"); ok {
+	if ok, _ := s.Decline(ctx, id, "U2"); ok == ClaimWon {
 		t.Error("a rejected card is not rejected twice")
 	}
 	if r, _ := s.ClaimForExecution(ctx, id, "U2"); r.Kind != ClaimTaken {

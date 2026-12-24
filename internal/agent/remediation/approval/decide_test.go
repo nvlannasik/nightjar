@@ -32,7 +32,7 @@ func TestApproveClaimsBeforeItAnswersAndRunsAfter(t *testing.T) {
 	if by != alice {
 		t.Fatalf("approved_by = %q", by)
 	}
-	if ups := r.texts(slackx.MethodUpdate); len(ups) != 1 || ups[0] != "⏳ Executing remediation "+itoa(id)+" — approved by alice (dashboard)..." {
+	if ups := r.texts(slackx.MethodUpdate); len(ups) != 1 || ups[0] != "⏳ Executing remediation "+itoa(id)+" — approved by alice, on the dashboard..." {
 		t.Fatalf("card before the result: %q", ups)
 	}
 	r.tools.release <- struct{}{}
@@ -42,7 +42,7 @@ func TestApproveClaimsBeforeItAnswersAndRunsAfter(t *testing.T) {
 		t.Fatalf("calls=%d status=%s", r.tools.count(), r.status(t, id))
 	}
 	ups := r.slack.Of(slackx.MethodUpdate)
-	if len(ups) != 2 || ups[1].TS != "1700.2" || ups[1].Channel != "C-ALERTS" || !strings.HasPrefix(ups[1].Text, "✅ *Remediation executed*") || !strings.Contains(ups[1].Text, "approved by alice (dashboard)") {
+	if len(ups) != 2 || ups[1].TS != "1700.2" || ups[1].Channel != "C-ALERTS" || !strings.HasPrefix(ups[1].Text, "✅ *Remediation executed*") || !strings.Contains(ups[1].Text, "approved by alice, on the dashboard") {
 		t.Fatalf("result card: %+v", ups)
 	}
 	for _, u := range ups {
@@ -165,7 +165,7 @@ func TestRejectFlipsTheRowAndChangesTheCard(t *testing.T) {
 	if err != nil || d != Rejected || r.status(t, id) != "rejected" {
 		t.Fatalf("Decide = %v, %v, %s", d, err, r.status(t, id))
 	}
-	if ups := r.texts(slackx.MethodUpdate); len(ups) != 1 || ups[0] != "🚫 Remediation rejected by alice (dashboard). Nothing was executed." {
+	if ups := r.texts(slackx.MethodUpdate); len(ups) != 1 || ups[0] != "🚫 Remediation rejected by alice, on the dashboard. Nothing was executed." {
 		t.Fatalf("card: %q", ups)
 	}
 	if r.tools.count() != 0 || len(r.notes.calls) != 1 || len(r.checks.sched) != 0 {

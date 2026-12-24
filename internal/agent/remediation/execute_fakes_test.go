@@ -88,6 +88,7 @@ func (s *xStore) PendingFor(context.Context, string) (int64, bool, error) { retu
 func (s *xStore) ClaimForExecution(context.Context, int64, string) (ClaimResult, error) {
 	return s.claim, nil
 }
+func (s *xStore) Lapsed(context.Context, int64) (bool, error) { return false, nil }
 func (s *xStore) Decline(context.Context, int64, string) (ClaimKind, error) {
 	if s.flipped {
 		return ClaimWon, nil

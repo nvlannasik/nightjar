@@ -15,7 +15,7 @@ func TestMentionIsASlackMentionOnlyForASlackId(t *testing.T) {
 	if by != "dashboard:alice" {
 		t.Fatalf("DashboardUser = %q", by)
 	}
-	if got := Mention(by); got != "alice (dashboard)" || strings.Contains(got, "<@") {
+	if got := Mention(by); got != "alice, on the dashboard" || strings.Contains(got, "<@") {
 		t.Errorf("a dashboard decider: %q", got)
 	}
 	if n, ok := DashboardName(by); !ok || n != "alice" {
@@ -29,10 +29,10 @@ func TestMentionIsASlackMentionOnlyForASlackId(t *testing.T) {
 	}
 }
 
-// Every text that named the approver says "alice (dashboard)" for a dashboard decider and keeps <@id> for Slack.
+// Every text that named the approver says "alice, on the dashboard" for a dashboard decider and keeps <@id> for Slack.
 func TestTextsNameADashboardDecider(t *testing.T) {
 	by := DashboardUser("alice")
-	if got := ProgressText(7, by); got != "⏳ Executing remediation 7 — approved by alice (dashboard)..." {
+	if got := ProgressText(7, by); got != "⏳ Executing remediation 7 — approved by alice, on the dashboard..." {
 		t.Errorf("progress: %q", got)
 	}
 	if got := ProgressText(7, "U1"); got != "⏳ Executing remediation 7 — approved by <@U1>..." {
@@ -41,14 +41,14 @@ func TestTextsNameADashboardDecider(t *testing.T) {
 	st := &xStore{claim: ClaimResult{Kind: ClaimWon, Action: "k8s_rollout_restart", Params: map[string]any{"namespace": "shop", "name": "orders-api", "summary": "restart orders-api"}}}
 	r := newExec(&xTools{replies: map[string]any{"k8s_rollout_restart": "ok"}}, st, &xChecks{}, nil, nil, time.Now())
 	out, _ := r.Execute(context.Background(), 7, by)
-	if !strings.Contains(out.Text, "(approved by alice (dashboard))") || strings.Contains(out.Text, "<@") {
+	if !strings.Contains(out.Text, "(approved by alice, on the dashboard)") || strings.Contains(out.Text, "<@") {
 		t.Errorf("executed: %q", out.Text)
 	}
-	if got := prOpened("GitOps PR opened", "x", by, "https://ghe/pr/1", nil, nil); !strings.Contains(got, "(approved by alice (dashboard))") {
+	if got := prOpened("GitOps PR opened", "x", by, "https://ghe/pr/1", nil, nil); !strings.Contains(got, "(approved by alice, on the dashboard)") {
 		t.Errorf("pr: %q", got)
 	}
 	st.flipped = true
-	if got, _ := r.Reject(context.Background(), 7, by); got != "🚫 Remediation rejected by alice (dashboard). Nothing was executed." {
+	if got, _ := r.Reject(context.Background(), 7, by); got != "🚫 Remediation rejected by alice, on the dashboard. Nothing was executed." {
 		t.Errorf("reject: %q", got)
 	}
 }

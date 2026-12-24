@@ -456,3 +456,4 @@ func (f *fakeRem) Run(context.Context, int64, string, remediation.ClaimResult) r
 func (f *fakeRem) Decline(context.Context, int64, string) (string, remediation.ClaimKind, error) {
 	return "", remediation.ClaimNone, nil
 }
+func (f *fakeRem) Lapsed(context.Context, int64) (bool, error) { return false, nil }

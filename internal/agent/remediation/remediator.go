@@ -23,6 +23,7 @@ type RemediationStore interface {
 	PendingFor(ctx context.Context, target string) (int64, bool, error)
 	ClaimForExecution(ctx context.Context, id int64, approvedBy string) (ClaimResult, error)
 	Decline(ctx context.Context, id int64, by string) (ClaimKind, error)
+	Lapsed(ctx context.Context, id int64) (bool, error)
 	Finish(ctx context.Context, id int64, ok bool, result string)
 	SaveBackup(ctx context.Context, id int64, manifest any)
 	ExpireStale(ctx context.Context) []ExpiredCard
