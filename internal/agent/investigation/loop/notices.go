@@ -90,6 +90,7 @@ const EvidenceStampPrefix = "[EVIDENCE READ AT]"
 var noticeHeads = []string{
 	"[EVIDENCE GAP", "[THIS IS AN ALERT, NOT A QUESTION", "[FABRICATED EVIDENCE",
 	"[INCOMPLETE RCA", "[UNGROUNDED NAMES", "[UNSAFE ADVICE",
+	"[TOOL BUDGET REACHED", "[ITERATION LIMIT REACHED", "[TIME BUDGET REACHED",
 }
 
 // IsNotice reports whether text, a user message stored in a thread, is a notice a gate wrote. A person's turn
