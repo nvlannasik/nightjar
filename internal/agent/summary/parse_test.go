@@ -29,6 +29,8 @@ func TestParse(t *testing.T) {
 		{"80 runes of two bytes fit", `{"headline":"` + strings.Repeat("é", 80) + `"}`, Summary{Headline: strings.Repeat("é", 80)}, false},
 		{"a label of 60 fits", `{"cause":{"label":"` + label60 + `"}}`, Summary{CauseLabel: label60}, false},
 		{"a label of 61 is refused", `{"headline":"h","cause":{"label":"` + label61 + `"}}`, Summary{Headline: "h"}, false},
+		{"U+2028 refuses the headline", "{\"headline\":\"shop is\u2028slow\",\"cause\":{\"id\":3}}", Summary{CauseID: i64(3)}, false},
+		{"U+2029 refuses the label", "{\"headline\":\"shop is slow\",\"cause\":{\"label\":\"a\u2029b\"}}", Summary{Headline: "shop is slow"}, false},
 		{"a line break refuses the headline", `{"headline":"shop is\nslow","cause":{"id":3}}`, Summary{CauseID: i64(3)}, false},
 		{"a control character refuses the headline", `{"headline":"shop is\u0007slow"}`, Summary{}, false},
 		{"a tab refuses the label", `{"headline":"h","cause":{"label":"a\tb"}}`, Summary{Headline: "h"}, false},

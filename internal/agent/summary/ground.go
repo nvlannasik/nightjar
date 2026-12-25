@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // haystack is what a name in a headline or a new label may be found in: the analysis, the alert's name,
@@ -24,7 +25,7 @@ func newHaystack(analysis, alertname, namespace, cluster string, labels map[stri
 }
 
 var (
-	wordRE     = regexp.MustCompile(`[\p{L}\p{N}][\p{L}\p{N}'’._/-]*`)
+	wordRE     = regexp.MustCompile(`\d{1,2}:\d{2}(?::\d{2})?|[\p{L}\p{N}][\p{L}\p{N}'’._/-]*`)
 	camelRE    = regexp.MustCompile(`\p{Ll}\p{Lu}`)
 	statusRE   = regexp.MustCompile(`^[1-5][xX]{2}$`) // 5xx is a class of answers, not a name
 	possessive = strings.NewReplacer("'s", "", "’s", "")
@@ -49,11 +50,29 @@ func (h haystack) missing(text string) string {
 			continue
 		}
 		lw := strings.ToLower(w)
-		if !strings.Contains(string(h), lw) &&
-			!strings.Contains(string(h), strings.ReplaceAll(lw, "-", " ")) &&
-			!strings.Contains(string(h), strings.ReplaceAll(lw, "-", "")) {
+		if !h.has(lw) {
 			return w
 		}
 	}
 	return ""
+}
+
+func (h haystack) has(lw string) bool {
+	s := string(h)
+	if strings.Contains(s, lw) || strings.Contains(s, strings.ReplaceAll(lw, "-", " ")) ||
+		strings.Contains(s, strings.ReplaceAll(lw, "-", "")) {
+		return true
+	}
+	// A compound is found when each part of three letters or more occurs ("out-of-memory"); shorter parts
+	// are not looked for. One long part is no compound (node-c), so the whole word stands for it.
+	long := 0
+	for _, p := range strings.Split(lw, "-") {
+		if utf8.RuneCountInString(p) < 3 {
+			continue
+		}
+		if long++; !strings.Contains(s, p) {
+			return false
+		}
+	}
+	return long >= 2
 }

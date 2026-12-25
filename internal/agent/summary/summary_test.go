@@ -229,3 +229,9 @@ func TestCauseLinesStopAtTwentyOrAtTheCharacterLimit(t *testing.T) {
 		t.Errorf("%d bytes", len(got))
 	}
 }
+
+func TestThePromptAsksForCompoundWordsWithoutDashes(t *testing.T) {
+	if !strings.Contains(instructions, "without dashes") {
+		t.Error("the prompt does not ask for compound words without dashes")
+	}
+}

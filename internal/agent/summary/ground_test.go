@@ -2,6 +2,19 @@ package summary
 
 import "testing"
 
+func TestAClockTimeIsOneWord(t *testing.T) {
+	h := newHaystack("The alert fired at 07:56 and 07:57.", "A", "shop", "dev", nil)
+	if got := h.missing("fired at 07:56"); got != "" {
+		t.Errorf("found clock time reported missing: %q", got)
+	}
+	if got := h.missing("fired at 07:58"); got != "07:58" {
+		t.Errorf("missing = %q, want 07:58", got)
+	}
+	if got := newHaystack("at 7 and 56", "A", "shop", "dev", nil).missing("at 07:56"); got != "07:56" {
+		t.Errorf("parts found apart must not ground a clock time, got %q", got)
+	}
+}
+
 func TestGround(t *testing.T) {
 	analysis := "Root Cause: node-b ran out of memory (OOMKilled) after orders-api 1.9.0 shipped; gateway-tls expired, the CrashLoopBackOff followed. HTTP 5xx on /checkout."
 	h := newHaystack(analysis, "PodCrashLooping", "shop", "dev", map[string]string{"pod": "orders-api-7d9f", "severity": "critical"})
@@ -30,6 +43,11 @@ func TestGround(t *testing.T) {
 		{"out of memory on node-b", ""},
 		{"checkout answers 4xx", ""}, // a class of answers, found nowhere above
 		{"OOM-killed", ""},           // a dash, found as OOMKilled once the dash is gone
+		{"out-of-memory kills", ""},  // R5: every part of three letters or more is found, "of" is not looked for
+		{"memory-killed pods", ""},   // both parts occur, apart
+		{"node-b-c", "node-b-c"},     // one part of three letters is not a compound: the whole word is looked for
+		{"disk-pressure on node-b", "disk-pressure"},
+		{"started at 07:56", "07:56"},
 	}
 	for _, tc := range tests {
 		if got := h.missing(tc.text); got != tc.missing {

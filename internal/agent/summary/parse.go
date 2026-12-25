@@ -64,7 +64,7 @@ func parse(text string) (Summary, error) {
 // or a control character, or is longer than max runes.
 func clean(s string, max int) string {
 	s = strings.TrimSpace(s)
-	if strings.ContainsFunc(s, unicode.IsControl) { // checked before Fields folds a line break into a space
+	if strings.ContainsFunc(s, func(r rune) bool { return unicode.IsControl(r) || r == '\u2028' || r == '\u2029' }) { // checked before Fields folds a line break into a space
 		return ""
 	}
 	words := strings.Fields(strings.NewReplacer("*", "", "`", "").Replace(s))

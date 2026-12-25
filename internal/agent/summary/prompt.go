@@ -16,7 +16,7 @@ const system = "You name incidents for a list that people read. Answer with one 
 // instructions is the whole of what the call is told. Nothing in it comes from an investigation's prompt.
 const instructions = `Write a headline and pick a cause for the incident below.
 
-A good headline is one sentence a person would say out loud, at most 80 characters, with no full stop and no markup. It says what is wrong with which thing, in plain words, not the alert's name.
+A good headline is one sentence a person would say out loud, at most 80 characters, with no full stop and no markup. It says what is wrong with which thing, in plain words, not the alert's name. Write compound words without dashes ("out of memory", not "out-of-memory").
 Good: "orders-api runs out of memory every few minutes"
 Good: "shop answers 5xx since the last deploy"
 Bad: "KubePodCrashLooping alert firing in namespace shop"
