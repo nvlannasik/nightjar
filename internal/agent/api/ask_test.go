@@ -16,12 +16,13 @@ import (
 type askCall struct{ channel, thread, by, text string }
 
 type fakeAsker struct {
-	mu        sync.Mutex
-	calls     []askCall
-	got       slackapp.Asked
-	err       error
-	retry     time.Duration
-	answering map[string]bool
+	mu          sync.Mutex
+	calls       []askCall
+	got         slackapp.Asked
+	err         error
+	retry       time.Duration
+	answering   map[string]bool
+	onAnswering func()
 }
 
 func (f *fakeAsker) Ask(_ context.Context, channel, thread, by, text string) (slackapp.Asked, error) {
@@ -32,7 +33,12 @@ func (f *fakeAsker) Ask(_ context.Context, channel, thread, by, text string) (sl
 }
 
 func (f *fakeAsker) AskRetryAfter(string) time.Duration { return f.retry }
-func (f *fakeAsker) Answering(th string) bool           { return f.answering[th] }
+func (f *fakeAsker) Answering(th string) bool {
+	if f.onAnswering != nil {
+		f.onAnswering()
+	}
+	return f.answering[th]
+}
 
 const askTS = "1800000100.000100"
 
@@ -194,7 +200,7 @@ func TestAskThreadRefusals(t *testing.T) {
 	}{
 		{"busy", slackapp.Busy, nil, 409, "busy"},
 		{"throttled", slackapp.Throttled, nil, 429, "throttled"},
-		{"stopping", slackapp.Stopping, nil, 503, "unavailable"},
+		{"stopping", slackapp.Stopping, nil, 503, "stopping"},
 		{"slack refused", 0, errors.New("slack: channel_not_found xoxb-secret"), 503, "unavailable"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -243,4 +249,43 @@ func TestAThreadSaysWhetherAQuestionIsOpenInIt(t *testing.T) {
 	if _, body := r.getDev("/memory/threads/" + askTS); !strings.Contains(body, `"answering":false`) {
 		t.Errorf("%s", body)
 	}
+}
+
+// A request whose time ran out does not know whether the question was posted: the audit line says so.
+func TestAskThreadWhoseTimeRanOutIsLoggedUnknown(t *testing.T) {
+	r := askRig(t, &fakeAsker{err: context.DeadlineExceeded})
+	tok, csrf := r.signIn("alice", "developer")
+	if code, body := r.askAs(tok, csrf, askTS, `{"text":"hi"}`); code != 503 || !strings.Contains(body, `"unavailable"`) {
+		t.Fatal(code, body)
+	}
+	if !strings.Contains(r.logs.String(), `"outcome":"unknown"`) || strings.Contains(r.logs.String(), `"outcome":"failed"`) {
+		t.Errorf("%s", r.logs.String())
+	}
+}
+
+// answering is read before the messages: a turn that ends between the two reads then shows its answer with
+// answering still true, never "ended without an answer".
+func TestGetThreadReadsAnsweringBeforeTheMessages(t *testing.T) {
+	f := &fakeAsker{}
+	m := memory.New(nil)
+	appendAll(t, m, askTS, user("alert"))
+	var order []string
+	f.onAnswering = func() { order = append(order, "answering") }
+	r := newRig(t, withConversations(orderConv{m, func() { order = append(order, "messages") }}), func(d *Deps) { d.Asker = func() ThreadAsker { return f } })
+	if code, body := r.getDev("/memory/threads/" + askTS); code != 200 {
+		t.Fatal(code, body)
+	}
+	if strings.Join(order, " ") != "answering messages" {
+		t.Errorf("read order %v", order)
+	}
+}
+
+type orderConv struct {
+	ConversationReader
+	f func()
+}
+
+func (o orderConv) Inspect(ctx context.Context, th string) (*memory.ThreadMemory, error) {
+	o.f()
+	return o.ConversationReader.Inspect(ctx, th)
 }

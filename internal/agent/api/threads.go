@@ -87,6 +87,12 @@ func (h *handlers) GetThread(ctx context.Context, req gen.GetThreadRequestObject
 	if err != nil {
 		return nil, err
 	}
+	// Before the messages: a turn that ends between the two reads then shows its answer with answering still true,
+	// and never reads as "ended without an answer".
+	answering := false
+	if asker := h.asker(); asker != nil {
+		answering = asker.Answering(req.Ts)
+	}
 	vctx, cancel := context.WithTimeout(ctx, valkeyWait)
 	defer cancel()
 	mem, err := conv.Inspect(vctx, req.Ts)
@@ -97,10 +103,7 @@ func (h *handlers) GetThread(ctx context.Context, req gen.GetThreadRequestObject
 	if err != nil {
 		return nil, h.unavailable(ctx, "read thread incident", err)
 	}
-	out := gen.GetThread200JSONResponse{ThreadTs: req.Ts, Skills: []string{}, Messages: []gen.ThreadMessage{}}
-	if asker := h.asker(); asker != nil {
-		out.Answering = asker.Answering(req.Ts)
-	}
+	out := gen.GetThread200JSONResponse{ThreadTs: req.Ts, Skills: []string{}, Messages: []gen.ThreadMessage{}, Answering: answering}
 	if i, ok := inc[req.Ts]; ok {
 		out.Incident = threadIncident(i)
 	}

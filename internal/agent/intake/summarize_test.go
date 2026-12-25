@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/nvlannasik/nightjar/internal/agent/investigation/loop"
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
@@ -66,5 +67,22 @@ func TestAPanicInTheHeadlineStepChangesNothingElse(t *testing.T) {
 		if got[i].Text != want[i].Text {
 			t.Errorf("post %d differs: %q", i, got[i].Text)
 		}
+	}
+}
+
+// A question from the dashboard needs the thread's channel while the first investigation still runs (or has
+// failed): the run notes it before the model is called, beside the cluster binding.
+func TestTheAlertRunNotesTheThreadsChannelBeforeTheModelIsCalled(t *testing.T) {
+	g := newRig(newWorld(t))
+	var during []string
+	g.run.do = func(context.Context, loop.InvestigateOptions) {
+		g.mem.mu.Lock()
+		during = append(during, g.mem.channels...)
+		g.mem.mu.Unlock()
+	}
+	g.run.answer = "no rca"
+	g.start(plainJob())
+	if len(during) != 1 || during[0] != "7.7=C-ALERTS" {
+		t.Errorf("channels noted when the model was asked: %v", during)
 	}
 }

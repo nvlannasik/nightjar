@@ -26,6 +26,8 @@ type ThreadMemory interface {
 	Get(ctx context.Context, thread string) ([]wire.Message, error)
 	MarkRcaSent(ctx context.Context, thread string) error
 	SetCluster(ctx context.Context, thread, cluster string) error
+	// SetChannel notes the thread's channel: what a question from the dashboard answers in, from the first run on.
+	SetChannel(ctx context.Context, thread, channel string) error
 }
 
 // IncidentMemory is the incident store's side of an investigation: *incidents.Store.

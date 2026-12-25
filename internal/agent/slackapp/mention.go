@@ -57,11 +57,12 @@ func (a *App) Mention(ctx context.Context, ev slackx.Mention) {
 // queueMention is what an accepted mention becomes, whichever door it came through: the On it line and its turn
 // on the thread's queue. over, when not nil, runs when the turn is over however it ended (see queueTurn).
 func (a *App) queueMention(ctx context.Context, channel, thread, user, ts, text string, over func()) {
-	// The channel is what a question from outside Slack needs to answer in a thread the incidents do not know.
+	a.say(ctx, channel, thread, ":pepe-hacker: On it...")
+	// The channel is what a question from outside Slack needs to answer in a thread the incidents do not know. After
+	// the On it line: a slow Valkey delays nothing that was fast before.
 	if err := a.Mem.SetChannel(ctx, thread, channel); err != nil {
 		slog.WarnContext(ctx, "[slack] could not note the thread's channel", "thread", thread, "err", err)
 	}
-	a.say(ctx, channel, thread, ":pepe-hacker: On it...")
 	// Per-message mode marker, the [FOLLOW-UP] prefix's mechanism: distant system-prompt rules alone
 	// don't hold, the model defaults to RCA format for any first message. The alert clause restates what
 	// the thread is about next to the question.

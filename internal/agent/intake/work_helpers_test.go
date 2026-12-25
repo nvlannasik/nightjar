@@ -52,10 +52,11 @@ func (f *fakeRunner) calls() int {
 
 // fakeThreadMem is the conversation memory the alert path touches.
 type fakeThreadMem struct {
-	mu      sync.Mutex
-	history []wire.Message
-	bound   [][2]string
-	sent    []string
+	mu       sync.Mutex
+	history  []wire.Message
+	bound    [][2]string
+	sent     []string
+	channels []string // "thread=channel", in the order noted
 }
 
 func (m *fakeThreadMem) Get(context.Context, string) ([]wire.Message, error) { return m.history, nil }
@@ -69,6 +70,13 @@ func (m *fakeThreadMem) SetCluster(_ context.Context, t, c string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.bound = append(m.bound, [2]string{t, c})
+	return nil
+}
+
+func (m *fakeThreadMem) SetChannel(_ context.Context, t, c string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.channels = append(m.channels, t+"="+c)
 	return nil
 }
 

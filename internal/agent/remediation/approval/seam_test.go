@@ -71,6 +71,7 @@ type threadMem struct{}
 func (threadMem) Get(context.Context, string) ([]wire.Message, error) { return nil, nil }
 func (threadMem) MarkRcaSent(context.Context, string) error           { return nil }
 func (threadMem) SetCluster(context.Context, string, string) error    { return nil }
+func (threadMem) SetChannel(context.Context, string, string) error    { return nil }
 
 type incMem struct{ recall string }
 

@@ -60,6 +60,7 @@ func (w *Worker) alert(ctx context.Context, job Job, stored *bool, posted func()
 func (a *alertRun) investigate(ctx context.Context) (string, *loop.RunMeta, error) {
 	w, job := a.w, a.job
 	cl := alertCluster(job.Labels, w.r.Reg)
+	_ = w.Memory.SetChannel(ctx, job.ThreadTs, job.Channel) // best effort, as the binding below
 	if cl != nil && *cl != "" {
 		_ = w.Memory.SetCluster(ctx, job.ThreadTs, *cl)
 	}

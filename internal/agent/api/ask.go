@@ -20,6 +20,7 @@ const maxQuestion = 4000
 var (
 	errInvalidText = &apiError{http.StatusUnprocessableEntity, "invalid_text", "the question must be 1 to 4000 characters, with no control characters but line breaks and tabs", 0}
 	errAskBusy     = &apiError{http.StatusConflict, "busy", "a question from the dashboard is already open in this thread", 0}
+	errStopping    = &apiError{http.StatusServiceUnavailable, "stopping", "the agent is shutting down; try again once it is back", 0}
 	errNoAsker     = errors.New("no slack app")
 )
 
@@ -105,7 +106,11 @@ func (h *handlers) ask(ctx context.Context, req gen.AskThreadRequestObject, by s
 	}
 	got, err := asker.Ask(ctx, channel, req.Ts, by, text)
 	if err != nil {
-		return "failed", h.unavailable(ctx, "ask a thread", err)
+		outcome := "failed"
+		if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+			outcome = "unknown" // the question may have been posted
+		}
+		return outcome, h.unavailable(ctx, "ask a thread", err)
 	}
 	switch got {
 	case slackapp.Queued:
@@ -118,7 +123,7 @@ func (h *handlers) ask(ctx context.Context, req gen.AskThreadRequestObject, by s
 		wait := asker.AskRetryAfter(by)
 		return "throttled", &apiError{http.StatusTooManyRequests, "throttled", "too many questions; wait and try again", max(1, int((wait+time.Second-1)/time.Second))}
 	case slackapp.Stopping:
-		return "stopping", errUnavailable
+		return "stopping", errStopping
 	}
 	return "failed", h.unavailable(ctx, "ask a thread", errors.New("unknown answer"))
 }
