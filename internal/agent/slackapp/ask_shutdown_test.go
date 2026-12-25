@@ -11,7 +11,7 @@ import (
 	"github.com/nvlannasik/nightjar/pkg/slackx"
 )
 
-// gatePoster holds the posts whose text satisfies hold until open is closed, and fails a post whose ctx has ended,
+// gatePoster holds the posts whose text satisfies hold until open is closed or the post's ctx ends, and fails a post whose ctx has ended,
 // as a real client does.
 type gatePoster struct {
 	slackx.Poster
@@ -23,7 +23,10 @@ type gatePoster struct {
 func (p gatePoster) Post(c context.Context, m slackx.Message) (string, error) {
 	if p.hold(m.Text) {
 		p.entered <- struct{}{}
-		<-p.open
+		select {
+		case <-p.open:
+		case <-c.Done():
+		}
 	}
 	if err := c.Err(); err != nil {
 		return "", err
@@ -109,9 +112,12 @@ func TestAQuestionCutBeforeItIsPostedIsNotQueued(t *testing.T) {
 	<-gate.entered
 	cut := make(chan []slack.Accepted)
 	go func() { cut <- g.work.Drain(40 * time.Second) }()
-	fired <- time.Now()
-	<-cut
-	close(gate.open)
+	select {
+	case fired <- time.Now():
+	case <-time.After(2 * time.Second):
+		t.Fatal("the drain found nothing tracked: it ended without waiting")
+	}
+	<-cut // the gate stays shut: the held post ends on its turn's context
 	r := <-res
 	g.app.Wait()
 	if r.got == Queued || r.err == nil {

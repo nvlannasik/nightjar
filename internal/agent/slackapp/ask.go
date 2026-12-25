@@ -198,8 +198,10 @@ var (
 func askedParts(name, text string) []string {
 	var parts []string
 	cur := slackEscape(name) + " asks on the dashboard:"
+	// a piece must fit behind the name, so the first post is never the name alone
+	room := askPostLimit - jsstr.Len16(cur) - 1
 	for _, line := range strings.Split(lineBreaks.Replace(text), "\n") {
-		for _, q := range quotedPieces(line) {
+		for _, q := range quotedPieces(line, room) {
 			if jsstr.Len16(cur)+1+jsstr.Len16(q) > askPostLimit {
 				parts, cur = append(parts, cur), q
 			} else {
@@ -210,13 +212,13 @@ func askedParts(name, text string) []string {
 	return append(parts, cur)
 }
 
-// quotedPieces is one line, escaped and quoted, in as many pieces as the limit needs (one for an empty line).
-func quotedPieces(line string) []string {
+// quotedPieces is one line, escaped and quoted, in as many pieces of at most limit units as needed (one for an empty line).
+func quotedPieces(line string, limit int) []string {
 	var out []string
 	cur := "> "
 	for _, r := range line {
 		e := slackEscape(string(r))
-		if jsstr.Len16(cur)+jsstr.Len16(e) > askPostLimit-2 {
+		if jsstr.Len16(cur)+jsstr.Len16(e) > limit-2 {
 			out, cur = append(out, cur), "> "
 		}
 		cur += e

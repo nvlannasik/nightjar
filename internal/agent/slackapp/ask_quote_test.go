@@ -112,3 +112,16 @@ func (n noteHook) SetChannel(ctx context.Context, thread, channel string) error 
 	n.f()
 	return n.Memory.SetChannel(ctx, thread, channel)
 }
+
+// A line that fills a whole part still leaves room for the name: the first post is not the name alone.
+func TestAFirstLineThatFillsAPartStandsBehindTheName(t *testing.T) {
+	parts := askedParts("alice", strings.Repeat("é", 4000))
+	if len(parts) < 2 || !strings.HasPrefix(parts[0], "alice asks on the dashboard:\n> é") {
+		t.Fatalf("first part %.60q of %d", parts[0], len(parts))
+	}
+	for i, p := range parts {
+		if n := jsstr.Len16(p); n > askPostLimit {
+			t.Errorf("part %d of %d units", i, n)
+		}
+	}
+}

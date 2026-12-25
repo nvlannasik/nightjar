@@ -177,3 +177,27 @@ func TestTwoQuestionsAtOnceOneIsQueuedAndOneIsBusy(t *testing.T) {
 		}
 	}
 }
+
+// failLater refuses every post that is a part of the question after the first.
+type failLater struct{ slackx.Poster }
+
+func (p failLater) Post(c context.Context, m slackx.Message) (string, error) {
+	if strings.HasPrefix(m.Text, "> ") {
+		return "", errors.New("msg_too_long")
+	}
+	return p.Poster.Post(c, m)
+}
+
+// A later part Slack refuses is logged: the question stands partly and its turn still runs.
+func TestALaterPartSlackRefusesStillRunsTheTurn(t *testing.T) {
+	g := newRig(t)
+	g.app.Poster = failLater{g.slack}
+	text := strings.Repeat("a", 4000)
+	if got := g.ask("50.0", alice, text); got != Queued {
+		t.Fatalf("%v", got)
+	}
+	g.app.Wait()
+	if len(g.inv.calls()) != 1 {
+		t.Errorf("%d model calls: the turn must run with the whole question", len(g.inv.calls()))
+	}
+}
