@@ -29,6 +29,7 @@ func (w *Worker) alert(ctx context.Context, job Job, stored *bool, posted func()
 	if err != nil {
 		return err
 	}
+	rca = a.withoutPreface(ctx, rca)
 	if err := a.post(ctx, rca, meta); err != nil {
 		return err // TS lets it unwind the investigation: no incident row, an error line in the thread
 	}
@@ -126,6 +127,16 @@ func (a *alertRun) notice(ctx context.Context, text string) {
 	if err := a.w.r.Poster.Update(ctx, slackx.Message{Channel: a.job.Channel, TS: a.job.NoticeTs, Text: text}); err != nil {
 		slog.DebugContext(ctx, "progress notice update failed", "thread", a.job.ThreadTs, "err", err)
 	}
+}
+
+// withoutPreface is the finished text without what the model said before its report, so the thread and the
+// store get the same text. The trace says how much went, never what.
+func (a *alertRun) withoutPreface(ctx context.Context, rca string) string {
+	out, n := rcatext.StripPreface(rca)
+	if n > 0 {
+		a.w.gate(ctx, a.job.ThreadTs, "rca-preface", "cut", fmt.Sprintf("%d characters before the report", n), nil)
+	}
+	return out
 }
 
 // post sends the answer. Format-agnostic on purpose: a first occurrence gets the full RCA card, while a

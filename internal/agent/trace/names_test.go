@@ -7,7 +7,7 @@ func TestGateNamesAreTheTSList(t *testing.T) {
 		"tool-budget iteration-ceiling deadline delegate " +
 		"placeholder injection repeat-call log-fanout scope-lock write-blocked " +
 		"confidence-cap cluster-cap template-echo fabricated-note runbook offer " +
-		"grounding rca-structure unsafe-advice " +
+		"grounding rca-structure rca-preface unsafe-advice " +
 		"remediation-replacement remediation-quarantine remediation-orphan remediation-offer " +
 		"remediation-target remediation-resource-fault remediation-scale remediation-image " +
 		"remediation-kind remediation-rollback remediation-node remediation-other dry-run proposal"
@@ -18,7 +18,7 @@ func TestGateNamesAreTheTSList(t *testing.T) {
 		}
 		got += n
 	}
-	if got != want || len(GateNames) != 39 {
+	if got != want || len(GateNames) != 40 {
 		t.Fatalf("got %d: %s", len(GateNames), got)
 	}
 	if !IsGate("log-gap") || IsGate("typo") {

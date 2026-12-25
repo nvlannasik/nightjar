@@ -175,6 +175,9 @@ func (a *App) answer(tc context.Context, m mention, previous string, t tour, vm 
 	// The reply Investigate returned has the [OFFER] line stripped; memory still has it.
 	offer := a.lastAssistantText(tc, m.thread)
 	isRca := rcatext.IsRCAResponse(reply)
+	if isRca {
+		reply, _ = rcatext.StripPreface(reply) // the replay-pinned FinalizeAnswer stays as it is: the cut is made here
+	}
 	slog.InfoContext(tc, "[slack] response", "type", map[bool]string{true: "rca", false: "conversation"}[isRca], "thread", m.thread)
 	footer := ""
 	if meta != nil {

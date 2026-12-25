@@ -289,3 +289,14 @@ func TestTheCorrelationIDIsTheSlackThreadID(t *testing.T) {
 type proposerFunc func(context.Context, MentionProposal)
 
 func (f proposerFunc) ProposeAfterMention(c context.Context, p MentionProposal) { f(c, p) }
+
+// What the model said before the report is not in the card or in the text the proposal reads.
+func TestTalkBeforeAnRCAReplyIsNotPosted(t *testing.T) {
+	g := newRig(t)
+	g.inv.answer = "Let me write the analysis now.\n" + rcaHigh
+	g.mention("U1", "kenapa pool habis", "")
+	posts := g.slack.Of(slackx.MethodPost)
+	if card := posts[len(posts)-1]; strings.Contains(card.Blocks, "Let me write") || strings.Contains(card.Text, "Let me write") || !strings.Contains(card.Blocks, "Pool exhausted") {
+		t.Errorf("posted %+v", card)
+	}
+}
