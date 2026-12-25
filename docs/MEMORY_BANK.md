@@ -2,6 +2,35 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-25 — phase 4c: Hosts, Topology and Cluster are live
+
+Range: `nightjar-dashboard` 57a2cdd..40bc976; the API has been in the agent since d6b6516 (live: 795ecde); GitOps a3d8cd4. Plan: `docs/superpowers/plans/2026-12-23-nightjar-phase-4c-hosts-and-maps.md`. All three pages are for every role.
+
+**Rules that cost something to find:**
+- **"Fine" is a claim about what was read.** The agent leaves a flag out for what it could not read, so "no flag" is not "fine": with the host rows, the Kubernetes API or Prometheus gone, the page called all three hosts fine. A host is fine only when its report, its Kubernetes half and its pods' figures are there (`src/lib/hosts.ts`, `missing`).
+- **The inventory lists four kinds.** `postgresql` holds one bare pod of the CloudNativePG operator, so "nothing runs here" stood where the agent's own database runs. The page names the kinds it looked for.
+- **"Unmanaged" is only "no Flux or Helm label"**: k3s's coredns, metrics-server and local-path-provisioner and six of Longhorn's. It says so, and does not say "made by hand".
+- **React Flow in a narrow frame gives its cards `pointer-events: none`**, and a card with `draggable: true` beats `nodesDraggable={false}`: a finger dragged a card where the page should have scrolled. Both are set once, in `src/maps/Frame.tsx`; the browser run taps and swipes.
+- `ScrollRestoration` goes to the top on every new address: a page that writes its own choices into the address needs `preventScrollReset`.
+- A browser keeps a failed dynamic import: "Try again" once, then "Reload the page".
+
+**Live checks, 2026-12-25 19:11 WIB:** Ready, no restart; over the LAN every page 200 and every API path 401 without a session. **Not checked live:** the pages signed in.
+
+**Carries, for the agent:** list pods that no workload owns (operators); one target per workload in `locate` (today the first one's line is given to every workload of a release); the actions of one host, not the last 30 of all; parameters of the tools and the queue of each backend in the topology's contract (the drawing had both).
+
+**Rulings of 4c** (each with its cost if wrong):
+- **R1**: /hosts answers 503 `unavailable` only when the whole read passes its 26 s budget (TS: "Hosts did not answer"); any partial read is a 200 with `unavailable` lines — cost: none.
+- **R2**: a tool list that cannot be read is said, not shown as no tools: Topology gains `tools_error?: string`, shown under the capabilities heading — the contract in T1 carries it — cost: one field TS does not have.
+- **R3**: models as in 4b: implementers the middle model; reviewers the middle model for T1, T3 and the strongest model for T2 (secrets in configuration), T4 and T5 (maps, look) ; final review the strongest model — cost: the strongest model seats where a the middle model might do.
+- **R4**: tool error text in `unavailable` stays, as TS and as Topology shows the same MCP URL to the same roles; Go's url.Error strips a password, and database errors get a fixed line — cost: a read_only user can see an internal MCP address.
+- **R5** (amends R4): text from a failed MCP call leaves the API only through one redacting helper, in the inventory, tools_error and /hosts' unavailable lines; the raw error is logged once — cost: none.
+- **R6**: `ns` is removed from /clusters/{name}/model although the spec's table lists it — the page scopes the whole-cluster model in the browser, as TS did, and the parameter was the abuse path — cost: a later caller that wants one namespace adds it back, matched against the live list.
+- **R7**: fold nine Minors and name the contract's inline schemas now, before the dashboard vendors it — cost: a larger round.
+- **R8**: no dialog for a tool's parameters and no edge from a backend to its queue: the contract carries neither (the drawing had them) — cost: none now; both need a field in the API.
+- **R9**: idle workloads (a schedule, no pod wanted) leave the count of what is ready, against the drawing ("five of six" becomes "four of five") — because nobody knows that a CronJob is ready — cost: the number differs from `kubectl get` of all kinds.
+- **R10**: I8 (the Git half) is fixed in the same wave although GitOps is off, because the code is open now — cost: some time. For the agent, later (headlines plan's list): one target per workload in `locate`; the inventory should also list pods that no workload owns or that an operator owns (CloudNativePG); `history` of actions per host.
+- **R11**: one narrow round for the residuals (final-residuals.md), verified by the reviewer's probes and by me, no further reviewer — cost: about an hour.
+
 ## 2026-12-24/25 — the dashboard's look, and fixes approved from the page
 
 Range: nightjar 2f8e903..795ecde; `nightjar-dashboard` bb85d09..57a2cdd; GitOps af20cca (agent), c703ddd (dashboard). Spec: `docs/superpowers/specs/2026-12-24-nightjar-dashboard-look-design.md`; plan beside it.
