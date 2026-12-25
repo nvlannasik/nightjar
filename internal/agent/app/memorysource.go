@@ -31,3 +31,10 @@ func (c convSource) Inspect(ctx context.Context, thread string) (*memory.ThreadM
 }
 
 func (c convSource) InProcess() bool { return c.a.mem == nil || c.a.mem.InProcess() }
+
+func (c convSource) GetChannel(ctx context.Context, thread string) (string, error) {
+	if c.a.mem == nil {
+		return "", errNoConversations
+	}
+	return c.a.mem.GetChannel(ctx, thread)
+}

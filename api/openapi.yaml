@@ -407,6 +407,38 @@ paths:
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
         '503': {$ref: '#/components/responses/Error'}
+  /threads/{ts}/messages:
+    parameters:
+      - {name: ts, in: path, required: true, schema: {type: string}}
+    post:
+      operationId: askThread
+      description: |
+        Asks the agent a question in a Slack thread it knows (an incident's, or one it holds in memory). The agent
+        posts it in the thread as "<username> asks on the dashboard:" and the text, escaped so it can ping nobody,
+        then takes the turn as it takes a mention there: the same queue, memory and rules. The words that are
+        commands in Slack are only words here. The asker is stored as `dashboard:<username>` and is never sent to
+        Slack as a user id. 202 queued: the question is posted and its turn is queued; the answer comes in the
+        thread, read the conversation again (its `answering` says whether a question is still open). 404 not_found:
+        no such thread, or one the agent knows nothing of. 409 busy: a question from the dashboard is open in
+        that thread. 422 invalid_text: empty after trimming, over 4,000 characters, or a control character other
+        than a line break or a tab. 429 throttled: ten questions in ten minutes for this person (Retry-After).
+        503 unavailable: the agent is shutting down, Slack refused the post, or there is no conversation store.
+        Needs the developer role.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AskRequest'}
+      responses:
+        '202': {description: Posted and queued, content: {application/json: {schema: {$ref: '#/components/schemas/AskQueued'}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
   /agent/context:
     get:
       operationId: getAgentContext
@@ -606,6 +638,16 @@ components:
       required: [decision]
       properties:
         decision: {type: string, enum: [approve, reject]}
+    AskRequest:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string}
+    AskQueued:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [queued]}
     DecisionExecuting:
       type: object
       required: [status]
@@ -1437,10 +1479,11 @@ components:
         other: {type: array, items: {type: string}, description: the types of the blocks that are none of these}
     Thread:
       type: object
-      required: [thread_ts, held, incident, ttl_seconds, rca_sent, skills, messages]
+      required: [thread_ts, held, answering, incident, ttl_seconds, rca_sent, skills, messages]
       properties:
         thread_ts: {type: string}
         held: {type: boolean}
+        answering: {type: boolean, description: 'A question from the dashboard is open in this thread, until its turn is over, however it ended.'}
         incident: {nullable: true, allOf: [{$ref: '#/components/schemas/ThreadIncident'}]}
         ttl_seconds: {type: integer, format: int64, nullable: true}
         rca_sent: {type: boolean}

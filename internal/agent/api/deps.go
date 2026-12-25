@@ -12,6 +12,7 @@ import (
 	"github.com/nvlannasik/nightjar/internal/agent/postmortem"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation"
 	"github.com/nvlannasik/nightjar/internal/agent/remediation/approval"
+	"github.com/nvlannasik/nightjar/internal/agent/slackapp"
 	"github.com/nvlannasik/nightjar/internal/agent/trace"
 	"github.com/nvlannasik/nightjar/internal/agent/usage"
 	"github.com/nvlannasik/nightjar/internal/agent/users"
@@ -41,6 +42,7 @@ type IncidentReader interface {
 	MemoryKeys(ctx context.Context, f incidents.KeyFilter) (incidents.KeyPage, error)
 	MemoryKey(ctx context.Context, alertname string, namespace *string) (incidents.KeyDetail, error)
 	ThreadIncidents(ctx context.Context, threads []string) (map[string]incidents.ThreadIncident, error)
+	ThreadChannel(ctx context.Context, thread string) (string, error)
 	ReplayCandidates(ctx context.Context, days int) ([]incidents.ReplayCandidate, error)
 }
 
@@ -54,6 +56,7 @@ type RecallReader func(ctx context.Context, labels map[string]string) (incidents
 type ConversationReader interface {
 	List(ctx context.Context, limit int) ([]memory.ThreadSummary, error)
 	Inspect(ctx context.Context, thread string) (*memory.ThreadMemory, error)
+	GetChannel(ctx context.Context, thread string) (string, error)
 	InProcess() bool
 }
 
@@ -111,6 +114,14 @@ type FixDecider interface {
 	Decide(ctx context.Context, id int64, by string, approve bool) (approval.Decision, error)
 }
 
+// ThreadAsker is what takes a question from the dashboard into a Slack thread: *slackapp.App. by is
+// remediation.DashboardUser's. AskRetryAfter is when a Throttled person may ask again.
+type ThreadAsker interface {
+	Ask(ctx context.Context, channel, thread, by, text string) (slackapp.Asked, error)
+	AskRetryAfter(by string) time.Duration
+	Answering(thread string) bool
+}
+
 // SessionStore is the method set of *users.Sessions.
 type SessionStore interface {
 	Create(ctx context.Context, userID int64, ua, ip string, now time.Time) (token, csrf string, err error)
@@ -142,6 +153,7 @@ var (
 	_ DecisionReader     = (*remediation.Store)(nil)
 	_ ConversationReader = (*memory.Conversation)(nil)
 	_ FixDecider         = (*approval.Flow)(nil)
+	_ ThreadAsker        = (*slackapp.App)(nil)
 	_ SessionStore       = (*users.Sessions)(nil)
 	_ Throttle           = (*users.Throttle)(nil)
 )

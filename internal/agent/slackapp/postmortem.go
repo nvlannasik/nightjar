@@ -35,7 +35,7 @@ func (a *App) handlePostmortem(ctx context.Context, ev slackx.Mention, thread st
 			}
 			return a.writePostmortem(tc, ev.Channel, thread, id, ev.User, ev.TS, "📝 Drafting the postmortem…")
 		},
-		nil) // TS posted nothing of its own when the turn itself threw: the draft's own catch is the user's line
+		nil, nil) // TS posted nothing of its own when the turn itself threw: the draft's own catch is the user's line
 }
 
 // AutoPostmortem is D2 (2026-11-20): a resolved incident at a severity in POSTMORTEM_AUTO_SEVERITIES

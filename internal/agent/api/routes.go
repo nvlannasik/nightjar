@@ -39,6 +39,7 @@ var routes = []route{
 	{"GET", "/memory/alerts/key", "getMemoryKey"},
 	{"GET", "/memory/threads", "listThreads"},
 	{"GET", "/memory/threads/{ts}", "getThread"},
+	{"POST", "/threads/{ts}/messages", "askThread"},
 	{"GET", "/agent/context", "getAgentContext"},
 	{"GET", "/agent/prompt", "getAgentPrompt"},
 	{"GET", "/agent/skills/{name}", "getAgentSkill"},

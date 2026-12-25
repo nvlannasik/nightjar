@@ -51,6 +51,9 @@ type Deps struct {
 	// OnAction receives every button press the app does not own (3e's approve/reject); true = handled.
 	OnAction func(ctx context.Context, a slackx.Action) bool
 	Now      func() time.Time
+	// Stopping is true from the first step of the shutdown, long before the drain ends: nothing new may be
+	// asked from the dashboard then (nil = never).
+	Stopping func() bool
 }
 
 // App is the Slack app. It is the slackx.Handler of Client.Run. Build with New.
@@ -66,6 +69,8 @@ type App struct {
 
 	mu       sync.Mutex
 	tourSeen map[string]bool // threads that had a tour: there a follow-up naming a namespace is a tour too
+
+	ask askState // the limits of what is asked from the dashboard (ask.go)
 }
 
 var _ slackx.Handler = (*App)(nil)

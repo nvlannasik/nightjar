@@ -51,20 +51,30 @@ func (a *App) Mention(ctx context.Context, ev slackx.Mention) {
 	if a.command(ctx, ev, thread, text) {
 		return
 	}
-	a.say(ctx, ev.Channel, thread, ":pepe-hacker: On it...")
+	a.queueMention(ctx, ev.Channel, thread, ev.User, ev.TS, text, nil)
+}
+
+// queueMention is what an accepted mention becomes, whichever door it came through: the On it line and its turn
+// on the thread's queue. over, when not nil, runs when the turn is over however it ended (see queueTurn).
+func (a *App) queueMention(ctx context.Context, channel, thread, user, ts, text string, over func()) {
+	// The channel is what a question from outside Slack needs to answer in a thread the incidents do not know.
+	if err := a.Mem.SetChannel(ctx, thread, channel); err != nil {
+		slog.WarnContext(ctx, "[slack] could not note the thread's channel", "thread", thread, "err", err)
+	}
+	a.say(ctx, channel, thread, ":pepe-hacker: On it...")
 	// Per-message mode marker, the [FOLLOW-UP] prefix's mechanism: distant system-prompt rules alone
 	// don't hold, the model defaults to RCA format for any first message. The alert clause restates what
 	// the thread is about next to the question.
-	m := mention{channel: ev.Channel, thread: thread, user: ev.User, ts: ev.TS, text: text,
-		message: prompts.MentionMarker(text, a.alertIdentity(ctx, ev.Channel, thread))}
+	m := mention{channel: channel, thread: thread, user: user, ts: ts, text: text,
+		message: prompts.MentionMarker(text, a.alertIdentity(ctx, channel, thread))}
 	// Serialised per thread: the card and the notices this turn produces land before the next turn in the
 	// same conversation starts, and previousReply is read after the previous turn finished writing it.
-	a.queueTurn(ctx, ev.Channel, thread, "mention turn",
+	a.queueTurn(ctx, channel, thread, "mention turn",
 		func(tc context.Context) error { return a.mentionTurn(tc, m) },
 		func(tc context.Context, err error) {
 			slog.ErrorContext(tc, "[slack] investigation failed", "thread", thread, "err", err)
-			a.say(tc, ev.Channel, thread, llm.UserFacingError(err, llm.WorkMention))
-		})
+			a.say(tc, channel, thread, llm.UserFacingError(err, llm.WorkMention))
+		}, over)
 }
 
 func (a *App) refuse(ctx context.Context, ev slackx.Mention) {

@@ -346,8 +346,9 @@ type fakeIncidents struct {
 	gotKey     string
 	gotNs      *string
 	byThread   map[string]incidents.ThreadIncident
-	threadsAsk [][]string // each ThreadIncidents call's argument
-	fbAsk      []int64    // each FeedbackOf call's incident
+	threadsAsk [][]string        // each ThreadIncidents call's argument
+	channels   map[string]string // thread -> channel, for ThreadChannel
+	fbAsk      []int64           // each FeedbackOf call's incident
 	cands      []incidents.ReplayCandidate
 	candDays   int
 }
@@ -371,6 +372,10 @@ func (f *fakeIncidents) MemoryKey(_ context.Context, name string, ns *string) (i
 func (f *fakeIncidents) ThreadIncidents(_ context.Context, ts []string) (map[string]incidents.ThreadIncident, error) {
 	f.threadsAsk = append(f.threadsAsk, ts)
 	return f.byThread, f.fails("ThreadIncidents")
+}
+
+func (f *fakeIncidents) ThreadChannel(_ context.Context, ts string) (string, error) {
+	return f.channels[ts], f.fails("ThreadChannel")
 }
 
 func (f *fakeIncidents) fails(m string) error {

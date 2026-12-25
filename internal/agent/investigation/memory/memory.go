@@ -30,6 +30,7 @@ const (
 	keySkills  = "skills"
 	keyCluster = "cluster"
 	keyVm      = "vm"
+	keyChannel = "channel"
 )
 
 // Keys is every prefix this package writes, in the TS REDIS_KEYS order.
@@ -39,6 +40,7 @@ var Keys = []cache.KeySpace{
 	{Prefix: keySkills, Holds: "playbook names selected for a thread"},
 	{Prefix: keyCluster, Holds: "the cluster a thread is bound to (multi-cluster)"},
 	{Prefix: keyVm, Holds: "the VM a thread is bound to (VM agent)"},
+	{Prefix: keyChannel, Holds: "the Slack channel a thread lives in, for what asks from outside Slack"},
 }
 
 // ThreadSummary is the dashboard's /memory/threads row. TTLSeconds is nil in-process.
@@ -70,12 +72,13 @@ type Conversation struct {
 	skills   map[string][]string
 	clusters map[string]string
 	vms      map[string]string
+	channels map[string]string
 }
 
 // New returns memory over c, or in-process when c is nil.
 func New(c cache.Client) *Conversation {
 	return &Conversation{c: c, store: map[string][]llm.Message{}, rca: map[string]bool{},
-		skills: map[string][]string{}, clusters: map[string]string{}, vms: map[string]string{}}
+		skills: map[string][]string{}, clusters: map[string]string{}, vms: map[string]string{}, channels: map[string]string{}}
 }
 
 // InProcess reports that the threads live in this process, with no expiry, not in Valkey.
@@ -187,6 +190,17 @@ func (m *Conversation) SetVm(ctx context.Context, thread, host string) error {
 	return m.setStr(ctx, keyVm, thread, host, m.vms)
 }
 
+// GetChannel is the Slack channel this thread lives in, "" when none was noted. A mention notes it; an
+// incident's row says it too, and that one is read first by whoever needs it.
+func (m *Conversation) GetChannel(ctx context.Context, thread string) (string, error) {
+	return m.getStr(ctx, keyChannel, thread, m.channels)
+}
+
+// SetChannel notes the thread's channel, beside its other values and for as long as they live.
+func (m *Conversation) SetChannel(ctx context.Context, thread, channel string) error {
+	return m.setStr(ctx, keyChannel, thread, channel, m.channels)
+}
+
 // GetSkills returns the playbook names selected for the thread. A corrupt or wrongly-shaped
 // entry costs the playbooks, never the thread; non-strings in the array are dropped.
 func (m *Conversation) GetSkills(ctx context.Context, thread string) ([]string, error) {
@@ -238,10 +252,11 @@ func (m *Conversation) Clear(ctx context.Context, thread string) error {
 		delete(m.skills, thread)
 		delete(m.clusters, thread)
 		delete(m.vms, thread)
+		delete(m.channels, thread)
 		return nil
 	}
 	_, err := m.c.Del(ctx, key(keyConv, thread), key(keyRca, thread), key(keySkills, thread),
-		key(keyCluster, thread), key(keyVm, thread))
+		key(keyCluster, thread), key(keyVm, thread), key(keyChannel, thread))
 	return err
 }
 

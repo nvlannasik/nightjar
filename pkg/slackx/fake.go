@@ -32,17 +32,18 @@ const (
 
 // Call is one recorded request. A refused call is recorded too, with Err set.
 type Call struct {
-	Method   string
-	Channel  string
-	ThreadTS string
-	TS       string // the message acted on: Update's target, React's message, Post's new ts
-	Text     string
-	Blocks   string // the blocks as JSON.stringify would write them; "" when there are none
-	Emoji    string
-	NoUnfurl bool
-	User     string // Ephemeral: the viewer
-	File     *File
-	Err      error
+	Method        string
+	Channel       string
+	ThreadTS      string
+	TS            string // the message acted on: Update's target, React's message, Post's new ts
+	Text          string
+	Blocks        string // the blocks as JSON.stringify would write them; "" when there are none
+	Emoji         string
+	NoUnfurl      bool
+	NoUnfurlMedia bool
+	User          string // Ephemeral: the viewer
+	File          *File
+	Err           error
 }
 
 // Fake is a Poster that records every call and can be told to refuse one with a Slack error code.
@@ -264,7 +265,7 @@ func (f *Fake) message(method string, m Message, newTS bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	c, err := f.record(Call{Method: method, Channel: m.Channel, ThreadTS: m.ThreadTS, TS: m.TS, User: m.User, Text: m.Text, Blocks: bj, NoUnfurl: m.NoUnfurl}, newTS)
+	c, err := f.record(Call{Method: method, Channel: m.Channel, ThreadTS: m.ThreadTS, TS: m.TS, User: m.User, Text: m.Text, Blocks: bj, NoUnfurl: m.NoUnfurl, NoUnfurlMedia: m.NoUnfurlMedia}, newTS)
 	if err != nil {
 		return "", err
 	}

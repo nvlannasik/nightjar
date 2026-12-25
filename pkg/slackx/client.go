@@ -169,6 +169,7 @@ type messageBody struct {
 	Text        string `json:"text"`
 	Blocks      any    `json:"blocks,omitempty"`
 	UnfurlLinks *bool  `json:"unfurl_links,omitempty"`
+	UnfurlMedia *bool  `json:"unfurl_media,omitempty"`
 }
 
 func bodyOf(m Message, withTS bool) messageBody {
@@ -179,6 +180,10 @@ func bodyOf(m Message, withTS bool) messageBody {
 	if m.NoUnfurl {
 		off := false
 		b.UnfurlLinks = &off
+	}
+	if m.NoUnfurlMedia {
+		off := false
+		b.UnfurlMedia = &off
 	}
 	return b
 }

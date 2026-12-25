@@ -60,6 +60,7 @@ var minRole = map[string]Role{
 	"getMemoryKey":         RoleDeveloper,
 	"listThreads":          RoleDeveloper,
 	"getThread":            RoleDeveloper,
+	"askThread":            RoleDeveloper, // it makes the agent run a turn, on the agent's own cost
 	"getAgentContext":      RoleDeveloper,
 	"getAgentPrompt":       RoleDeveloper,
 	"getAgentSkill":        RoleDeveloper,

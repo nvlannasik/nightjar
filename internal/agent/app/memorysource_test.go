@@ -19,6 +19,9 @@ func TestConvSourceLooksTheStoreUpWhenAsked(t *testing.T) {
 	if _, err := c.Inspect(ctx, "1.1"); err == nil {
 		t.Fatal("inspect with no store")
 	}
+	if _, err := c.GetChannel(ctx, "1.1"); err == nil {
+		t.Fatal("a channel with no store")
+	}
 	a.mem = memory.New(nil)
 	if err := a.mem.Append(ctx, "1.1", llm.Message{Role: "user", Content: llm.Content{Text: "hi"}}); err != nil {
 		t.Fatal(err)
@@ -28,5 +31,9 @@ func TestConvSourceLooksTheStoreUpWhenAsked(t *testing.T) {
 	}
 	if m, err := c.Inspect(ctx, "1.1"); err != nil || m == nil {
 		t.Errorf("%v %v", m, err)
+	}
+	_ = a.mem.SetChannel(ctx, "1.1", "C1")
+	if ch, err := c.GetChannel(ctx, "1.1"); err != nil || ch != "C1" {
+		t.Errorf("channel %q %v", ch, err)
 	}
 }

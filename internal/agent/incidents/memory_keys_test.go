@@ -194,3 +194,24 @@ func TestThreadIncidentsGivesTheFirstOfAThread(t *testing.T) {
 		t.Errorf("empty: %v %v", e, err)
 	}
 }
+
+// A question from the dashboard is answered in the channel the incident was posted in. A merged alert counts: its
+// row has the thread too, and a thread with a top-level row says that row's channel first.
+func TestThreadChannelIsTheChannelOfAnyRowOfTheThread(t *testing.T) {
+	pool := newDB(t)
+	s := New(pool, cluster0)
+	mk := func(thread, channel, rca string, at time.Time, parent *int64) int64 {
+		return seed(t, pool, `INSERT INTO incidents (alertname, rca, created_at, thread_ts, channel, parent_id)
+			VALUES ('A', $1, $2, $3, $4, $5) RETURNING id`, rca, at, thread, channel, parent)
+	}
+	top := mk("100.1", "C-top", "rca", keyT0, nil)
+	mk("100.1", "C-child", "Merged into #1", keyT0.Add(-time.Hour), &top)
+	mk("400.4", "C-merged", "Merged into #9", keyT0, nil) // a merged alert whose parent was never linked
+	mk("500.5", "", "rca", keyT0, nil)                    // no channel stored: not an answer
+	for thread, want := range map[string]string{"100.1": "C-top", "400.4": "C-merged", "500.5": "", "600.6": ""} {
+		got, err := s.ThreadChannel(context.Background(), thread)
+		if err != nil || got != want {
+			t.Errorf("%s: %q %v, want %q", thread, got, err, want)
+		}
+	}
+}

@@ -322,3 +322,30 @@ func TestCarriesToolResultIsAnyToolResultInAUserTurn(t *testing.T) {
 		}
 	}
 }
+
+// The channel a thread lives in is what a question from outside Slack needs to answer in it: held beside the
+// thread's other values, in either store, for as long as they are.
+func TestAThreadRemembersItsChannelInEitherStoreAndClearDropsIt(t *testing.T) {
+	m, mr := redisMemory(t)
+	for name, c := range map[string]*Conversation{"valkey": m, "process": New(nil)} {
+		if got, err := c.GetChannel(ctx, "t1"); err != nil || got != "" {
+			t.Fatalf("%s: an unseen thread has no channel: %q %v", name, got, err)
+		}
+		if err := c.SetChannel(ctx, "t1", "C1"); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := c.GetChannel(ctx, "t1"); got != "C1" {
+			t.Fatalf("%s: channel %q", name, got)
+		}
+		if got, _ := c.GetChannel(ctx, "t2"); got != "" {
+			t.Fatalf("%s: another thread's channel %q", name, got)
+		}
+	}
+	if ttl := mr.TTL("channel:t1"); ttl != 86400*time.Second {
+		t.Fatalf("ttl %v", ttl)
+	}
+	_ = m.Clear(ctx, "t1")
+	if len(mr.Keys()) != 0 {
+		t.Fatalf("left behind: %v", mr.Keys())
+	}
+}

@@ -328,6 +328,7 @@ func (a *Agent) topologyDeps(d *api.Deps) {
 	d.Routes, d.RoutesErr = llm.RouterRegistry(a.cfg.LLM.Provider, a.ext.Getenv)
 	d.LocalTools, d.Model = a.listLocalTools, a.peekModel
 	d.Decider = a.decider // the approval flow, built after the API
+	d.Asker = a.asker     // the Slack app, built after the API
 }
 
 // listLocalTools is the local cluster's tool list, looked up when asked: the API is built before the MCP client.

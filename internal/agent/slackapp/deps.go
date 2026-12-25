@@ -38,6 +38,8 @@ type Memory interface {
 	GetVm(ctx context.Context, thread string) (string, error)
 	SetVm(ctx context.Context, thread, host string) error
 	MarkRcaSent(ctx context.Context, thread string) error
+	// SetChannel notes the channel a thread lives in: what a question from outside Slack answers in.
+	SetChannel(ctx context.Context, thread, channel string) error
 }
 
 // Incidents is the incident store's side of the app: *incidents.Store.

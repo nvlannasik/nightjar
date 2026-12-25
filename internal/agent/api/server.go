@@ -45,6 +45,9 @@ type Deps struct {
 	// Decider is the approval flow, looked up when asked (it is built after the API); nil, or returning nil, is
 	// an agent with no remediation flow, and a decision is then 503.
 	Decider func() FixDecider
+	// Asker takes a question from the dashboard into its Slack thread, looked up when asked (the Slack app is built
+	// after the API); nil, or returning nil, is an agent with no Slack app, and a question is then 503.
+	Asker func() ThreadAsker
 	// Skills is the loaded playbook registry, looked up when asked (it is built after the API); BenchHistory is bench.History, parsed on first use.
 	Skills       func() *skills.Registry
 	BenchHistory []byte

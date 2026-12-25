@@ -351,3 +351,21 @@ func TestDefaultHTTPClientPingsHTTP2(t *testing.T) {
 		t.Fatalf("default Slack transport has no HTTP/2 health pings: %#v", tr)
 	}
 }
+
+// Text from outside Slack must unfurl nothing: unfurl_links alone leaves media (an image link) to unfurl.
+func TestNoUnfurlMediaSendsUnfurlMediaFalseAndOnlyThen(t *testing.T) {
+	a := newAPI(t)
+	a.reply["chat.postMessage"] = func(int, string) (int, string) { return 200, `{"ok":true,"ts":"1.5"}` }
+	if _, err := a.client(0).Post(context.Background(), Message{Channel: "C1", Text: "x", NoUnfurl: true, NoUnfurlMedia: true}); err != nil {
+		t.Fatal(err)
+	}
+	if m := a.last(t, "chat.postMessage"); m["unfurl_links"] != false || m["unfurl_media"] != false {
+		t.Errorf("body %v", m)
+	}
+	if _, err := a.client(0).Post(context.Background(), Message{Channel: "C1", Text: "x"}); err != nil {
+		t.Fatal(err)
+	}
+	if m := a.last(t, "chat.postMessage"); m["unfurl_media"] != nil {
+		t.Errorf("default post carries unfurl_media: %v", m)
+	}
+}

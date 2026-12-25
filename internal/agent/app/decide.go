@@ -24,3 +24,11 @@ func (a *Agent) decider() api.FixDecider {
 	}
 	return a.flow
 }
+
+// asker is api.Deps.Asker: the Slack app, which is built after the API, never a typed nil.
+func (a *Agent) asker() api.ThreadAsker {
+	if a.app == nil {
+		return nil
+	}
+	return a.app
+}

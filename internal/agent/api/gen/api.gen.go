@@ -16,6 +16,21 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
+// Defines values for AskQueuedStatus.
+const (
+	Queued AskQueuedStatus = "queued"
+)
+
+// Valid indicates whether the value is a known member of the AskQueuedStatus enum.
+func (e AskQueuedStatus) Valid() bool {
+	switch e {
+	case Queued:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DecisionExecutingStatus.
 const (
 	Executing DecisionExecutingStatus = "executing"
@@ -335,6 +350,19 @@ type AgentContext struct {
 
 	// ToolsError why the tool list could not be read; the tool share is then unknown, so tools is 0 and every available is too high by it
 	ToolsError *string `json:"tools_error"`
+}
+
+// AskQueued defines model for AskQueued.
+type AskQueued struct {
+	Status AskQueuedStatus `json:"status"`
+}
+
+// AskQueuedStatus defines model for AskQueued.Status.
+type AskQueuedStatus string
+
+// AskRequest defines model for AskRequest.
+type AskRequest struct {
+	Text string `json:"text"`
 }
 
 // BackendBudget defines model for BackendBudget.
@@ -1382,6 +1410,8 @@ type SlackThread struct {
 
 // Thread defines model for Thread.
 type Thread struct {
+	// Answering A question from the dashboard is open in this thread, until its turn is over, however it ended.
+	Answering  bool            `json:"answering"`
 	Held       bool            `json:"held"`
 	Incident   *ThreadIncident `json:"incident"`
 	Messages   []ThreadMessage `json:"messages"`
@@ -1630,6 +1660,9 @@ type ChangeOwnPasswordJSONRequestBody = ChangePasswordRequest
 // DecideRemediationJSONRequestBody defines body for DecideRemediation for application/json ContentType.
 type DecideRemediationJSONRequestBody = DecisionRequest
 
+// AskThreadJSONRequestBody defines body for AskThread for application/json ContentType.
+type AskThreadJSONRequestBody = AskRequest
+
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = CreateUserRequest
 
@@ -1734,6 +1767,9 @@ type ServerInterface interface {
 
 	// (GET /replay/candidates)
 	ListReplayCandidates(w http.ResponseWriter, r *http.Request, params ListReplayCandidatesParams)
+
+	// (POST /threads/{ts}/messages)
+	AskThread(w http.ResponseWriter, r *http.Request, ts string)
 
 	// (GET /topology)
 	GetTopology(w http.ResponseWriter, r *http.Request)
@@ -2612,6 +2648,32 @@ func (siw *ServerInterfaceWrapper) ListReplayCandidates(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
+// AskThread operation middleware
+func (siw *ServerInterfaceWrapper) AskThread(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "ts" -------------
+	var ts string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "ts", r.PathValue("ts"), &ts, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ts", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AskThread(w, r, ts)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetTopology operation middleware
 func (siw *ServerInterfaceWrapper) GetTopology(w http.ResponseWriter, r *http.Request) {
 
@@ -2933,6 +2995,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/alerts/key", wrapper.GetMemoryKey)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/threads", wrapper.ListThreads)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/memory/threads/{ts}", wrapper.GetThread)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/threads/{ts}/messages", wrapper.AskThread)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/agent/context", wrapper.GetAgentContext)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/agent/prompt", wrapper.GetAgentPrompt)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/agent/skills/{name}", wrapper.GetAgentSkill)
@@ -5234,6 +5297,141 @@ func (response ListReplayCandidates503JSONResponse) VisitListReplayCandidatesRes
 	return err
 }
 
+type AskThreadRequestObject struct {
+	Ts   string `json:"ts"`
+	Body *AskThreadJSONRequestBody
+}
+
+type AskThreadResponseObject interface {
+	VisitAskThreadResponse(w http.ResponseWriter) error
+}
+
+type AskThread202JSONResponse AskQueued
+
+func (response AskThread202JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread401JSONResponse struct{ ErrorJSONResponse }
+
+func (response AskThread401JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread403JSONResponse Error
+
+func (response AskThread403JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread404JSONResponse Error
+
+func (response AskThread404JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread409JSONResponse Error
+
+func (response AskThread409JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread413JSONResponse Error
+
+func (response AskThread413JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(413)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread422JSONResponse Error
+
+func (response AskThread422JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread429JSONResponse Error
+
+func (response AskThread429JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread503JSONResponse Error
+
+func (response AskThread503JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetTopologyRequestObject struct {
 }
 
@@ -5943,6 +6141,9 @@ type StrictServerInterface interface {
 
 	// (GET /replay/candidates)
 	ListReplayCandidates(ctx context.Context, request ListReplayCandidatesRequestObject) (ListReplayCandidatesResponseObject, error)
+
+	// (POST /threads/{ts}/messages)
+	AskThread(ctx context.Context, request AskThreadRequestObject) (AskThreadResponseObject, error)
 
 	// (GET /topology)
 	GetTopology(ctx context.Context, request GetTopologyRequestObject) (GetTopologyResponseObject, error)
@@ -6801,6 +7002,39 @@ func (sh *strictHandler) ListReplayCandidates(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ListReplayCandidatesResponseObject); ok {
 		if err := validResponse.VisitListReplayCandidatesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// AskThread operation middleware
+func (sh *strictHandler) AskThread(w http.ResponseWriter, r *http.Request, ts string) {
+	var request AskThreadRequestObject
+
+	request.Ts = ts
+
+	var body AskThreadJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.AskThread(ctx, request.(AskThreadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AskThread")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(AskThreadResponseObject); ok {
+		if err := validResponse.VisitAskThreadResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

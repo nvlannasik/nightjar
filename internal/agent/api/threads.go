@@ -98,6 +98,9 @@ func (h *handlers) GetThread(ctx context.Context, req gen.GetThreadRequestObject
 		return nil, h.unavailable(ctx, "read thread incident", err)
 	}
 	out := gen.GetThread200JSONResponse{ThreadTs: req.Ts, Skills: []string{}, Messages: []gen.ThreadMessage{}}
+	if asker := h.asker(); asker != nil {
+		out.Answering = asker.Answering(req.Ts)
+	}
 	if i, ok := inc[req.Ts]; ok {
 		out.Incident = threadIncident(i)
 	}

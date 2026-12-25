@@ -225,7 +225,7 @@ func (a *Agent) appDeps(w *intake.Worker, dedup *alerts.Dedup, models *onboardin
 			Namespace: func(ctx context.Context, text string) string { return onboarding.TourNamespace(ctx, a.tools, text) },
 			Model:     models.Get, LastInventory: a.lastInventory,
 		},
-		Proposer: a.flow, Digest: a.healthDigest, OnAction: a.flow.OnAction,
+		Proposer: a.flow, Digest: a.healthDigest, OnAction: a.flow.OnAction, Stopping: a.stopping.Load,
 	}
 	if len(cfg.VM.Tokens) > 0 { // TS applyMentionVm: no tokens, no VM binding
 		d.VMs = vmTargets{a.vmStore}

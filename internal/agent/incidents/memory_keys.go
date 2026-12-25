@@ -2,6 +2,7 @@ package incidents
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -204,4 +205,20 @@ func (s *Store) ThreadIncidents(ctx context.Context, threads []string) (map[stri
 		out[ts] = t
 	}
 	return out, rows.Err()
+}
+
+// ThreadChannel is the Slack channel a thread was posted in, from any row of it (a merged alert's too, which
+// topLevel leaves out), a top-level one first. "" when no row of the thread says one.
+func (s *Store) ThreadChannel(ctx context.Context, thread string) (string, error) {
+	if s.pool == nil {
+		return "", nil
+	}
+	var ch string
+	err := s.pool.QueryRow(ctx,
+		`SELECT channel FROM incidents WHERE thread_ts = $1 AND channel IS NOT NULL AND channel <> ''
+		  ORDER BY (`+topLevel+`) DESC, created_at, id LIMIT 1`, thread).Scan(&ch)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return ch, err
 }

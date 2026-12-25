@@ -62,6 +62,8 @@ type Message struct {
 	Text     string
 	Blocks   any
 	NoUnfurl bool // unfurl_links off, as the digest posts (TS app/digest.ts)
+	// NoUnfurlMedia is unfurl_media off too: with NoUnfurl, a message whose text is not ours unfurls nothing.
+	NoUnfurlMedia bool
 }
 
 // File is an upload.

@@ -53,7 +53,7 @@ func TestTheRedisKeysCoverEveryWriter(t *testing.T) {
 			t.Errorf("%s says nothing about what it holds", s.Label)
 		}
 	}
-	if got := strings.Join(labels, " "); got != "conv:* rca:* skills:* cluster:* vm:* dedup:* inflight:* resume:* threadlock:*" {
+	if got := strings.Join(labels, " "); got != "conv:* rca:* skills:* cluster:* vm:* channel:* dedup:* inflight:* resume:* threadlock:*" {
 		t.Fatalf("got %s", got)
 	}
 }

@@ -11,7 +11,9 @@ import (
 // drain's ctx, linked into the thread's chain before it returns (two mentions run in the order they
 // came), and guarded so a panic is an error and never the pod. fail is told the error of a turn the
 // drain did NOT cut: a cut turn posts nothing, the drain's notice is the thread's one message.
-func (a *App) queueTurn(ctx context.Context, channel, thread, what string, work func(tc context.Context) error, fail func(tc context.Context, err error)) {
+// over (nil = none) runs once the turn is finished with, before Wait returns: answered, failed, panicked, or cut
+// in line or running.
+func (a *App) queueTurn(ctx context.Context, channel, thread, what string, work func(tc context.Context) error, fail func(tc context.Context, err error), over func()) {
 	turn, stop := a.TurnCtx(ctx)
 	done := a.Track(slack.Accepted{Channel: channel, ThreadTs: thread, Kind: slack.KindMention})
 	a.bg.Add(1)
@@ -24,6 +26,9 @@ func (a *App) queueTurn(ctx context.Context, channel, thread, what string, work 
 	})
 	go func() {
 		defer a.bg.Done()
+		if over != nil {
+			defer over()
+		}
 		defer stop()
 		defer done()
 		if err := <-res; err != nil {
