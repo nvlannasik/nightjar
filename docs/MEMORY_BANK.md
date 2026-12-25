@@ -2,6 +2,38 @@
 
 Facts and decisions that the code and git history do not say on their own. Newest first.
 
+## 2026-12-24/25 — the dashboard's look, and fixes approved from the page
+
+Range: nightjar 2f8e903..795ecde; `nightjar-dashboard` bb85d09..57a2cdd; GitOps af20cca (agent), c703ddd (dashboard). Spec: `docs/superpowers/specs/2026-12-24-nightjar-dashboard-look-design.md`; plan beside it.
+
+**What exists now:**
+- Every live page in the owner's look (Inter; the night band with one sentence; the picture on the bird's branch). The stylesheets in `nightjar-dashboard/src/styles` are the design's; Tailwind, Radix's slot and the old parts are gone. Its README says how a new part is added.
+- API: `progress {stage, until}` on every incident, computed in SQL (`internal/agent/incidents/progress.go`); a series per day with severities, time to resolve, fixes held, tokens and cost; `q` (free text) and `state=needs_you` on the list; `tz` on the Overview (the days are the reader's); a week of each host's lowest free memory.
+- `POST /remediations/{id}/decision`, role `admin` only (the owner allowed it on 2026-12-24). It is the click's path with another door: one claim, then the answer, then the write on a context that shutdown waits for. The decider is stored as `dashboard:<username>`, which can never be a Slack id.
+- `/app <unknown word>` now exits 2 instead of starting a second agent.
+
+**Rules that cost something to find:**
+- **A press answers only a question that was seen.** On a phone the confirm button stood where "Approve" had been, and a double tap approved unseen. Every confirm button takes no press for 600 ms (`src/ui/confirm.ts`).
+- **An answer that got lost is a third outcome.** Neither "it ran" nor "it did not": the page says so and reads until it knows.
+- **The agent closes a lapsed proposal as `rejected` with no `approved_by`.** Nobody rejected it. One predicate (`lapsed`) decides that for every page.
+- **A merged alert has a text of its own** ("Merged into the incident in this thread"), so `parent_id` alone says that it is merged.
+- **Drawn data hides what real data does.** Of 50 real analyses 30 had the model's talk before the report, two were the agent's notice that it ran out of time, and the page called both a cause. Open every page over a copy of the real rows before calling it done.
+- **A browser check can pass on nothing.** The width check skipped everything under an ancestor that clips, which was the whole page. Prove a check once by breaking what it checks.
+- **A finished mutation is kept for 5 minutes,** with the password in its closure. `gcTime: 0` for mutations.
+- jsdom on a fast CI machine finishes a test before Base UI has moved the focus: wait for every focus assertion.
+
+**Checks before the deploy:** every page over a private copy of the real rows, as admin, developer and reader, at 390 and 1440 in light and dark (108 pictures, no page error, nothing wider than the window); one approval walked in a browser from the button to the check against a decider that flips rows and touches no cluster (a double tap sends nothing, one POST after the confirmation); an approval window that ends while every read fails (the page claims nothing until a read answers); axe on 15 pages and 7 dialogs.
+
+**Live checks:** 2026-12-25, agent 12:43 and dashboard 12:44 WIB: both Ready without a restart, 67 tools, the Slack socket up, schema unchanged (028). Over the LAN every page answers 200 (a few 502 for some seconds while the old pod left) and every API path 401 without a session, the decision too. **Not checked live:** a signed-in browser on the public address (Cloudflare's challenge; the owner's browser is the check) and a real decision from the dashboard.
+
+**Rolling back:** a dashboard newer than sha-bb85d09 needs the agent sha-795ecde: take the dashboard back first, or both together. The new page against the old agent says "This page could not be drawn".
+
+**Carries:**
+- The agent stores a write that timed out as a plain `failed` (`remediation/execute.go`), although the server may have applied it; the page then says "The fix failed".
+- What a model writes before its report ("The guard is right: … Complete RCA:", `[SOURCE: …]`) is posted to Slack and stored as it is; the page moves it to "Before the report". The agent should cut it where the analysis is posted and stored, not in `loop.FinalizeAnswer` (the replay gate pins that text).
+- A light lane with one backend that answers nothing means that no fix is proposed at all ("all backends failed on the light chain").
+- On a phone a real incident is about 20 screens long, and "On this page" stands at its end.
+
 ## 2026-12-22/23 — phase 4b (the Monitor pages): Overview, incidents, postmortems and digests are live in dev
 
 Range: nightjar 39c4fac..d6b6516 (which also holds the API of 4c and 4d); `nightjar-dashboard` 02b8dae..bb85d09; GitOps 1e06c46 (MCP server), 0df61ef (agent), a1ccdde (dashboard). Plan: `docs/superpowers/plans/2026-12-22-nightjar-phase-4b-monitor-pages.md`.

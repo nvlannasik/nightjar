@@ -27,7 +27,9 @@ sit this way by day, still and camouflaged, and hunt at night: quiet until somet
 
 ## Type
 
-Wordmark: **Space Grotesk 600**, lowercase `nightjar`, tracking −0.03 em. UI text: Inter.
+Wordmark: **Space Grotesk 600**, lowercase `nightjar`, tracking −0.03 em. UI text: **Inter** with its optical
+size (the owner's choice of 2026-12-24, from five shown side by side): 16 px to read, 15 px for names and
+controls, 14 px the smallest. **JetBrains Mono** for what is copied (names, commands, images).
 The wordmark in the two `logo` files is live `<text>`; outline it to paths before using it
 anywhere Space Grotesk may not be installed (a registry page, an email).
 
