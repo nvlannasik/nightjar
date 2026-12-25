@@ -58,7 +58,7 @@ func (h *handlers) GetIncident(ctx context.Context, req gen.GetIncidentRequestOb
 	}
 	names := h.d.Names.Names(ctx, slackIDs(rems, fb))
 	out := gen.IncidentDetail{Id: d.ID, Alertname: d.Alertname, Namespace: d.Namespace, Cluster: d.Cluster, Severity: d.Severity,
-		Confidence: d.Confidence, CreatedAt: d.CreatedAt, FiredAt: d.AlertStartedAt, ResolvedAt: d.ResolvedAt, Progress: progress(d.Progress), Rca: d.RCA, ParentId: d.ParentID,
+		Confidence: d.Confidence, Headline: d.Headline, Cause: causeRef(d.Cause), CauseOthers: d.CauseOthers, CreatedAt: d.CreatedAt, FiredAt: d.AlertStartedAt, ResolvedAt: d.ResolvedAt, Progress: progress(d.Progress), Rca: d.RCA, ParentId: d.ParentID,
 		TraceUrl: h.traceURL(otel), HasPostmortem: has, Changes: h.changes(ctx, d.ID, d.Changes),
 		Remediations: make([]gen.Remediation, 0, len(rems)), Feedback: make([]gen.FeedbackEntry, 0, len(fb)),
 		Children: make([]gen.ChildIncident, 0, len(kids)), Usage: make([]gen.TokenLine, 0, len(lines))}

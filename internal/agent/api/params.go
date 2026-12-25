@@ -72,6 +72,12 @@ func incidentFilter(p gen.ListIncidentsParams) (incidents.Filter, error) {
 		}
 		f.Page = *p.Page
 	}
+	if p.Cause != nil {
+		if *p.Cause < 1 {
+			ok = false
+		}
+		f.Cause = p.Cause
+	}
 	if p.State != nil {
 		if !p.State.Valid() {
 			ok = false

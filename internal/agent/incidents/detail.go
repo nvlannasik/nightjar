@@ -16,6 +16,7 @@ type Detail struct {
 	Confidence, Channel, ThreadTs *string
 	RCA                           string
 	ParentID                      *int64
+	CauseOthers                   *int            // other top-level incidents of 30 days with this cause; nil without one
 	Changes                       json.RawMessage // nil when NULL
 }
 
@@ -46,11 +47,13 @@ func (s *Store) Detail(ctx context.Context, id int64) (*Detail, error) {
 		local = &s.reg.Local
 	}
 	var d Detail
+	var cid *int64
+	var clabel *string
 	err := s.pool.QueryRow(ctx,
-		`SELECT id, alertname, namespace, COALESCE(cluster, $2::text), severity, root_cause, created_at, resolved_at, alert_started_at,
+		`SELECT id, alertname, namespace, COALESCE(cluster, $2::text), severity, root_cause, `+causeCols+`, `+causeOthersCol+`, created_at, resolved_at, alert_started_at,
 		        confidence, channel, thread_ts, rca, parent_id, changes, `+progressCols+`
-		   FROM incidents `+progressJoin+` WHERE incidents.id = $1 LIMIT 1`, id, local).
-		Scan(&d.ID, &d.Alertname, &d.Namespace, &d.Cluster, &d.Severity, &d.RootCause, &d.CreatedAt, &d.ResolvedAt, &d.AlertStartedAt,
+		   FROM incidents `+progressJoin+` `+causeJoin+` WHERE incidents.id = $1 LIMIT 1`, id, local).
+		Scan(&d.ID, &d.Alertname, &d.Namespace, &d.Cluster, &d.Severity, &d.RootCause, &d.Headline, &cid, &clabel, &d.CauseOthers, &d.CreatedAt, &d.ResolvedAt, &d.AlertStartedAt,
 			&d.Confidence, &d.Channel, &d.ThreadTs, &d.RCA, &d.ParentID, &d.Changes, &d.Progress.Stage, &d.Progress.Until)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
@@ -58,6 +61,7 @@ func (s *Store) Detail(ctx context.Context, id int64) (*Detail, error) {
 	if err != nil {
 		return nil, err
 	}
+	d.Cause = causeOf(cid, clabel)
 	return &d, nil
 }
 

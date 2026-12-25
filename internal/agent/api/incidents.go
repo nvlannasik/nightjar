@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/nvlannasik/nightjar/internal/agent/api/gen"
+	"github.com/nvlannasik/nightjar/internal/agent/incidents"
 )
 
 // openCountTTL is how long the rail badge's count is reused: every page asks for it.
@@ -28,7 +29,7 @@ func (h *handlers) ListIncidents(ctx context.Context, req gen.ListIncidentsReque
 	items := make([]gen.IncidentRow, 0, len(pg.Rows))
 	for _, r := range pg.Rows {
 		items = append(items, gen.IncidentRow{Id: r.ID, Alertname: r.Alertname, Namespace: r.Namespace, Cluster: r.Cluster,
-			Severity: r.Severity, RootCause: r.RootCause, CreatedAt: r.CreatedAt, FiredAt: r.AlertStartedAt, ResolvedAt: r.ResolvedAt, Progress: progress(r.Progress)})
+			Severity: r.Severity, RootCause: r.RootCause, Headline: r.Headline, Cause: causeRef(r.Cause), CreatedAt: r.CreatedAt, FiredAt: r.AlertStartedAt, ResolvedAt: r.ResolvedAt, Progress: progress(r.Progress)})
 	}
 	clusters := h.d.Clusters
 	if clusters == nil {
@@ -47,4 +48,11 @@ func (h *handlers) CountOpenIncidents(ctx context.Context, _ gen.CountOpenIncide
 		return nil, h.unavailable(ctx, "count open incidents", err)
 	}
 	return gen.CountOpenIncidents200JSONResponse{Count: c.n, Capped: c.capped}, nil
+}
+
+func causeRef(c *incidents.CauseRef) *gen.CauseRef {
+	if c == nil {
+		return nil
+	}
+	return &gen.CauseRef{Id: c.ID, Label: c.Label}
 }

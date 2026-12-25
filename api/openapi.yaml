@@ -155,7 +155,8 @@ paths:
         - {name: state, in: query, description: 'needs_you: open, no parent, and a remediation proposed inside its approval window; the incidents whose progress.stage is needs_you', schema: {type: string, enum: [open, resolved, needs_you]}}
         - {name: verdict, in: query, schema: {type: string, enum: [recovered, unchanged, worse, inconclusive]}}
         - {name: cluster, in: query, schema: {type: string}}
-        - {name: q, in: query, description: 'Case-insensitive text in the alert name, namespace, root cause or analysis; blank filters nothing', schema: {type: string, maxLength: 100}}
+        - {name: q, in: query, description: 'Case-insensitive text in the alert name, namespace, root cause, analysis, headline or cause label (a merged alert''s are its parent''s); blank filters nothing', schema: {type: string, maxLength: 100}}
+        - {name: cause, in: query, description: 'A cause id (Overview.causes[].id, IncidentRow.cause.id); an alert merged into another incident has its parent''s. An id nobody has answers an empty list', schema: {type: integer, format: int64, minimum: 1}}
         - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
       responses:
         '200': {description: One page of incidents, newest first, content: {application/json: {schema: {$ref: '#/components/schemas/IncidentPage'}}}}
@@ -644,7 +645,7 @@ components:
         capped: {type: boolean}
     IncidentRow:
       type: object
-      required: [id, alertname, namespace, cluster, severity, root_cause, created_at, fired_at, resolved_at, progress]
+      required: [id, alertname, namespace, cluster, severity, root_cause, headline, cause, created_at, fired_at, resolved_at, progress]
       properties:
         id: {type: integer, format: int64}
         alertname: {type: string}
@@ -652,10 +653,18 @@ components:
         cluster: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         root_cause: {type: string, nullable: true}
+        headline: {type: string, nullable: true, description: "One sentence naming what is wrong, for people; an alert merged into another incident shows its parent's. null when there is none"}
+        cause: {nullable: true, allOf: [{$ref: '#/components/schemas/CauseRef'}], description: "What groups this incident with others that one repair would end; a merged alert shows its parent's. null when there is none"}
         created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}
         progress: {$ref: '#/components/schemas/Progress'}
+    CauseRef:
+      type: object
+      required: [id, label]
+      properties:
+        id: {type: integer, format: int64}
+        label: {type: string}
     Progress:
       type: object
       description: How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
@@ -720,6 +729,15 @@ components:
         namespace: {type: string, nullable: true}
         count: {type: integer}
         last_seen: {type: string, format: date-time}
+    CauseCount:
+      type: object
+      required: [id, label, incidents, alerts, last_seen]
+      properties:
+        id: {type: integer, format: int64}
+        label: {type: string}
+        incidents: {type: integer}
+        alerts: {type: integer, description: How many different alert names}
+        last_seen: {type: string, format: date-time, description: "When the newest of its incidents was stored (created_at), as RecurringAlert.last_seen"}
     TokenTotals:
       type: object
       required: [calls, input, output, cache_read, cache_creation, by_backend]
@@ -732,7 +750,7 @@ components:
         by_backend: {type: array, items: {$ref: '#/components/schemas/TokenLine'}}
     Overview:
       type: object
-      required: [range, bucket, series, total, resolved, mttr_ms, severity, remediations, verdicts, feedback, recurring, tokens, previous]
+      required: [range, bucket, series, total, resolved, mttr_ms, severity, remediations, verdicts, feedback, recurring, causes, without_cause, tokens, previous]
       properties:
         range: {type: string, enum: ['24h', '7d', '30d']}
         bucket: {type: string, enum: [hour, day]}
@@ -763,6 +781,8 @@ components:
             total: {type: integer}
             resolved: {type: integer}
         recurring: {type: array, items: {$ref: '#/components/schemas/RecurringAlert'}}
+        causes: {type: array, maxItems: 5, items: {$ref: '#/components/schemas/CauseCount'}, description: "The five causes behind most of the window's incidents (a merged alert counts under its parent's cause), by incidents, then last_seen, then id"}
+        without_cause: {type: integer, description: "Incidents of the window, counted as total counts them, that have no cause. Every cause's incidents (not only the five) plus this is total"}
         tokens: {$ref: '#/components/schemas/TokenTotals'}
         previous:
           type: object
@@ -854,7 +874,7 @@ components:
         resolved_at: {type: string, format: date-time, nullable: true}
     IncidentDetail:
       type: object
-      required: [id, alertname, namespace, cluster, severity, confidence, created_at, fired_at, resolved_at, progress, rca, slack, parent_id, trace_url,
+      required: [id, alertname, namespace, cluster, severity, confidence, headline, cause, cause_others, created_at, fired_at, resolved_at, progress, rca, slack, parent_id, trace_url,
                  has_postmortem, changes, remediations, feedback, children, usage]
       properties:
         id: {type: integer, format: int64}
@@ -863,6 +883,9 @@ components:
         cluster: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         confidence: {type: string, nullable: true}
+        headline: {type: string, nullable: true, description: "As on IncidentRow: a merged alert shows its parent's"}
+        cause: {nullable: true, allOf: [{$ref: '#/components/schemas/CauseRef'}], description: "As on IncidentRow: a merged alert shows its parent's"}
+        cause_others: {type: integer, nullable: true, description: "How many OTHER top-level incidents of the last 30 days have this cause; the incident, its parent and its siblings are never counted. 0 when none, null when there is no cause"}
         created_at: {type: string, format: date-time, description: "When the agent stored the incident, with its RCA"}
         fired_at: {type: string, format: date-time, nullable: true, description: When Alertmanager says the alert started; null when that is not recorded}
         resolved_at: {type: string, format: date-time, nullable: true}

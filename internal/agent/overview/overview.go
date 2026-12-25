@@ -68,6 +68,16 @@ type Recurring struct {
 	LastSeen  time.Time
 }
 
+// Cause is a cause behind incidents of the window; Alerts is how many different alert names, LastSeen the newest
+// incident's created_at.
+type Cause struct {
+	ID        int64
+	Label     string
+	Incidents int
+	Alerts    int
+	LastSeen  time.Time
+}
+
 // Tokens is the window's spend: the totals cover every call, ByBackend only its 20 largest backend/model pairs.
 type Tokens struct {
 	Calls                                   int
@@ -91,7 +101,10 @@ type Overview struct {
 	Verdicts  struct{ Recovered, Unchanged, Worse, Inconclusive, Pending int }
 	Feedback  struct{ Total, Resolved int }
 	Recurring []Recurring
-	Tokens    Tokens
+	// Causes are the five behind most of the window's incidents; WithoutCause is the part of Total with none.
+	Causes       []Cause
+	WithoutCause int
+	Tokens       Tokens
 	// Previous is the window of equal length right before this one, half-open so no row is in both.
 	Previous struct {
 		Total, Open   int
@@ -113,7 +126,7 @@ func New(pool *pgxpool.Pool) *Store { return &Store{pool: pool, now: time.Now} }
 // depends on it.
 func (s *Store) Load(ctx context.Context, r Range, loc *time.Location) (Overview, error) {
 	sp := specs[r]
-	o := Overview{Range: r, Bucket: sp.bucket, Series: []Point{}, Severity: []SeverityCount{}, Recurring: []Recurring{},
+	o := Overview{Range: r, Bucket: sp.bucket, Series: []Point{}, Severity: []SeverityCount{}, Recurring: []Recurring{}, Causes: []Cause{},
 		Tokens: Tokens{ByBackend: []usage.Line{}}}
 	if s.pool == nil || sp.hours == 0 {
 		return o, nil

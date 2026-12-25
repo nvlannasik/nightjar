@@ -157,3 +157,23 @@ func TestOverviewSeriesCost(t *testing.T) {
 		t.Errorf("cost: %s", body)
 	}
 }
+
+func TestOverviewCauses(t *testing.T) {
+	fx, fo := newOverviewRig(t)
+	at := time.Unix(1_800_000_000, 0).UTC()
+	fo.o = overview.Overview{Bucket: "day", Total: 5, WithoutCause: 2,
+		Causes: []overview.Cause{{ID: 3, Label: "memory", Incidents: 3, Alerts: 2, LastSeen: at}}}
+	code, body := fx.get("/overview?range=7d")
+	var o gen.Overview
+	if err := json.Unmarshal([]byte(body), &o); code != 200 || err != nil {
+		t.Fatal(code, err, body)
+	}
+	if o.WithoutCause != 2 || len(o.Causes) != 1 || o.Causes[0].Id != 3 || o.Causes[0].Label != "memory" || o.Causes[0].Incidents != 3 ||
+		o.Causes[0].Alerts != 2 || !o.Causes[0].LastSeen.Equal(at) {
+		t.Errorf("%+v", o)
+	}
+	fo.o.Causes = nil
+	if _, body = fx.get("/overview?range=24h"); !strings.Contains(body, `"causes":[]`) {
+		t.Errorf("no causes is an empty list: %s", body)
+	}
+}

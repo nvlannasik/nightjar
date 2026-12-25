@@ -179,7 +179,7 @@ func TestGetIncidentNothingSet(t *testing.T) {
 		t.Fatal(code, body)
 	}
 	for _, want := range []string{`"remediations":[]`, `"feedback":[]`, `"children":[]`, `"usage":[]`, `"changes":null`, `"slack":null`,
-		`"trace_url":null`, `"parent_id":null`, `"rca":""`, `"has_postmortem":false`} {
+		`"trace_url":null`, `"parent_id":null`, `"headline":null`, `"cause":null`, `"cause_others":null`, `"rca":""`, `"has_postmortem":false`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("%s missing from %s", want, body)
 		}
@@ -394,5 +394,15 @@ func TestGetIncidentHarness(t *testing.T) {
 	fx.tr.errTL = errors.New("boom")
 	if c, b := fx.getAs("developer", "/incidents/7/harness"); c != 503 {
 		t.Errorf("%d %s", c, b)
+	}
+}
+
+func TestGetIncidentHeadlineCauseAndOthers(t *testing.T) {
+	fx := newIncRig(t)
+	hl, n := "shop answers 5xx", 3
+	fx.inc.detail.Headline, fx.inc.detail.Cause, fx.inc.detail.CauseOthers = &hl, &incidents.CauseRef{ID: 9, Label: "bad deploy"}, &n
+	d := fx.detail(t)
+	if *d.Headline != hl || d.Cause == nil || d.Cause.Id != 9 || d.Cause.Label != "bad deploy" || *d.CauseOthers != 3 {
+		t.Errorf("%+v", d)
 	}
 }

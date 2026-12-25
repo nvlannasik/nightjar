@@ -162,3 +162,33 @@ func TestListIncidentsQ(t *testing.T) {
 		}
 	}
 }
+
+func TestListIncidentsCauseFilterAndRowShape(t *testing.T) {
+	r := newRig(t)
+	for _, q := range []string{"cause=0", "cause=-3"} {
+		if code, body := r.get("/incidents?" + q); code != 422 || !strings.Contains(body, `"invalid_filter"`) {
+			t.Errorf("%s: %d %s", q, code, body)
+		}
+	}
+	for _, q := range []string{"cause=abc", "cause=1.5", "cause=99999999999999999999"} { // not an integer: the binding's 400, as page=abc
+		if code, _ := r.get("/incidents?" + q); code != 400 {
+			t.Errorf("%s: %d", q, code)
+		}
+	}
+	if r.inc.gotF.Page != 0 {
+		t.Error("an invalid cause reached the store")
+	}
+	hl := "orders-api runs out of memory"
+	r.inc.page = incidents.Page{Total: 1, Rows: []incidents.Row{{ID: 7, Alertname: "A", Headline: &hl, Cause: &incidents.CauseRef{ID: 4, Label: "memory"}}}}
+	code, body := r.get("/incidents?cause=4")
+	if code != 200 || r.inc.gotF.Cause == nil || *r.inc.gotF.Cause != 4 {
+		t.Fatalf("%d %s %+v", code, body, r.inc.gotF)
+	}
+	if !strings.Contains(body, `"headline":"orders-api runs out of memory"`) || !strings.Contains(body, `"cause":{"id":4,"label":"memory"}`) {
+		t.Errorf("row: %s", body)
+	}
+	r.inc.page.Rows[0].Headline, r.inc.page.Rows[0].Cause = nil, nil
+	if _, body = r.get("/incidents"); !strings.Contains(body, `"headline":null`) || !strings.Contains(body, `"cause":null`) {
+		t.Errorf("both present and null: %s", body)
+	}
+}

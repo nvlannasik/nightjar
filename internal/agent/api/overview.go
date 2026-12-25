@@ -82,7 +82,7 @@ func (h *handlers) GetOverview(ctx context.Context, req gen.GetOverviewRequestOb
 	}
 	out := gen.Overview{Range: gen.OverviewRange(o.Range), Bucket: gen.OverviewBucket(o.Bucket), Total: o.Total, Resolved: o.Resolved,
 		MttrMs: o.MTTRMs, Series: make([]gen.SeriesPoint, 0, len(o.Series)), Severity: make([]gen.SeverityCount, 0, len(o.Severity)),
-		Recurring: make([]gen.RecurringAlert, 0, len(o.Recurring))}
+		Recurring: make([]gen.RecurringAlert, 0, len(o.Recurring)), Causes: make([]gen.CauseCount, 0, len(o.Causes)), WithoutCause: o.WithoutCause}
 	out.Remediations.Succeeded, out.Remediations.Failed = o.Remediations.Succeeded, o.Remediations.Failed
 	out.Verdicts.Recovered, out.Verdicts.Unchanged, out.Verdicts.Worse = o.Verdicts.Recovered, o.Verdicts.Unchanged, o.Verdicts.Worse
 	out.Verdicts.Inconclusive, out.Verdicts.Pending = o.Verdicts.Inconclusive, o.Verdicts.Pending
@@ -96,6 +96,9 @@ func (h *handlers) GetOverview(ctx context.Context, req gen.GetOverviewRequestOb
 	}
 	for _, c := range o.Recurring {
 		out.Recurring = append(out.Recurring, gen.RecurringAlert{Alertname: c.Alertname, Namespace: c.Namespace, Count: c.Count, LastSeen: c.LastSeen})
+	}
+	for _, c := range o.Causes {
+		out.Causes = append(out.Causes, gen.CauseCount{Id: c.ID, Label: c.Label, Incidents: c.Incidents, Alerts: c.Alerts, LastSeen: c.LastSeen})
 	}
 	t := o.Tokens
 	out.Tokens = gen.TokenTotals{Calls: t.Calls, Input: t.Input, Output: t.Output, CacheRead: t.CacheRead, CacheCreation: t.CacheCreation,

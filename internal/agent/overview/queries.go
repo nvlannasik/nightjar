@@ -62,6 +62,18 @@ const (
 	  WHERE created_at >= $2::timestamptz - make_interval(hours => $1)
 	  GROUP BY alertname, namespace ORDER BY 3 DESC, 4 DESC, alertname LIMIT 10`
 
+	// The incidents of qTotals, each under its cause: a merged alert (parent_id) under its parent's, as it never has its own.
+	// last_seen is the newest created_at, as qRecurring's.
+	qCauses = `SELECT ec.id, ec.label, count(*)::int, count(DISTINCT i.alertname)::int, max(i.created_at)
+	  FROM incidents i LEFT JOIN incidents p ON p.id = i.parent_id
+	  JOIN causes ec ON ec.id = CASE WHEN i.parent_id IS NULL THEN i.cause_id ELSE p.cause_id END
+	 WHERE i.created_at >= $2::timestamptz - make_interval(hours => $1)
+	 GROUP BY ec.id, ec.label ORDER BY 3 DESC, 5 DESC, ec.id LIMIT 5`
+
+	qWithoutCause = `SELECT count(*)::int FROM incidents i LEFT JOIN incidents p ON p.id = i.parent_id
+	 WHERE i.created_at >= $2::timestamptz - make_interval(hours => $1)
+	   AND (CASE WHEN i.parent_id IS NULL THEN i.cause_id ELSE p.cause_id END) IS NULL`
+
 	qRemediations = `SELECT count(*) FILTER (WHERE status = 'succeeded')::int, count(*) FILTER (WHERE status = 'failed')::int
 	  FROM remediations WHERE created_at >= $2::timestamptz - make_interval(hours => $1)`
 
@@ -93,7 +105,7 @@ func (s *Store) read(ctx context.Context, sp spec, zone string, o *Overview) err
 	b.Queue(qSeries, args...)
 	b.Queue(qSeriesChecks, args...)
 	b.Queue(qSeriesTokens, args...)
-	for _, q := range []string{qTotals, qPrevious, qSeverity, qRecurring, qRemediations, qVerdicts, qFeedback, qTokens, qLines} {
+	for _, q := range []string{qTotals, qPrevious, qSeverity, qRecurring, qCauses, qWithoutCause, qRemediations, qVerdicts, qFeedback, qTokens, qLines} {
 		b.Queue(q, args[:2]...)
 	}
 	return db.ReadOnly(ctx, s.pool, b, func(br pgx.BatchResults) error { return scan(br, o) })
@@ -125,6 +137,17 @@ func scan(br pgx.BatchResults, o *Overview) error {
 		o.Recurring = append(o.Recurring, c)
 		return err
 	}); err != nil {
+		return err
+	}
+	if err := each(br, func(r pgx.Rows) error {
+		var c Cause
+		err := r.Scan(&c.ID, &c.Label, &c.Incidents, &c.Alerts, &c.LastSeen)
+		o.Causes = append(o.Causes, c)
+		return err
+	}); err != nil {
+		return err
+	}
+	if err := br.QueryRow().Scan(&o.WithoutCause); err != nil {
 		return err
 	}
 	v, t := &o.Verdicts, &o.Tokens

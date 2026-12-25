@@ -430,6 +430,24 @@ type CapabilityTool struct {
 	Write   bool    `json:"write"`
 }
 
+// CauseCount defines model for CauseCount.
+type CauseCount struct {
+	// Alerts How many different alert names
+	Alerts    int    `json:"alerts"`
+	Id        int64  `json:"id"`
+	Incidents int    `json:"incidents"`
+	Label     string `json:"label"`
+
+	// LastSeen When the newest of its incidents was stored (created_at), as RecurringAlert.last_seen
+	LastSeen time.Time `json:"last_seen"`
+}
+
+// CauseRef defines model for CauseRef.
+type CauseRef struct {
+	Id    int64  `json:"id"`
+	Label string `json:"label"`
+}
+
 // ChangeEntry defines model for ChangeEntry.
 type ChangeEntry struct {
 	// At as the collector wrote it, not parsed
@@ -825,11 +843,17 @@ type HostService struct {
 
 // IncidentDetail defines model for IncidentDetail.
 type IncidentDetail struct {
-	Alertname  string          `json:"alertname"`
-	Changes    *Changes        `json:"changes"`
-	Children   []ChildIncident `json:"children"`
-	Cluster    *string         `json:"cluster"`
-	Confidence *string         `json:"confidence"`
+	Alertname string `json:"alertname"`
+
+	// Cause As on IncidentRow: a merged alert shows its parent's
+	Cause *CauseRef `json:"cause"`
+
+	// CauseOthers How many OTHER top-level incidents of the last 30 days have this cause; the incident, its parent and its siblings are never counted. 0 when none, null when there is no cause
+	CauseOthers *int            `json:"cause_others"`
+	Changes     *Changes        `json:"changes"`
+	Children    []ChildIncident `json:"children"`
+	Cluster     *string         `json:"cluster"`
+	Confidence  *string         `json:"confidence"`
 
 	// CreatedAt When the agent stored the incident, with its RCA
 	CreatedAt time.Time       `json:"created_at"`
@@ -838,9 +862,12 @@ type IncidentDetail struct {
 	// FiredAt When Alertmanager says the alert started; null when that is not recorded
 	FiredAt       *time.Time `json:"fired_at"`
 	HasPostmortem bool       `json:"has_postmortem"`
-	Id            int64      `json:"id"`
-	Namespace     *string    `json:"namespace"`
-	ParentId      *int64     `json:"parent_id"`
+
+	// Headline As on IncidentRow: a merged alert shows its parent's
+	Headline  *string `json:"headline"`
+	Id        int64   `json:"id"`
+	Namespace *string `json:"namespace"`
+	ParentId  *int64  `json:"parent_id"`
 
 	// Progress How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
 	Progress Progress `json:"progress"`
@@ -868,16 +895,22 @@ type IncidentPage struct {
 
 // IncidentRow defines model for IncidentRow.
 type IncidentRow struct {
-	Alertname string  `json:"alertname"`
-	Cluster   *string `json:"cluster"`
+	Alertname string `json:"alertname"`
+
+	// Cause What groups this incident with others that one repair would end; a merged alert shows its parent's. null when there is none
+	Cause   *CauseRef `json:"cause"`
+	Cluster *string   `json:"cluster"`
 
 	// CreatedAt When the agent stored the incident, with its RCA
 	CreatedAt time.Time `json:"created_at"`
 
 	// FiredAt When Alertmanager says the alert started; null when that is not recorded
-	FiredAt   *time.Time `json:"fired_at"`
-	Id        int64      `json:"id"`
-	Namespace *string    `json:"namespace"`
+	FiredAt *time.Time `json:"fired_at"`
+
+	// Headline One sentence naming what is wrong, for people; an alert merged into another incident shows its parent's. null when there is none
+	Headline  *string `json:"headline"`
+	Id        int64   `json:"id"`
+	Namespace *string `json:"namespace"`
 
 	// Progress How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
 	Progress   Progress   `json:"progress"`
@@ -1093,7 +1126,10 @@ type OpenCount struct {
 
 // Overview defines model for Overview.
 type Overview struct {
-	Bucket   OverviewBucket `json:"bucket"`
+	Bucket OverviewBucket `json:"bucket"`
+
+	// Causes The five causes behind most of the window's incidents (a merged alert counts under its parent's cause), by incidents, then last_seen, then id
+	Causes   []CauseCount `json:"causes"`
 	Feedback struct {
 		Resolved int `json:"resolved"`
 		Total    int `json:"total"`
@@ -1129,6 +1165,9 @@ type Overview struct {
 		Unchanged    int `json:"unchanged"`
 		Worse        int `json:"worse"`
 	} `json:"verdicts"`
+
+	// WithoutCause Incidents of the window, counted as total counts them, that have no cause. Every cause's incidents (not only the five) plus this is total
+	WithoutCause int `json:"without_cause"`
 }
 
 // OverviewBucket defines model for Overview.Bucket.
@@ -1539,9 +1578,12 @@ type ListIncidentsParams struct {
 	Verdict *ListIncidentsParamsVerdict `form:"verdict,omitempty" json:"verdict,omitempty"`
 	Cluster *string                     `form:"cluster,omitempty" json:"cluster,omitempty"`
 
-	// Q Case-insensitive text in the alert name, namespace, root cause or analysis; blank filters nothing
-	Q    *string `form:"q,omitempty" json:"q,omitempty"`
-	Page *int    `form:"page,omitempty" json:"page,omitempty"`
+	// Q Case-insensitive text in the alert name, namespace, root cause, analysis, headline or cause label (a merged alert's are its parent's); blank filters nothing
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Cause A cause id (Overview.causes[].id, IncidentRow.cause.id); an alert merged into another incident has its parent's. An id nobody has answers an empty list
+	Cause *int64 `form:"cause,omitempty" json:"cause,omitempty"`
+	Page  *int   `form:"page,omitempty" json:"page,omitempty"`
 }
 
 // ListIncidentsParamsState defines parameters for ListIncidents.
@@ -2159,6 +2201,19 @@ func (siw *ServerInterfaceWrapper) ListIncidents(w http.ResponseWriter, r *http.
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cause" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "cause", r.URL.Query(), &params.Cause, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cause"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cause", Err: err})
 		}
 		return
 	}
