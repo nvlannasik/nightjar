@@ -43,7 +43,8 @@ func TestStripPrefaceIsFastOnALongPreface(t *testing.T) {
 	if got != report || cut != len(in)-len(report) {
 		t.Fatalf("cut %d of %d", cut, len(in)-len(report))
 	}
-	if d := time.Since(start); d > 100*time.Millisecond {
+	// Linear takes well under a second even under the race detector; a pass per line would take minutes.
+	if d := time.Since(start); d > 3*time.Second {
 		t.Errorf("%v", d)
 	}
 }
