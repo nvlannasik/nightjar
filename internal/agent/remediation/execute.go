@@ -183,7 +183,7 @@ func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy stri
 		// The call's own limit ended it: the server may have applied the change. The row stays `failed` (the
 		// column's values are a contract), what is stored and said is what is known.
 		known := fmt.Sprintf("No answer within %d seconds. The change may have been applied: check it in the cluster before trying again.", int(math.Ceil(r.toolTimeout().Seconds())))
-		r.Store.Finish(cctx, id, false, known)
+		r.Store.Finish(cctx, id, false, OutcomeUnknown+strings.ToLower(known[:1])+known[1:]) // the sweeper's prefix
 		return ExecResult{Text: fmt.Sprintf("⚠️ *Remediation not confirmed* — %s: %s", label, known)}
 	}
 	if err != nil {

@@ -93,8 +93,9 @@ func TestAWriteWithNoAnswerInTimeSaysTheChangeMayHaveBeenApplied(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(st.events) != 1 || st.events[0]["ok"] != false || st.events[0]["result"] != known {
-		t.Errorf("stored %v, want a failed row saying %q", st.events, known)
+	stored := OutcomeUnknown + "no" + strings.TrimPrefix(known, "No")
+	if len(st.events) != 1 || st.events[0]["ok"] != false || st.events[0]["result"] != stored || !strings.HasPrefix(SweptResult, OutcomeUnknown) {
+		t.Errorf("stored %v, want a failed row saying %q", st.events, stored)
 	}
 	if !strings.Contains(out.Text, known) || strings.Contains(out.Text, "Remediation failed") || strings.Contains(out.Text, "deadline") {
 		t.Errorf("said %q", out.Text)

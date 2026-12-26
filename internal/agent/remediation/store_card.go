@@ -122,8 +122,11 @@ func (s *Store) SaveBackup(ctx context.Context, id int64, manifest any) {
 	}
 }
 
+// OutcomeUnknown starts every stored result of a write whose end nobody saw (swept, or no answer in time).
+const OutcomeUnknown = "outcome unknown — "
+
 // SweptResult is the result a stuck 'executing' row is closed with.
-const SweptResult = "outcome unknown — the agent restarted while this ran; check the target before retrying"
+const SweptResult = OutcomeUnknown + "the agent restarted while this ran; check the target before retrying"
 
 // SweepAfter is how long a row may stay 'executing' before the sweeper calls it stuck: longer than any
 // write bound (tool 45 s, GitOps 120 s, plus the 15 s cleanup and 30 s finish contexts).
