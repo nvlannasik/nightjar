@@ -31,6 +31,9 @@ const recentDays = 30
 // ErrSkipped is an incident that gets no call: a child of another, or one with no analysis to read.
 var ErrSkipped = errors.New("no analysis to summarise")
 
+// ErrUnusable is an answer of the model with nothing usable in it: the row is fine, the call is not at fault.
+var ErrUnusable = errors.New("the answer had nothing usable")
+
 // Summarizer is the one small call after an analysis is stored.
 type Summarizer struct {
 	llm   llm.Client // instrumented once (New), so the masking client under it is the one that sends
@@ -93,12 +96,12 @@ func (s *Summarizer) Run(ctx context.Context, id int64) (Summary, error) {
 	}
 	sum, err := parse(loop.ExtractText(resp.Content))
 	if err != nil {
-		return Summary{}, err
+		return Summary{}, fmt.Errorf("%w: %v", ErrUnusable, err)
 	}
 	h := newHaystack(r.RCA, r.Alertname, r.Namespace, r.Cluster, r.Labels)
 	sum = vet(sum, h, offered, noCause)
 	if sum == (Summary{}) {
-		return Summary{}, errors.New("the answer had nothing usable")
+		return Summary{}, ErrUnusable
 	}
 	if err := s.store.Save(ctx, id, sum); err != nil {
 		return Summary{}, err

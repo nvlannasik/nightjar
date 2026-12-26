@@ -19,7 +19,7 @@ import (
 
 const summarizeUsage = "usage: /app summarize [--days N (1-90, default 30)] [--dry-run]"
 
-// maxFailuresInARow ends a run: three failures one after another mean the backend is down, not the incidents.
+// maxFailuresInARow ends a run: three failed calls one after another mean the backend is down, not the incidents.
 const maxFailuresInARow = 3
 
 // summaryRunner is what the command needs of the pool and the model; the real one is below.
@@ -99,6 +99,9 @@ func summarizeCommand(ctx context.Context, args []string, open func(ctx context.
 		switch {
 		case errors.Is(err, summary.ErrSkipped):
 			fmt.Fprintf(out, "incident %d: skipped, %v\n", id, err)
+			continue
+		case errors.Is(err, summary.ErrUnusable):
+			fmt.Fprintf(out, "incident %d: unusable answer, skipped, %v\n", id, err)
 			continue
 		case err != nil:
 			fmt.Fprintf(out, "incident %d: failed, %v\n", id, err)

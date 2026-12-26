@@ -83,3 +83,15 @@ func TestSummarizeASuccessBetweenFailuresStartsTheCountAgain(t *testing.T) {
 		t.Fatalf("exit %d runs %v", code, f.runs)
 	}
 }
+
+// Only the call's own errors count for the three in a row: a row whose answer was unusable is named and skipped.
+func TestSummarizeAnUnusableAnswerIsNamedSkippedAndNotCounted(t *testing.T) {
+	bad := errors.New("backend down")
+	f := &fakeRunner{ids: []int64{1, 2, 3, 4, 5, 6}, reply: map[int64]error{
+		1: summary.ErrUnusable, 2: summary.ErrUnusable, 3: summary.ErrUnusable, 4: summary.ErrUnusable, 5: bad}}
+	var opened bool
+	code, out, _ := sumCmd(f, &opened)
+	if code != 0 || len(f.runs) != 6 || strings.Count(out, "unusable answer, skipped") != 4 {
+		t.Fatalf("exit %d runs %v %q", code, f.runs, out)
+	}
+}
