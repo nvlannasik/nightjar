@@ -1617,7 +1617,7 @@ type ListIncidentsParams struct {
 	// Q Case-insensitive text in the alert name, namespace, root cause, analysis, headline or cause label (a merged alert's are its parent's); blank filters nothing
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
-	// Cause A cause id (Overview.causes[].id, IncidentRow.cause.id); an alert merged into another incident has its parent's. An id nobody has answers an empty list
+	// Cause A cause id (Overview.causes[].id, IncidentRow.cause.id); an alert merged into another incident has its parent's. An id nobody has answers an empty list; one that is not a number is 400 bad_request, 0 or below is 422
 	Cause *int64 `form:"cause,omitempty" json:"cause,omitempty"`
 	Page  *int   `form:"page,omitempty" json:"page,omitempty"`
 }
@@ -5326,12 +5326,26 @@ func (response AskThread202JSONResponse) VisitAskThreadResponse(w http.ResponseW
 	return err
 }
 
-type AskThread401JSONResponse struct{ ErrorJSONResponse }
+type AskThread400JSONResponse struct{ ErrorJSONResponse }
+
+func (response AskThread400JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AskThread401JSONResponse Error
 
 func (response AskThread401JSONResponse) VisitAskThreadResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ErrorJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")

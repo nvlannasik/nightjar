@@ -156,7 +156,7 @@ paths:
         - {name: verdict, in: query, schema: {type: string, enum: [recovered, unchanged, worse, inconclusive]}}
         - {name: cluster, in: query, schema: {type: string}}
         - {name: q, in: query, description: 'Case-insensitive text in the alert name, namespace, root cause, analysis, headline or cause label (a merged alert''s are its parent''s); blank filters nothing', schema: {type: string, maxLength: 100}}
-        - {name: cause, in: query, description: 'A cause id (Overview.causes[].id, IncidentRow.cause.id); an alert merged into another incident has its parent''s. An id nobody has answers an empty list', schema: {type: integer, format: int64, minimum: 1}}
+        - {name: cause, in: query, description: 'A cause id (Overview.causes[].id, IncidentRow.cause.id); an alert merged into another incident has its parent''s. An id nobody has answers an empty list; one that is not a number is 400 bad_request, 0 or below is 422', schema: {type: integer, format: int64, minimum: 1}}
         - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
       responses:
         '200': {description: One page of incidents, newest first, content: {application/json: {schema: {$ref: '#/components/schemas/IncidentPage'}}}}
@@ -422,7 +422,8 @@ paths:
         no such thread, or one the agent knows nothing of. 409 busy: a question from the dashboard is open in
         that thread. 422 invalid_text: empty after trimming, over 4,000 characters, or a control character other
         than a line break or a tab. 429 throttled: ten questions in ten minutes for this person (Retry-After).
-        503 stopping: the agent is shutting down. 503 unavailable: Slack refused the post, the time ran out (the question may still be posted), or there is no conversation store.
+        400 bad_request: a body that cannot be read. 503 busy: the API is full, try again. 503 stopping: the agent is shutting down.
+        503 unavailable: Slack refused the post, the time ran out (the question may still be posted), or there is no conversation store.
         Needs the developer role.
       requestBody:
         required: true
@@ -431,6 +432,7 @@ paths:
             schema: {$ref: '#/components/schemas/AskRequest'}
       responses:
         '202': {description: Posted and queued, content: {application/json: {schema: {$ref: '#/components/schemas/AskQueued'}}}}
+        '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
