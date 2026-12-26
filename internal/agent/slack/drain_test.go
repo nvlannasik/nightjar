@@ -305,7 +305,11 @@ func TestNotifyKeepsAnAlertsJobWhenSomebodyWaitsBehindIt(t *testing.T) {
 	c, _, _ := newEnv(t)
 	n, f := notifier(c)
 	n.Notify(ctx, []Accepted{{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job}, {Channel: "C1", ThreadTs: "2.2", Kind: KindMention}})
-	if p := f.Of(slackx.MethodPost); len(p) != 2 || p[0].Text != ResumeNotice || p[1].Text != RestartNotice[KindMention] {
-		t.Fatalf("%+v", p)
+	said := map[string]string{} // threads are told at the same time: no order is promised
+	for _, p := range f.Of(slackx.MethodPost) {
+		said[p.ThreadTS] = p.Text
+	}
+	if len(said) != 2 || said["1.1"] != ResumeNotice || said["2.2"] != RestartNotice[KindMention] {
+		t.Fatalf("%+v", said)
 	}
 }
