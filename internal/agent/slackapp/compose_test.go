@@ -97,8 +97,9 @@ func TestAlertAndMentionsShareOneQueueOneSemaphoreAndOneDrain(t *testing.T) {
 			heard[p.ThreadTS] = append(heard[p.ThreadTS], p.Text)
 		}
 	}
-	notice := slack.RestartNotice[slack.KindMention] // T's last tracked turn is its mention (TS Map order)
-	for _, th := range []string{"T.0", "U.0", "V.0"} {
+	// T's alert has a job (kept for the next pod when the queue can: here it cannot, so the alert's own notice
+	// stands, which also tells the mention behind it to ask again); U and V had only a mention.
+	for th, notice := range map[string]string{"T.0": slack.RestartNotice[slack.KindAlert], "U.0": slack.RestartNotice[slack.KindMention], "V.0": slack.RestartNotice[slack.KindMention]} {
 		if got := heard[th]; len(got) != 1 || got[0] != notice {
 			t.Errorf("thread %s heard %q: exactly one notice, no error line", th, got)
 		}

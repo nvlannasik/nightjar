@@ -281,25 +281,31 @@ func TestZeroSizeMetaDoesNotCollide(t *testing.T) {
 	}
 }
 
-// An alert turn with a mention queued behind it in the same thread: the later tracked one wins the
-// thread's single notice, deterministically, as the TS Map keeps the last value.
-func TestNotifyLastTrackedWinsPerThread(t *testing.T) {
+// An alert turn with a mention (or a question of the dashboard) queued behind it in the same thread: the alert's
+// job is kept whichever was tracked last, and the thread gets the one resume notice, with one more sentence for
+// whoever waited. (Until Task 3b the last tracked won the notice, and a mention after the alert lost the job.)
+func TestNotifyKeepsAnAlertsJobWhenSomebodyWaitsBehindIt(t *testing.T) {
+	waited := ResumeNotice + " Whoever asked something here in the meantime: mention me again."
+	job := alerts.ResumeJob{Channel: "C1", ThreadTs: "1.1"}
+	for name, cut := range map[string][]Accepted{
+		"the mention last":  {{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job}, {Channel: "C1", ThreadTs: "1.1", Kind: KindMention}},
+		"the mention first": {{Channel: "C1", ThreadTs: "1.1", Kind: KindMention}, {Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job}},
+	} {
+		c, _, _ := newEnv(t)
+		n, f := notifier(c)
+		n.Notify(ctx, cut)
+		if p := f.Of(slackx.MethodPost); len(p) != 1 || p[0].Text != waited {
+			t.Fatalf("%s: %+v", name, p)
+		}
+		if jobs := n.Resume.Claim(ctx); len(jobs) != 1 || jobs[0].ThreadTs != "1.1" {
+			t.Errorf("%s: the alert's job was not kept: %+v", name, jobs)
+		}
+	}
+	// nobody waited: the notice is as it was; a mention alone says what it said
 	c, _, _ := newEnv(t)
 	n, f := notifier(c)
-	job := alerts.ResumeJob{Channel: "C1", ThreadTs: "1.1"}
-	n.Notify(ctx, []Accepted{
-		{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job},
-		{Channel: "C1", ThreadTs: "1.1", Kind: KindMention},
-	})
-	if p := f.Of(slackx.MethodPost); len(p) != 1 || p[0].Text != RestartNotice[KindMention] {
-		t.Fatalf("%+v", p)
-	}
-	n2, f2 := notifier(c)
-	n2.Notify(ctx, []Accepted{
-		{Channel: "C1", ThreadTs: "1.1", Kind: KindMention},
-		{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job},
-	})
-	if p := f2.Of(slackx.MethodPost); len(p) != 1 || p[0].Text != ResumeNotice {
+	n.Notify(ctx, []Accepted{{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job}, {Channel: "C1", ThreadTs: "2.2", Kind: KindMention}})
+	if p := f.Of(slackx.MethodPost); len(p) != 2 || p[0].Text != ResumeNotice || p[1].Text != RestartNotice[KindMention] {
 		t.Fatalf("%+v", p)
 	}
 }

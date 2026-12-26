@@ -148,35 +148,51 @@ func TurnCtx(parent, drain context.Context) (ctx context.Context, stop context.C
 	return c, func() { unhook(); cancel() }
 }
 
-// Notify handles the work Drain returned (TS SlackApp.drain after the wait). A follow-up queued
-// behind a cut turn shares its thread's single notice. ctx must be live (not InFlightWork.Ctx(),
-// which Drain has cancelled) or nothing is posted or kept. It posts only the notice, never an error.
+// WaitingNotice ends the resume notice when somebody asked something in the thread behind the cut alert.
+const WaitingNotice = " Whoever asked something here in the meantime: mention me again."
+
+// Notify handles the work Drain returned (TS SlackApp.drain after the wait). A thread is told once. An alert's
+// job is kept whenever one of the thread's cut entries has one, whichever was tracked last (a mention or a
+// question queued behind it must not cost the investigation); otherwise the last tracked entry names the
+// notice. ctx must be live (not InFlightWork.Ctx(), which Drain has cancelled) or nothing is posted or kept.
+// It posts only the notice, never an error.
 func (n *CutNotifier) Notify(ctx context.Context, cut []Accepted) {
 	if len(cut) == 0 {
 		return
 	}
-	threads := map[string]Accepted{}
+	type thread struct {
+		pick   Accepted
+		waited bool // somebody besides the alert was cut here too
+	}
+	threads := map[string]*thread{}
 	var order []string
 	for _, w := range cut {
 		k := w.Channel + "/" + w.ThreadTs
-		if _, ok := threads[k]; !ok {
-			order = append(order, k)
+		t, ok := threads[k]
+		if !ok {
+			order, t = append(order, k), &thread{pick: w}
+			threads[k] = t
 		}
-		threads[k] = w // cut is in tracking order: the last tracked wins, as a TS Map keeps the last value
+		if w.Kind != KindAlert {
+			t.waited = true
+		}
+		if w.Resume != nil || t.pick.Resume == nil { // cut is in tracking order: the last tracked wins, a job before all
+			t.pick = w
+		}
 	}
 	slog.Warn("[slack] shutting down with investigations unfinished", "unfinished", len(cut), "threads", len(threads))
 	var wg sync.WaitGroup
 	for _, k := range order {
 		wg.Add(1)
-		go func(w Accepted) {
+		go func(t *thread) {
 			defer wg.Done()
-			n.one(ctx, w)
+			n.one(ctx, t.pick, t.waited)
 		}(threads[k])
 	}
 	wg.Wait()
 }
 
-func (n *CutNotifier) one(ctx context.Context, w Accepted) {
+func (n *CutNotifier) one(ctx context.Context, w Accepted, waited bool) {
 	kept := false
 	if w.Kind == KindAlert {
 		if w.Resume != nil {
@@ -196,6 +212,9 @@ func (n *CutNotifier) one(ctx context.Context, w Accepted) {
 	text := RestartNotice[w.Kind]
 	if kept {
 		text = ResumeNotice
+		if waited {
+			text += WaitingNotice
+		}
 	}
 	if _, err := n.Poster.Post(ctx, slackx.Message{Channel: w.Channel, ThreadTS: w.ThreadTs, Text: text}); err != nil {
 		slog.Error("[slack] restart notice not posted", "thread", w.ThreadTs, "error", err)
