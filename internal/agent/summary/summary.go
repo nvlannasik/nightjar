@@ -90,7 +90,7 @@ func (s *Summarizer) Run(ctx context.Context, id int64) (Summary, error) {
 	if r.Thread != "" {
 		cctx = logger.WithCorrelationID(cctx, r.Thread)
 	}
-	resp, err := s.chat(cctx, r, buildPrompt(r.Alertname, r.Namespace, r.Cluster, text, offered))
+	resp, err := s.chat(ctx, cctx, r, buildPrompt(r.Alertname, r.Namespace, r.Cluster, text, offered))
 	if err != nil {
 		return Summary{}, err
 	}
@@ -110,8 +110,9 @@ func (s *Summarizer) Run(ctx context.Context, id int64) (Summary, error) {
 }
 
 // chat is the call: on the light lane for lightFirst; when that limit alone ended it (the router has gone up by
-// itself on any other error), once more on the heavy lane with what is left of cctx. Each answer is accounted.
-func (s *Summarizer) chat(cctx context.Context, r row, prompt string) (llm.Response, error) {
+// itself on any other error), once more on the heavy lane with what is left of cctx. Each answer is accounted, on the
+// step's ctx (the call's may be over when the answer came in the last moment).
+func (s *Summarizer) chat(ctx, cctx context.Context, r row, prompt string) (llm.Response, error) {
 	msgs := []wire.Message{{Role: "user", Content: wire.Content{Text: prompt}}}
 	lctx, stop := context.WithTimeout(cctx, lightFirst)
 	resp, err := s.llm.Chat(llm.WithRoute(lctx, llm.RouteLight), msgs, nil, system)
@@ -121,7 +122,7 @@ func (s *Summarizer) chat(cctx context.Context, r row, prompt string) (llm.Respo
 		resp, err = s.llm.Chat(llm.WithRoute(cctx, llm.RouteHeavy), msgs, nil, system)
 	}
 	if err == nil && s.usage != nil && resp.Usage != nil {
-		s.usage.Record(cctx, usage.Row{ThreadTs: r.Thread, Backend: resp.Backend, Route: resp.Route, Model: resp.Model, Usage: *resp.Usage})
+		s.usage.Record(ctx, usage.Row{ThreadTs: r.Thread, Backend: resp.Backend, Route: resp.Route, Model: resp.Model, Usage: *resp.Usage})
 	}
 	return resp, err
 }
