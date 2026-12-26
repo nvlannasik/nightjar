@@ -119,7 +119,7 @@ func (r *Router) postResolved(ctx context.Context, t incidents.ResolvedThread, l
 	// D2: a severe incident gets its postmortem draft now, queued behind anything in the thread.
 	if sev, ok := feedback.AutoPostmortem(t.ID, t.AssessedSeverity, r.AutoSeverities); ok && r.Postmortem != nil {
 		bg, stop := r.TurnCtx(ctx) // the draft is thread work: tracked, and cut by the drain
-		done := r.Track(slack.Accepted{Channel: t.Channel, ThreadTs: t.ThreadTs, Kind: slack.KindMention})
+		done := r.Track(slack.Accepted{Channel: t.Channel, ThreadTs: t.ThreadTs, Kind: slack.KindMention, Own: true})
 		r.bg.Add(1)
 		go func() {
 			defer r.bg.Done()

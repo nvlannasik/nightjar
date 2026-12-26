@@ -58,7 +58,7 @@ func TestDrainCutsTheFollowUpTurn(t *testing.T) {
 	go func() { res <- work.Drain(40 * time.Second) }()
 	fired <- time.Now()
 	cut := <-res
-	if len(cut) != 1 || cut[0] != (slack.Accepted{Channel: "C1", ThreadTs: "100.1", Kind: slack.KindMention}) {
+	if len(cut) != 1 || cut[0] != (slack.Accepted{Channel: "C1", ThreadTs: "100.1", Kind: slack.KindMention, Own: true}) {
 		t.Fatalf("cut = %+v, want the follow-up exactly once", cut)
 	}
 	waitOrFail(t, "the follow-up", r.Wait)
@@ -68,7 +68,7 @@ func TestDrainCutsTheFollowUpTurn(t *testing.T) {
 	n := slack.CutNotifier{Poster: w.poster, Resume: alerts.NewResumeQueue(w.cache), InFlight: r.InFlight, Forget: r.Forget}
 	n.Notify(context.Background(), cut)
 	got := w.texts()
-	if len(got) != 2 || !strings.HasPrefix(got[0], "🔗 *Related alert*") || got[1] != slack.RestartNotice[slack.KindMention] {
+	if len(got) != 2 || !strings.HasPrefix(got[0], "🔗 *Related alert*") || got[1] != slack.OwnRestartNotice {
 		t.Fatalf("posts = %q: the merge line, then one notice, no answer and no error", got)
 	}
 }

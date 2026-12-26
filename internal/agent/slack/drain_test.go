@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -311,5 +312,30 @@ func TestNotifyKeepsAnAlertsJobWhenSomebodyWaitsBehindIt(t *testing.T) {
 	}
 	if len(said) != 2 || said["1.1"] != ResumeNotice || said["2.2"] != RestartNotice[KindMention] {
 		t.Fatalf("%+v", said)
+	}
+}
+
+// Work the agent started itself (a merged alert's follow-up, an automatic postmortem) is no waiting person: no
+// "whoever asked" sentence, no "mention me again" for work nobody mentioned, and a person's cut turn is the one told.
+func TestNotifyOwnWorkIsNotAPersonWaiting(t *testing.T) {
+	job := alerts.ResumeJob{Channel: "C1", ThreadTs: "1.1"}
+	c, _, _ := newEnv(t)
+	n, f := notifier(c)
+	n.Notify(ctx, []Accepted{
+		{Channel: "C1", ThreadTs: "1.1", Kind: KindAlert, Resume: &job},
+		{Channel: "C1", ThreadTs: "1.1", Kind: KindMention, Own: true},
+		{Channel: "C1", ThreadTs: "2.2", Kind: KindMention, Own: true},
+		{Channel: "C1", ThreadTs: "3.3", Kind: KindMention},
+		{Channel: "C1", ThreadTs: "3.3", Kind: KindMention, Own: true},
+	})
+	said := map[string]string{}
+	for _, p := range f.Of(slackx.MethodPost) {
+		said[p.ThreadTS] = p.Text
+	}
+	if len(said) != 3 || said["1.1"] != ResumeNotice || said["2.2"] != OwnRestartNotice || said["3.3"] != RestartNotice[KindMention] {
+		t.Fatalf("%+v", said)
+	}
+	if strings.Contains(OwnRestartNotice, "Mention me") {
+		t.Error("nobody mentioned it")
 	}
 }

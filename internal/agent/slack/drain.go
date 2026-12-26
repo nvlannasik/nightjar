@@ -23,6 +23,7 @@ type Accepted struct {
 	ThreadTs string
 	Kind     string
 	Resume   *alerts.ResumeJob // an alert's job, kept for the next pod when it is cut
+	Own      bool              // work the agent started itself (a merged alert's follow-up, an automatic postmortem): no person waits for it
 }
 
 // RestartNotice is said in the thread that will otherwise never hear back (TS RESTART_NOTICE).
@@ -30,6 +31,9 @@ var RestartNotice = map[string]string{
 	KindMention: "⚠️ I restarted before I could answer this, so nothing was posted for it. Mention me again to re-run it.",
 	KindAlert:   "⚠️ I restarted before this investigation finished, so no RCA was posted. Mention me in this thread to investigate it again.",
 }
+
+// OwnRestartNotice is said for work the agent started itself: nobody mentioned it, so nobody is asked to.
+const OwnRestartNotice = "⚠️ I restarted before I could finish a follow-up on this thread, so nothing was posted for it."
 
 // ResumeNotice is for an alert whose job was kept: the next pod picks it up (TS RESUME_NOTICE).
 const ResumeNotice = "⚠️ I restarted before this investigation finished. I will pick it up again in this thread once I am back (within 30 minutes) if the alert is still firing — after that, mention me to investigate it again."
@@ -173,10 +177,11 @@ func (n *CutNotifier) Notify(ctx context.Context, cut []Accepted) {
 			order, t = append(order, k), &thread{pick: w}
 			threads[k] = t
 		}
-		if w.Kind != KindAlert {
+		if w.Kind != KindAlert && !w.Own {
 			t.waited = true
 		}
-		if w.Resume != nil || t.pick.Resume == nil { // cut is in tracking order: the last tracked wins, a job before all
+		// cut is in tracking order: the last tracked wins; a job before any, a person's turn before the agent's own
+		if rank(w) >= rank(t.pick) {
 			t.pick = w
 		}
 	}
@@ -190,6 +195,17 @@ func (n *CutNotifier) Notify(ctx context.Context, cut []Accepted) {
 		}(threads[k])
 	}
 	wg.Wait()
+}
+
+// rank is how much a cut entry has a claim on its thread's notice.
+func rank(w Accepted) int {
+	switch {
+	case w.Resume != nil:
+		return 2
+	case !w.Own:
+		return 1
+	}
+	return 0
 }
 
 func (n *CutNotifier) one(ctx context.Context, w Accepted, waited bool) {
@@ -210,6 +226,9 @@ func (n *CutNotifier) one(ctx context.Context, w Accepted, waited bool) {
 		n.InFlight.Remove(ctx, w.ThreadTs)
 	}
 	text := RestartNotice[w.Kind]
+	if w.Own {
+		text = OwnRestartNotice
+	}
 	if kept {
 		text = ResumeNotice
 		if waited {
