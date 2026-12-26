@@ -70,7 +70,7 @@ func TestADrainMidClaimStrandsNoRow(t *testing.T) {
 // blockTools never answers: the call ends with its own time limit.
 type blockTools struct{ xTools }
 
-func (blockTools) CallTool(ctx context.Context, _ string, _ map[string]any) (string, error) {
+func (*blockTools) CallTool(ctx context.Context, _ string, _ map[string]any) (string, error) {
 	<-ctx.Done()
 	return "", ctx.Err()
 }
@@ -78,7 +78,7 @@ func (blockTools) CallTool(ctx context.Context, _ string, _ map[string]any) (str
 // failTools answers with an error of its own.
 type failTools struct{ xTools }
 
-func (failTools) CallTool(context.Context, string, map[string]any) (string, error) {
+func (*failTools) CallTool(context.Context, string, map[string]any) (string, error) {
 	return "", errors.New("connection refused")
 }
 
