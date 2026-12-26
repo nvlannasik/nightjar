@@ -52,3 +52,24 @@ func TestListIsBoundedAndNeverNil(t *testing.T) {
 }
 
 func ptr(s string) *string { return &s }
+
+// The list names an incident as the incidents list does: its headline, or its parent's for a merged alert.
+func TestListSaysTheHeadlineOfTheIncidentOrItsParent(t *testing.T) {
+	pool, ctx := newDB(t), context.Background()
+	exec(t, pool, `INSERT INTO incidents (id, alertname, rca, headline) VALUES (1,'PodOOM','r','orders-api keeps getting killed'),(3,'Plain','r',NULL)`)
+	exec(t, pool, `INSERT INTO incidents (id, alertname, rca, parent_id) VALUES (2,'HighMemory','Merged into #1',1)`)
+	for _, id := range []int{1, 2, 3} {
+		exec(t, pool, `INSERT INTO postmortems (incident_id, markdown) VALUES ($1,'m')`, id)
+	}
+	got, err := NewStore(pool).List(ctx)
+	if err != nil || len(got) != 3 {
+		t.Fatal(got, err)
+	}
+	by := map[int64]*string{}
+	for _, m := range got {
+		by[m.IncidentID] = m.Headline
+	}
+	if by[1] == nil || *by[1] != "orders-api keeps getting killed" || by[2] == nil || *by[2] != *by[1] || by[3] != nil {
+		t.Errorf("headlines %v %v %v", by[1], by[2], by[3])
+	}
+}

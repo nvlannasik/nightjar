@@ -61,7 +61,7 @@ func TestListThreadsInProcessNewestFirstWithIncident(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := newRig(t, withConversations(m))
-	r.inc.byThread = map[string]incidents.ThreadIncident{"1800000300.000100": {ID: 42, Alertname: "Crash", Severity: ptr("critical"), Resolved: true}}
+	r.inc.byThread = map[string]incidents.ThreadIncident{"1800000300.000100": {ID: 42, Alertname: "Crash", Headline: ptr("shop cannot take orders"), Severity: ptr("critical"), Resolved: true}}
 	code, body := r.getDev("/memory/threads")
 	if code != 200 {
 		t.Fatal(code, body)
@@ -75,7 +75,7 @@ func TestListThreadsInProcessNewestFirstWithIncident(t *testing.T) {
 		t.Errorf("%v in_memory=%v", got, out.InMemory)
 	}
 	first := out.Items[0]
-	if first.Messages != 2 || first.TtlSeconds != nil || first.RcaSent || len(first.Skills) != 1 || first.Incident == nil || first.Incident.Id != 42 || !first.Incident.Resolved {
+	if first.Messages != 2 || first.TtlSeconds != nil || first.RcaSent || len(first.Skills) != 1 || first.Incident == nil || first.Incident.Id != 42 || !first.Incident.Resolved || first.Incident.Headline == nil || *first.Incident.Headline != "shop cannot take orders" {
 		t.Errorf("%+v", first)
 	}
 	if out.Items[1].Incident != nil {

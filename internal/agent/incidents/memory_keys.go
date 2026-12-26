@@ -178,6 +178,7 @@ func scanAll[T any](br pgx.BatchResults, dst *[]T, dest func(*T) []any) error {
 type ThreadIncident struct {
 	ID        int64
 	Alertname string
+	Headline  *string // as the incidents list says it
 	Severity  *string
 	Resolved  bool
 }
@@ -189,9 +190,9 @@ func (s *Store) ThreadIncidents(ctx context.Context, threads []string) (map[stri
 		return out, nil
 	}
 	rows, err := s.pool.Query(ctx,
-		`SELECT DISTINCT ON (thread_ts) thread_ts, id, alertname, severity, resolved_at IS NOT NULL
-		   FROM incidents WHERE thread_ts = ANY($1) AND `+topLevel+`
-		  ORDER BY thread_ts, created_at, id LIMIT $2`, threads, len(threads))
+		`SELECT DISTINCT ON (thread_ts) thread_ts, incidents.id, alertname, `+HeadlineCol+`, severity, resolved_at IS NOT NULL
+		   FROM incidents `+causeJoin+` WHERE thread_ts = ANY($1) AND `+topLevel+`
+		  ORDER BY thread_ts, created_at, incidents.id LIMIT $2`, threads, len(threads))
 	if err != nil {
 		return nil, err
 	}
@@ -199,7 +200,7 @@ func (s *Store) ThreadIncidents(ctx context.Context, threads []string) (map[stri
 	for rows.Next() {
 		var ts string
 		var t ThreadIncident
-		if err := rows.Scan(&ts, &t.ID, &t.Alertname, &t.Severity, &t.Resolved); err != nil {
+		if err := rows.Scan(&ts, &t.ID, &t.Alertname, &t.Headline, &t.Severity, &t.Resolved); err != nil {
 			return nil, err
 		}
 		out[ts] = t

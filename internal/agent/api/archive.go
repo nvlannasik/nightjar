@@ -25,7 +25,7 @@ func (h *handlers) ListPostmortems(ctx context.Context, _ gen.ListPostmortemsReq
 	names := h.d.Names.Names(ctx, ids)
 	items := make([]gen.PostmortemSummary, 0, len(list))
 	for _, m := range list {
-		items = append(items, gen.PostmortemSummary{IncidentId: m.IncidentID, Alertname: m.Alertname, Namespace: m.Namespace, Severity: m.Severity,
+		items = append(items, gen.PostmortemSummary{IncidentId: m.IncidentID, Alertname: m.Alertname, Headline: m.Headline, Namespace: m.Namespace, Severity: m.Severity,
 			CreatedAt: m.CreatedAt, RequestedBy: person(m.RequestedBy, names), Backend: m.Backend, Revisions: m.Revisions})
 	}
 	return gen.ListPostmortems200JSONResponse{Items: items}, nil

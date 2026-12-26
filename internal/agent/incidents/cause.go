@@ -15,6 +15,13 @@ const causeJoin = `LEFT JOIN LATERAL (
           LEFT JOIN incidents ph ON ph.id = incidents.parent_id
           LEFT JOIN causes ec ON ec.id = CASE WHEN incidents.parent_id IS NULL THEN incidents.cause_id ELSE ph.cause_id END) hc ON true`
 
+// CauseJoin is causeJoin for a reader in another package (the postmortems list): the table it follows must be
+// named `incidents`, and its headline is HeadlineCol.
+const CauseJoin = causeJoin
+
+// HeadlineCol is the headline column of CauseJoin.
+const HeadlineCol = "hc.hl"
+
 // causeCols is hc as the headline and the two halves of the cause.
 const causeCols = `hc.hl, hc.cid, hc.clabel`
 

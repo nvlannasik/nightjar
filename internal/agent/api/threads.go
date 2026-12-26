@@ -35,7 +35,7 @@ func (h *handlers) conversations(ctx context.Context) (ConversationReader, error
 
 // threadIncident is the incident row's half of a thread, nil when the thread has none.
 func threadIncident(t incidents.ThreadIncident) *gen.ThreadIncident {
-	return &gen.ThreadIncident{Id: t.ID, Alertname: t.Alertname, Severity: t.Severity, Resolved: t.Resolved}
+	return &gen.ThreadIncident{Id: t.ID, Alertname: t.Alertname, Headline: t.Headline, Severity: t.Severity, Resolved: t.Resolved}
 }
 
 func skillsOf(s []string) []string {

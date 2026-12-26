@@ -195,6 +195,21 @@ func TestThreadIncidentsGivesTheFirstOfAThread(t *testing.T) {
 	}
 }
 
+// A thread names its incident as the list does: by the headline when there is one.
+func TestThreadIncidentsSayTheHeadline(t *testing.T) {
+	pool := newDB(t)
+	s := New(pool, cluster0)
+	seed(t, pool, `INSERT INTO incidents (alertname, rca, thread_ts, channel, headline) VALUES ('PodOOM', 'r', '100.1', 'C1', 'orders-api keeps getting killed') RETURNING id`)
+	seed(t, pool, `INSERT INTO incidents (alertname, rca, thread_ts, channel) VALUES ('Other', 'r', '200.2', 'C1') RETURNING id`)
+	m, err := s.ThreadIncidents(context.Background(), []string{"100.1", "200.2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h := m["100.1"].Headline; h == nil || *h != "orders-api keeps getting killed" || m["200.2"].Headline != nil {
+		t.Errorf("%+v", m)
+	}
+}
+
 // A question from the dashboard is answered in the channel the incident was posted in. A merged alert counts: its
 // row has the thread too, and a thread with a top-level row says that row's channel first.
 func TestThreadChannelIsTheChannelOfAnyRowOfTheThread(t *testing.T) {

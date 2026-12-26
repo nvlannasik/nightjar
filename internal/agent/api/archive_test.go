@@ -26,7 +26,8 @@ func TestListPostmortems(t *testing.T) {
 	}
 	u, ns := "U1", "shop"
 	at := time.Unix(1_800_000_000, 0).UTC()
-	fx.pm.list = []postmortem.Summary{{IncidentID: 7, Alertname: "A", Namespace: &ns, RequestedBy: &u, CreatedAt: at, Revisions: 3}, {IncidentID: 8, Alertname: "B", CreatedAt: at, Revisions: 1}}
+	hl := "shop cannot take orders"
+	fx.pm.list = []postmortem.Summary{{IncidentID: 7, Alertname: "A", Headline: &hl, Namespace: &ns, RequestedBy: &u, CreatedAt: at, Revisions: 3}, {IncidentID: 8, Alertname: "B", CreatedAt: at, Revisions: 1}}
 	fx.names.names = map[string]string{"U1": "Rina"}
 	code, body := fx.get("/postmortems")
 	var got struct{ Items []gen.PostmortemSummary }
@@ -36,6 +37,9 @@ func TestListPostmortems(t *testing.T) {
 	a, b := got.Items[0], got.Items[1]
 	if a.IncidentId != 7 || a.Revisions != 3 || a.RequestedBy.Id != "U1" || *a.RequestedBy.Name != "Rina" || *a.Namespace != "shop" || !a.CreatedAt.Equal(at) {
 		t.Errorf("%+v", a)
+	}
+	if a.Headline == nil || *a.Headline != hl || b.Headline != nil || !strings.Contains(body, `"headline":null`) {
+		t.Errorf("the headline is the incident's, and null when there is none: %s", body)
 	}
 	if b.RequestedBy != nil || b.Namespace != nil || b.Severity != nil || b.Backend != nil {
 		t.Errorf("NULLs stay null: %+v", b)

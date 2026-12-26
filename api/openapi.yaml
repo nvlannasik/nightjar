@@ -958,10 +958,11 @@ components:
         created_at: {type: string, format: date-time}
     PostmortemSummary:
       type: object
-      required: [incident_id, alertname, namespace, severity, created_at, requested_by, backend, revisions]
+      required: [incident_id, alertname, headline, namespace, severity, created_at, requested_by, backend, revisions]
       properties:
         incident_id: {type: integer, format: int64}
         alertname: {type: string}
+        headline: {type: string, nullable: true, description: "As on IncidentRow: a merged alert shows its parent's"}
         namespace: {type: string, nullable: true}
         severity: {type: string, nullable: true}
         created_at: {type: string, format: date-time}
@@ -1440,10 +1441,11 @@ components:
         remediations: {type: array, items: {$ref: '#/components/schemas/KeyRemediation'}}
     ThreadIncident:
       type: object
-      required: [id, alertname, severity, resolved]
+      required: [id, alertname, headline, severity, resolved]
       properties:
         id: {type: integer, format: int64}
         alertname: {type: string}
+        headline: {type: string, nullable: true, description: "As on IncidentRow: a merged alert shows its parent's"}
         severity: {type: string, nullable: true}
         resolved: {type: boolean}
     ThreadSummary:

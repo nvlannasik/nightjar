@@ -1238,14 +1238,17 @@ type Postmortem struct {
 
 // PostmortemSummary defines model for PostmortemSummary.
 type PostmortemSummary struct {
-	Alertname   string    `json:"alertname"`
-	Backend     *string   `json:"backend"`
-	CreatedAt   time.Time `json:"created_at"`
-	IncidentId  int64     `json:"incident_id"`
-	Namespace   *string   `json:"namespace"`
-	RequestedBy *Person   `json:"requested_by"`
-	Revisions   int       `json:"revisions"`
-	Severity    *string   `json:"severity"`
+	Alertname string    `json:"alertname"`
+	Backend   *string   `json:"backend"`
+	CreatedAt time.Time `json:"created_at"`
+
+	// Headline As on IncidentRow: a merged alert shows its parent's
+	Headline    *string `json:"headline"`
+	IncidentId  int64   `json:"incident_id"`
+	Namespace   *string `json:"namespace"`
+	RequestedBy *Person `json:"requested_by"`
+	Revisions   int     `json:"revisions"`
+	Severity    *string `json:"severity"`
 }
 
 // Progress How far an incident is, computed in SQL from its last remediation, that remediation's check, the feedback and resolved_at
@@ -1430,10 +1433,13 @@ type ThreadCall struct {
 
 // ThreadIncident defines model for ThreadIncident.
 type ThreadIncident struct {
-	Alertname string  `json:"alertname"`
-	Id        int64   `json:"id"`
-	Resolved  bool    `json:"resolved"`
-	Severity  *string `json:"severity"`
+	Alertname string `json:"alertname"`
+
+	// Headline As on IncidentRow: a merged alert shows its parent's
+	Headline *string `json:"headline"`
+	Id       int64   `json:"id"`
+	Resolved bool    `json:"resolved"`
+	Severity *string `json:"severity"`
 }
 
 // ThreadMessage defines model for ThreadMessage.
