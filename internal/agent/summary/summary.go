@@ -22,6 +22,10 @@ import (
 // CallTimeout is the call's own limit, inside the step's context.
 const CallTimeout = 60 * time.Second
 
+// lightFirst is how much of CallTimeout the light lane gets alone: a router stops when the caller's time is over,
+// so a silent light backend would take the whole minute and the heavy lane would never be tried.
+var lightFirst = 25 * time.Second
+
 const recentDays = 30
 
 // ErrSkipped is an incident that gets no call: a child of another, or one with no analysis to read.
@@ -83,13 +87,9 @@ func (s *Summarizer) Run(ctx context.Context, id int64) (Summary, error) {
 	if r.Thread != "" {
 		cctx = logger.WithCorrelationID(cctx, r.Thread)
 	}
-	resp, err := s.llm.Chat(llm.WithRoute(cctx, llm.RouteLight),
-		[]wire.Message{{Role: "user", Content: wire.Content{Text: buildPrompt(r.Alertname, r.Namespace, r.Cluster, text, offered)}}}, nil, system)
+	resp, err := s.chat(cctx, r, buildPrompt(r.Alertname, r.Namespace, r.Cluster, text, offered))
 	if err != nil {
 		return Summary{}, err
-	}
-	if s.usage != nil && resp.Usage != nil {
-		s.usage.Record(ctx, usage.Row{ThreadTs: r.Thread, Backend: resp.Backend, Route: resp.Route, Model: resp.Model, Usage: *resp.Usage})
 	}
 	sum, err := parse(loop.ExtractText(resp.Content))
 	if err != nil {
@@ -104,6 +104,23 @@ func (s *Summarizer) Run(ctx context.Context, id int64) (Summary, error) {
 		return Summary{}, err
 	}
 	return sum, nil
+}
+
+// chat is the call: on the light lane for lightFirst; when that limit alone ended it (the router has gone up by
+// itself on any other error), once more on the heavy lane with what is left of cctx. Each answer is accounted.
+func (s *Summarizer) chat(cctx context.Context, r row, prompt string) (llm.Response, error) {
+	msgs := []wire.Message{{Role: "user", Content: wire.Content{Text: prompt}}}
+	lctx, stop := context.WithTimeout(cctx, lightFirst)
+	resp, err := s.llm.Chat(llm.WithRoute(lctx, llm.RouteLight), msgs, nil, system)
+	lightLimit := errors.Is(lctx.Err(), context.DeadlineExceeded) && cctx.Err() == nil
+	stop()
+	if err != nil && lightLimit {
+		resp, err = s.llm.Chat(llm.WithRoute(cctx, llm.RouteHeavy), msgs, nil, system)
+	}
+	if err == nil && s.usage != nil && resp.Usage != nil {
+		s.usage.Record(cctx, usage.Row{ThreadTs: r.Thread, Backend: resp.Backend, Route: resp.Route, Model: resp.Model, Usage: *resp.Usage})
+	}
+	return resp, err
 }
 
 // vet drops what may not be kept: a cause that was not offered, a name that occurs nowhere, any cause

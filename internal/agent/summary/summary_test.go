@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nvlannasik/nightjar/internal/agent/llm"
@@ -233,5 +234,37 @@ func TestCauseLinesStopAtTwentyOrAtTheCharacterLimit(t *testing.T) {
 func TestThePromptAsksForCompoundWordsWithoutDashes(t *testing.T) {
 	if !strings.Contains(instructions, "without dashes") {
 		t.Error("the prompt does not ask for compound words without dashes")
+	}
+}
+
+// slowLight blocks on the light route until its ctx ends, as a silent backend does; the heavy route answers.
+type slowLight struct{ *fakeLLM }
+
+func (s slowLight) Chat(ctx context.Context, m []wire.Message, t []wire.ToolDefinition, sys string) (llm.Response, error) {
+	if rc := llm.RouteOf(ctx); rc != nil && rc.Route == llm.RouteLight {
+		<-ctx.Done()
+		return llm.Response{}, ctx.Err()
+	}
+	return s.fakeLLM.Chat(ctx, m, t, sys)
+}
+
+// The light lane gets the first part of the minute; when it ends on that limit, the heavy lane gets the rest.
+func TestAHangingLightBackendFallsThroughToTheHeavyLane(t *testing.T) {
+	old := lightFirst
+	lightFirst = 50 * time.Millisecond
+	defer func() { lightFirst = old }()
+	pool := testPool(t)
+	f := &fakeLLM{out: "{\"headline\":\"orders-api runs out of memory on node-b.\"}"}
+	s := New(llm.Masking(slowLight{f}), nil, usage.New(pool), NewStore(pool))
+	r := rig{pool, f, s, NewStore(pool)}
+	id := r.incident(t, 0, rca("high", "Reached from 10.1.2.3."))
+	if err := s.Summarize(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	if h, _ := read(t, pool, id); h == nil {
+		t.Error("no headline: the heavy lane was never reached")
+	}
+	if f.route != llm.RouteHeavy {
+		t.Errorf("the answering call ran on %q", f.route)
 	}
 }
