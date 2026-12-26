@@ -8,10 +8,16 @@ import (
 )
 
 var (
-	// A heading is a line that is only `*…*`, as the template writes it; a prose line that mentions one is not.
-	headingLineRE   = regexp.MustCompile(`\A[ \t]*\*[^*\n]+\*[ \t]*\z`)
-	rootCauseLineRE = regexp.MustCompile(ci(`root cause`))
-	templateLineRE  = regexp.MustCompile(ci(`recommended actions|impact|evidence|ruled out|confidence|tl;dr`))
+	// A heading is a line that is only `*…*`, as the template writes it; its WHOLE title must be one of the template's.
+	headingLineRE = regexp.MustCompile(`\A[ \t]*\*([^*\n]+)\*[ \t]*\z`)
+	// a label (severity, confidence), a colon and a level near it; what stands before the label is checked apart
+	labelLevelRE = regexp.MustCompile(ci(`\b(?:severity|confidence)\b[\s*_` + "`" + `]*:[^\p{L}\p{N}\n]*(?:critical|high|medium|low)\b`))
+	levelOnlyRE  = regexp.MustCompile(ci(`\A[^\p{L}\p{N}]*(?:critical|high|medium|low)[^\p{L}\p{N}]*\z`))
+	bracketRE    = regexp.MustCompile(`\[[^\]\n]*\]`)
+	// confidenceLevelRE is guards.confidenceRE (that package imports this one): the level the guard compares.
+	confidenceLevelRE = regexp.MustCompile(ci(`confidence(?:` + sp + `+level)?[^a-zA-Z\n]{0,10}[:` + "`" + `]` + sp + `*(?:[` + "`" + `*]` + sp + `*){0,2}\[?(high|medium|low)\]?\b`))
+	templateTitles    = map[string]bool{"tl;dr": true, "impact if unresolved": true, "impact if nothing is done": true,
+		"recommended actions": true, "runbook": true, "evidence": true, "ruled out": true}
 )
 
 // StripPreface removes what a model wrote before its report: the text before the first line that is the
@@ -27,9 +33,27 @@ func StripPreface(text string) (out string, cut int) {
 	}
 	out = text[first:]
 	if len(notes) > 0 {
-		out = strings.Join(notes, "\n") + "\n" + out
+		// an empty line between: a reader takes a notice up to the next empty line
+		out = strings.Join(notes, "\n") + "\n\n" + out
+	}
+	if !sameReading(text, out) {
+		return text, 0 // when in doubt nothing is cut
 	}
 	return out, utf8.RuneCountInString(text) - utf8.RuneCountInString(out)
+}
+
+// sameReading is whether the cut left everything the agent reads from a report as it was: severity, confidence,
+// the Root Cause section, (reportStart has found the Root Cause heading line).
+func sameReading(before, after string) bool {
+	return ParseSeverity(before) == ParseSeverity(after) && confidenceOf(before) == confidenceOf(after) &&
+		Section(before, "Root Cause") == Section(after, "Root Cause")
+}
+
+func confidenceOf(text string) string {
+	if m := confidenceLevelRE.FindStringSubmatch(Units(text)); m != nil {
+		return strings.ToLower(m[1])
+	}
+	return ""
 }
 
 // reportStart is where the report begins (the first severity or template heading line outside a fence) and the
@@ -48,7 +72,7 @@ func reportStart(text string) (first int, notes []string) {
 			fenced = !fenced
 		} else if !fenced {
 			switch kind := lineKind(line); {
-			case kind == 0 && strings.HasPrefix(strings.TrimLeft(line, " \t"), "⚠"):
+			case strings.HasPrefix(strings.TrimLeft(line, " \t"), "⚠"):
 				pending = append(pending, line)
 			case kind == 2 && first < 0:
 				return -1, nil
@@ -63,19 +87,28 @@ func reportStart(text string) (first int, notes []string) {
 	return -1, nil
 }
 
-// lineKind is 2 for the Root Cause heading line, 1 for the severity line or another heading of the template, 0 else.
+// lineKind is 2 for the Root Cause heading line, 1 for a line that starts a report (a heading of the template,
+// a label with a level, a line of only marks and a level), 0 else.
 func lineKind(line string) int {
-	if headingLineRE.MatchString(line) {
-		if rootCauseLineRE.MatchString(line) {
+	if m := headingLineRE.FindStringSubmatch(line); m != nil {
+		title := strings.ToLower(strings.TrimRight(strings.TrimLeftFunc(m[1], func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }), ": \t"))
+		switch {
+		case title == "root cause":
 			return 2
-		}
-		if templateLineRE.MatchString(line) {
+		case templateTitles[title]:
 			return 1
 		}
-		return 0
 	}
-	if loc := SeverityPattern.FindStringIndex(Units(line)); loc != nil && !strings.ContainsFunc(Units(line)[:loc[0]], func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) {
+	if levelOnlyRE.MatchString(line) {
+		return 1
+	}
+	if loc := labelLevelRE.FindStringIndex(line); loc != nil && wordsIn(bracketRE.ReplaceAllString(line[:loc[0]], "")) <= 2 {
 		return 1
 	}
 	return 0
+}
+
+// wordsIn counts the runs of letters.
+func wordsIn(s string) int {
+	return len(strings.FieldsFunc(s, func(r rune) bool { return !unicode.IsLetter(r) }))
 }
