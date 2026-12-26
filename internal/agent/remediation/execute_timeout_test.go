@@ -3,6 +3,7 @@ package remediation
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 )
@@ -63,5 +64,45 @@ func TestADrainMidClaimStrandsNoRow(t *testing.T) {
 	out, err := newExec(&deadlineTools{}, st, &xChecks{}, nil, nil, time.Now()).Execute(ctx, 5, "U1")
 	if err != nil || !st.claimed || len(st.events) != 1 || st.events[0]["ev"] != "finish" || st.events[0]["ok"] != true {
 		t.Fatalf("err %v claimed %v events %v text %q: the claimed row must be finished", err, st.claimed, st.events, out.Text)
+	}
+}
+
+// blockTools never answers: the call ends with its own time limit.
+type blockTools struct{ xTools }
+
+func (blockTools) CallTool(ctx context.Context, _ string, _ map[string]any) (string, error) {
+	<-ctx.Done()
+	return "", ctx.Err()
+}
+
+// failTools answers with an error of its own.
+type failTools struct{ xTools }
+
+func (failTools) CallTool(context.Context, string, map[string]any) (string, error) {
+	return "", errors.New("connection refused")
+}
+
+// A write that got no answer in time may have been applied: the row stays failed (the column's contract), but
+// what is stored and said is what is known. Any other error keeps its text.
+func TestAWriteWithNoAnswerInTimeSaysTheChangeMayHaveBeenApplied(t *testing.T) {
+	const known = "No answer within 1 seconds. The change may have been applied: check it in the cluster before trying again."
+	st := &xStore{claim: drainClaim()}
+	r := newExec(&blockTools{}, st, &xChecks{}, nil, nil, time.Now())
+	r.ToolTimeout = time.Second
+	out, err := r.Execute(context.Background(), 5, "U1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(st.events) != 1 || st.events[0]["ok"] != false || st.events[0]["result"] != known {
+		t.Errorf("stored %v, want a failed row saying %q", st.events, known)
+	}
+	if !strings.Contains(out.Text, known) || strings.Contains(out.Text, "Remediation failed") || strings.Contains(out.Text, "deadline") {
+		t.Errorf("said %q", out.Text)
+	}
+
+	st = &xStore{claim: drainClaim()}
+	out, _ = newExec(&failTools{}, st, &xChecks{}, nil, nil, time.Now()).Execute(context.Background(), 5, "U1")
+	if st.events[0]["result"] != "connection refused" || !strings.HasPrefix(out.Text, "❌ *Remediation failed*") || !strings.Contains(out.Text, "connection refused") {
+		t.Errorf("another error: stored %v, said %q", st.events, out.Text)
 	}
 }

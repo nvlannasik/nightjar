@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"math"
 	"regexp"
 	"strings"
 	"time"
@@ -177,6 +179,13 @@ func (r *Remediator) executeClaim(ctx context.Context, id int64, approvedBy stri
 	// AFTER the call: the recording gets its full budget however long the call took.
 	cctx, cancel := cleanup(ctx)
 	defer cancel()
+	if err != nil && errors.Is(actx.Err(), context.DeadlineExceeded) {
+		// The call's own limit ended it: the server may have applied the change. The row stays `failed` (the
+		// column's values are a contract), what is stored and said is what is known.
+		known := fmt.Sprintf("No answer within %d seconds. The change may have been applied: check it in the cluster before trying again.", int(math.Ceil(r.toolTimeout().Seconds())))
+		r.Store.Finish(cctx, id, false, known)
+		return ExecResult{Text: fmt.Sprintf("⚠️ *Remediation not confirmed* — %s: %s", label, known)}
+	}
 	if err != nil {
 		r.Store.Finish(cctx, id, false, err.Error())
 		return ExecResult{Text: fmt.Sprintf("❌ *Remediation failed* — %s: %s", label, jsstr.Truncate(err.Error(), 300))}
