@@ -19,7 +19,7 @@ func TestStripPreface(t *testing.T) {
 		"blank lines only before":            {"\n\n" + report, "\n\n" + report, 0},
 		"a notice before talk":               {"⚠️ No logs were read.\nLet me summarise.\n" + report, "⚠️ No logs were read.\n\n" + report, 17},
 		"two notices keep their order":       {"⚠️ one\ntalk\n⚠ two\n" + report, "⚠️ one\n⚠ two\n\n" + report, 4},
-		"a fenced block goes":                {"```\n*TL;DR*\n⚠️ in the fence\n```\n" + report, report, 32},
+		"a fenced block goes":                {"```\nkubectl get pods\n⚠️ in the fence\n```\n" + report, report, 41},
 		"a heading first, no severity":       {"talk\n*TL;DR*\nx\n*Root Cause*\ny\n", "*TL;DR*\nx\n*Root Cause*\ny\n", 5},
 		"CRLF":                               {"talk\r\n" + strings.ReplaceAll(report, "\n", "\r\n"), strings.ReplaceAll(report, "\n", "\r\n"), 6},
 		"prose only mentions root cause":     {"The root cause is memory.\nSeverity: high is my guess.\n", "The root cause is memory.\nSeverity: high is my guess.\n", 0},
@@ -77,5 +77,18 @@ func TestStripPrefaceKeepsTheReportsOwnSeverityAndConfidenceLine(t *testing.T) {
 		if got, _ := StripPreface(in); got != report {
 			t.Errorf("%q: %q", talk, got)
 		}
+	}
+}
+
+// A fence the talk opens and never closes flips inside and outside for the report: what goes then may hold a line
+// that starts a report (a TL;DR or evidence section) while severity, confidence and root cause read the same.
+func TestStripPrefaceCutsNothingThatHoldsAReportLine(t *testing.T) {
+	in := "talk\n```\n🔴 *Severity:* High\n*TL;DR*\nx\n*Evidence*\n```\nlogs\n```\n*🔍 Root Cause*\nOOM.\n"
+	if got, cut := StripPreface(in); got != in || cut != 0 {
+		t.Errorf("%q (%d)", got, cut)
+	}
+	in = "talk\n```\n*TL;DR*\nx\n*Evidence*\n```\n🔴 *Severity:* High\n*🔍 Root Cause*\nOOM.\n"
+	if got, cut := StripPreface(in); got != in || cut != 0 {
+		t.Errorf("a heading in a fence of the talk: %q (%d)", got, cut)
 	}
 }
